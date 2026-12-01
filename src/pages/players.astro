@@ -3,7 +3,7 @@ import BdaySoon from '../components/BdaySoon.astro';
 import Acc from '../components/Acc.astro';
 import Base from '../layouts/Base.astro';
 import PostBox from '../components/PostBox.astro';
-import { getData, getShareables } from '../lib/data.js';
+import { getData, getShareables, readCsv } from '../lib/data.js';
 import { icon, playerUrl, href } from '../lib/util.js';
 import { ICON_OF_RECORD, plainTitle } from '../lib/meta.js';
 import { SITE } from '../config/site.js';
@@ -20,6 +20,15 @@ const kyushu = ['福岡', '佐賀', '長崎', '熊本', '大分', '宮崎', '鹿
 const pmax = Math.max(...d.prefs.map(p => p.n));
 const posCls = p => `pos-${['GK', 'DF', 'MF', 'FW'].includes(p) ? p : 'x'}`;
 const urlOf = new Map(d.players.map(p => [p.name, p.jl_url]));
+// 選手インタビュー（src/data/interviews.csv）。名前のリンク先は、クラブ公式のマッチデープログラム（MDP）のインタビューを優先し、
+// 同じ種類なら新しいほう。インタビューがない選手は、これまでどおり Jリーグ公式の選手ページ
+const KIND_ORDER = { mdp: 0 };
+const interviewOf = new Map();
+for (const r of readCsv('interviews').filter(r => r.name && /^https:\/\//.test(r.url))) {
+  const cur = interviewOf.get(r.name);
+  const rank = x => [KIND_ORDER[x.kind] ?? 9, -Date.parse(x.date || '1970-01-01')];
+  if (!cur || (([a1, a2], [b1, b2]) => a1 - b1 || a2 - b2)(rank(r), rank(cur)) < 0) interviewOf.set(r.name, r);
+}
 // ランキング3位以内で称号。見せ方で優劣をつけない（並びはランキングの定義順、装飾は全員同じ）
 const titles = new Map();
 d.rankings.forEach(({ meta, rows }, idx) => {
@@ -36,7 +45,7 @@ const players = [...d.profiles].sort((a, b) => Number(a.no) - Number(b.no));
   <BdaySoon />
   <Acc id="titles" title="選手名鑑" icon="medal" count={players.length}>
   <section class="card">
-    <p class="note">背番号・年齢・出身地・出身校と、今季の称号がひと目でわかる選手カード。称号はランキングで3位以内に入るとゲット。推しの称号をチェックして、応援の話題にどうぞ。名前を押すとJリーグ公式の選手ページ（写真・経歴）が開きます。</p>
+    <p class="note">背番号・年齢・出身地・出身校と、今季の称号がひと目でわかる選手カード。称号はランキングで3位以内に入るとゲット。推しの称号をチェックして、応援の話題にどうぞ。名前を押すと、クラブ公式のマッチデープログラム（MDP）の選手インタビューが開きます（インタビューがまだない選手は、Jリーグ公式の選手ページ）。</p>
     <div class="controls">
       <input id="pq" type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="選手名で検索（漢字・ひらがな・ローマ字）" />
       <div class="seg" id="posSeg" role="group" aria-label="ポジション">
@@ -52,14 +61,15 @@ const players = [...d.profiles].sort((a, b) => Number(a.no) - Number(b.no));
   <div class="grid" id="pGrid">
     {players.map(p => {
       const ts = (titles.get(p.name) || []).sort((a, b) => a.order - b.order);
-      const u = playerUrl(urlOf.get(p.name));
+      const iv = interviewOf.get(p.name);
+      const u = iv ? iv.url : playerUrl(urlOf.get(p.name));
       const age = ageOf.get(p.name);
       return (
         <section class={`card pcard reveal pos-${['GK','DF','MF','FW'].includes(p.pos) ? p.pos : 'x'}`} data-name={p.name} data-kana={p.kana || undefined} data-roma={p.romaji || undefined} data-pos={p.pos} data-no={p.no} data-birth={p.birth || undefined} data-age-out={p.birth ? `age-${p.no}` : undefined}>
           <div class="pband">
             <img class="jersey jersey-lg on-color" src={href(`chars/numbers-s/${p.no}.png`)} alt={`背番号${p.no}`} width="72" height="72" loading="lazy" decoding="async" />
             <div>
-              <div class="pname">{u ? <a href={u} target="_blank" rel="noopener noreferrer">{p.name}</a> : p.name}</div>
+              <div class="pname">{u ? <a href={u} target="_blank" rel="noopener noreferrer" title={iv ? `${iv.kind === 'mdp' ? 'マッチデープログラム' : ''}のインタビューを読む` : undefined}>{p.name}</a> : p.name}</div>
               <div class="pmeta">{p.pos}{age !== '' && age != null && <>・<span id={`age-${p.no}`}>{age}</span>歳</>}{p.birthplace && `・${p.birthplace}出身`}</div>
             </div>
             <span data-bslot="bchip"></span>

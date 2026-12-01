@@ -370,3 +370,11 @@ test('応援のひとこと：ランキングは全部に10個ずつ・短い・
   const seen = new Set(Array.from({ length: 10 }, (_, i) => cheerOf('r', 'tall', '', new Date(d1.getTime() + i * 86400e3))));
   assert.equal(seen.size, by.get('r:tall').length);
 });
+
+test('選手インタビュー：URL はクラブ公式、日付は YYYY-MM-DD、種類は mdp', () => {
+  for (const r of readCsv('interviews')) {
+    assert.match(r.url, /^https:\/\/www\.tegevajaro\.com\/news\/\d+$/, r.name);
+    assert.match(r.date, /^\d{4}-\d{2}-\d{2}$/, r.name);
+    assert.ok(['mdp'].includes(r.kind), r.name);
+  }
+});
