@@ -3,8 +3,10 @@
 // 選手名は黒で、Jリーグ公式の選手ページへのリンク（link）
 // rec：ブーゲンビリーバー以外の録音のときだけ、その出どころを小さく書く
 import { siteUrl, icon } from '../lib/util.js';
-interface Props { label?: string; name?: string; link?: string; tag?: string; call?: string; song?: string; artist?: string; youtube?: string; rec?: string }
-const { label, name, link, tag, call, song, artist, youtube, rec } = Astro.props;
+// like：チャントの id（c〇）。あれば「いいね！」（ハートと数）を出す。likes はページを作る時点の数
+interface Props { label?: string; name?: string; link?: string; tag?: string; call?: string; song?: string; artist?: string; youtube?: string; rec?: string; like?: string; likes?: number }
+const { label, name, link, tag, call, song, artist, youtube, rec, like, likes = 0 } = Astro.props;
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 12.3A4.88 4.88 0 0 1 11.2 5.4L12 6.2l.8-.8a4.88 4.88 0 0 1 6.9 6.9z"/></svg>';
 // 原曲の曲名がわからずアーティストだけわかるときは、アーティストだけ出す
 const orig = song ? (artist ? `${song}（${artist}）` : song) : (artist ?? '');
 const url = youtube ? siteUrl(youtube) : '';
@@ -19,5 +21,10 @@ const url = youtube ? siteUrl(youtube) : '';
   )}
   {orig && <p class="chant-song"><span class="chant-lb">原曲</span>{orig}</p>}
   {rec && url && <p class="chant-song"><span class="chant-lb">音源</span>{rec}</p>}
-  {url && <a class="chant-play" href={url} target="_blank" rel="noopener noreferrer" aria-label={`${label ?? name ?? ''}のチャントを聴く（YouTube）`}><Fragment set:html={icon('play')} />聴く</a>}
+  {(url || like) && (
+    <div class="chant-act">
+      {url && <a class="chant-play" href={url} target="_blank" rel="noopener noreferrer" aria-label={`${label ?? name ?? ''}のチャントを聴く（YouTube）`}><Fragment set:html={icon('play')} />聴く</a>}
+      {like && <button type="button" class="chant-like" data-like={like} aria-pressed="false" aria-label={`${label ?? name ?? ''}のチャントにいいね！`}><Fragment set:html={HEART} /><span class="n" data-n>{likes > 0 ? likes : ''}</span></button>}
+    </div>
+  )}
 </li>

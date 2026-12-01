@@ -6,6 +6,7 @@ import Chant from '../components/Chant.astro';
 import { readCsv } from '../lib/data.js';
 import { siteUrl, playerUrl } from '../lib/util.js';
 import { chantsLd } from '../lib/seo.js';
+import { SITE } from '../config/site.js';
 // チャント：src/data/chants.csv。宮崎ブーゲンビリーバーの歌詞カード・YouTube を正とする（docs/chants.md）。例外はひょっとこ（カードにない昔からのチャント）
 // 歌詞は載せない（ブーゲンビリーバーの歌詞カードへリンクする）。音源は YouTube へのリンクだけ（埋め込まない）
 const rows = readCsv('chants').filter(r => r.name);
@@ -20,6 +21,17 @@ const team = of('team');
 const memorial = of('memorial');
 const movies = of('movie');
 const cards = of('card');
+// いいね！：Worker の /api/likes（てげ好きと同じ）。ページを作る時点の数を入れておき、開いたら新しい数に書きかえる
+const likesApi = SITE.spots.api ? new URL('/api/likes', SITE.spots.api).href : '';
+let likeCount: Record<string, number> = {};
+if (likesApi) {
+  try {
+    const r = await fetch(likesApi, { headers: { Origin: SITE.url }, signal: AbortSignal.timeout(5000) });
+    const d = r.ok ? await r.json() : null;
+    if (d?.counts && typeof d.counts === 'object') likeCount = d.counts;
+  } catch { /* 取れなくても作れる */ }
+}
+const lk = (id: string) => likesApi && /^c\d+$/.test(id) ? { like: id, likes: Number(likeCount[id]) || 0 } : {};
 const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.name))
   .map(r => ({ url: siteUrl(r.url), label: (r.name.match(/（(.+)）/)?.[1] ?? r.name) }));
 ---
@@ -47,14 +59,14 @@ const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.
 
   <Acc id="chants-players" title="選手チャント" icon="flame" count={players.length + staff.length}>
     <ul class="chant-list">
-      {players.map(r => <Chant name={r.p?.name ?? r.name} link={playerUrl(r.p?.jl_url)} tag={r.p ? `${r.p.pos} ${r.p.no}` : ''} call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} />)}
-      {staff.map(r => <Chant name={r.name} tag="監督" call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} />)}
+      {players.map(r => <Chant name={r.p?.name ?? r.name} link={playerUrl(r.p?.jl_url)} tag={r.p ? `${r.p.pos} ${r.p.no}` : ''} call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} {...lk(r.id)} />)}
+      {staff.map(r => <Chant name={r.name} tag="監督" call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} {...lk(r.id)} />)}
     </ul>
   </Acc>
 
   <Acc id="chants-team" title="チームチャント" icon="flag" count={team.length}>
     <ul class="chant-list">
-      {team.map(r => <Chant name={r.name} call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} rec={r.rec} />)}
+      {team.map(r => <Chant name={r.name} call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} rec={r.rec} {...lk(r.id)} />)}
     </ul>
   </Acc>
 
@@ -81,4 +93,41 @@ const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.
   <Ask topic="site" q="チャントを紹介している動画やサイト、知っていますか？" />
 
   <p class="note">コール・原曲・音源は、宮崎ブーゲンビリーバーの歌詞カード・紹介ポスト・YouTube をもとにまとめています。原曲がわからないチャントは、空けています。ひょっとこは歌詞カードにない昔からのチャントで、ブーゲンビリーバーの音源がないチャント（We are テゲバ・ひょっとこ）は TEGEmania channel の録音にリンクしています。テゲスタ！は宮崎ブーゲンビリーバーとは別の、非公式のサイトです。</p>
+  <div hidden data-chant-likes={likesApi}></div>
 </Base>
+
+<script>
+  // ---- チャントのいいね！：数は Worker から。押したかどうかはこの端末に覚えておく（てげ好きと同じしくみ） ----
+  const api = document.querySelector<HTMLElement>('[data-chant-likes]')?.dataset.chantLikes || '';
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('.chant-like[data-like]')];
+  if (api && btns.length) {
+    const KEY = 'tg:chantLikes';
+    const mine = (() => { try { return new Set<string>(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set<string>(); } })();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...mine])); } catch { /* 覚えられなくても押せる */ } };
+    const counts = new Map<string, number>(btns.map(b => [b.dataset.like!, Number(b.querySelector('[data-n]')?.textContent) || 0]));
+    const paint = () => btns.forEach(b => {
+      const id = b.dataset.like!, n = counts.get(id) || 0;
+      b.setAttribute('aria-pressed', String(mine.has(id)));
+      b.querySelector('[data-n]')!.textContent = n > 0 ? String(n) : '';
+    });
+    paint();
+    fetch(api, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+      if (!d?.counts) return;
+      for (const b of btns) counts.set(b.dataset.like!, Number(d.counts[b.dataset.like!]) || 0);
+      paint();
+    }).catch(() => {});
+    document.addEventListener('click', async e => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.chant-like[data-like]');
+      if (!b) return;
+      const id = b.dataset.like!, on = !mine.has(id);
+      if (on) mine.add(id); else mine.delete(id);
+      counts.set(id, Math.max(0, (counts.get(id) || 0) + (on ? 1 : -1))); save(); paint();
+      b.classList.remove('pop'); void b.offsetWidth; if (on) b.classList.add('pop');
+      try {
+        const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on }) });
+        const d = await r.json().catch(() => null);
+        if (d && typeof d.n === 'number') { counts.set(id, d.n); paint(); }
+      } catch { /* 数は次に開いたときにそろう */ }
+    });
+  }
+</script>
