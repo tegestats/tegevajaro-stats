@@ -1128,11 +1128,11 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .chant-call { font-weight: 700; color: var(--brand-deep); font-size: .92rem; }
 .chant-lb { margin-right: 4px; font-size: .68rem; font-weight: 400; color: var(--muted); }
 .chant-song { font-size: .78rem; color: var(--fg); line-height: 1.45; }
-.chant-act { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 6px; }
-/* いいね！：ハートと数（0 のときは数を出さない）。押すとピンクでぬる */
-.chant-like { display: inline-flex; align-items: center; gap: 3px; min-width: 2.6rem; padding: 4px 9px; border: 1px solid var(--brand); border-radius: 999px; background: var(--panel); color: var(--brand-deep); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; line-height: 1.4; }
+.chant-act { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+/* いいね！：「聴く」の下にハートと数（0 のときは数を出さない）。押す前は枠なし、押すとピンクでぬる */
+.chant-like { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 2.6rem; padding: 3px 9px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--brand-deep); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; line-height: 1.4; }
 .chant-like svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.chant-like[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.chant-like[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
 .chant-like[aria-pressed="true"] svg { fill: currentColor; }
 .chant-like .n { font-variant-numeric: tabular-nums; }
 .chant-like:hover { background: var(--soft); }
@@ -1140,9 +1140,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .chant-like:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 .chant-like.pop svg { animation: heart-pop .35s ease-out; }
 @media (prefers-reduced-motion: reduce) { .chant-like.pop svg { animation: none; } }
-/* 狭い画面は「聴く」「いいね！」を縦に積んで、名前・原曲の幅を広くとる */
-@media (max-width: 420px) { .chant-act { flex-direction: column; align-items: stretch; gap: 5px; } .chant-act > * { justify-content: center; } }
-.chant-play { display: inline-flex; align-items: center; gap: 3px; padding: 5px 11px; border: 1px solid var(--brand); border-radius: 999px; font-size: .78rem; font-weight: 700; color: var(--brand-deep); text-decoration: none; white-space: nowrap; }
+.chant-play { justify-content: center; display: inline-flex; align-items: center; gap: 3px; padding: 5px 11px; border: 1px solid var(--brand); border-radius: 999px; font-size: .78rem; font-weight: 700; color: var(--brand-deep); text-decoration: none; white-space: nowrap; }
 .chant-play:hover { background: var(--soft); }
 .chant-play:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 .chant-play .ic { width: 1em; height: 1em; }
