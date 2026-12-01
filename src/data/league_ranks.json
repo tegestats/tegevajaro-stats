@@ -1,0 +1,19 @@
+{
+  "source": "Ｊリーグ公式サイト 明治安田Ｊ２の選手スタッツ",
+  "updated": "2026-12-01",
+  "upto": 20,
+  "cats": [
+    { "id": "score", "title": "得点", "unit": "点", "url": "https://www.jleague.jp/j2/stats/player/2026-27/score/search-list/",
+      "players": [ { "name": "奥村 晃司", "rank": 2, "value": 8 }, { "name": "村越 凱光", "rank": 2, "value": 8 }, { "name": "松本 ケン チザンガ", "rank": 15, "value": 5 }, { "name": "阿野 真拓", "rank": 28, "value": 4 } ] },
+    { "id": "assist", "title": "アシスト", "unit": "アシスト", "url": "https://www.jleague.jp/j2/stats/player/2026-27/assist/search-list/",
+      "players": [ { "name": "奥村 晃司", "rank": 3, "value": 6 }, { "name": "橋本 啓吾", "rank": 20, "value": 3 } ] },
+    { "id": "clean_sheet", "title": "クリーンシート", "unit": "試合", "url": "https://www.jleague.jp/j2/stats/player/2026-27/clean_sheet/search-list/",
+      "players": [ { "name": "茂木 秀", "rank": 10, "value": 4 }, { "name": "木村 凌也", "rank": 23, "value": 1 } ] },
+    { "id": "intercept_count", "title": "インターセプト", "unit": "回", "url": "https://www.jleague.jp/j2/stats/player/2026-27/intercept_count/search-list/",
+      "players": [ { "name": "家坂 葉光", "rank": 3, "value": 7 }, { "name": "山内 陸", "rank": 13, "value": 5 }, { "name": "奥村 晃司", "rank": 13, "value": 5 } ] },
+    { "id": "duels_won", "title": "デュエル勝利", "unit": "回", "url": "https://www.jleague.jp/j2/stats/player/2026-27/duels_won/search-list/",
+      "players": [ { "name": "奥村 晃司", "rank": 15, "value": 44 }, { "name": "山内 陸", "rank": 23, "value": 41 }, { "name": "松本 雄真", "rank": 41, "value": 37 } ] },
+    { "id": "air_battle_win_count", "title": "空中戦勝利", "unit": "回", "url": "https://www.jleague.jp/j2/stats/player/2026-27/air_battle_win_count/search-list/",
+      "players": [ { "name": "黒木 謙吾", "rank": 14, "value": 57 }, { "name": "橋本 啓吾", "rank": 38, "value": 44 }, { "name": "松本 ケン チザンガ", "rank": 38, "value": 44 } ] }
+  ]
+}

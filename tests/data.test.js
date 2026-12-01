@@ -378,3 +378,13 @@ test('選手インタビュー：URL はクラブ公式、日付は YYYY-MM-DD�
     assert.ok(['mdp'].includes(r.kind), r.name);
   }
 });
+
+test('Ｊリーグ公式ランキングのテゲバ：順位は1以上、URLはＪリーグ公式のJ2の選手スタッツ、選手は宮崎の選手', async () => {
+  const lr = JSON.parse(fs.readFileSync('src/data/league_ranks.json', 'utf8'));
+  assert.match(lr.updated, /^\d{4}-\d{2}-\d{2}$/);
+  const known = new Set([...readCsv('players'), ...readCsv('profiles')].map(p => p.name));
+  for (const c of lr.cats) {
+    assert.match(c.url, /^https:\/\/www\.jleague\.jp\/j2\/stats\/player\/\d{4}-\d{2}\/[a-z_]+\/search-list\/$/, c.id);
+    for (const p of c.players) { assert.ok(p.rank >= 1 && Number.isInteger(p.rank), `${c.id} ${p.name}`); assert.ok(known.has(p.name), `${c.id} ${p.name}`); }
+  }
+});

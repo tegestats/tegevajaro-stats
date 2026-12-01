@@ -950,6 +950,12 @@ a.club-link, a.club-link:hover { color: inherit; text-decoration: none; }
 .cl-to { font-weight: 800; color: #fff; background: var(--brand); padding: 0 8px; border-radius: 999px; }
 .cl-was { margin: 0; font-size: .78rem; color: var(--muted); }
 .climbs .cheer { margin: 0; }
+/* Ｊリーグ公式ランキングのテゲバ（LeagueRanks） */
+.lr-who { align-items: center; gap: 4px 8px; }
+.lr-name { font-size: 1.05rem; font-weight: 800; }
+.lr-val { font-size: .82rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.lr-src { margin: 0; font-size: .78rem; color: var(--muted); }
+.lr-src a { color: var(--ink); }
 .rec { scroll-margin-top: calc(var(--stick, 56px) + 8px); }
 /* 上に貼りついている間の見出しは、白い帯＋下の線で区切る（下を流れる中身が見えないように） */
 .acc[open] > .acc-h.stuck { border-bottom: 1px solid var(--line); box-shadow: 0 -14px 0 0 #fff, 0 8px 10px -8px rgba(58, 50, 54, .3); }
