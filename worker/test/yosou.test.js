@@ -110,5 +110,5 @@ test('てげ好きのいいね！：押すと数が増え、同じ回線は1日1
   const counts = await (await worker.fetch(new Request('https://w.example/api/likes', { headers: { Origin: SITE } }), e)).json();
   assert.deepEqual(counts, { counts: { r2: 1 } });
   const order = await (await worker.fetch(new Request('https://w.example/api/hearts', { headers: { Origin: SITE } }), e)).json();
-  assert.deepEqual(order, { order: [] });
+  assert.deepEqual(order, { order: [], counts: {} });
 });

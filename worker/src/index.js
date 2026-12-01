@@ -1,5 +1,5 @@
 // テゲスタ！ おすすめスポットの投稿受付（Cloudflare Workers + D1 + Turnstile）
-// - 受け付けるのは POST /api/spots（投稿）・POST /api/links（リンク集への情報提供：URL だけ）・POST /api/removal（掲載をやめる依頼）と /api/hearts（ハート：POST で押す・外す、GET で並び順だけ）・/api/yosou（スコア予想：POST で予想、GET で集計）・POST /api/suki（てげ好き：テゲバの好きなところ）・/api/likes（てげ好きのいいね！）。投稿の中身やハートの数を返す API は作らない（中身は wrangler で取り出す）
+// - 受け付けるのは POST /api/spots（投稿）・POST /api/links（リンク集への情報提供：URL だけ）・POST /api/removal（掲載をやめる依頼）と /api/hearts（ハート：POST で押す・外す、GET で並び順と数）・/api/yosou（スコア予想：POST で予想、GET で集計）・POST /api/suki（てげ好き：テゲバの好きなところ）・/api/likes（てげ好きのいいね！）。投稿の中身を返す API は作らない（中身は wrangler で取り出す）
 // - IP アドレスは保存しない（日ごとの鍵でハッシュ化した値だけを2日間だけ置く）
 // - 連投の対策：Turnstile を毎回必須・同じ回線から1日 IP_DAILY_LIMIT 件まで・同じ日の同じ内容は受けない
 import { validateSubmission, validateLink, validateRemoval, validateHeart, validateYosou, validateSuki, jstDay, ipHash, contentKey, sha256, LIMITS } from './validate.js';
@@ -36,7 +36,7 @@ async function verifyTurnstile(token, secret, ip, hosts, action = 'spot') {
 }
 
 // ---- ハート（noteのスキのように、ログインなしで押せる） ----
-// GET  /api/hearts → { order: ['s2', 's1', …] }（ハートが多い順。数は返さない）
+// GET  /api/hearts → { order: ['s2', 's1', …], counts: { s2: 5, … } }（ハートが多い順と、それぞれの数）
 // POST /api/hearts { id, on } → 押す（on: true）・外す（on: false）。同じ回線から同じスポットへは1日1回まで数える
 async function hearts(request, env, okOrigin) {
   if (request.method === 'OPTIONS') {
@@ -47,8 +47,8 @@ async function hearts(request, env, okOrigin) {
   }
   if (!okOrigin) return json(403, { ok: false });
   if (request.method === 'GET') {
-    const { results } = await env.DB.prepare("SELECT spot FROM hearts WHERE spot LIKE 's%' AND n > 0 ORDER BY n DESC, spot ASC LIMIT 500").all();
-    return new Response(JSON.stringify({ order: results.map(r => r.spot) }), { status: 200, headers: {
+    const { results } = await env.DB.prepare("SELECT spot, n FROM hearts WHERE spot LIKE 's%' AND n > 0 ORDER BY n DESC, spot ASC LIMIT 500").all();
+    return new Response(JSON.stringify({ order: results.map(r => r.spot), counts: Object.fromEntries(results.map(r => [r.spot, r.n])) }), { status: 200, headers: {
       ...SECURITY_HEADERS, 'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': okOrigin, Vary: 'Origin' } });
   }
   if (request.method !== 'POST') return json(405, { ok: false }, okOrigin);
@@ -70,7 +70,8 @@ async function hearts(request, env, okOrigin) {
     const r = await env.DB.prepare('DELETE FROM heart_marks WHERE day = ? AND ip_hash = ? AND spot = ?').bind(day, hash, id).run();
     if (r.meta.changes) await env.DB.prepare('UPDATE hearts SET n = MAX(0, n - 1) WHERE spot = ?').bind(id).run();
   }
-  return json(200, { ok: true }, okOrigin);
+  const row = await env.DB.prepare('SELECT n FROM hearts WHERE spot = ?').bind(id).first();
+  return json(200, { ok: true, n: row ? Number(row.n) : 0 }, okOrigin);
 }
 
 // ---- てげ好きのいいね！（ハートと同じしくみ・同じ表。id は声の番号 r〇） ----
