@@ -1,5 +1,5 @@
 // テゲスタ！ おすすめスポットの投稿受付（Cloudflare Workers + D1 + Turnstile）
-// - 受け付けるのは POST /api/spots（投稿）・POST /api/links（リンク集への情報提供：URL だけ）・POST /api/removal（掲載をやめる依頼）と /api/hearts（ハート：POST で押す・外す、GET で並び順と数）・/api/yosou（スコア予想：POST で予想、GET で集計）・POST /api/suki（てげ好き：テゲバの好きなところ）・/api/likes（てげ好きのいいね！）。投稿の中身を返す API は作らない（中身は wrangler で取り出す）
+// - 受け付けるのは POST /api/spots（投稿）・POST /api/links（リンク集への情報提供：URL だけ）・POST /api/removal（掲載をやめる依頼）と /api/hearts（ハート：POST で押す・外す、GET で並び順と数）・/api/yosou（スコア予想：POST で予想、GET で集計）・POST /api/suki（てげ好き：テゲバの好きなところ）・/api/likes（てげ好き・チャントのいいね！）。投稿の中身を返す API は作らない（中身は wrangler で取り出す）
 // - IP アドレスは保存しない（日ごとの鍵でハッシュ化した値だけを2日間だけ置く）
 // - 連投の対策：Turnstile を毎回必須・同じ回線から1日 IP_DAILY_LIMIT 件まで・同じ日の同じ内容は受けない
 import { validateSubmission, validateLink, validateRemoval, validateHeart, validateYosou, validateSuki, jstDay, ipHash, contentKey, sha256, LIMITS } from './validate.js';
@@ -74,9 +74,9 @@ async function hearts(request, env, okOrigin) {
   return json(200, { ok: true, n: row ? Number(row.n) : 0 }, okOrigin);
 }
 
-// ---- てげ好きのいいね！（ハートと同じしくみ・同じ表。id は声の番号 r〇） ----
-// GET  /api/likes → { counts: { r2: 3, … } }（数も返す）
-// POST /api/likes { id: 'r12', on } → 押す・外す。同じ回線から同じ声へは1日1回まで数える
+// ---- いいね！（ハートと同じしくみ・同じ表）：てげ好きの声 r〇（番号）と、チャント c〇（chants.csv の id） ----
+// GET  /api/likes → { counts: { r2: 3, c5: 1, … } }（数も返す）
+// POST /api/likes { id: 'r12' | 'c5', on } → 押す・外す。同じ回線から同じものへは1日1回まで数える
 async function likes(request, env, okOrigin) {
   if (request.method === 'OPTIONS') {
     if (!okOrigin) return new Response(null, { status: 403 });
@@ -86,7 +86,7 @@ async function likes(request, env, okOrigin) {
   }
   if (!okOrigin) return json(403, { ok: false });
   if (request.method === 'GET') {
-    const { results } = await env.DB.prepare("SELECT spot, n FROM hearts WHERE spot LIKE 'r%' AND n > 0 LIMIT 5000").all();
+    const { results } = await env.DB.prepare("SELECT spot, n FROM hearts WHERE (spot LIKE 'r%' OR spot LIKE 'c%') AND n > 0 LIMIT 5000").all();
     return new Response(JSON.stringify({ counts: Object.fromEntries(results.map(r => [r.spot, r.n])) }), { status: 200, headers: {
       ...SECURITY_HEADERS, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': okOrigin, Vary: 'Origin' } });
   }
@@ -95,7 +95,7 @@ async function likes(request, env, okOrigin) {
   let input;
   try { const text = await request.text(); if (text.length > 200) return json(413, { ok: false }, okOrigin); input = JSON.parse(text); }
   catch { return json(400, { ok: false }, okOrigin); }
-  const v = validateHeart(input, 'r', 5);
+  const v = validateHeart(input, '[rc]', 5);
   if (!v.ok) return json(400, { ok: false }, okOrigin);
   const { id, on } = v.value;
   const day = jstDay();

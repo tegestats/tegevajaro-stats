@@ -107,8 +107,10 @@ test('てげ好きのいいね！：押すと数が増え、同じ回線は1日1
   assert.equal((await (await like('r2', true, '2.2.2.2')).json()).n, 2);
   assert.equal((await (await like('r2', false)).json()).n, 1);         // 外す
   assert.equal((await like('s2x', true)).status, 400);
+  assert.equal((await like('s2', true)).status, 400);                  // スポットのハートは /api/hearts で
+  assert.equal((await (await like('c5', true)).json()).n, 1);         // チャント
   const counts = await (await worker.fetch(new Request('https://w.example/api/likes', { headers: { Origin: SITE } }), e)).json();
-  assert.deepEqual(counts, { counts: { r2: 1 } });
+  assert.deepEqual(counts, { counts: { r2: 1, c5: 1 } });
   const order = await (await worker.fetch(new Request('https://w.example/api/hearts', { headers: { Origin: SITE } }), e)).json();
   assert.deepEqual(order, { order: [], counts: {} });
 });
