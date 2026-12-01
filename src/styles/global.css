@@ -951,7 +951,8 @@ a.club-link, a.club-link:hover { color: inherit; text-decoration: none; }
 .cl-was { margin: 0; font-size: .78rem; color: var(--muted); }
 .climbs .cheer { margin: 0; }
 /* Ｊリーグ公式ランキングのテゲバ（LeagueRanks） */
-.lr-who { align-items: center; gap: 4px 8px; }
+.lr-who { display: grid; grid-template-columns: 3.9em minmax(0, 1fr); align-items: center; gap: 8px; }
+.lr-who .cl-to { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lr-name { font-size: 1.05rem; font-weight: 800; }
 .lr-val { font-size: .82rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .lr-src { margin: 0; font-size: .78rem; color: var(--muted); }

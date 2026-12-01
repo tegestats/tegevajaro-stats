@@ -22,9 +22,9 @@ const [, m, d] = lr.updated.split('-').map(Number);
         <a class="cl-rec" href={c.url} target="_blank" rel="noopener noreferrer"><Fragment set:html={icon(ICON[c.id] || 'star')} />{c.title}ランキング<span class="visually-hidden">（Ｊリーグ公式）</span></a>
         {c.players.map(p => (
           <div class="cl-who lr-who">
-            <span class="cl-to">J2 {p.rank}位</span>
-            <span class="lr-name"><Name name={p.name} /></span>
-            <span class="lr-val">{p.value}{c.unit}</span>
+            <span class="cl-to">{p.rank}位</span>
+            {/* cl-name：名前を Jリーグ公式の選手ページへのリンクにする（src/scripts/site.js） */}
+            <span class="lr-pv"><span class="cl-name lr-name"><Name name={p.name} /></span> <span class="lr-val">{p.value}{c.unit}</span></span>
           </div>
         ))}
       </li>
