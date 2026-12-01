@@ -71,15 +71,13 @@ const players = [...d.profiles].sort((a, b) => Number(a.no) - Number(b.no));
             <img class="jersey jersey-lg on-color" src={href(`chars/numbers-s/${p.no}.png`)} alt={`背番号${p.no}`} width="72" height="72" loading="lazy" decoding="async" />
             <div>
               <div class="pname">{u ? <a href={u} target="_blank" rel="noopener noreferrer">{p.name}</a> : p.name}</div>
-              <div class="pmeta">{p.pos}{age !== '' && age != null && <>・<span id={`age-${p.no}`}>{age}</span>歳</>}{p.birthplace && `・${p.birthplace}出身`}</div>
+              <div class="pmeta">{p.pos}{age !== '' && age != null && <>・<span id={`age-${p.no}`}>{age}</span>歳</>}{p.birth && <>（<button class="bdbtn" type="button" data-bday-open={p.birth}>{Number(p.birth.slice(0, 4))}年{Number(p.birth.slice(5, 7))}月{Number(p.birth.slice(8))}日生</button>）</>}{p.birthplace && `・${p.birthplace}出身`}</div>
             </div>
             <span data-bslot="bchip"></span>
           </div>
           <div class="pbody">
-            {/* 名前はJリーグ公式の選手ページへ。インタビュー（クラブ公式のマッチデープログラム）がある選手は、ここから読める */}
-            {iv && <div class="chips"><a class="chip plink" href={iv.url} target="_blank" rel="noopener noreferrer" title={iv.title}>インタビューを読む</a></div>}
-            {p.birth && <div class="chips"><button class="chip prof bdbtn" type="button" data-bday-open={p.birth}><Fragment set:html={icon('cake')} />{Number(p.birth.slice(5, 7))}月{Number(p.birth.slice(8))}日生まれ</button></div>}
-            {(p.hs_or_youth || p.university) && <div class="chips">{[p.hs_or_youth, p.university].filter(Boolean).map(s => <span class="chip prof"><Fragment set:html={icon('cap')} />{s}</span>)}</div>}
+            {/* 名前はJリーグ公式の選手ページへ。インタビュー（クラブ公式のマッチデープログラム）がある選手は、ここから読める。出身校と同じ行に */}
+            {(iv || p.hs_or_youth || p.university) && <div class="chips">{iv && <a class="chip plink" href={iv.url} target="_blank" rel="noopener noreferrer" title={iv.title}>インタビューを読む</a>}{[p.hs_or_youth, p.university].filter(Boolean).map(s => <span class="chip prof"><Fragment set:html={icon('cap')} />{s}</span>)}</div>}
             {ts.length > 0 && <div class="chips">{ts.map(t => t.anchor
               ? <a class={`chip ${t.cls}`} href={href(t.anchor)}><Fragment set:html={icon(ICON_OF_RECORD[t.id] || 'star')} />{t.text}</a>
               : <span class={`chip ${t.cls}`}><Fragment set:html={icon(ICON_OF_RECORD[t.id] || 'star')} />{t.text}</span>)}</div>}
