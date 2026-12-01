@@ -957,6 +957,8 @@ a.pl-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 .spot-list li { position: relative; }
 .spot-list .spot-head { padding-right: 48px; }
 .spot-heart { all: unset; position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: var(--brand); }
+/* ハートの数（ハートのすぐ下に小さく。0 のときは空） */
+.spot-heart .hn { position: absolute; left: 0; right: 0; bottom: -9px; text-align: center; font-size: .66rem; font-weight: 800; line-height: 1; color: var(--brand-deep); font-variant-numeric: tabular-nums; pointer-events: none; }
 .spot-heart svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .spot-heart[aria-pressed='true'] svg { fill: currentColor; }
 .spot-heart:hover { background: var(--soft); }
@@ -1035,7 +1037,8 @@ p .ss, .spot-info .ss, .pop .ss, .ms-list .tx .ss, .det .ss, .pref-tip .ss, .spo
 .spot-list { align-items: start; gap: 8px; }
 @media (min-width: 761px) { .spot-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); } }
 .spot-list li { padding: 0; }
-.spot-list .spot-heart { top: 6px; left: 4px; right: auto; }
+.spot-list .spot-heart { top: 2px; left: 4px; right: auto; }
+.spot-list .spot-heart .hn { bottom: -5px; }
 .spot-sum { display: block; list-style: none; cursor: pointer; padding: 4px 12px 4px 48px; border-radius: var(--radius); -webkit-tap-highlight-color: transparent; }
 .spot-sum::-webkit-details-marker { display: none; }
 .spot-sum::marker { content: ''; }

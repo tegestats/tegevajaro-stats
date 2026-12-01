@@ -17,11 +17,13 @@ const genres = SPOT_GENRES.map(g => ({ g, c: spots.filter(s => s.genre === g).le
 const heartsApi = SITE.spots.api ? new URL('/api/hearts', SITE.spots.api).href : '';
 // ページを作る時点の「ハートが多い順」で並べておく（読み込み後に並びが入れかわらないように）。取れなければ近い順のまま
 let heartOrder: string[] = [];
+let heartCount: Record<string, number> = {};
 if (heartsApi) {
   try {
     const r = await fetch(heartsApi, { headers: { Origin: SITE.url }, signal: AbortSignal.timeout(5000) });
     const d = r.ok ? await r.json() : null;
     if (Array.isArray(d?.order)) heartOrder = d.order.filter((x: unknown) => typeof x === 'string');
+    if (d?.counts && typeof d.counts === 'object') heartCount = d.counts;
   } catch { /* 取れなくても作れる */ }
 }
 {
@@ -58,7 +60,7 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       <ul class="spot-list" id="spotUl" data-hearts={heartsApi || undefined} data-at={builtAt}>
         {spots.map(s => (
           <li id={`spot-${s.id}`} data-id={s.id} data-name={s.name} data-kana={s.kana || undefined} data-genre={s.genre || undefined}>
-            <button class="spot-heart" type="button" data-heart={s.id} aria-pressed="false" aria-label={`${s.name}にハート`}><Fragment set:html={HEART} /></button>
+            <button class="spot-heart" type="button" data-heart={s.id} aria-pressed="false" aria-label={`${s.name}にハート`}><Fragment set:html={HEART} /><span class="hn" data-hn>{Number(heartCount[s.id]) > 0 ? Number(heartCount[s.id]) : ''}</span></button>
             {/* ふだんは「ハート・名前・スタジアムからの距離・開く印」の1行だけ。押すと、ひとこと・リンクが開く（1画面にたくさん並べるため） */}
             <details class="spot-d">
               <summary class="spot-sum"><span class="spot-row"><b class="spot-name">{s.name.split(/[ 　]+/).map((w, i) => <>{i > 0 && ' '}<span class="nw spot-np">{w}</span></>)}</b><span class="spot-km" aria-label={`スタジアムから${s.dist}`}><Fragment set:html={icon('stadium')} />{s.dist}</span><span class="spot-more" aria-hidden="true"></span></span></summary>
@@ -164,16 +166,25 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       hashOpen(); addEventListener('hashchange', hashOpen);
       const btns = [...ul.querySelectorAll<HTMLButtonElement>('[data-heart]')];
       for (const b of btns) b.setAttribute('aria-pressed', String(get(b.dataset.heart!)));
+      // ハートの数（0 のときは出さない）。はじめはページに入っている数（SPOTS_EARLY が新しい数に直していることもある）
+      const counts = new Map<string, number>(btns.map(b => [b.dataset.heart!, Number(b.querySelector('[data-hn]')?.textContent) || 0]));
+      const paint = (id: string) => { const b = btns.find(x => x.dataset.heart === id); const n = counts.get(id) || 0; const el = b?.querySelector('[data-hn]'); if (el) el.textContent = n > 0 ? String(n) : ''; };
       ul.addEventListener('click', e => {
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-heart]'); if (!b) return;
         const id = b.dataset.heart!, on = b.getAttribute('aria-pressed') !== 'true';
         b.setAttribute('aria-pressed', String(on)); put(id, on);
         b.classList.remove('pop'); void b.offsetWidth; if (on) b.classList.add('pop');
-        if (api) fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on }), keepalive: true }).catch(() => {});
+        counts.set(id, Math.max(0, (counts.get(id) || 0) + (on ? 1 : -1))); paint(id);
+        if (api) fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on }), keepalive: true })
+          .then(r => r.ok ? r.json() : null).then(d => { if (d && typeof d.n === 'number') { counts.set(id, d.n); paint(id); } }).catch(() => {});
       });
-      // ハートが多い順：表示中には並べかえない（入れかわって見えるため）。受け取った順は、この端末で次に開いたときに使う（SPOTS_EARLY）
-      if (api) fetch(api).then(r => r.ok ? r.json() : null).then(d => {
-        if (Array.isArray(d?.order)) { try { localStorage.setItem('tg:spotOrder', JSON.stringify({ t: Date.now(), o: d.order })); } catch { /* 覚えなくてもよい */ } }
+      // ハートが多い順：表示中には並べかえない（入れかわって見えるため）。受け取った順と数は、この端末で次に開いたときに使う（SPOTS_EARLY）
+      // 数は場所が決まっているので、届いたらすぐ書きかえる（並びは動かさない）
+      if (api) fetch(api, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+        if (!Array.isArray(d?.order)) return;
+        const c = d.counts && typeof d.counts === 'object' ? d.counts : {};
+        try { localStorage.setItem('tg:spotOrder', JSON.stringify({ t: Date.now(), o: d.order, c })); } catch { /* 覚えなくてもよい */ }
+        for (const b of btns) { const id = b.dataset.heart!; counts.set(id, Number(c[id]) || 0); paint(id); }
       }).catch(() => {});
     }
   }
