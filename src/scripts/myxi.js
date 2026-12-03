@@ -198,29 +198,30 @@ export function initMyXi() {
     // 見出し
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     const fl = formLabel(st.f);
-    g.font = font(800, 34); const fw = g.measureText(fl).width + 44;
+    g.font = font(800, 30); const fw = g.measureText(fl).width + 40;
     // 見出し：上に TFM の名前、大きく「vs 次節の相手」（長いクラブ名は字を小さく）、下に「第〇節 スタメン予想」
-    g.fillStyle = INK; g.font = font(800, 26); g.fillText('TFM', 62, 62);
+    g.fillStyle = INK; g.font = font(800, 24); g.fillText('TFM', 58, 60);
     const tfmW = g.measureText('TFM').width;
-    g.fillStyle = MUTED; g.font = font(600, 24); g.fillText('テゲバジャーロ宮崎フォーメーションメーカー', 62 + tfmW + 14, 62);
+    g.fillStyle = MUTED; g.font = font(600, 21); g.fillText('テゲバジャーロ宮崎フォーメーションメーカー', 58 + tfmW + 12, 60);
     const title = titleOf(D.next ? D.next.full : '');
-    g.font = font(800, 56); let ts = 56; while (g.measureText(title).width > W - 60 - fw - 30 - 60 && ts > 34) { ts -= 2; g.font = font(800, ts); }
-    g.fillStyle = FG; g.fillText(title, 60, 128);
-    g.fillStyle = MUTED; g.font = font(600, 28); g.fillText(`${D.next ? `第${D.next.round}節 ${D.next.when}　` : ''}テゲバジャーロ宮崎 スタメン予想`, 62, 168);
-    g.fillStyle = DEEP; rr(W - 60 - fw, 84, fw, 58, 29); g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(fl, W - 60 - fw / 2, 125);
+    g.font = font(800, 50); let ts = 50; while (g.measureText(title).width > W - 58 - fw - 30 - 58 && ts > 32) { ts -= 2; g.font = font(800, ts); }
+    g.fillStyle = FG; g.fillText(title, 56, 122);
+    g.fillStyle = MUTED; g.font = font(600, 23);
+    g.fillText(`${D.next ? `第${D.next.round}節　${D.next.when}　${D.next.ha === 'H' ? 'ホーム' : 'アウェイ'}　｜　` : ''}スタメン予想`, 58, 162);
+    g.fillStyle = DEEP; rr(W - 58 - fw, 78, fw, 52, 26); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = font(800, 30); g.fillText(fl, W - 58 - fw / 2, 115);
     // ピッチ（自陣の半分。上がハーフウェーライン）
     const bench = st.bench.length > 0;
     const short = { get: n => n };   // 名前はフルネーム
     // 控えの札の並び（先に決めて、ピッチの高さを残りに合わせる）
-    const chips = []; let cx = 140, line = 0;
+    const chips = []; let cx = 128, line = 0;
     st.bench.forEach(n => {
-      g.font = font(700, 27); const w = 50 + g.measureText(short.get(n)).width + 22;
-      if (cx + w > W - 60) { cx = 140; line++; }
+      g.font = font(700, 22); const w = 42 + g.measureText(short.get(n)).width + 18;
+      if (cx + w > W - 58) { cx = 128; line++; }
       chips.push({ n, x: cx, line, w }); cx += w + 10;
     });
-    const benchH = bench ? (line + 1) * 58 + 28 : 0;
-    const PX = 60, PY = 196, PW = W - 120, PH = 1262 - benchH - PY;
+    const benchH = bench ? (line + 1) * 50 + 24 : 0;
+    const PX = 58, PY = 190, PW = W - 116, PH = 1268 - benchH - PY;
     g.save(); rr(PX, PY, PW, PH, 24); g.clip();
     // 芝の縞（ゴールラインと平行に、濃い・薄いを交互に。半面で8本）。ページの CSS と同じ色
     const SW = PH / 8;
@@ -237,7 +238,7 @@ export function initMyXi() {
     // 選手：背番号入りのシャツ（線の絵。太い線の numbers-s のほうが背番号が読みやすい）を、ポジションの色で塗った形の上に重ねる
     const slots = slotsOf(st.f);
     const [maskImg, ...shirtImgs] = await Promise.all([loadImg(`${D.chars}jersey-mask-s.png`), ...st.xi.map(n => (n ? loadImg(`${D.chars}numbers-s/${byName.get(n).no}.png`) : null))]);
-    const SH = 112;   // シャツの大きさ
+    const SH = 92;   // シャツの大きさ（名前の札とのあいだに余裕を残す）
     const tinted = {};
     const tint = grp => {
       if (tinted[grp]) return tinted[grp];
@@ -258,56 +259,56 @@ export function initMyXi() {
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (st.cap === n) {   // キャプテン：シャツの右上に丸い「C」
         g.fillStyle = DEEP; g.strokeStyle = '#fff'; g.lineWidth = 4;
-        g.beginPath(); g.arc(x + 44, y - 40, 19, 0, 2 * Math.PI); g.fill(); g.stroke();
-        g.fillStyle = '#fff'; g.font = font(800, 22); g.fillText('C', x + 44, y - 39);
+        g.beginPath(); g.arc(x + 36, y - 32, 16, 0, 2 * Math.PI); g.fill(); g.stroke();
+        g.fillStyle = '#fff'; g.font = font(800, 18); g.fillText('C', x + 36, y - 31);
       }
-      // フルネーム。1行で 24px より小さくなるときは、姓と名の2行にする
+      // フルネーム。1行で 21px より小さくなるときは、姓と名の2行にする
       const label = short.get(n);
-      const max = Math.min(PW / (s.n + 1) - 10, 240);
-      let lines = [label], px = fitText(label, max - 24, 700, 30);
-      if (px < 24 && label.includes(' ')) {
+      const max = Math.min(PW / (s.n + 1) - 18, 220);
+      let lines = [label], px = fitText(label, max - 22, 700, 25);
+      if (px < 21 && label.includes(' ')) {
         const k = label.indexOf(' ');
         lines = [label.slice(0, k), label.slice(k + 1)];
-        px = Math.min(...lines.map(t => fitText(t, max - 24, 700, 28)));
+        px = Math.min(...lines.map(t => fitText(t, max - 22, 700, 23)));
       }
       g.font = font(700, px);
-      const tw = Math.min(Math.max(...lines.map(t => g.measureText(t).width)) + 26, max);
-      const lh = px * 1.18, th = lh * lines.length + 14;
-      g.fillStyle = 'rgba(255,255,255,.94)'; rr(x - tw / 2, y + 56, tw, th, lines.length > 1 ? 16 : th / 2); g.fill();
-      g.fillStyle = FG; lines.forEach((t, j) => g.fillText(t, x, y + 56 + 7 + lh * (j + 0.5) + 1));
+      const tw = Math.min(Math.max(...lines.map(t => g.measureText(t).width)) + 24, max);
+      const lh = px * 1.2, th = lh * lines.length + 12, ly = y + SH / 2 + 6;
+      g.fillStyle = 'rgba(255,255,255,.94)'; rr(x - tw / 2, ly, tw, th, lines.length > 1 ? 14 : th / 2); g.fill();
+      g.fillStyle = FG; lines.forEach((t, j) => g.fillText(t, x, ly + 6 + lh * (j + 0.5) + 1));
     });
     // 控え
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     if (bench) {
-      const by = PY + PH + 26;
-      g.fillStyle = INK; g.font = font(800, 30); g.fillText('サブ', 60, by + 34);
+      const by = PY + PH + 22;
+      g.fillStyle = INK; g.font = font(800, 26); g.fillText('サブ', 58, by + 29);
       chips.forEach(({ n, x, line: ln, w }) => {
-        const p = byName.get(n), label = short.get(n), y = by + ln * 58;
-        g.fillStyle = '#fff'; g.strokeStyle = '#E9D3DB'; g.lineWidth = 2; rr(x, y, w, 46, 23); g.fill(); g.stroke();
-        g.fillStyle = POS_COLOR[p.pos]; g.beginPath(); g.arc(x + 23, y + 23, 18, 0, 2 * Math.PI); g.fill();
-        g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 19); g.fillText(p.no, x + 23, y + 24);
-        g.fillStyle = FG; g.textAlign = 'left'; g.font = font(700, 27); g.fillText(label, x + 50, y + 24);
+        const p = byName.get(n), label = short.get(n), y = by + ln * 50;
+        g.fillStyle = '#fff'; g.strokeStyle = '#E9D3DB'; g.lineWidth = 2; rr(x, y, w, 40, 20); g.fill(); g.stroke();
+        g.fillStyle = POS_COLOR[p.pos]; g.beginPath(); g.arc(x + 20, y + 20, 15, 0, 2 * Math.PI); g.fill();
+        g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 16); g.fillText(p.no, x + 20, y + 21);
+        g.fillStyle = FG; g.textAlign = 'left'; g.font = font(700, 22); g.fillText(label, x + 42, y + 21);
         g.textBaseline = 'alphabetic';
       });
     }
     // 色の意味とサイト名
     let lx = 60;
     GROUPS.forEach(k => {
-      g.fillStyle = SHIRT[k]; g.strokeStyle = POS_COLOR[k]; g.lineWidth = 3; g.beginPath(); g.arc(lx + 10, 1306, 10, 0, 2 * Math.PI); g.fill(); g.stroke();
-      g.fillStyle = MUTED; g.font = font(700, 22); g.textAlign = 'left'; g.fillText(k, lx + 26, 1314); lx += 26 + g.measureText(k).width + 22;
+      g.fillStyle = SHIRT[k]; g.strokeStyle = POS_COLOR[k]; g.lineWidth = 3; g.beginPath(); g.arc(lx + 9, 1308, 9, 0, 2 * Math.PI); g.fill(); g.stroke();
+      g.fillStyle = MUTED; g.font = font(700, 20); g.textAlign = 'left'; g.fillText(k, lx + 24, 1315); lx += 24 + g.measureText(k).width + 20;
     });
     // キャプテンを選んだときは「C＝キャプテン」も
     if (st.cap) {
-      g.fillStyle = DEEP; g.beginPath(); g.arc(lx + 11, 1306, 11, 0, 2 * Math.PI); g.fill();
-      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 14); g.fillText('C', lx + 11, 1307);
-      g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = MUTED; g.font = font(700, 22);
-      g.fillText('キャプテン', lx + 28, 1314); lx += 28 + g.measureText('キャプテン').width + 22;
+      g.fillStyle = DEEP; g.beginPath(); g.arc(lx + 10, 1308, 10, 0, 2 * Math.PI); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 13); g.fillText('C', lx + 10, 1309);
+      g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = MUTED; g.font = font(700, 20);
+      g.fillText('キャプテン', lx + 26, 1315); lx += 26 + g.measureText('キャプテン').width + 20;
     }
     // サイト名は色の意味の右の残りの幅に収める（フォントで字の幅が変わるので、はみ出すなら小さくする）
     const site = 'テゲスタ！ tegestats.com（非公式）';
     g.textAlign = 'right'; g.fillStyle = MUTED;
-    fitText(site, W - 60 - (lx + 16), 700, 24);
-    g.fillText(site, W - 60, 1314);
+    fitText(site, W - 58 - (lx + 16), 700, 21);
+    g.fillText(site, W - 58, 1315);
     return new Promise((ok, ng) => cv.toBlob(b => (b ? ok(new File([b], `myxi-${st.f}.png`, { type: 'image/png' })) : ng(new Error('png'))), 'image/png'));
   }
   const download = file => {
