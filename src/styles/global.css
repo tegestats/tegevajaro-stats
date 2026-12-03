@@ -1232,11 +1232,25 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .hs-scorers b { margin-left: auto; }
 .hs-n { width: 1.6em; color: var(--muted); font-weight: 700; }
 .hs-h2h { list-style: none; margin: 0 0 14px; padding: 8px 14px; }
-.hs-h2h li { display: grid; grid-template-columns: 4.8em minmax(0, 14em) 3.2em 1fr 3.6em 6.4em 7.6em auto; align-items: center; gap: 8px; padding: 5px 0; font-size: .88rem; }
+.hs-h2h li { display: grid; grid-template-columns: 4.8em minmax(0, 14em) 3.6em 1fr 3.6em 7.6em 7.6em auto; align-items: center; gap: 8px; padding: 5px 0; font-size: .88rem; }
+/* PC：行ごとに列の幅が変わらないよう、表全体で列をそろえる（見出しの行には「Xでポスト」がないため） */
+@media (min-width: 481px) {
+  .hs-h2h { display: grid; grid-template-columns: 4.8em minmax(0, 14em) 3.6em 1fr 3.6em 7.6em 7.6em auto; column-gap: 8px; font-size: .88rem; }
+  .hs-h2h li { grid-column: 1 / -1; grid-template-columns: subgrid; font-size: 1em; }
+}
 /* 線は、見えている行の2行目から（絞り込んでも先頭に線が残らない） */
 .hs-h2h li:not([hidden]) ~ li { border-top: 1px dotted var(--line); }
 .hs-hp, .hs-hg { color: var(--muted); text-align: right; }
 .hs-hp { grid-column: 5; }
+.hs-hr, .hs-hg { text-align: right; white-space: nowrap; }
+.nn { display: inline-block; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+/* 対戦成績の見出しの行（並べかえ・絞り込みの対象外） */
+/* 列の幅は em なので、行の文字の大きさは他の行と同じにして、見出しの字だけ小さくする */
+.hs-h2h .hs-hh { padding: 2px 0 4px; }
+.hs-hh span { white-space: nowrap; font-size: .8em; font-weight: 700; color: var(--muted); }
+.hh-t, .hh-c { justify-self: center; }
+.hh-p { grid-column: 5; text-align: right; }
+.hh-r, .hh-g { text-align: right; }
 .hs-src { margin-top: 14px; }
 /* 対戦成績：相手のいまのカテゴリ（J1・J2・J3・JFL…）。幅をそろえて1列に */
 .hs-cat { text-align: center; font-size: .78rem; font-weight: 700; white-space: nowrap; }
@@ -1263,12 +1277,16 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 }
 /* スマホ：1行目に札と正式名、2行目に成績（札の列と成績の列をそろえる） */
 @media (max-width: 480px) {
-  .hs-h2h li { grid-template-columns: 4.8em 6.4em 1fr 3.2em; row-gap: 2px; }
+  .hs-h2h li { grid-template-columns: 4.8em 7.6em 1fr 3.2em; row-gap: 2px; }
   .hs-ho { grid-column: 2 / 4; font-weight: 700; }
   .hs-cat { grid-column: 4; }
   .hs-hp { grid-column: 1; text-align: left; }
   .hs-hg { grid-column: 3; }
   .hs-h2h .hs-x { grid-row: 3; grid-column: 1 / -1; justify-self: end; }
+  .hh-t, .hh-o, .hh-c { display: none; }
+  .hh-p { grid-column: 1; text-align: left; }
+  .hh-r { grid-column: 2; }
+  .hh-g { grid-column: 3; }
 }
 /* 対戦成績：勝ち越し（ピンクの塗り）・五分（淡いピンク）・負け越し（グレーの枠）の札と、絞り込み */
 .hs-h2h-note { margin: -4px 0 10px; }

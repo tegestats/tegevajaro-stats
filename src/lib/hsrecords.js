@@ -78,6 +78,8 @@ const ymd = s => { const [y, m, dd] = s.split('-').map(Number); return `${y}年$
 const haWord = h => (h === 'H' ? 'ホーム' : 'アウェイ');
 export const matchLabel = m => (COMP[m.comp].league ? `第${m.round}節` : `${COMP[m.comp].name} ${m.round}`);
 export const tilt = h => (h.w > h.l ? 'up' : h.w < h.l ? 'down' : 'even');
+// 数は2けた分の幅で右詰め（1けたと2けたがまざっても「試合・勝・分・敗・得点・失点」の位置がそろう）
+const nn = v => `<span class="nn">${v}</span>`;
 export const TILT = { up: '勝ち越し', even: '五分', down: '負け越し' };
 const link = (url, text, cls = '') => url ? `<a${cls ? ` class="${cls}"` : ''} href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : `<span>${esc(text)}</span>`;
 /* Xでポスト：大きいボタン（PostBox と同じ見た目）と、行ごとの小さい丸ボタン。asOf は「第〇節時点」（過去のシーズンは ''） */
@@ -127,7 +129,7 @@ ${top.length ? postBtn(`${seasonLabel ? seasonLabel + 'の' : '通算'}得点ラ
     .map(([k, name, n], i) => `<button type="button" data-tilt="${k}" aria-pressed="${i === 0}">${name}<span class="hs-tn">${n}</span></button>`).join('')}</div>
 <input class="hs-search" type="search" placeholder="クラブ名・よみ・ローマ字で検索" aria-label="対戦相手をクラブ名で検索（漢字・ひらがな・ローマ字）">
 <label class="hs-sortl">並び順 <select class="hs-sort" aria-label="対戦成績の並び順"><option value="p">試合数</option><option value="w">勝ち</option><option value="d">分け</option><option value="l">負け</option><option value="gf">得点</option><option value="ga">失点</option></select></label></div>
-<ul class="card hs-h2h">${h2h.map(h => `<li data-name="${esc(`${h.full} ${h.opp} ${h.full.normalize('NFKC').toLowerCase()}`)}" data-kana="${esc(clubKana(h.full))}" data-tilt="${tilt(h)}" data-p="${h.p}" data-w="${h.w}" data-d="${h.d}" data-l="${h.l}" data-gf="${h.gf}" data-ga="${h.ga}"><span class="hs-tag ${tilt(h)}">${TILT[tilt(h)]}</span><span class="hs-ho">${link(h.url, h.full, 'club-link')}</span><span class="hs-cat c-${catCls(categoryOf(h.full))}">${categoryOf(h.full) || '－'}</span><span class="hs-hp">${h.p}試合</span><span class="hs-hr">${h.w}勝${h.d}分${h.l}敗</span><span class="hs-hg">${h.gf}得点 ${h.ga}失点</span>${xMini(`${h.full}との対戦成績`, h2hText(h), url, asOf)}</li>`).join('')}</ul>`;
+<ul class="card hs-h2h"><li class="hs-hh" aria-hidden="true"><span class="hh-t">判定</span><span class="hh-o">クラブ</span><span class="hh-c">カテゴリ</span><span class="hh-p">試合</span><span class="hh-r">勝・分・敗</span><span class="hh-g">得点・失点</span></li>${h2h.map(h => `<li data-name="${esc(`${h.full} ${h.opp} ${h.full.normalize('NFKC').toLowerCase()}`)}" data-kana="${esc(clubKana(h.full))}" data-tilt="${tilt(h)}" data-p="${h.p}" data-w="${h.w}" data-d="${h.d}" data-l="${h.l}" data-gf="${h.gf}" data-ga="${h.ga}"><span class="hs-tag ${tilt(h)}">${TILT[tilt(h)]}</span><span class="hs-ho">${link(h.url, h.full, 'club-link')}</span><span class="hs-cat c-${catCls(categoryOf(h.full))}">${categoryOf(h.full) || '－'}</span><span class="hs-hp">${nn(h.p)}試合</span><span class="hs-hr">${nn(h.w)}勝${nn(h.d)}分${nn(h.l)}敗</span><span class="hs-hg">${nn(h.gf)}得点 ${nn(h.ga)}失点</span>${xMini(`${h.full}との対戦成績`, h2hText(h), url, asOf)}</li>`).join('')}</ul>`;
 }
 
 /** 種類で試合を選ぶ（league：J3・J2のリーグ戦、other：それ以外、all：すべて） */
