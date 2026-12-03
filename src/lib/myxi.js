@@ -1,4 +1,4 @@
-// 理想のスタメン（/myxi/）：フォーメーションの形・名前の短縮・リンク（#以降）への書き出し／読み込み・ポスト文
+// TFM（テゲバジャーロ宮崎フォーメーションメーカー。/myxi/）：フォーメーションの形・名前の短縮・リンク（#以降）への書き出し／読み込み・ポスト文
 // ページ（ビルド時）とブラウザ（src/scripts/myxi.js）の両方で使う
 
 // フォーメーション：後ろ（GK）から前へ、行ごとに左から右の役割。
@@ -82,6 +82,7 @@ export function encodeHash(st, noOf) {
   // m=動かした枠だけ「枠_x_y」（% の整数）
   const m = (st.pos || []).map((p, i) => (p ? `${i}_${p[0]}_${p[1]}` : '')).filter(Boolean);
   if (m.length) q.set('m', m.join('.'));
+  if (st.opp) q.set('o', st.opp);   // 対戦相手（略称）
   return q.toString();
 }
 export function decodeHash(hash, nameOf) {
@@ -98,15 +99,19 @@ export function decodeHash(hash, nameOf) {
     const [i, x, y] = t.split('_').map(Number);
     if (Number.isInteger(i) && i >= 0 && i < pos.length && Number.isFinite(x) && Number.isFinite(y)) pos[i] = clampPos([x, y]);
   });
-  return { f, xi, c: Number.isInteger(c) && xi[c] ? c : -1, bench, pos };
+  return { f, xi, c: Number.isInteger(c) && xi[c] ? c : -1, bench, pos, opp: q.get('o') || '' };
 }
 
-/** ポスト文（改行は flatPost で1行にする）。GK・DF・MF・FW ごとに苗字を並べる。キャプテンは（C） */
+/** 見出し：対戦相手（正式名）を選んだら「vs 〇〇」 */
+export const titleOf = oppFull => (oppFull ? `vs ${oppFull}` : 'わたしの理想のスタメン');
+
+/** ポスト文（改行は flatPost で1行にする）。GK・DF・MF・FW ごとに苗字を並べる。キャプテンは（C）。st.oppFull があれば対戦相手 */
 export function postLines(st, hashtags) {
   const slots = slotsOf(st.f);
   const short = shortNames(st.xi.filter(Boolean));
   const by = {};
   slots.forEach((s, i) => { if (st.xi[i]) (by[s.group] ||= []).push(short.get(st.xi[i]) + (st.c === i ? '（C）' : '')); });
   const body = GROUPS.filter(g => by[g]).map(g => `${g} ${by[g].join('・')}`).join(' / ');
-  return `わたしの理想のスタメン（${formLabel(st.f)}）\n${body}\n${hashtags}`;
+  const head = st.oppFull ? `${st.oppFull}戦のスタメン` : 'わたしの理想のスタメン';
+  return `【TFM】${head}（${formLabel(st.f)}）\n${body}\n${hashtags}`;
 }

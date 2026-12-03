@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FORMATIONS, slotsOf, refit, encodeHash, decodeHash, postLines, fromLineup } from '../src/lib/myxi.js';
 import { readCsv } from '../src/lib/data.js';
+import { CLUB_LIST } from '../src/config/clubs.js';
 import { flatPost, xLength } from '../src/lib/util.js';
 
 test('理想のスタメン：どのフォーメーションも11人で、形の名前と人数が合う', () => {
@@ -27,12 +28,12 @@ test('理想のスタメン：リンク（#）に書いて読み戻せる・ポ�
   const nameOf = new Map(players.map(p => [String(Number(p.no)), p.name]));
   const names = players.map(p => p.name);
   const pos = Array(11).fill(null); pos[2] = [30, 70]; pos[10] = [55, 14];
-  const st = { f: '4-4-2', xi: names.slice(0, 11), c: 3, bench: names.slice(11, 20), pos };
+  const st = { f: '4-4-2', xi: names.slice(0, 11), c: 3, bench: names.slice(11, 20), pos, opp: '鳥栖' };
   const back = decodeHash('#' + encodeHash(st, noOf), nameOf);
   assert.deepEqual(back, st);
   // いちばん長い名前の11人でも、X の文字数（280）に収まる
   const longest = [...names].sort((a, b) => b.length - a.length).slice(0, 11);
-  const text = flatPost(postLines({ f: '4-4-2', xi: longest, c: 0, bench: [] }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
+  const text = flatPost(postLines({ f: '4-4-2', xi: longest, c: 0, bench: [], oppFull: '北海道コンサドーレ札幌' }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
   assert.ok(xLength(text, 'https://tegestats.com/myxi/#f=x') <= 280, text);
 });
 
@@ -52,4 +53,13 @@ test('理想のスタメン：「今はチームにいない選手」は players
   const { SITE } = await import('../src/config/site.js');
   const names = new Set(readCsv('players').map(p => p.name));
   for (const n of SITE.notInSquad) assert.ok(names.has(n), n);
+});
+
+test('TFM：対戦相手はどのクラブでもポスト文が長すぎない', () => {
+  const names = readCsv('players').map(p => p.name);
+  const longest = [...names].sort((a, b) => b.length - a.length).slice(0, 11);
+  for (const [, full] of CLUB_LIST) {
+    const text = flatPost(postLines({ f: '3-4-2-1', xi: longest, c: 0, bench: [], oppFull: full }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
+    assert.ok(xLength(text, 'https://tegestats.com/myxi/#f=x') <= 280, text);
+  }
 });

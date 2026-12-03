@@ -1640,3 +1640,8 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
   .xi-dot { font-size: .95rem; }
   .xi-nm { font-size: .68rem; padding: 1px 3px; }
 }
+/* TFM：名前の下に正式名、対戦相手のプルダウン、ピッチの右上に「vs 相手」 */
+.xi-h small { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.xi-osel { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.xi-osel select { flex: 1; max-width: 22rem; font-weight: 700; font-size: 1rem; color: var(--fg); padding: 8px 10px; }
+.xi-vs { position: absolute; top: 6px; right: 10px; z-index: 1; font-size: .75rem; font-weight: 700; color: var(--ink); background: rgba(255,255,255,.85); border-radius: 999px; padding: 1px 8px; }

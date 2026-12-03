@@ -1,9 +1,9 @@
-// 理想のスタメン（/myxi/）の動き
+// TFM（テゲバジャーロ宮崎フォーメーションメーカー。/myxi/）の動き
 // - ピッチの丸を押す → 選手の一覧（ダイアログ）。選ぶとその枠に入る。ほかの枠にいる人を選ぶと入れかえ
 // - 控えは任意（9人まで）
 // - 作ったスタメンはこのブラウザに保存し、URL の # 以降にも書き出す（そのリンクを開くと同じスタメンが出る）
 // - 11人そろったら、画像（canvas で作る）つきでポスト・画像だけ保存ができる
-import { FORMATIONS, BENCH_MAX, GROUPS, slotsOf, shortNames, refit, encodeHash, decodeHash, postLines, formLabel, defaultPos, clampPos } from '../lib/myxi.js';
+import { FORMATIONS, BENCH_MAX, GROUPS, slotsOf, shortNames, refit, encodeHash, decodeHash, postLines, formLabel, defaultPos, clampPos, titleOf } from '../lib/myxi.js';
 import { flatPost, POS_COLOR } from '../lib/util.js';
 import { touch } from './postimage.js';
 
@@ -29,9 +29,10 @@ export function initMyXi() {
     const bench = (st.bench || []).filter(ok).slice(0, BENCH_MAX);
     // 動かした位置（なければ null＝はじめの位置）
     const pos = xi.map((_, i) => { const p = st.pos?.[i]; return Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) ? clampPos(p) : null; });
-    return { f: st.f, xi, cap: xi.includes(st.cap) ? st.cap : null, bench, pos };
+    const opp = D.clubs[st.opp] ? st.opp : '';   // 対戦相手（略称。なければ理想のスタメン）
+    return { f: st.f, xi, cap: xi.includes(st.cap) ? st.cap : null, bench, pos, opp };
   };
-  const empty = f => ({ f, xi: slotsOf(f).map(() => null), cap: null, bench: [], pos: slotsOf(f).map(() => null) });
+  const empty = (f, opp = '') => ({ f, xi: slotsOf(f).map(() => null), cap: null, bench: [], pos: slotsOf(f).map(() => null), opp });
   const posOf = i => st.pos[i] || defaultPos(st.f)[i];
   const defF = D.last ? D.last.f : '4-4-2';
 
@@ -46,7 +47,7 @@ export function initMyXi() {
     st = h;
   }
 
-  const lib = () => ({ f: st.f, xi: st.xi, c: st.cap ? st.xi.indexOf(st.cap) : -1, bench: st.bench, pos: st.pos });
+  const lib = () => ({ f: st.f, xi: st.xi, c: st.cap ? st.xi.indexOf(st.cap) : -1, bench: st.bench, pos: st.pos, opp: st.opp, oppFull: D.clubs[st.opp] || '' });
   const shareUrl = () => `${location.origin}${location.pathname}#${encodeHash(lib(), noOf)}`;
   const filled = () => st.xi.filter(Boolean).length;
 
@@ -59,7 +60,7 @@ export function initMyXi() {
     st.bench.sort((a, b) => order.get(a) - order.get(b));
     const slots = slotsOf(st.f);
     const short = shortNames([...st.xi, ...st.bench].filter(Boolean));
-    pitch.innerHTML = pitchLines + `<span class="lu-form">${esc(formLabel(st.f))}</span>` + slots.map((s, i) => {
+    pitch.innerHTML = pitchLines + `<span class="lu-form">${esc(formLabel(st.f))}</span>` + (st.opp ? `<span class="xi-vs">vs ${esc(D.clubs[st.opp])}</span>` : '') + slots.map((s, i) => {
       const n = st.xi[i]; const p = n && byName.get(n);
       const lab = p ? `${s.role}：${n}（背番号${p.no}）${st.cap === n ? '・キャプテン' : ''}` : `${s.role}：空き。押して選手を選ぶ`;
       return `<button type="button" class="xi-slot g-${s.group}${p ? '' : ' empty'}" data-i="${i}" aria-label="${esc(lab)}">`
@@ -75,6 +76,7 @@ export function initMyXi() {
     }).join('') + `<li><button type="button" class="xi-bc add" data-k="new">${st.bench.length ? '控えを選びなおす' : `＋ 控えを選ぶ（${BENCH_MAX}人まで）`}</button></li>`;
     document.querySelectorAll('.xi-forms [data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === st.f)));
     $('xiFSel').value = st.f;
+    $('xiOpp').value = st.opp;
     const left = 11 - filled();
     $('xiLeft').textContent = left ? `あと${left}人でスタメンがそろいます` : `11人そろいました！${st.cap ? '' : '（キャプテンも選べます）'}`;
     const post = $('xiPost');
@@ -187,12 +189,18 @@ export function initMyXi() {
     g.fillStyle = BRAND; g.fillRect(0, 0, W, 12);
     // 見出し
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-    g.fillStyle = FG; g.font = font(800, 56); g.fillText('わたしの理想のスタメン', 60, 102);
-    g.fillStyle = MUTED; g.font = font(600, 30); g.fillText('テゲバジャーロ宮崎', 62, 150);
     const fl = formLabel(st.f);
     g.font = font(800, 34); const fw = g.measureText(fl).width + 44;
-    g.fillStyle = DEEP; rr(W - 60 - fw, 66, fw, 58, 29); g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(fl, W - 60 - fw / 2, 107);
+    // 見出し：上に TFM の名前、大きく「わたしの理想のスタメン」か「vs 対戦相手」（長いクラブ名は字を小さく）
+    g.fillStyle = INK; g.font = font(800, 26); g.fillText('TFM', 62, 62);
+    const tfmW = g.measureText('TFM').width;
+    g.fillStyle = MUTED; g.font = font(600, 24); g.fillText('テゲバジャーロ宮崎フォーメーションメーカー', 62 + tfmW + 14, 62);
+    const title = titleOf(D.clubs[st.opp] || '');
+    g.font = font(800, 56); let ts = 56; while (g.measureText(title).width > W - 60 - fw - 30 - 60 && ts > 34) { ts -= 2; g.font = font(800, ts); }
+    g.fillStyle = FG; g.fillText(title, 60, 128);
+    g.fillStyle = MUTED; g.font = font(600, 28); g.fillText(st.opp ? 'テゲバジャーロ宮崎 わたしのスタメン' : 'テゲバジャーロ宮崎', 62, 168);
+    g.fillStyle = DEEP; rr(W - 60 - fw, 84, fw, 58, 29); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(fl, W - 60 - fw / 2, 125);
     // ピッチ（自陣の半分。上がハーフウェーライン）
     const bench = st.bench.length > 0;
     const short = shortNames([...st.xi, ...st.bench].filter(Boolean));
@@ -204,7 +212,7 @@ export function initMyXi() {
       chips.push({ n, x: cx, line, w }); cx += w + 10;
     });
     const benchH = bench ? (line + 1) * 58 + 28 : 0;
-    const PX = 60, PY = 186, PW = W - 120, PH = 1262 - benchH - PY;
+    const PX = 60, PY = 196, PW = W - 120, PH = 1262 - benchH - PY;
     g.save(); rr(PX, PY, PW, PH, 24); g.clip();
     for (let y = PY, k = 0; y < PY + PH; y += 64, k++) { g.fillStyle = k % 2 ? '#E1F0E4' : '#EAF5EC'; g.fillRect(PX, y, PW, 64); }
     g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5;
@@ -284,6 +292,7 @@ export function initMyXi() {
   const setF = f => { if (!f || f === st.f) return; st.xi = refit(st.f, f, st.xi); st.f = f; st.pos = st.xi.map(() => null); render(); };
   document.querySelector('.xi-forms').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setF(b.dataset.f); });
   $('xiFSel').addEventListener('change', e => setF(e.target.value));
+  $('xiOpp').addEventListener('change', e => { st.opp = D.clubs[e.target.value] ? e.target.value : ''; render(); });
   pitch.addEventListener('click', e => { const b = e.target.closest('.xi-slot'); if (b && !suppress) openPick({ kind: 'xi', i: Number(b.dataset.i) }); });
   $('xiReset').addEventListener('click', () => { st.pos = st.xi.map(() => null); render(); });
   $('xiBench').addEventListener('click', e => { const b = e.target.closest('.xi-bc'); if (b) openPick({ kind: 'bench' }); });
@@ -297,8 +306,8 @@ export function initMyXi() {
     st.xi[target.i] = null;
     dlg.close(); render();
   });
-  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: [], pos: [] }); mine = null; render(); });
-  $('xiClear').addEventListener('click', () => { st = empty(st.f); mine = null; render(); });
+  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: [], pos: [], opp: st.opp }); mine = null; render(); });
+  $('xiClear').addEventListener('click', () => { st = empty(st.f, st.opp); mine = null; render(); });
   $('xiBack').addEventListener('click', () => { st = mine; mine = null; render(); });
   $('xiSave').addEventListener('click', async () => {
     try { download(await drawImage()); hint('画像を保存しました。'); } catch { hint('画像を作れませんでした。'); }
