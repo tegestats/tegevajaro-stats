@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import SukiForm from '../components/SukiForm.astro';
 import { SITE } from '../config/site.js';
-import { href, xIntent } from '../lib/util.js';
+import { href, xIntent, X_MARK } from '../lib/util.js';
 import { readSuki, nickOf, sukiPost, tagCounts } from '../lib/suki.js';
 import { sukiLd } from '../lib/seo.js';
 // てげ好き：テゲサポが教えてくれた「テゲバの好きなところ」を、むかしの掲示板のスレッドのように並べる（>>1 はスレ立て）
@@ -69,7 +69,7 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
           <div class="res-body">{r.body}</div>
           <div class="res-act">
             {likesApi && <button type="button" class="res-like" data-like={`r${r.no}`} aria-pressed="false"><span class="lb">いいね！</span><span class="n" data-n></span></button>}
-            <a class="res-x" href={xIntent(sukiPost(r), `${pageUrl}#r${r.no}`, '')} target="_blank" rel="noopener noreferrer">X でポスト</a>
+            <a class="res-x xbtn sm" href={xIntent(sukiPost(r), `${pageUrl}#r${r.no}`, '')} target="_blank" rel="noopener noreferrer" aria-label={`${r.no}番の声をXでポスト`} title={`${r.no}番の声をXでポスト`} set:html={X_MARK} />
             {r.tags.length > 0 && <span class="res-tags">{r.tags.map(t => <button type="button" data-tagpick={t}>#{t}</button>)}</span>}
           </div>
         </li>

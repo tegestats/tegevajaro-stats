@@ -3,7 +3,7 @@
 // データは src/data/league_ranks.json（Ｊリーグ公式の選手スタッツの上位50人から、宮崎の選手を書き写す。docs/update-match.md）
 // 順位はＪリーグ公式のとおり（同じ数なら同じ順位）。それぞれの見出しから、Ｊリーグ公式のランキングへ
 import Name from './Name.astro';
-import { icon, xIntent, xLabel } from '../lib/util.js';
+import { icon, xIntent, X_MARK } from '../lib/util.js';
 import { SITE } from '../config/site.js';
 import lr from '../data/league_ranks.json';
 const ICON = { score: 'ball', assist: 'network', clean_sheet: 'shield', intercept_count: 'magnet', duels_won: 'bolt', air_battle_win_count: 'wind' };
@@ -24,7 +24,7 @@ const post = c => `Ｊリーグ公式のJ2${c.title}ランキング（第${lr.up
       <li id={`lr-${c.id}`}>
         <div class="lr-h">
           <a class="cl-rec" href={c.url} target="_blank" rel="noopener noreferrer"><Fragment set:html={icon(ICON[c.id] || 'star')} />{c.title}ランキング<span class="visually-hidden">（Ｊリーグ公式）</span></a>
-          <a class="hs-x" href={xIntent(post(c), `${SITE.url}/ranking/#lr-${c.id}`, '')} target="_blank" rel="noopener noreferrer" aria-label={`${c.title}ランキングのテゲバの選手をXでポスト`} set:html={`<span>${xLabel('Xでポスト')}</span>`} />
+          <a class="hs-x xbtn sm" href={xIntent(post(c), `${SITE.url}/ranking/#lr-${c.id}`, '')} target="_blank" rel="noopener noreferrer" aria-label={`${c.title}ランキングのテゲバの選手をXでポスト`} title={`${c.title}ランキングのテゲバの選手をXでポスト`} set:html={X_MARK} />
         </div>
         {c.players.map(p => (
           <div class="cl-who lr-who">

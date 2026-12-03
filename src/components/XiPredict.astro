@@ -4,7 +4,7 @@
 import { SITE } from '../config/site.js';
 import { readCsv } from '../lib/data.js';
 import { FORMATIONS, BENCH_MAX, fromLineup } from '../lib/myxi.js';
-import { href, xLabel } from '../lib/util.js';
+import { href, X_MARK } from '../lib/util.js';
 import { CLUB_LIST } from '../config/clubs.js';
 
 const players = readCsv('players').filter(p => !SITE.notInSquad.includes(p.name)).map(p => ({ no: p.no, name: p.name, pos: p.pos, apps: Number(p.apps) || 0, goals: Number(p.goals) || 0 }))
@@ -67,7 +67,7 @@ const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRo
   <div class="xi-share">
     <p class="xi-left" id="xiLeft"></p>
     <div class="xi-btns">
-      <a class="hs-x xi-post" id="xiPost" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" aria-disabled="true" set:html={xLabel('画像でXにポスト')}></a>
+      <a class="xi-post xbtn" id="xiPost" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" aria-disabled="true" aria-label="スタメン予想を画像でXにポスト" title="スタメン予想を画像でXにポスト" set:html={X_MARK}></a>
       <button type="button" class="xi-save" id="xiSave" disabled>画像を保存</button>
     </div>
     <p class="xi-hint" id="xiHint"></p>

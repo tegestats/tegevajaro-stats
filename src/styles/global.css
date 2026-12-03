@@ -1671,3 +1671,17 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .yt-tabs a { flex: 1; max-width: 12rem; text-align: center; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font-weight: 700; font-size: .9rem; text-decoration: none; }
 .yt-tabs a[aria-current='page'] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
 .yt-tabs a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* 「Xでポスト」のボタン：どこでも X のロゴだけの黒い丸（何をポストするかは aria-label・title）。
+   大きいほう（カードの下・右寄せ）と、行や見出しの中の小さいほう（.sm）。ほかの場所の色や形の指定より優先する */
+.xbtn { display: inline-grid !important; place-items: center; flex: none; width: 42px; height: 42px; padding: 0 !important; border-radius: 50% !important;
+  background: #0F1419 !important; color: #fff !important; border: 0 !important; box-shadow: 0 2px 0 rgba(0,0,0,.25) !important; text-decoration: none; transition: transform .12s, background-color .12s; }
+.xbtn .xm { width: 19px !important; height: 19px !important; }
+.xbtn:hover { background: #2B3238 !important; transform: translateY(-1px); }
+.xbtn:active { transform: translateY(1px); }
+.xbtn:focus-visible { outline: 3px solid var(--brand) !important; outline-offset: 2px; }
+.xbtn.sm { width: 30px; height: 30px; box-shadow: none !important; }
+.xbtn.sm .xm { width: 14px !important; height: 14px !important; }
+.xbtn[aria-disabled='true'] { opacity: .35; }
+/* カードの下のボタンは右寄せ */
+.post:has(> .xbtn) { align-items: flex-end; }

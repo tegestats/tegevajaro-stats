@@ -1,5 +1,5 @@
 // すべてのページで動く小さなスクリプト：スクロール位置・誕生日・紙吹雪（当日だけ読み込む）
-import { icon, xIntent, xLabel, href } from '../lib/util.js';
+import { icon, xIntent, href, X_MARK } from '../lib/util.js';
 import { bdayInfo, bdayState, bdayKey, hbdHtml, soonHtml } from '../lib/bday.js';
 import { SITE } from '../config/site.js';
 import { nextMatch, splitLeft } from '../lib/nextmatch.js';
@@ -183,9 +183,9 @@ function openBday(birth) {
   wiki.href = `https://ja.wikipedia.org/wiki/${m}%E6%9C%88${d}%E6%97%A5#%E8%AA%95%E7%94%9F%E6%97%A5`; wiki.target = '_blank'; wiki.rel = 'noopener noreferrer';
   bdPop.append(h('div', 'k', '同じ誕生日の有名人'), wiki, h('span', 'wsrc', `Wikipedia「${m}月${d}日」の誕生日の一覧が開きます`), h('div', 'k', `あなたも${m}月${d}日生まれ？`));
   const who = same.map(p => callName(p)).join('・');
-  const a = h('a', 'postbtn'); a.target = '_blank'; a.rel = 'noopener noreferrer';
+  const a = h('a', 'postbtn xbtn'); a.target = '_blank'; a.rel = 'noopener noreferrer';
   a.href = xIntent(`私も${who}と同じ${m}月${d}日生まれ！🎂\n同じ誕生日の${same.every(p => p.mascot) ? who : '選手'}を応援しよう！\n${SITE.hashtags}`, SITE.url + '/players/', '');
-  const lb = h('span'), tail = h('span', 'nw'); tail.innerHTML = xLabel('をXでポスト'); lb.append(h('b', 'nw', '「同じ誕生日」'), tail); a.append(lb);
+  a.innerHTML = X_MARK; a.setAttribute('aria-label', '「同じ誕生日」をXでポスト'); a.title = '「同じ誕生日」をXでポスト';
   bdPop.append(a);
   bdPop.showPopover();
   close.focus({ preventScroll: true });

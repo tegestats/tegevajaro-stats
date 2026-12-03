@@ -6,7 +6,7 @@ import { readCsv } from '../lib/data.js';
 import { yosouData, verdict, YOSOU_UI_MAX } from '../lib/yosou.js';
 import { clubFull } from '../config/clubs.js';
 import { todayJst } from '../lib/bday.js';
-import { icon, href, xIntent } from '../lib/util.js';
+import { icon, href, xIntent, X_MARK } from '../lib/util.js';
 import { YOSOU_EARLY } from '../config/inline.js';
 interface Props { id?: string }
 const { id = 'yosou' } = Astro.props;
@@ -57,7 +57,7 @@ const ha = open?.ha === 'H' ? 'ホーム' : 'アウェイ';
       <p class="ys-mine"><span>あなたの予想</span><b data-mine></b><span class="ys-rank" data-rank></span></p>
       <div class="ys-sumrow"><p class="ys-sum" data-sum></p><button type="button" class="ys-change" data-change>予想を変える</button></div>
       <ol class="ys-bars" data-bars></ol>
-      <a class="postbtn ys-share" data-share href={xIntent(`第${open.round}節 ${open.oppFull}戦のスコアを予想しよう！`, `${SITE.url}/yosou/`, '')} target="_blank" rel="noopener noreferrer"><span><b>「わたしの予想」</b>を画像でポスト</span></a>
+      <a class="postbtn ys-share xbtn" data-share href={xIntent(`第${open.round}節 ${open.oppFull}戦のスコアを予想しよう！`, `${SITE.url}/yosou/`, '')} target="_blank" rel="noopener noreferrer" aria-label="「わたしの予想」を画像でXにポスト" title="「わたしの予想」を画像でXにポスト" set:html={X_MARK} />
     </div>
     <p class="ys-msg" data-msg hidden></p>
     <div class="ys-foot">
