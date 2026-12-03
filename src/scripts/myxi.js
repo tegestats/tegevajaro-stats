@@ -177,6 +177,7 @@ export function initMyXi() {
 
   // キャプテンの腕章（シャツの絵 128×128 の中の座標）：中心・角度・長さ・太さ・腕に巻いた丸み・線の太さ（シャツの線と同じくらい）
   // 上下のふちを少し下にふくらませて腕に巻いたように見せ、シャツと同じ黒い線でふちどる。ページ（SVG）と画像で同じ形
+  const ARM_COLOR = '#F16682';   // 腕章の色（サイトのピンク。濃いピンクより淡いシャツの色になじむ）。CSS の .xi-arm-b と同じ
   const ARM = { cx: 112, cy: 49, a: -20, L: 30, T: 12, cv: 2.2, sw: 2.6 };
   const armPath = () => {
     const { cx, cy, L, T, cv } = ARM, x0 = cx - L / 2, x1 = cx + L / 2, y0 = cy - T / 2, y1 = cy + T / 2;
@@ -251,7 +252,7 @@ export function initMyXi() {
       const t = c.getContext('2d');
       const k = SH / 128;
       t.scale(k, k); t.translate(ARM.cx, ARM.cy); t.rotate(ARM.a * Math.PI / 180); t.translate(-ARM.cx, -ARM.cy);
-      t.fillStyle = DEEP; t.fill(new Path2D(AP.fill));
+      t.fillStyle = ARM_COLOR; t.fill(new Path2D(AP.fill));
       t.strokeStyle = '#111'; t.lineWidth = ARM.sw; t.lineCap = 'round'; t.stroke(new Path2D(AP.line));
       t.fillStyle = '#fff'; t.font = font(900, ARM.T * 0.78); t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillText('C', ARM.cx, AP.ty);
       // シャツの形で切り抜く
@@ -306,7 +307,7 @@ export function initMyXi() {
     });
     // キャプテンを選んだときは「C＝キャプテン」も
     if (st.cap) {
-      g.fillStyle = DEEP; rr(lx, 1296, 26, 20, 3); g.fill();
+      g.fillStyle = ARM_COLOR; rr(lx, 1296, 26, 20, 3); g.fill();
       g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 14); g.fillText('C', lx + 13, 1307);
       g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = MUTED; g.font = font(700, 22);
       g.fillText('キャプテン', lx + 33, 1314); lx += 33 + g.measureText('キャプテン').width + 22;
