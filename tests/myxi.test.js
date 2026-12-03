@@ -26,12 +26,12 @@ test('理想のスタメン：リンク（#）に書いて読み戻せる・ポ�
   const noOf = new Map(players.map(p => [p.name, p.no]));
   const nameOf = new Map(players.map(p => [String(Number(p.no)), p.name]));
   const names = players.map(p => p.name);
-  const st = { f: '4-4-2d', xi: names.slice(0, 11), c: 3, bench: names.slice(11, 20) };
+  const st = { f: '4-4-2', xi: names.slice(0, 11), c: 3, bench: names.slice(11, 20) };
   const back = decodeHash('#' + encodeHash(st, noOf), nameOf);
   assert.deepEqual(back, st);
   // いちばん長い名前の11人でも、X の文字数（280）に収まる
   const longest = [...names].sort((a, b) => b.length - a.length).slice(0, 11);
-  const text = flatPost(postLines({ f: '4-4-2d', xi: longest, c: 0, bench: [] }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
+  const text = flatPost(postLines({ f: '4-4-2', xi: longest, c: 0, bench: [] }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
   assert.ok(xLength(text, 'https://tegestats.com/myxi/#f=x') <= 280, text);
 });
 
