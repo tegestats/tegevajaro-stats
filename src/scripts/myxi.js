@@ -50,7 +50,10 @@ export function initMyXi() {
   // ---- 表示 ----
   const pitch = $('xiPitch');
   const pitchLines = pitch.innerHTML;
+  // 控えは GK・DF・MF・FW の順（同じポジションは背番号順）。D.players がその並び
+  const order = new Map(D.players.map((p, i) => [p.name, i]));
   function render() {
+    st.bench.sort((a, b) => order.get(a) - order.get(b));
     const slots = slotsOf(st.f);
     const short = shortNames([...st.xi, ...st.bench].filter(Boolean));
     const rows = [];
