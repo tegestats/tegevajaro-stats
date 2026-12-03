@@ -72,8 +72,8 @@ export function initMyXi() {
     $('xiReset').hidden = !st.pos.some(Boolean);
     $('xiBench').innerHTML = st.bench.map((n, k) => {
       const p = byName.get(n);
-      return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`控え：${n}（背番号${p.no}）。押して控えを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
-    }).join('') + `<li><button type="button" class="xi-bc add" data-k="new">${st.bench.length ? '控えを選びなおす' : `＋ 控えを選ぶ（${BENCH_MAX}人まで）`}</button></li>`;
+      return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`サブ：${n}（背番号${p.no}）。押してサブを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
+    }).join('') + `<li><button type="button" class="xi-bc add" data-k="new">${st.bench.length ? 'サブを選びなおす' : `＋ サブを選ぶ（${BENCH_MAX}人まで）`}</button></li>`;
     document.querySelectorAll('.xi-forms [data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === st.f)));
     $('xiFSel').value = st.f;
     $('xiOpp').value = st.opp;
@@ -133,18 +133,20 @@ export function initMyXi() {
   function listPlayers() {
     const slots = slotsOf(st.f);
     const multi = target.kind === 'bench', full = st.bench.length >= BENCH_MAX;
-    if (multi) $('xiPickH').textContent = `控えを選ぶ（${st.bench.length}/${BENCH_MAX}人）`;
+    if (multi) $('xiPickH').textContent = `サブを選ぶ（${st.bench.length}/${BENCH_MAX}人）`;
     $('xiPl').innerHTML = D.players.filter(p => !filter || p.pos === filter).map(p => {
       const xi = st.xi.indexOf(p.name), bn = st.bench.indexOf(p.name);
       const here = !multi && xi === target.i;
       // 控えをまとめて選ぶとき：押すたびに入れる／外す。スタメンの人と、9人そろったあとの残りは選べない
       const on = multi && bn >= 0;
       const off = multi && (xi >= 0 || (full && !on));
-      const where = xi >= 0 ? `スタメン ${slots[xi].role}` : bn >= 0 && !multi ? '控え' : '';
+      // 状態で枠を色分け：この枠に入っている人（here）・スタメン（st）・サブ（sub）。右上にも文字で
+      const kind = here ? 'here' : on ? 'on' : xi >= 0 ? 'st' : bn >= 0 ? 'sub' : '';
+      const where = here ? `いまの${slots[target.i].role}` : on ? '✓ サブ' : xi >= 0 ? `スタメン ${slots[xi].role}` : bn >= 0 ? 'サブ' : '';
       const stat = `${p.apps}試合${p.goals ? ` ${p.goals}点` : ''}`;
-      return `<li><button type="button" class="xi-p${here ? ' here' : ''}${on ? ' on' : ''}" data-name="${esc(p.name)}"${multi ? ` aria-pressed="${on}"` : ''}${off || here ? ' disabled' : ''}>`
+      return `<li><button type="button" class="xi-p${kind ? ` is-${kind}` : ''}" data-name="${esc(p.name)}"${multi ? ` aria-pressed="${on}"` : ''}${off || here ? ' disabled' : ''}>`
         + `<span class="xi-pno g-${p.pos}">${esc(p.no)}</span><span class="xi-pn">${esc(p.name)}</span>`
-        + `<span class="xi-ps">${on ? '<b class="xi-where">✓ 控え</b>' : where ? `<b class="xi-where">${esc(where)}</b>` : ''}${stat}</span></button></li>`;
+        + `<span class="xi-ps">${where ? `<b class="xi-where">${esc(where)}</b>` : ''}${stat}</span></button></li>`;
     }).join('') || '<li class="xi-none">この条件の選手はいません</li>';
     document.querySelectorAll('.xi-pf [data-g]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === filter)));
   }
@@ -277,7 +279,7 @@ export function initMyXi() {
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     if (bench) {
       const by = PY + PH + 26;
-      g.fillStyle = INK; g.font = font(800, 30); g.fillText('控え', 60, by + 34);
+      g.fillStyle = INK; g.font = font(800, 30); g.fillText('サブ', 60, by + 34);
       chips.forEach(({ n, x, line: ln, w }) => {
         const p = byName.get(n), label = short.get(n), y = by + ln * 58;
         g.fillStyle = '#fff'; g.strokeStyle = '#E9D3DB'; g.lineWidth = 2; rr(x, y, w, 46, 23); g.fill(); g.stroke();

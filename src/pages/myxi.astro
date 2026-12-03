@@ -61,11 +61,11 @@ const top = href('');
       <li class="g-GK">GK</li><li class="g-DF">DF</li><li class="g-MF">MF</li><li class="g-FW">FW</li>
     </ul>
     <div class="xi-bench">
-      <h2 class="xi-sub">控え<small>（選ばなくてもOK・{BENCH_MAX}人まで）</small></h2>
+      <h2 class="xi-sub">サブ<small>（選ばなくてもOK・{BENCH_MAX}人まで）</small></h2>
       <ul class="xi-bl" id="xiBench"></ul>
     </div>
     <div class="xi-tools">
-      {last && <button type="button" class="xi-tool" id="xiLast">{`第${lastRound}節のスタメン${benchLast.length ? '・控え' : ''}から始める`}</button>}
+      {last && <button type="button" class="xi-tool" id="xiLast">{`第${lastRound}節のスタメン${benchLast.length ? '・サブ' : ''}から始める`}</button>}
       <button type="button" class="xi-tool" id="xiReset" hidden>位置を元に戻す</button>
       <button type="button" class="xi-tool" id="xiClear">すべて外す</button>
     </div>
@@ -88,6 +88,7 @@ const top = href('');
         <button type="button" data-g="MF" aria-pressed="false">MF</button>
         <button type="button" data-g="FW" aria-pressed="false">FW</button>
       </div>
+      <ul class="xi-pkey" aria-label="色の意味"><li class="k-here">いま選ばれている</li><li class="k-st">スタメン</li><li class="k-sub">サブ</li></ul>
       <ul class="xi-pl" id="xiPl"></ul>
       <div class="xi-pick-foot" id="xiPickFoot">
         <button type="button" class="xi-tool" id="xiCap" aria-pressed="false">キャプテンにする</button>
