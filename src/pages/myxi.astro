@@ -12,6 +12,12 @@ const lineups = readCsv('lineups');
 const lastRound = Math.max(0, ...lineups.map(r => Number(r.round)));
 const last = fromLineup(lineups.filter(r => Number(r.round) === lastRound));
 if (last && last.xi.includes(SITE.captain)) last.cap = SITE.captain;
+// テゲバのいつもの形（今季のスタメンでいちばん多い形）。先頭に置き、印を付ける
+const cnt: Record<string, number> = {};
+lineups.filter(r => r.line === '0').forEach(r => { cnt[r.formation] = (cnt[r.formation] || 0) + 1; });
+const teg = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+const forms = [...FORMATIONS].sort((a, b) => Number(b.id === teg) - Number(a.id === teg));
+const allSame = Object.keys(cnt).length === 1;
 const data = JSON.stringify({ players, last, lastRound, hashtags: SITE.hashtags, formations: FORMATIONS.map(f => f.id) }).replace(/</g, '\\u003c');
 const top = href('');
 ---
@@ -20,9 +26,16 @@ const top = href('');
   <section class="card xi-card">
     <h1 class="xi-h">わたしの理想のスタメン</h1>
     <p class="page-lead">フォーメーションを選んで、ピッチの丸を押すと選手を選べます。できたら画像にしてポストしよう。</p>
+    {/* PC はボタン、スマホはプルダウン。テゲバのいつもの形に印 */}
     <div class="xi-forms" role="group" aria-label="フォーメーション">
-      {FORMATIONS.map(f => <button type="button" data-f={f.id} aria-pressed="false">{f.label || f.id}</button>)}
+      {forms.map(f => <button type="button" data-f={f.id} aria-pressed="false">{f.label || f.id}{f.id === teg && <small class="xi-teg">テゲバ</small>}</button>)}
     </div>
+    <label class="xi-fsel">フォーメーション
+      <select id="xiFSel">
+        {forms.map(f => <option value={f.id}>{f.label || f.id}{f.id === teg ? '（テゲバ）' : ''}</option>)}
+      </select>
+    </label>
+    {teg && <p class="xi-tegnote"><small class="xi-teg">テゲバ</small>今季のテゲバは{allSame ? 'すべての試合で' : 'いちばん多く'} {teg} です。</p>}
     <p class="xi-shared" id="xiShared" hidden>リンクのスタメンを表示しています。<button type="button" class="xi-link" id="xiBack">自分が作っていたスタメンに戻す</button></p>
     <div class="xi-pitch pitch" id="xiPitch">
       <span class="pa" aria-hidden="true"></span><span class="ga" aria-hidden="true"></span><span class="parc" aria-hidden="true"></span>

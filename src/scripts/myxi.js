@@ -67,6 +67,7 @@ export function initMyXi() {
       return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`控え：${n}（背番号${p.no}）。押して控えを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
     }).join('') + `<li><button type="button" class="xi-bc add" data-k="new">${st.bench.length ? '控えを選びなおす' : `＋ 控えを選ぶ（${BENCH_MAX}人まで）`}</button></li>`;
     document.querySelectorAll('.xi-forms [data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === st.f)));
+    $('xiFSel').value = st.f;
     const left = 11 - filled();
     $('xiLeft').textContent = left ? `あと${left}人でスタメンがそろいます` : `11人そろいました！${st.cap ? '' : '（キャプテンも選べます）'}`;
     const post = $('xiPost');
@@ -233,10 +234,9 @@ export function initMyXi() {
   const hint = t => { $('xiHint').textContent = t; };
 
   // ---- 操作 ----
-  document.querySelector('.xi-forms').addEventListener('click', e => {
-    const b = e.target.closest('[data-f]'); if (!b || b.dataset.f === st.f) return;
-    st.xi = refit(st.f, b.dataset.f, st.xi); st.f = b.dataset.f; render();
-  });
+  const setF = f => { if (!f || f === st.f) return; st.xi = refit(st.f, f, st.xi); st.f = f; render(); };
+  document.querySelector('.xi-forms').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setF(b.dataset.f); });
+  $('xiFSel').addEventListener('change', e => setF(e.target.value));
   pitch.addEventListener('click', e => { const b = e.target.closest('.xi-slot'); if (b) openPick({ kind: 'xi', i: Number(b.dataset.i) }); });
   $('xiBench').addEventListener('click', e => { const b = e.target.closest('.xi-bc'); if (b) openPick({ kind: 'bench' }); });
   $('xiPl').addEventListener('click', e => { const b = e.target.closest('.xi-p'); if (b && !b.disabled) choose(b.dataset.name); });

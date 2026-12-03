@@ -1565,6 +1565,17 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-forms { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
 .xi-forms button { font: inherit; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
 .xi-forms button[aria-pressed='true'] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
+.xi-teg { display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 16px; vertical-align: 1px; background: var(--tint); color: var(--ink); }
+.xi-forms button[aria-pressed='true'] .xi-teg { background: #fff; color: var(--brand-deep); }
+.xi-fsel { display: none; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.xi-fsel select { flex: 1; font-weight: 700; font-size: 1rem; color: var(--fg); padding: 8px 10px; }
+.xi-tegnote { margin: -6px 0 12px; font-size: .78rem; color: var(--muted); }
+.xi-tegnote .xi-teg { margin: 0 6px 0 0; }
+@media (max-width: 480px) {
+  .xi-forms { display: none; }
+  .xi-fsel { display: flex; }
+  .xi-tegnote { margin: 0 0 12px; }
+}
 .xi-forms button:focus-visible, .xi-slot:focus-visible, .xi-bc:focus-visible, .xi-p:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .xi-pitch { max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1.12; padding: 30px 4px 18px; justify-content: space-around; }
 .xi-row { position: relative; z-index: 1; display: flex; justify-content: space-evenly; }
