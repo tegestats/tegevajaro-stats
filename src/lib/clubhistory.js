@@ -1,7 +1,7 @@
 // 歴史のページ：Jリーグに入った2021年からの全試合（リーグ戦・プレーオフ・百年構想リーグ・天皇杯・ルヴァンカップ）
 // 過去の試合は history_matches.csv・history_goals.csv（Jリーグ公式の試合ページから）。
 // 今のシーズン（2026/27）のリーグ戦は matches.csv・goals.csv から、毎節の更新でそのまま増える
-// PK戦で決まった試合は引き分けとして数える（スコアの横に PK を書く）
+// PK戦で決まった試合は分けとして数える（スコアの横に PK を書く）
 import { readCsv } from './data.js';
 import { CLUB_LIST } from '../config/clubs.js';
 import { COMP, resultOf } from './hsrecords.js';

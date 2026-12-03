@@ -1,6 +1,6 @@
 // 直近5試合のまとめ（見出し・連勝/無敗バッジ・応援のひとこと・ポスト文）
 import { postText } from './util.js';
-export const RES_WORD = { '勝': '勝ち', '分': '引き分け', '負': '負け' };
+export const RES_WORD = { '勝': '勝ち', '分': '分け', '負': '負け' };
 export function formSummary(matches) {
   const ms = [...matches].sort((a, b) => Number(a.round) - Number(b.round));
   const last = ms.slice(-5);

@@ -1,7 +1,7 @@
 // J参入（2021年）からの全試合（歴史のページと同じデータ）から作る話題と歴代ランキング。ビルド時だけ使う
 // - 話題：公式戦の通算勝利（節目まで）、この日のテゲバ、次の相手との通算成績、曜日・月の成績、負けたことのない相手、トリビア
 // - ランキング：J通算ゴール・ハットトリック（今チームにいない選手も含む）
-// 数え方は歴史のページと同じ：PK戦で決まった試合は引き分け。オウンゴールは選手の得点に数えない
+// 数え方は歴史のページと同じ：PK戦で決まった試合は分け。オウンゴールは選手の得点に数えない
 // 前向きな話題だけを出す（成績のよい曜日・月だけ。苦手な月や負け越しの話題は作らない）
 import { loadHistory, record, headToHead } from './clubhistory.js';
 import { matchLabel } from './hsrecords.js';
@@ -12,7 +12,7 @@ const md = d => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日`;
 const ymd = d => `${d.slice(0, 4)}年${md(d)}`;
 const min = g => Number(String(g.minute).split('+')[0]) || 0;
 const ppg = r => (r.p ? r.pts / r.p : 0);
-const RES = { 勝: '勝利', 分: '引き分け', 負: '敗戦' };
+const RES = { 勝: '勝利', 分: '分け', 負: '敗戦' };
 const scorerText = m => m.goals.map(g => (g.og ? 'オウンゴール' : g.scorer)).filter((v, i, a) => a.indexOf(v) === i).join('・');
 /** 日本時間の今日（YYYY-MM-DD） */
 const todayJst = (now = new Date()) => new Date(now.getTime() + 9 * 3600e3).toISOString().slice(0, 10);

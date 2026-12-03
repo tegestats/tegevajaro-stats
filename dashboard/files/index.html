@@ -989,7 +989,7 @@ if (tg - now.gf <= 2) near.push({ kind: 'team_goals', who, icon: 'net', score: 1
 const tw = nextStep(now.w, [5, 10, 15, 20, 25]);
 if (tw && tw - now.w === 1) near.push({ kind: 'team_wins', who, icon: 'trophy', score: 105, text: `次に勝てば今季${tw}勝` });
 const tp = nextStep(now.pts, every(10));
-if (tp - now.pts <= 3) near.push({ kind: 'team_pts', who, icon: 'coin', score: 104, text: `${tp - now.pts === 1 ? '引き分け以上' : '勝てば'}で勝ち点${tp}到達` });
+if (tp - now.pts <= 3) near.push({ kind: 'team_pts', who, icon: 'coin', score: 104, text: `${tp - now.pts === 1 ? '分け以上' : '勝てば'}で勝ち点${tp}到達` });
 let unb = 0; for (let i = ms.length - 1; i >= 0 && ms[i].result !== '負'; i--) unb++;
 if (unb >= 3) near.push({ kind: 'team_unbeaten', who, icon: 'shield', score: 103, text: `負けなければ${unb + 1}試合負けなし` });
 for (const s of every(10)) if (prev.gf < s && now.gf >= s) done.push({ kind: 'team_goals', who, icon: 'net', text: `今季${s}ゴール到達！` });
@@ -1090,7 +1090,7 @@ const tag = '#テゲバジャーロ宮崎 #テゲバ #テゲスタ';
 const len = t => [...t].reduce((n, c) => n + (c.codePointAt(0) > 0x10ff ? 2 : 1), 0) + 24;
 card.appendChild(postBox('記録まであと少し', milestonePost(ms, t => len(flatPost(`${t}\n${tag}`, roundNow())) <= 280) + '\n' + tag));
 }
-const RES_WORD = { '勝': '勝ち', '分': '引き分け', '負': '負け' };
+const RES_WORD = { '勝': '勝ち', '分': '分け', '負': '負け' };
 function formSummary(matches) {
 const ms = [...matches].sort((a, b) => Number(a.round) - Number(b.round));
 const last = ms.slice(-5);
@@ -1448,7 +1448,7 @@ const desc = document.getElementById('mOrder').value === 'desc';
 const goalsOf = x => g.data.filter(y => String(y.round) === String(x.round)).sort((a, b) => Number(a.minute) - Number(b.minute));
 const ms = m.data.filter(x => (!getRes() || x.result === getRes()) && (!who || goalsOf(x).some(y => y.scorer === who)))
 .sort((a, b) => (desc ? -1 : 1) * (Number(a.round) - Number(b.round)));
-const RES = { 勝: ['win', '勝ち'], 分: ['draw', '引き分け'], 負: ['lose', '負け'] };
+const RES = { 勝: ['win', '勝ち'], 分: ['draw', '分け'], 負: ['lose', '負け'] };
 const months = new Map();
 const monthBox = x => {
 const k = x.date.slice(0, 7);

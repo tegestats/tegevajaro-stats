@@ -91,7 +91,7 @@ export function milestones({ players, matches, appearances, goals, nextHa }) {
   const tw = nextStep(now.w, [5, 10, 15, 20, 25]);
   if (tw && tw - now.w === 1) near.push({ kind: 'team_wins', who, icon: 'trophy', score: 105, text: `次に勝てば今季${tw}勝` });
   const tp = nextStep(now.pts, every(10));
-  if (tp - now.pts <= 3) near.push({ kind: 'team_pts', who, icon: 'coin', score: 104, text: `${tp - now.pts === 1 ? '引き分け以上' : '勝てば'}で勝ち点${tp}到達` });
+  if (tp - now.pts <= 3) near.push({ kind: 'team_pts', who, icon: 'coin', score: 104, text: `${tp - now.pts === 1 ? '分け以上' : '勝てば'}で勝ち点${tp}到達` });
   let unb = 0; for (let i = ms.length - 1; i >= 0 && ms[i].result !== '負'; i--) unb++;
   if (unb >= 3) near.push({ kind: 'team_unbeaten', who, icon: 'shield', score: 103, text: `負けなければ${unb + 1}試合負けなし` });
   for (const s of every(10)) if (prev.gf < s && now.gf >= s) done.push({ kind: 'team_goals', who, icon: 'net', text: `今季${s}ゴール到達！` });

@@ -277,7 +277,7 @@ p, .sub, .sb, .note, .lead, .page-lead { text-wrap: pretty; }
 /* ポストボタンの文字は「「名前」／をXでポスト」の間だけで改行する */
 .postbtn .nw { white-space: nowrap; }
 
-/* 直近5試合：結果は「勝ち／引き分け／負け」と言葉で、勝ちはブランド色で目立たせる */
+/* 直近5試合：結果は「勝ち／分け／負け」と言葉で、勝ちはブランド色で目立たせる */
 .formcard { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .ftitle { font-weight: 700; font-size: clamp(1.4rem, 5vw, 1.9rem); line-height: 1.25; color: var(--ink); }
 .fbadges { display: flex; flex-wrap: wrap; gap: 6px; }

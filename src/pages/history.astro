@@ -50,8 +50,8 @@ const timelinePost = postText('テゲバジャーロ宮崎の歩み', `2021 J3�
 // 得点者（行には出さず「得点者」ボタンで開く。PC はマウスを乗せる、スマホは押す）
 const goalText = m => m.goals.map(g => `${g.og ? 'オウンゴール' : g.scorer}${g.minute}'`).join('・');
 // 試合ごとのポスト
-const resWord = { 勝: '勝利！', 分: '引き分け', 負: '敗戦' };
-// スコアの札の言葉（札が横に長くならないよう、引き分けは「分け」）
+const resWord = { 勝: '勝利！', 分: '分け', 負: '敗戦' };
+// スコアの札の言葉（勝ち・分け・負けの2字）
 const chipWord = { 勝: '勝ち', 分: '分け', 負: '負け' };
 const matchPost = m => postText(`${m.date.slice(0, 4)}年${m.date.slice(5, 7).replace(/^0/, '')}月${m.date.slice(8).replace(/^0/, '')}日 ${label(m)} ${m.oppFull}戦（${haWord(m.ha)}）は${score(m)}で${resWord[m.result]}`,
   m.goals.length ? `得点：${m.goals.map(g => `${g.og ? 'オウンゴール' : g.scorer}${g.minute}'`).join('・')}` : '', '');
@@ -107,7 +107,7 @@ const firstHtml = renderRecords(pickKind(matches, 'all'), { playerUrl: playerUrl
                   </tbody>
                 </table>
               </div>
-              {s.season === '2026特別' && <p class="note">百年構想リーグは引き分けがなく、90分で決まらないときはPK戦。勝点は90分の勝ち3・PK勝ち2・PK負け1です。</p>}
+              {s.season === '2026特別' && <p class="note">百年構想リーグは分けがなく、90分で決まらないときはPK戦。勝点は90分の勝ち3・PK勝ち2・PK負け1です。</p>}
             </details>
           )}
           <ul class="hs-list">
@@ -141,7 +141,7 @@ const firstHtml = renderRecords(pickKind(matches, 'all'), { playerUrl: playerUrl
         {KINDS.map(([k, name], i) => <button type="button" data-kind={k} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
       </div>
     </div>
-    <p class="note hs-kindnote">通算の記録は、リーグ戦（J3・J2）だけでなく、リーグ戦以外の公式戦（J2昇格プレーオフ・百年構想リーグ・天皇杯・ルヴァンカップ）も含めて数えています。シーズンや種類を選ぶと、その試合だけで数えなおします。PK戦で決まった試合は引き分けで数えます。</p>
+    <p class="note hs-kindnote">通算の記録は、リーグ戦（J3・J2）だけでなく、リーグ戦以外の公式戦（J2昇格プレーオフ・百年構想リーグ・天皇杯・ルヴァンカップ）も含めて数えています。シーズンや種類を選ぶと、その試合だけで数えなおします。PK戦で決まった試合は分けで数えます。</p>
     <div id="hsRec" class="hs-scopebox" aria-live="polite" set:html={firstHtml}></div>
     <script type="application/json" id="hsData" set:html={hsJson}></script>
   </Acc>

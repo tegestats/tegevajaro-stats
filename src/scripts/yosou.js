@@ -167,7 +167,7 @@ function setupCard(card) {
       .catch(() => { if (!seen) msg('みんなの予想を読み込めませんでした'); });
   }
 
-  // 前節の予想の答え合わせ（勝ち・引き分けのときだけ）。カードが見えてきてから読む（読まれないページで受付に問い合わせない）
+  // 前節の予想の答え合わせ（勝ち・分けのときだけ）。カードが見えてきてから読む（読まれないページで受付に問い合わせない）
   const last = card.dataset.last ? JSON.parse(card.dataset.last) : null;
   // 答え合わせの1行は、前に見たものがあればすぐ出しておく（あとから行が増えて、まわりがずれないように）
   const lastKey = last && `tg:yosouLast:${last.key}`;

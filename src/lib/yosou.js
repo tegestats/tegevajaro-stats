@@ -8,7 +8,7 @@ export const jpDay = d => { const [y, m, dd] = d.split('-').map(Number); return 
 /** 予想のスコアにひとこと（負け予想はない） */
 export function verdict(gf, ga) {
   if (gf === 0 && ga === 0) return 'スコアレスドロー。守り合いの90分';
-  if (gf === ga) return gf === 1 ? '1-1の引き分け。粘って勝ち点1' : `${gf}-${ga}の打ち合いでドロー`;
+  if (gf === ga) return gf === 1 ? '1-1の分け。粘って勝ち点1' : `${gf}-${ga}の打ち合いでドロー`;
   const d = gf - ga;
   if (gf >= 5) return `${gf}点のゴールラッシュ！`;
   if (ga === 0) return d === 1 ? '1-0で守り切る完封勝ち！' : d >= 3 ? `${gf}-0の大勝で完封！` : `${gf}-0の完封勝ち！`;

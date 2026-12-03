@@ -9,7 +9,7 @@ import { todayJst } from '../lib/bday.js';
 // みんなのスコア予想：次の試合の予想と、これまでの試合ごとの「みんなの予想」と答え合わせ（数は Worker の /api/yosou?all=1 からブラウザで読む）
 const { open, past } = yosouData({ fixtures: readCsv('fixtures'), matches: readCsv('matches'), clubFull, today: todayJst().toISOString().slice(0, 10) });
 const api = SITE.spots.api ? new URL('/api/yosou', SITE.spots.api).href : '';
-const res = (gf: number, ga: number) => (gf > ga ? '勝ち' : gf === ga ? '引き分け' : '負け');
+const res = (gf: number, ga: number) => (gf > ga ? '勝ち' : gf === ga ? '分け' : '負け');
 ---
 <Base current="yosou" title="みんなのスコア予想" description={`${open ? `第${open.round}節 ${open.oppFull}戦（${open.day}）のスコアを予想しよう。` : ''}テゲバジャーロ宮崎の次の試合のスコアを、テゲサポのみんなで予想。キックオフまで受付、試合のあとは答え合わせ（非公式サポーターサイト）。`}>
   <Yosou id="yosou" />

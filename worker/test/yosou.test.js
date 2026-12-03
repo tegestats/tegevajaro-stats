@@ -8,7 +8,7 @@ import worker from '../src/index.js';
 
 test('予想の形：0〜9点、負け予想は受けない', () => {
   assert.deepEqual(validateYosou({ match: '2026-11-21', gf: 2, ga: 1 }), { ok: true, value: { match: '2026-11-21', gf: 2, ga: 1 } });
-  assert.equal(validateYosou({ match: '2026-11-21', gf: 1, ga: 1 }).ok, true);   // 引き分けは選べる
+  assert.equal(validateYosou({ match: '2026-11-21', gf: 1, ga: 1 }).ok, true);   // 分けは選べる
   assert.equal(validateYosou({ match: '2026-11-21', gf: 0, ga: 1 }).ok, false);  // 負け予想
   assert.equal(validateYosou({ match: '2026-11-21', gf: 10, ga: 0 }).ok, false);
   assert.equal(validateYosou({ match: '2026-11-21', gf: 1.5, ga: 0 }).ok, false);
