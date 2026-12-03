@@ -1578,6 +1578,8 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 }
 .xi-forms button:focus-visible, .xi-slot:focus-visible, .xi-bc:focus-visible, .xi-p:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 /* 丸は % の位置（left・top は script で置く）に、丸の中心が来るように置く。ドラッグで動かせる */
+/* 芝の縞（画像の TURF と同じ色。半面で8本） */
+.xi-pitch { background: repeating-linear-gradient(180deg, #DCEFC2 0 12.5%, #C9E5A6 12.5% 25%); border-color: #B8D98F; }
 .xi-pitch { --d: 3.4rem; display: block; max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1.12; padding: 0; touch-action: pan-y; }
 .xi-slot { all: unset; box-sizing: border-box; position: absolute; z-index: 1; cursor: grab; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 17%; min-width: 0;
   transform: translate(-50%, calc(var(--d) / -2)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -1592,12 +1594,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-slot.empty .xi-shirt::before { background: rgba(255,255,255,.7); }
 .xi-slot.empty .xi-shirt { filter: none; }
 .xi-plus { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 12%; color: var(--g); font-size: 1.4rem; font-weight: 700; }
-/* キャプテンの腕章（左腕＝絵の右の袖）。シャツの形で切り抜いて袖からはみ出さないように */
-.xi-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
-  -webkit-mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; }
-.xi-arm-b { fill: #F16682; }
-.xi-arm-l { stroke: #111; stroke-width: 2.6; stroke-linecap: round; fill: none; }
-.xi-arm-t { fill: #fff; font-size: 9.4px; font-weight: 900; text-anchor: middle; dominant-baseline: middle; }
+.xi-c { position: absolute; top: -4px; right: -6px; width: 1.15rem; height: 1.15rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand-deep); color: #fff; font-size: .66rem; font-weight: 800; box-shadow: 0 0 0 2px #fff; }
 .xi-nm { max-width: 100%; font-size: .74rem; font-weight: 700; line-height: 1.25; color: #231A20; background: rgba(255,255,255,.92); border-radius: 6px; padding: 1px 5px; text-align: center; overflow-wrap: anywhere; }
 .xi-nm .nw { display: inline-block; white-space: nowrap; }
 .xi-slot.empty .xi-nm { color: var(--g); background: rgba(255,255,255,.7); font-weight: 600; }
