@@ -215,10 +215,13 @@ export function initMyXi() {
     let lx = 60;
     GROUPS.forEach(k => {
       g.fillStyle = POS_COLOR[k]; g.beginPath(); g.arc(lx + 10, 1306, 10, 0, 2 * Math.PI); g.fill();
-      g.fillStyle = MUTED; g.font = font(700, 22); g.textAlign = 'left'; g.fillText(k, lx + 26, 1314); lx += 92;
+      g.fillStyle = MUTED; g.font = font(700, 22); g.textAlign = 'left'; g.fillText(k, lx + 26, 1314); lx += 26 + g.measureText(k).width + 22;
     });
-    g.textAlign = 'right'; g.fillStyle = MUTED; g.font = font(700, 24);
-    g.fillText('テゲスタ！ tegestats.com（非公式サポーターサイト）', W - 60, 1314);
+    // サイト名は色の意味の右の残りの幅に収める（フォントで字の幅が変わるので、はみ出すなら小さくする）
+    const site = 'テゲスタ！ tegestats.com（非公式サポーターサイト）';
+    g.textAlign = 'right'; g.fillStyle = MUTED;
+    fitText(site, W - 60 - (lx + 16), 700, 24);
+    g.fillText(site, W - 60, 1314);
     return new Promise((ok, ng) => cv.toBlob(b => (b ? ok(new File([b], `myxi-${st.f}.png`, { type: 'image/png' })) : ng(new Error('png'))), 'image/png'));
   }
   const download = file => {
