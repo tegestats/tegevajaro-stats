@@ -12,9 +12,9 @@ const { open, past } = yosouData({ fixtures: readCsv('fixtures'), matches: readC
 const api = SITE.spots.api ? new URL('/api/yosou', SITE.spots.api).href : '';
 const res = (gf: number, ga: number) => (gf > ga ? '勝ち' : gf === ga ? '分け' : '負け');
 ---
-<Base current="yosou" title={SITE.test ? 'みんなの予想' : 'みんなのスコア予想'} description={`${open ? `第${open.round}節 ${open.oppFull}戦（${open.day}）のスコアを予想しよう。` : ''}テゲバジャーロ宮崎の次の試合のスコアを、テゲサポのみんなで予想。キックオフまで受付、試合のあとは答え合わせ（非公式サポーターサイト）。`}>
-  {/* スタメン予想（テスト用サイトだけ）を上に、スコア予想を下に */}
-  {SITE.test && <XiPredict />}
+<Base current="yosou" title="みんなの予想" description={`${open ? `第${open.round}節 ${open.oppFull}戦（${open.day}）のスコアを予想しよう。` : ''}テゲバジャーロ宮崎の次の試合のスタメンとスコアを、テゲサポのみんなで予想。スタメン予想は画像にしてXでポスト、スコア予想はキックオフまで受付・試合のあとは答え合わせ（非公式サポーターサイト）。`}>
+  {/* スタメン予想を上に、スコア予想を下に */}
+  <XiPredict />
   <Yosou id="yosou" />
   {!open && <section class="card"><p class="page-lead">次の試合の日程が決まったら、ここで予想できるようになります。</p></section>}
   <section class="card yh">
