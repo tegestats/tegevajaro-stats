@@ -1592,7 +1592,12 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-slot.empty .xi-shirt::before { background: rgba(255,255,255,.7); }
 .xi-slot.empty .xi-shirt { filter: none; }
 .xi-plus { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 12%; color: var(--g); font-size: 1.4rem; font-weight: 700; }
-.xi-c { position: absolute; top: -2px; right: -6px; width: 1.15rem; height: 1.15rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand-deep); color: #fff; font-size: .66rem; font-weight: 800; box-shadow: 0 0 0 2px #fff; }
+/* キャプテンの腕章（左腕＝絵の右の袖）。シャツの形で切り抜いて袖からはみ出さないように */
+.xi-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; }
+.xi-arm-b { fill: var(--brand-deep); }
+.xi-arm-l { stroke: #111; stroke-width: 1.4; fill: none; }
+.xi-arm-t { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; }
 .xi-nm { max-width: 100%; font-size: .74rem; font-weight: 700; line-height: 1.25; color: #231A20; background: rgba(255,255,255,.92); border-radius: 6px; padding: 1px 5px; text-align: center; overflow-wrap: anywhere; }
 .xi-slot.empty .xi-nm { color: var(--g); background: rgba(255,255,255,.7); font-weight: 600; }
 .xi-legend { list-style: none; display: flex; justify-content: center; gap: 14px; margin: 10px 0 0; padding: 0; font-size: .75rem; font-weight: 700; color: var(--muted); }

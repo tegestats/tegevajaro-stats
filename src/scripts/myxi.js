@@ -64,7 +64,7 @@ export function initMyXi() {
       const n = st.xi[i]; const p = n && byName.get(n);
       const lab = p ? `${s.role}：${n}（背番号${p.no}）${st.cap === n ? '・キャプテン' : ''}` : `${s.role}：空き。押して選手を選ぶ`;
       return `<button type="button" class="xi-slot g-${s.group}${p ? '' : ' empty'}" data-i="${i}" aria-label="${esc(lab)}">`
-        + `<span class="xi-shirt">${p ? `<img src="${esc(`${D.chars}numbers-s/${p.no}.png`)}" alt="" width="64" height="64" draggable="false" />` : '<span class="xi-plus" aria-hidden="true">+</span>'}${st.cap === n && p ? '<span class="xi-c" aria-hidden="true">C</span>' : ''}</span>`
+        + `<span class="xi-shirt">${p ? `<img src="${esc(`${D.chars}numbers-s/${p.no}.png`)}" alt="" width="64" height="64" draggable="false" />` : '<span class="xi-plus" aria-hidden="true">+</span>'}${st.cap === n && p ? ARM_SVG : ''}</span>`
         + `<span class="xi-nm">${p ? esc(short.get(n)) : esc(s.role)}</span></button>`;
     }).join('');
     // 位置は CSSOM で置く（style 属性は CSP で使わない）
@@ -175,6 +175,13 @@ export function initMyXi() {
     dlg.close(); render();
   }
 
+  // キャプテンの腕章の位置（シャツの絵 128×128 の中の座標。中心・角度・長さ・太さ）。ページ（SVG）と画像で同じ
+  const ARM = { cx: 112, cy: 50, a: -18, L: 26, T: 13 };
+  const ARM_SVG = `<svg class="xi-arm" viewBox="0 0 128 128" aria-hidden="true"><g transform="rotate(${ARM.a} ${ARM.cx} ${ARM.cy})">`
+    + `<rect x="${ARM.cx - ARM.L / 2}" y="${ARM.cy - ARM.T / 2}" width="${ARM.L}" height="${ARM.T}" rx="2" class="xi-arm-b"/>`
+    + `<path d="M${ARM.cx - ARM.L / 2} ${ARM.cy - ARM.T / 2}h${ARM.L}M${ARM.cx - ARM.L / 2} ${ARM.cy + ARM.T / 2}h${ARM.L}" class="xi-arm-l"/>`
+    + `<text x="${ARM.cx}" y="${ARM.cy + 0.8}" class="xi-arm-t">C</text></g></svg>`;
+
   // ---- 画像 ----
   // シャツの色（ポジションの色を薄くしたもの。線と背番号が読めるように）。CSS の --gt と同じ
   const SHIRT = { GK: '#F2E3B3', DF: '#C9DAF3', MF: '#C6E6D1', FW: '#DCCDF0' };
@@ -230,6 +237,23 @@ export function initMyXi() {
     const slots = slotsOf(st.f);
     const [maskImg, ...shirtImgs] = await Promise.all([loadImg(`${D.chars}jersey-mask-s.png`), ...st.xi.map(n => (n ? loadImg(`${D.chars}numbers-s/${byName.get(n).no}.png`) : null))]);
     const SH = 112;   // シャツの大きさ
+    // キャプテンマーク：左腕（絵では右の袖）に巻いた腕章。シャツの形で切り抜いて、袖からはみ出さないように
+    let arm = null;
+    const armband = () => {
+      if (arm) return arm;
+      const c = document.createElement('canvas'); c.width = c.height = SH;
+      const t = c.getContext('2d');
+      const k = SH / 128;
+      t.translate(ARM.cx * k, ARM.cy * k); t.rotate(ARM.a * Math.PI / 180); t.scale(k, k);
+      t.fillStyle = DEEP; t.strokeStyle = '#111'; t.lineWidth = 1.4;
+      t.beginPath(); t.roundRect(-ARM.L / 2, -ARM.T / 2, ARM.L, ARM.T, 2); t.fill();
+      // 腕章のふち（上下の線）と「C」
+      t.beginPath(); t.moveTo(-ARM.L / 2, -ARM.T / 2); t.lineTo(ARM.L / 2, -ARM.T / 2); t.moveTo(-ARM.L / 2, ARM.T / 2); t.lineTo(ARM.L / 2, ARM.T / 2); t.stroke();
+      t.fillStyle = '#fff'; t.font = font(800, 10); t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillText('C', 0, 0.8);
+      // シャツの形で切り抜く
+      t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'destination-in'; t.drawImage(maskImg, 0, 0, SH, SH);
+      return (arm = c);
+    };
     const tinted = {};
     const tint = grp => {
       if (tinted[grp]) return tinted[grp];
@@ -248,10 +272,7 @@ export function initMyXi() {
       g.drawImage(tint(s.group), x - SH / 2, y - SH / 2, SH, SH); g.restore();
       if (shirtImgs[i]) g.drawImage(shirtImgs[i], x - SH / 2, y - SH / 2, SH, SH);
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      if (st.cap === n) {
-        g.fillStyle = DEEP; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x + 44, y - 40, 19, 0, 2 * Math.PI); g.fill(); g.lineWidth = 4; g.stroke();
-        g.fillStyle = '#fff'; g.font = font(800, 22); g.fillText('C', x + 44, y - 39);
-      }
+      if (st.cap === n) g.drawImage(armband(), x - SH / 2, y - SH / 2, SH, SH);
       const label = short.get(n);
       const max = Math.min(PW / (s.n + 1) - 12, 230);
       const px = fitText(label, max - 24, 700, 30);
@@ -281,10 +302,10 @@ export function initMyXi() {
     });
     // キャプテンを選んだときは「C＝キャプテン」も
     if (st.cap) {
-      g.fillStyle = DEEP; g.beginPath(); g.arc(lx + 11, 1306, 11, 0, 2 * Math.PI); g.fill();
-      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 14); g.fillText('C', lx + 11, 1307);
+      g.fillStyle = DEEP; rr(lx, 1296, 26, 20, 3); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 14); g.fillText('C', lx + 13, 1307);
       g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = MUTED; g.font = font(700, 22);
-      g.fillText('キャプテン', lx + 28, 1314); lx += 28 + g.measureText('キャプテン').width + 22;
+      g.fillText('キャプテン', lx + 33, 1314); lx += 33 + g.measureText('キャプテン').width + 22;
     }
     // サイト名は色の意味の右の残りの幅に収める（フォントで字の幅が変わるので、はみ出すなら小さくする）
     const site = 'テゲスタ！ tegestats.com（非公式）';
