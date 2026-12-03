@@ -6,7 +6,7 @@ import { readCsv } from '../lib/data.js';
 import { FORMATIONS, BENCH_MAX, fromLineup } from '../lib/myxi.js';
 import { href, xLabel } from '../lib/util.js';
 
-const players = readCsv('players').map(p => ({ no: p.no, name: p.name, pos: p.pos, apps: Number(p.apps) || 0, goals: Number(p.goals) || 0 }))
+const players = readCsv('players').filter(p => !SITE.notInSquad.includes(p.name)).map(p => ({ no: p.no, name: p.name, pos: p.pos, apps: Number(p.apps) || 0, goals: Number(p.goals) || 0 }))
   .sort((a, b) => ['GK', 'DF', 'MF', 'FW'].indexOf(a.pos) - ['GK', 'DF', 'MF', 'FW'].indexOf(b.pos) || Number(a.no) - Number(b.no));
 const lineups = readCsv('lineups');
 const lastRound = Math.max(0, ...lineups.map(r => Number(r.round)));

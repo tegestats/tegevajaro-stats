@@ -46,3 +46,9 @@ test('理想のスタメン：今季のキャプテンは在籍選手', async ()
   const { SITE } = await import('../src/config/site.js');
   assert.ok(readCsv('players').some(p => p.name === SITE.captain), SITE.captain);
 });
+
+test('理想のスタメン：「今はチームにいない選手」は players.csv の表記どおり', async () => {
+  const { SITE } = await import('../src/config/site.js');
+  const names = new Set(readCsv('players').map(p => p.name));
+  for (const n of SITE.notInSquad) assert.ok(names.has(n), n);
+});
