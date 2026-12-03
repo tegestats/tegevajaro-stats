@@ -1,9 +1,9 @@
-// TFM（テゲバジャーロ宮崎フォーメーションメーカー。/myxi/）の動き
+// スタメン予想（予想のページ /yosou/ の上）の動き
 // - ピッチの丸を押す → 選手の一覧（ダイアログ）。選ぶとその枠に入る。ほかの枠にいる人を選ぶと入れかえ
 // - 控えは任意（9人まで）
-// - 作ったスタメンはこのブラウザに保存し、URL の # 以降にも書き出す（そのリンクを開くと同じスタメンが出る）
+// - 作ったスタメンはこのブラウザに保存する（ポストのリンクはページの URL だけ。スタメンは画像と文で伝わる）
 // - 11人そろったら、画像（canvas で作る）つきでポスト・画像だけ保存ができる
-import { FORMATIONS, BENCH_MAX, GROUPS, slotsOf, refit, encodeHash, decodeHash, postLines, formLabel, defaultPos, clampPos, titleOf } from '../lib/myxi.js';
+import { FORMATIONS, BENCH_MAX, GROUPS, slotsOf, refit, decodeHash, postLines, formLabel, defaultPos, clampPos, titleOf } from '../lib/myxi.js';
 import { flatPost, POS_COLOR } from '../lib/util.js';
 import { touch } from './postimage.js';
 
@@ -50,7 +50,7 @@ export function initMyXi() {
   }
 
   const lib = () => ({ f: st.f, xi: st.xi, c: st.cap ? st.xi.indexOf(st.cap) : -1, bench: st.bench, pos: st.pos, opp: st.opp, oppFull: D.next ? D.next.full : '', round: ROUND });
-  const shareUrl = () => `${location.origin}${location.pathname}#${encodeHash(lib(), noOf)}`;
+  const shareUrl = () => `${location.origin}${location.pathname}`;   // ポストのリンクは短く（予想のページだけ）
   const filled = () => st.xi.filter(Boolean).length;
 
   // ---- 表示 ----
@@ -85,9 +85,8 @@ export function initMyXi() {
     $('xiSave').disabled = !!left;
     post.href = 'https://twitter.com/intent/tweet?' + new URLSearchParams({ text: flatPost(postLines(lib(), D.hashtags)), url: shareUrl() }).toString();
     $('xiShared').hidden = !mine;
-    // 保存と、URL の # を今のスタメンに
+    // このブラウザに保存
     if (!mine) store(st);
-    history.replaceState(null, '', '#' + encodeHash(lib(), noOf));
   }
 
   // フルネームは姓と名で折り返す（狭いときは2行に。名の中では折り返さない）
@@ -199,15 +198,15 @@ export function initMyXi() {
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     const fl = formLabel(st.f);
     g.font = font(800, 30); const fw = g.measureText(fl).width + 40;
-    // 見出し：上に TFM の名前、大きく「vs 次節の相手」（長いクラブ名は字を小さく）、下に「第〇節 スタメン予想」
-    g.fillStyle = INK; g.font = font(800, 24); g.fillText('TFM', 58, 60);
-    const tfmW = g.measureText('TFM').width;
-    g.fillStyle = MUTED; g.font = font(600, 21); g.fillText('テゲバジャーロ宮崎フォーメーションメーカー', 58 + tfmW + 12, 60);
+    // 見出し：上に「スタメン予想」、大きく「vs 次節の相手」（長いクラブ名は字を小さく）、下に節・日時
+    g.fillStyle = INK; g.font = font(800, 24); g.fillText('スタメン予想', 58, 60);
+    const tagW = g.measureText('スタメン予想').width;
+    g.fillStyle = MUTED; g.font = font(600, 21); g.fillText('テゲバジャーロ宮崎', 58 + tagW + 12, 60);
     const title = titleOf(D.next ? D.next.full : '');
     g.font = font(800, 50); let ts = 50; while (g.measureText(title).width > W - 58 - fw - 30 - 58 && ts > 32) { ts -= 2; g.font = font(800, ts); }
     g.fillStyle = FG; g.fillText(title, 56, 122);
     g.fillStyle = MUTED; g.font = font(600, 23);
-    g.fillText(`${D.next ? `第${D.next.round}節　${D.next.when}　${D.next.ha === 'H' ? 'ホーム' : 'アウェイ'}　｜　` : ''}スタメン予想`, 58, 162);
+    g.fillText(D.next ? `第${D.next.round}節　${D.next.when}　${D.next.ha === 'H' ? 'ホーム' : 'アウェイ'}` : '', 58, 162);
     g.fillStyle = DEEP; rr(W - 58 - fw, 78, fw, 52, 26); g.fill();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = font(800, 30); g.fillText(fl, W - 58 - fw / 2, 115);
     // ピッチ（自陣の半分。上がハーフウェーライン）

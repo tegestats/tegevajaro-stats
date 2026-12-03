@@ -1,0 +1,98 @@
+---
+// スタメン予想：次節のテゲバのスタメンを、フォーメーションに選手を並べて予想し、画像つきでポストできる（相手は次節の相手で固定）
+// 予想のページ（/yosou/）のいちばん上に置く。いまはテスト用サイトだけ
+import { SITE } from '../config/site.js';
+import { readCsv } from '../lib/data.js';
+import { FORMATIONS, BENCH_MAX, fromLineup } from '../lib/myxi.js';
+import { href, xLabel } from '../lib/util.js';
+import { CLUB_LIST } from '../config/clubs.js';
+
+const players = readCsv('players').filter(p => !SITE.notInSquad.includes(p.name)).map(p => ({ no: p.no, name: p.name, pos: p.pos, apps: Number(p.apps) || 0, goals: Number(p.goals) || 0 }))
+  .sort((a, b) => ['GK', 'DF', 'MF', 'FW'].indexOf(a.pos) - ['GK', 'DF', 'MF', 'FW'].indexOf(b.pos) || Number(a.no) - Number(b.no));
+const lineups = readCsv('lineups');
+const lastRound = Math.max(0, ...lineups.map(r => Number(r.round)));
+const last = fromLineup(lineups.filter(r => Number(r.round) === lastRound));
+if (last && last.xi.includes(SITE.captain)) last.cap = SITE.captain;
+// その節の控え（benches.csv）。今は選べない選手は外す
+const benchLast = readCsv('benches').filter(r => Number(r.round) === lastRound && players.some(p => p.name === r.name)).map(r => r.name);
+if (last) last.bench = benchLast;
+// テゲバのいつもの形（今季のスタメンでいちばん多い形）。先頭に置き、印を付ける
+const cnt: Record<string, number> = {};
+lineups.filter(r => r.line === '0').forEach(r => { cnt[r.formation] = (cnt[r.formation] || 0) + 1; });
+const teg = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+const forms = [...FORMATIONS].sort((a, b) => Number(b.id === teg) - Number(a.id === teg));
+const allSame = Object.keys(cnt).length === 1;
+// 次節：日程でまだ結果のない最初の節。相手・日時・ホーム/アウェイ
+const played = Math.max(0, ...readCsv('matches').map(r => Number(r.round)));
+const nx = readCsv('fixtures').filter(r => Number(r.round) > played).sort((a, b) => Number(a.round) - Number(b.round))[0];
+const clubs = Object.fromEntries(CLUB_LIST.map(([short, full]) => [short, full]));
+const wd = d => '日月火水木金土'[new Date(`${d}T12:00:00+09:00`).getDay()];
+const next = nx ? { round: nx.round, opp: nx.opponent, full: clubs[nx.opponent] || nx.opponent_full || nx.opponent, ha: nx.ha,
+  when: `${Number(nx.date.slice(5, 7))}/${Number(nx.date.slice(8, 10))}（${wd(nx.date)}）${nx.kickoff ? ` ${nx.kickoff}` : ''}` } : null;
+const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRound, hashtags: SITE.hashtags, formations: FORMATIONS.map(f => f.id) }).replace(/</g, '\\u003c');
+---
+<section class="card xi-card">
+  <h2 class="xi-h">スタメン予想</h2>
+  {next ? (
+    <p class="xi-next"><span class="xi-nr">第{next.round}節</span>{next.when}<span class="xi-ha">{next.ha === 'H' ? 'ホーム' : 'アウェイ'}</span><b>vs {next.full}</b></p>
+  ) : <p class="xi-next">次の試合の日程が決まったら予想できます。</p>}
+  <p class="page-lead">次節のテゲバのスタメンを予想しよう！フォーメーションを選んで、シャツを押して選手を入れるだけ。できたら画像にしてXでポスト、みんなで予想しよう！</p>
+  <p class="xi-tip">シャツはドラッグ（スマホは指でなぞる）で位置を細かく動かせます。</p>
+  {/* PC はボタン、スマホはプルダウン。テゲバのいつもの形に印 */}
+  <div class="xi-forms" role="group" aria-label="フォーメーション">
+    {forms.map(f => <button type="button" data-f={f.id} aria-pressed="false">{f.label || f.id}{f.id === teg && <small class="xi-teg">テゲバ</small>}</button>)}
+  </div>
+  <label class="xi-fsel">フォーメーション
+    <select id="xiFSel">
+      {forms.map(f => <option value={f.id}>{f.label || f.id}{f.id === teg ? '（テゲバ）' : ''}</option>)}
+    </select>
+  </label>
+  {teg && <p class="xi-tegnote"><small class="xi-teg">テゲバ</small>今季のテゲバは{allSame ? 'すべての試合で' : 'いちばん多く'} {teg} です。</p>}
+  <p class="xi-shared" id="xiShared" hidden>リンクのスタメンを表示しています。<button type="button" class="xi-link" id="xiBack">自分が作っていたスタメンに戻す</button></p>
+  <div class="xi-pitch pitch" id="xiPitch">
+    <span class="pa" aria-hidden="true"></span><span class="ga" aria-hidden="true"></span><span class="parc" aria-hidden="true"></span>
+  </div>
+  <ul class="xi-legend" aria-label="色の意味">
+    <li class="g-GK">GK</li><li class="g-DF">DF</li><li class="g-MF">MF</li><li class="g-FW">FW</li>
+  </ul>
+  <div class="xi-bench">
+    <h2 class="xi-sub">サブ<small>（選ばなくてもOK・{BENCH_MAX}人まで）</small></h2>
+    <ul class="xi-bl" id="xiBench"></ul>
+  </div>
+  <div class="xi-tools">
+    {last && <button type="button" class="xi-tool" id="xiLast">{`第${lastRound}節のスタメン${benchLast.length ? '・サブ' : ''}から始める`}</button>}
+    <button type="button" class="xi-tool" id="xiReset" hidden>位置を元に戻す</button>
+    <button type="button" class="xi-tool" id="xiClear">すべて外す</button>
+  </div>
+  <div class="xi-share">
+    <p class="xi-left" id="xiLeft"></p>
+    <div class="xi-btns">
+      <a class="hs-x xi-post" id="xiPost" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" aria-disabled="true" set:html={xLabel('画像でXにポスト')}></a>
+      <button type="button" class="xi-save" id="xiSave" disabled>画像を保存</button>
+    </div>
+    <p class="xi-hint" id="xiHint"></p>
+  </div>
+</section>
+<dialog class="xi-pick" id="xiPick" aria-labelledby="xiPickH">
+  <div class="xi-pick-in">
+    <div class="xi-pick-top"><h2 id="xiPickH">選手を選ぶ</h2><button type="button" class="xi-x" id="xiPickX">閉じる</button></div>
+    <div class="seg xi-pf" role="group" aria-label="ポジションで絞り込む">
+      <button type="button" data-g="" aria-pressed="false">すべて</button>
+      <button type="button" data-g="GK" aria-pressed="false">GK</button>
+      <button type="button" data-g="DF" aria-pressed="false">DF</button>
+      <button type="button" data-g="MF" aria-pressed="false">MF</button>
+      <button type="button" data-g="FW" aria-pressed="false">FW</button>
+    </div>
+    <ul class="xi-pkey" aria-label="色の意味"><li class="k-here">いま選ばれている</li><li class="k-st">スタメン</li><li class="k-sub">サブ</li></ul>
+    <ul class="xi-pl" id="xiPl"></ul>
+    <div class="xi-pick-foot" id="xiPickFoot">
+      <button type="button" class="xi-tool" id="xiCap" aria-pressed="false">キャプテンにする</button>
+      <button type="button" class="xi-tool" id="xiOut">この枠を空ける</button>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="xiData" set:html={data}></script>
+<script>
+  import { initMyXi } from '../scripts/myxi.js';
+  initMyXi();
+</script>

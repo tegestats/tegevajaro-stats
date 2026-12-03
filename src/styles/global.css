@@ -1656,13 +1656,13 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
   .xi-pitch { --d: 2.9rem; }
   .xi-nm { font-size: .68rem; padding: 1px 3px; }
 }
-/* TFM：次節の札（節・日時・ホーム/アウェイ・相手）と、操作のヒント */
+/* スタメン予想：次節の札（節・日時・ホーム/アウェイ・相手）と、操作のヒント */
 .xi-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 10px 0 8px; font-size: .85rem; color: var(--muted); }
 .xi-next b { color: var(--fg); font-size: 1.05rem; }
 .xi-nr { background: var(--brand-deep); color: #fff; font-weight: 700; font-size: .75rem; border-radius: 999px; padding: 1px 9px; }
 .xi-ha { border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: .72rem; font-weight: 700; }
 .xi-tip { margin: 6px 0 0; font-size: .75rem; color: var(--muted); }
-/* TFM：名前の下に正式名、ピッチの右上に「vs 次節の相手」 */
+/* スタメン予想：ピッチの右上に「vs 次節の相手」 */
 .xi-h small { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
 .xi-vs { position: absolute; top: 6px; right: 10px; z-index: 1; font-size: .75rem; font-weight: 700; color: var(--ink); background: rgba(255,255,255,.85); border-radius: 999px; padding: 1px 8px; }
 

@@ -1,4 +1,4 @@
-// TFM（テゲバジャーロ宮崎フォーメーションメーカー。/myxi/）：フォーメーションの形・名前の短縮・リンク（#以降）への書き出し／読み込み・ポスト文
+// スタメン予想（予想のページ /yosou/ の上）：フォーメーションの形・名前の短縮・リンク（#以降）への書き出し／読み込み・ポスト文
 // ページ（ビルド時）とブラウザ（src/scripts/myxi.js）の両方で使う
 
 // フォーメーション：後ろ（GK）から前へ、行ごとに左から右の役割。
@@ -113,5 +113,5 @@ export function postLines(st, hashtags) {
   slots.forEach((s, i) => { if (st.xi[i]) (by[s.group] ||= []).push(short.get(st.xi[i]) + (st.c === i ? '（C）' : '')); });
   const body = GROUPS.filter(g => by[g]).map(g => `${g} ${by[g].join('・')}`).join(' / ');
   const head = `${st.round ? `第${st.round}節 ` : ''}${st.oppFull ? `${st.oppFull}戦の` : ''}スタメン予想`;
-  return `【TFM】${head}（${formLabel(st.f)}）\n${body}\n${hashtags}`;
+  return `${head}（${formLabel(st.f)}）\n${body}\n${hashtags}`;
 }

@@ -55,7 +55,7 @@ test('理想のスタメン：「今はチームにいない選手」は players
   for (const n of SITE.notInSquad) assert.ok(names.has(n), n);
 });
 
-test('TFM：対戦相手はどのクラブでもポスト文が長すぎない', () => {
+test('スタメン予想：対戦相手はどのクラブでもポスト文が長すぎない', () => {
   const names = readCsv('players').map(p => p.name);
   const longest = [...names].sort((a, b) => b.length - a.length).slice(0, 11);
   for (const [, full] of CLUB_LIST) {
@@ -64,7 +64,7 @@ test('TFM：対戦相手はどのクラブでもポスト文が長すぎない',
   }
 });
 
-test('TFM：選べる選手はみんな背番号入りシャツの絵がある', async () => {
+test('スタメン予想：選べる選手はみんな背番号入りシャツの絵がある', async () => {
   const fs = await import('node:fs');
   const { SITE } = await import('../src/config/site.js');
   for (const p of readCsv('players').filter(p => !SITE.notInSquad.includes(p.name))) {
