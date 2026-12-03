@@ -1,0 +1,75 @@
+---
+// 理想のスタメン：好きなフォーメーションに今季の選手を並べて、画像つきでポストできる（いまはテスト用サイトだけ。本番ではトップへ移す）
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config/site.js';
+import { readCsv } from '../lib/data.js';
+import { FORMATIONS, BENCH_MAX, fromLineup } from '../lib/myxi.js';
+import { href, xLabel } from '../lib/util.js';
+
+const players = readCsv('players').map(p => ({ no: p.no, name: p.name, pos: p.pos, apps: Number(p.apps) || 0, goals: Number(p.goals) || 0 }))
+  .sort((a, b) => ['GK', 'DF', 'MF', 'FW'].indexOf(a.pos) - ['GK', 'DF', 'MF', 'FW'].indexOf(b.pos) || Number(a.no) - Number(b.no));
+const lineups = readCsv('lineups');
+const lastRound = Math.max(0, ...lineups.map(r => Number(r.round)));
+const last = fromLineup(lineups.filter(r => Number(r.round) === lastRound));
+const data = JSON.stringify({ players, last, lastRound, hashtags: SITE.hashtags, formations: FORMATIONS.map(f => f.id) }).replace(/</g, '\\u003c');
+const top = href('');
+---
+{SITE.test ? (
+<Base current="myxi" title="理想のスタメン" noindex description="好きなフォーメーションにテゲバジャーロ宮崎の今季の選手を並べて、わたしの理想のスタメンを作ろう。画像にしてXでポストできます（非公式サポーターサイト）。">
+  <section class="card xi-card">
+    <h1 class="xi-h">わたしの理想のスタメン</h1>
+    <p class="page-lead">フォーメーションを選んで、ピッチの丸を押すと選手を選べます。できたら画像にしてポストしよう。</p>
+    <div class="xi-forms" role="group" aria-label="フォーメーション">
+      {FORMATIONS.map(f => <button type="button" data-f={f.id} aria-pressed="false">{f.label || f.id}</button>)}
+    </div>
+    <p class="xi-shared" id="xiShared" hidden>リンクのスタメンを表示しています。<button type="button" class="xi-link" id="xiBack">自分が作っていたスタメンに戻す</button></p>
+    <div class="xi-pitch pitch" id="xiPitch">
+      <span class="pa" aria-hidden="true"></span><span class="ga" aria-hidden="true"></span><span class="parc" aria-hidden="true"></span>
+    </div>
+    <ul class="xi-legend" aria-label="色の意味">
+      <li class="g-GK">GK</li><li class="g-DF">DF</li><li class="g-MF">MF</li><li class="g-FW">FW</li>
+    </ul>
+    <div class="xi-bench">
+      <h2 class="xi-sub">控え<small>（選ばなくてもOK・{BENCH_MAX}人まで）</small></h2>
+      <ul class="xi-bl" id="xiBench"></ul>
+    </div>
+    <div class="xi-tools">
+      {last && <button type="button" class="xi-tool" id="xiLast">第{lastRound}節のスタメンから始める</button>}
+      <button type="button" class="xi-tool" id="xiClear">すべて外す</button>
+    </div>
+    <div class="xi-share">
+      <p class="xi-left" id="xiLeft"></p>
+      <div class="xi-btns">
+        <a class="hs-x xi-post" id="xiPost" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" aria-disabled="true" set:html={xLabel('画像でXにポスト')}></a>
+        <button type="button" class="xi-save" id="xiSave" disabled>画像を保存</button>
+      </div>
+      <p class="xi-hint" id="xiHint"></p>
+    </div>
+  </section>
+  <dialog class="xi-pick" id="xiPick" aria-labelledby="xiPickH">
+    <div class="xi-pick-in">
+      <div class="xi-pick-top"><h2 id="xiPickH">選手を選ぶ</h2><button type="button" class="xi-x" id="xiPickX">閉じる</button></div>
+      <div class="seg xi-pf" role="group" aria-label="ポジションで絞り込む">
+        <button type="button" data-g="" aria-pressed="false">すべて</button>
+        <button type="button" data-g="GK" aria-pressed="false">GK</button>
+        <button type="button" data-g="DF" aria-pressed="false">DF</button>
+        <button type="button" data-g="MF" aria-pressed="false">MF</button>
+        <button type="button" data-g="FW" aria-pressed="false">FW</button>
+      </div>
+      <ul class="xi-pl" id="xiPl"></ul>
+      <div class="xi-pick-foot" id="xiPickFoot">
+        <button type="button" class="xi-tool" id="xiCap" aria-pressed="false">キャプテンにする</button>
+        <button type="button" class="xi-tool" id="xiOut">この枠を空ける</button>
+      </div>
+    </div>
+  </dialog>
+  <script type="application/json" id="xiData" set:html={data}></script>
+</Base>
+) : (
+<html lang="ja"><head><meta charset="utf-8" /><meta name="robots" content="noindex" /><meta http-equiv="refresh" content={`0; url=${top}`} /><title>テゲスタ！</title></head>
+<body><p><a href={top}>テゲスタ！のトップへ</a></p></body></html>
+)}
+<script>
+  import { initMyXi } from '../scripts/myxi.js';
+  initMyXi();
+</script>

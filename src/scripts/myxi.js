@@ -1,0 +1,282 @@
+// 理想のスタメン（/myxi/）の動き
+// - ピッチの丸を押す → 選手の一覧（ダイアログ）。選ぶとその枠に入る。ほかの枠にいる人を選ぶと入れかえ
+// - 控えは任意（9人まで）
+// - 作ったスタメンはこのブラウザに保存し、URL の # 以降にも書き出す（そのリンクを開くと同じスタメンが出る）
+// - 11人そろったら、画像（canvas で作る）つきでポスト・画像だけ保存ができる
+import { FORMATIONS, BENCH_MAX, GROUPS, slotsOf, shortNames, refit, encodeHash, decodeHash, postLines, formLabel } from '../lib/myxi.js';
+import { flatPost, POS_COLOR } from '../lib/util.js';
+import { touch } from './postimage.js';
+
+const KEY = 'tg:myxi';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+const store = st => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* 保存できなくても使える */ } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function initMyXi() {
+  const dataEl = document.getElementById('xiData');
+  if (!dataEl) return;
+  const D = JSON.parse(dataEl.textContent);
+  const $ = id => document.getElementById(id);
+  const byName = new Map(D.players.map(p => [p.name, p]));
+  const noOf = new Map(D.players.map(p => [p.name, p.no]));
+  const nameOf = new Map(D.players.map(p => [String(Number(p.no)), p.name]));
+  const valid = st => st && FORMATIONS.some(f => f.id === st.f);
+  const clean = st => {
+    // 今季いない選手・同じ人の重複は外す
+    const seen = new Set();
+    const ok = n => n && byName.has(n) && !seen.has(n) && seen.add(n);
+    const xi = slotsOf(st.f).map((_, i) => (ok(st.xi?.[i]) ? st.xi[i] : null));
+    const bench = (st.bench || []).filter(ok).slice(0, BENCH_MAX);
+    return { f: st.f, xi, cap: xi.includes(st.cap) ? st.cap : null, bench };
+  };
+  const empty = f => ({ f, xi: slotsOf(f).map(() => null), cap: null, bench: [] });
+  const defF = D.last ? D.last.f : '4-4-2';
+
+  // はじめの状態：リンク（#）＞ このブラウザに保存したもの ＞ 空
+  const saved = load();
+  let st = valid(saved) ? clean(saved) : empty(defF);
+  let mine = null;   // リンクのスタメンを開いたとき、自分が作っていたもの
+  const fromHash = decodeHash(location.hash, nameOf);
+  if (fromHash) {
+    const h = clean({ ...fromHash, cap: fromHash.c >= 0 ? fromHash.xi[fromHash.c] : null });
+    if (valid(saved) && JSON.stringify(clean(saved)) !== JSON.stringify(h) && clean(saved).xi.some(Boolean)) mine = clean(saved);
+    st = h;
+  }
+
+  const lib = () => ({ f: st.f, xi: st.xi, c: st.cap ? st.xi.indexOf(st.cap) : -1, bench: st.bench });
+  const shareUrl = () => `${location.origin}${location.pathname}#${encodeHash(lib(), noOf)}`;
+  const filled = () => st.xi.filter(Boolean).length;
+
+  // ---- 表示 ----
+  const pitch = $('xiPitch');
+  const pitchLines = pitch.innerHTML;
+  function render() {
+    const slots = slotsOf(st.f);
+    const short = shortNames([...st.xi, ...st.bench].filter(Boolean));
+    const rows = [];
+    slots.forEach((s, i) => (rows[s.row] ||= []).push([s, i]));
+    pitch.innerHTML = pitchLines + `<span class="lu-form">${esc(formLabel(st.f))}</span>` + rows.slice().reverse().map(r => `<div class="xi-row">${r.map(([s, i]) => {
+      const n = st.xi[i]; const p = n && byName.get(n);
+      const lab = p ? `${s.role}：${n}（背番号${p.no}）${st.cap === n ? '・キャプテン' : ''}` : `${s.role}：空き。押して選手を選ぶ`;
+      return `<button type="button" class="xi-slot g-${s.group}${p ? '' : ' empty'}" data-i="${i}" aria-label="${esc(lab)}">`
+        + `<span class="xi-dot">${p ? esc(p.no) : '+'}${st.cap === n && p ? '<span class="xi-c" aria-hidden="true">C</span>' : ''}</span>`
+        + `<span class="xi-nm">${p ? esc(short.get(n)) : esc(s.role)}</span></button>`;
+    }).join('')}</div>`).join('');
+    $('xiBench').innerHTML = st.bench.map((n, k) => {
+      const p = byName.get(n);
+      return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`控え：${n}（背番号${p.no}）。押して入れかえ・外す`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
+    }).join('') + (st.bench.length < BENCH_MAX ? `<li><button type="button" class="xi-bc add" data-k="new">＋ 控えを選ぶ</button></li>` : '');
+    document.querySelectorAll('.xi-forms [data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === st.f)));
+    const left = 11 - filled();
+    $('xiLeft').textContent = left ? `あと${left}人でスタメンがそろいます` : `11人そろいました！${st.cap ? '' : '（キャプテンも選べます）'}`;
+    const post = $('xiPost');
+    post.setAttribute('aria-disabled', String(!!left));
+    $('xiSave').disabled = !!left;
+    post.href = 'https://twitter.com/intent/tweet?' + new URLSearchParams({ text: flatPost(postLines(lib(), D.hashtags)), url: shareUrl() }).toString();
+    $('xiShared').hidden = !mine;
+    // 保存と、URL の # を今のスタメンに
+    if (!mine) store(st);
+    history.replaceState(null, '', '#' + encodeHash(lib(), noOf));
+  }
+
+  // ---- 選手を選ぶ ----
+  const dlg = $('xiPick');
+  let target = null;   // { kind: 'xi', i } か { kind: 'bench', k }（k は番号か 'new'）
+  let filter = '';
+  function listPlayers() {
+    const short = new Map(D.players.map(p => [p.name, p.name]));
+    const slots = slotsOf(st.f);
+    $('xiPl').innerHTML = D.players.filter(p => !filter || p.pos === filter).map(p => {
+      const xi = st.xi.indexOf(p.name), bn = st.bench.indexOf(p.name);
+      const here = (target.kind === 'xi' && xi === target.i) || (target.kind === 'bench' && bn === target.k);
+      // 控えの「追加」では、スタメン・控えにいる人は選べない（入れかえは、その人の枠から）
+      const off = target.kind === 'bench' && target.k === 'new' && (xi >= 0 || bn >= 0);
+      const where = xi >= 0 ? `スタメン ${slots[xi].role}` : bn >= 0 ? '控え' : '';
+      const stat = `${p.apps}試合${p.goals ? ` ${p.goals}点` : ''}`;
+      return `<li><button type="button" class="xi-p${here ? ' here' : ''}" data-name="${esc(p.name)}"${off || here ? ' disabled' : ''}>`
+        + `<span class="xi-pno g-${p.pos}">${esc(p.no)}</span><span class="xi-pn">${esc(short.get(p.name))}</span>`
+        + `<span class="xi-ps">${where ? `<b class="xi-where">${esc(where)}</b>` : ''}${stat}</span></button></li>`;
+    }).join('') || '<li class="xi-none">この条件の選手はいません</li>';
+    document.querySelectorAll('.xi-pf [data-g]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === filter)));
+  }
+  function openPick(t) {
+    target = t;
+    const slots = slotsOf(st.f);
+    const cur = t.kind === 'xi' ? st.xi[t.i] : t.k === 'new' ? null : st.bench[t.k];
+    filter = t.kind === 'xi' ? slots[t.i].group : '';
+    $('xiPickH').textContent = t.kind === 'xi' ? `${slots[t.i].role}を選ぶ` : t.k === 'new' ? '控えを選ぶ' : '控えを入れかえる';
+    $('xiPickFoot').hidden = !cur;
+    $('xiCap').hidden = t.kind !== 'xi';
+    $('xiCap').setAttribute('aria-pressed', String(!!cur && st.cap === cur));
+    $('xiCap').textContent = cur && st.cap === cur ? 'キャプテンをやめる' : 'キャプテンにする';
+    $('xiOut').textContent = t.kind === 'xi' ? 'この枠を空ける' : '控えから外す';
+    listPlayers();
+    dlg.showModal();
+  }
+  function choose(name) {
+    const t = target;
+    const xi = st.xi.indexOf(name), bn = st.bench.indexOf(name);
+    if (t.kind === 'xi') {
+      const old = st.xi[t.i];
+      if (xi >= 0) { st.xi[xi] = old; st.xi[t.i] = name; }                         // スタメンどうしで入れかえ
+      else if (bn >= 0) { if (old) st.bench[bn] = old; else st.bench.splice(bn, 1); st.xi[t.i] = name; }   // 控えと入れかえ
+      else st.xi[t.i] = name;
+    } else if (t.k === 'new') {
+      st.bench.push(name);
+    } else {
+      const old = st.bench[t.k];
+      if (xi >= 0) { st.xi[xi] = old; st.bench[t.k] = name; if (st.cap === name) st.cap = null; }
+      else if (bn >= 0) { st.bench[bn] = old; st.bench[t.k] = name; }
+      else st.bench[t.k] = name;
+    }
+    if (st.cap && !st.xi.includes(st.cap)) st.cap = null;
+    dlg.close(); render();
+  }
+
+  // ---- 画像 ----
+  async function drawImage() {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const W = 1080, H = 1350;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const FONT = getComputedStyle(document.body).fontFamily;
+    const font = (w, px) => `${w} ${px}px ${FONT}`;
+    const FG = '#231A20', MUTED = '#6E6068', BRAND = '#F16682', DEEP = '#C8375F', INK = '#B42A55';
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.fillStyle = BRAND; g.fillRect(0, 0, W, 12);
+    // 見出し
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    g.fillStyle = FG; g.font = font(800, 56); g.fillText('わたしの理想のスタメン', 60, 102);
+    g.fillStyle = MUTED; g.font = font(600, 30); g.fillText('テゲバジャーロ宮崎', 62, 150);
+    const fl = formLabel(st.f);
+    g.font = font(800, 34); const fw = g.measureText(fl).width + 44;
+    g.fillStyle = DEEP; rr(W - 60 - fw, 66, fw, 58, 29); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(fl, W - 60 - fw / 2, 107);
+    // ピッチ（自陣の半分。上がハーフウェーライン）
+    const bench = st.bench.length > 0;
+    const short = shortNames([...st.xi, ...st.bench].filter(Boolean));
+    // 控えの札の並び（先に決めて、ピッチの高さを残りに合わせる）
+    const chips = []; let cx = 140, line = 0;
+    st.bench.forEach(n => {
+      g.font = font(700, 27); const w = 50 + g.measureText(short.get(n)).width + 22;
+      if (cx + w > W - 60) { cx = 140; line++; }
+      chips.push({ n, x: cx, line, w }); cx += w + 10;
+    });
+    const benchH = bench ? (line + 1) * 58 + 28 : 0;
+    const PX = 60, PY = 186, PW = W - 120, PH = 1262 - benchH - PY;
+    g.save(); rr(PX, PY, PW, PH, 24); g.clip();
+    for (let y = PY, k = 0; y < PY + PH; y += 64, k++) { g.fillStyle = k % 2 ? '#E1F0E4' : '#EAF5EC'; g.fillRect(PX, y, PW, 64); }
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 5;
+    g.strokeRect(PX + 2.5, PY + 2.5, PW - 5, PH - 5);
+    g.beginPath(); g.arc(PX + PW / 2, PY, PW * 0.135, 0, Math.PI); g.stroke();
+    const paW = PW * 0.59, paH = PH * 0.2, gaW = PW * 0.27, gaH = PH * 0.07;
+    g.strokeRect(PX + (PW - paW) / 2, PY + PH - paH, paW, paH + 5);
+    g.strokeRect(PX + (PW - gaW) / 2, PY + PH - gaH, gaW, gaH + 5);
+    g.beginPath(); g.ellipse(PX + PW / 2, PY + PH - paH, PW * 0.105, PH * 0.045, 0, Math.PI, 2 * Math.PI); g.stroke();
+    g.restore();
+    g.strokeStyle = '#CFE6D4'; g.lineWidth = 4; rr(PX, PY, PW, PH, 24); g.stroke();
+    // 選手
+    const slots = slotsOf(st.f);
+    const nRows = Math.max(...slots.map(s => s.row)) + 1;
+    const yFront = PY + 92, yBack = PY + PH - 104;
+    const fitText = (text, max, w, px) => { let s = px; g.font = font(w, s); while (g.measureText(text).width > max && s > 18) { s -= 2; g.font = font(w, s); } return s; };
+    slots.forEach((s, i) => {
+      const n = st.xi[i]; if (!n) return;
+      const p = byName.get(n);
+      const x = PX + PW * (s.col + 1) / (s.n + 1);
+      const y = nRows > 1 ? yBack - (yBack - yFront) * s.row / (nRows - 1) : yBack;
+      g.fillStyle = POS_COLOR[s.group]; g.strokeStyle = '#fff'; g.lineWidth = 5;
+      g.beginPath(); g.arc(x, y, 46, 0, 2 * Math.PI); g.fill(); g.stroke();
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 40); g.fillText(p.no, x, y + 2);
+      if (st.cap === n) {
+        g.fillStyle = DEEP; g.beginPath(); g.arc(x + 38, y - 36, 19, 0, 2 * Math.PI); g.fill(); g.lineWidth = 4; g.stroke();
+        g.fillStyle = '#fff'; g.font = font(800, 22); g.fillText('C', x + 38, y - 35);
+      }
+      const label = short.get(n);
+      const max = Math.min(PW / (s.n + 1) - 12, 230);
+      const px = fitText(label, max - 24, 700, 30);
+      const tw = Math.min(g.measureText(label).width + 26, max);
+      g.fillStyle = 'rgba(255,255,255,.94)'; rr(x - tw / 2, y + 54, tw, px + 16, (px + 16) / 2); g.fill();
+      g.fillStyle = FG; g.fillText(label, x, y + 54 + (px + 16) / 2 + 1);
+    });
+    // 控え
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    if (bench) {
+      const by = PY + PH + 26;
+      g.fillStyle = INK; g.font = font(800, 30); g.fillText('控え', 60, by + 34);
+      chips.forEach(({ n, x, line: ln, w }) => {
+        const p = byName.get(n), label = short.get(n), y = by + ln * 58;
+        g.fillStyle = '#fff'; g.strokeStyle = '#E9D3DB'; g.lineWidth = 2; rr(x, y, w, 46, 23); g.fill(); g.stroke();
+        g.fillStyle = POS_COLOR[p.pos]; g.beginPath(); g.arc(x + 23, y + 23, 18, 0, 2 * Math.PI); g.fill();
+        g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 19); g.fillText(p.no, x + 23, y + 24);
+        g.fillStyle = FG; g.textAlign = 'left'; g.font = font(700, 27); g.fillText(label, x + 50, y + 24);
+        g.textBaseline = 'alphabetic';
+      });
+    }
+    // 色の意味とサイト名
+    let lx = 60;
+    GROUPS.forEach(k => {
+      g.fillStyle = POS_COLOR[k]; g.beginPath(); g.arc(lx + 10, 1306, 10, 0, 2 * Math.PI); g.fill();
+      g.fillStyle = MUTED; g.font = font(700, 22); g.textAlign = 'left'; g.fillText(k, lx + 26, 1314); lx += 92;
+    });
+    g.textAlign = 'right'; g.fillStyle = MUTED; g.font = font(700, 24);
+    g.fillText('テゲスタ！ tegestats.com（非公式サポーターサイト）', W - 60, 1314);
+    return new Promise((ok, ng) => cv.toBlob(b => (b ? ok(new File([b], `myxi-${st.f}.png`, { type: 'image/png' })) : ng(new Error('png'))), 'image/png'));
+  }
+  const download = file => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
+  const hint = t => { $('xiHint').textContent = t; };
+
+  // ---- 操作 ----
+  document.querySelector('.xi-forms').addEventListener('click', e => {
+    const b = e.target.closest('[data-f]'); if (!b || b.dataset.f === st.f) return;
+    st.xi = refit(st.f, b.dataset.f, st.xi); st.f = b.dataset.f; render();
+  });
+  pitch.addEventListener('click', e => { const b = e.target.closest('.xi-slot'); if (b) openPick({ kind: 'xi', i: Number(b.dataset.i) }); });
+  $('xiBench').addEventListener('click', e => { const b = e.target.closest('.xi-bc'); if (b) openPick({ kind: 'bench', k: b.dataset.k === 'new' ? 'new' : Number(b.dataset.k) }); });
+  $('xiPl').addEventListener('click', e => { const b = e.target.closest('.xi-p'); if (b && !b.disabled) choose(b.dataset.name); });
+  document.querySelector('.xi-pf').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { filter = b.dataset.g; listPlayers(); } });
+  $('xiPickX').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // 外側を押したら閉じる
+  $('xiCap').addEventListener('click', () => { const n = st.xi[target.i]; st.cap = st.cap === n ? null : n; dlg.close(); render(); });
+  $('xiOut').addEventListener('click', () => {
+    if (target.kind === 'xi') { if (st.cap === st.xi[target.i]) st.cap = null; st.xi[target.i] = null; } else st.bench.splice(target.k, 1);
+    dlg.close(); render();
+  });
+  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: null, bench: [] }); mine = null; render(); });
+  $('xiClear').addEventListener('click', () => { st = empty(st.f); mine = null; render(); });
+  $('xiBack').addEventListener('click', () => { st = mine; mine = null; render(); });
+  $('xiSave').addEventListener('click', async () => {
+    try { download(await drawImage()); hint('画像を保存しました。'); } catch { hint('画像を作れませんでした。'); }
+  });
+  $('xiPost').addEventListener('click', async e => {
+    const a = e.currentTarget;
+    if (filled() < 11) { e.preventDefault(); hint('11人そろうとポストできます。'); return; }
+    if (touch) {
+      // スマホ：画像つきの共有メニュー（X を選ぶと画像と文が入る）。画像を渡せない端末は、文だけの投稿画面へ
+      e.preventDefault();
+      try {
+        const file = await drawImage();
+        const text = `${flatPost(postLines(lib(), D.hashtags))} ${shareUrl()}`;
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) { await navigator.share({ files: [file], text }); return; }
+      } catch (err) { if (err && err.name === 'AbortError') return; }
+      location.href = a.href;
+      return;
+    }
+    // PC：投稿画面（文入り）を開き、画像はクリップボードへ（貼り付けで添付できる）。コピーできなければ保存
+    const file = drawImage();
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]);
+      hint('画像をコピーしました。投稿画面で貼り付け（Ctrl+V／⌘+V）すると添付できます。');
+    } catch {
+      try { download(await file); hint('画像を保存しました。投稿画面で添付してください。'); } catch { hint('画像を作れませんでした。'); }
+    }
+  });
+
+  render();
+}

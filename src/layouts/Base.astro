@@ -42,7 +42,7 @@ const plUrls = Object.fromEntries(d.players.map(p => [p.name, playerUrl(p.jl_url
 const bdToday = bdayState(bdays).today;
 // PC は上のメニュー、スマホは画面の下のメニュー（よく使う4つ＋「メニュー」で全ページの一覧）
 const nav = [
-  ['', 'topics', 'トピック'], ['ranking/', 'ranking', 'ランキング'], ['players/', 'players', '選手'],
+  ['', 'topics', 'トピック'], ['ranking/', 'ranking', 'ランキング'], ['players/', 'players', '選手'], ...(SITE.test ? [['myxi/', 'myxi', '理想スタメン']] : []),
   ['goals/', 'goals', 'ハイライト'], ['schedule/', 'schedule', '日程'], ['history/', 'history', '歴史'],
   ['chants/', 'chants', 'チャント'], ['links/', 'links', 'リンク'], ['tegesuki/', 'tegesuki', 'てげ好き'], ['spots/', 'spots', 'みやざき'],
 ];

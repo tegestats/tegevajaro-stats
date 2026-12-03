@@ -1557,3 +1557,68 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 
 /* テスト用サイトの帯（npm run build:test のときだけ出る） */
 .test-band { margin: 0; padding: 6px 16px; background: var(--fg); color: var(--bg); font-size: .8rem; font-weight: 700; text-align: center; }
+
+/* ===== 理想のスタメン（/myxi/） ===== */
+/* ポジションの色（GK・DF・MF・FW）。ピッチの丸は「枠」の色、一覧と控えの番号は「選手の登録ポジション」の色 */
+.g-GK { --g: #8C6A12; } .g-DF { --g: #2F5E9E; } .g-MF { --g: #2E7D4F; } .g-FW { --g: #6A44A0; }
+.xi-h { margin: 0 0 4px; font-size: 1.25rem; }
+.xi-forms { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.xi-forms button { font: inherit; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+.xi-forms button[aria-pressed='true'] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
+.xi-forms button:focus-visible, .xi-slot:focus-visible, .xi-bc:focus-visible, .xi-p:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.xi-pitch { max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1.12; padding: 30px 4px 18px; justify-content: space-around; }
+.xi-row { position: relative; z-index: 1; display: flex; justify-content: space-evenly; }
+.xi-slot { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 19%; min-width: 0; -webkit-tap-highlight-color: transparent; }
+.xi-dot { position: relative; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--g); color: #fff; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(0,0,0,.18); transition: transform .15s var(--ease); }
+.xi-slot:hover .xi-dot { transform: scale(1.06); }
+.xi-slot.empty .xi-dot { background: rgba(255,255,255,.7); color: var(--g); box-shadow: inset 0 0 0 2px var(--g); font-size: 1.3rem; font-weight: 600; }
+.xi-c { position: absolute; top: -6px; right: -8px; width: 1.15rem; height: 1.15rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand-deep); color: #fff; font-size: .66rem; font-weight: 800; box-shadow: 0 0 0 2px #fff; }
+.xi-nm { max-width: 100%; font-size: .74rem; font-weight: 700; line-height: 1.25; color: #231A20; background: rgba(255,255,255,.92); border-radius: 6px; padding: 1px 5px; text-align: center; overflow-wrap: anywhere; }
+.xi-slot.empty .xi-nm { color: var(--g); background: rgba(255,255,255,.7); font-weight: 600; }
+.xi-legend { list-style: none; display: flex; justify-content: center; gap: 14px; margin: 10px 0 0; padding: 0; font-size: .75rem; font-weight: 700; color: var(--muted); }
+.xi-legend li::before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--g); margin-right: 4px; vertical-align: -.05em; }
+.xi-sub { font-size: .95rem; margin: 18px 0 8px; }
+.xi-sub small { font-weight: 400; color: var(--muted); font-size: .75rem; margin-left: 4px; }
+.xi-bl { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.xi-bc { font: inherit; font-size: .85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+.xi-bc.add { padding: 5px 14px; color: var(--ink); border-style: dashed; font-weight: 600; }
+.xi-pno { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 4px; border-radius: 999px; background: var(--g); color: #fff; font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; flex: none; }
+.xi-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.xi-tool { font: inherit; font-size: .8rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
+.xi-tool[aria-pressed='true'] { color: var(--ink); border-color: var(--brand); }
+.xi-share { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; }
+.xi-left { margin: 0 0 10px; font-weight: 700; color: var(--ink); }
+.xi-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.xi-btns .hs-x { font-size: .9rem; padding: 8px 18px; }
+.xi-post[aria-disabled='true'] { opacity: .45; }
+.xi-save { font: inherit; font-size: .9rem; font-weight: 700; padding: 7px 18px; border-radius: 999px; border: 1px solid var(--brand); background: var(--panel); color: var(--ink); cursor: pointer; }
+.xi-save:disabled { opacity: .45; cursor: default; }
+.xi-hint { min-height: 1.2em; margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
+.xi-shared { margin: 0 0 10px; font-size: .85rem; color: var(--muted); }
+.xi-link { all: unset; cursor: pointer; color: var(--ink); text-decoration: underline; margin-left: 4px; }
+/* 選手を選ぶ（スマホは下から出るシート、PC は真ん中） */
+.xi-pick { width: min(520px, calc(100% - 32px)); max-height: min(80vh, 720px); padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--fg); }
+.xi-pick::backdrop { background: rgba(40, 20, 28, .35); }
+.xi-pick-in { padding: 14px 16px; }
+.xi-pick-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.xi-pick-top h2 { margin: 0; font-size: 1rem; }
+.xi-x { font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.xi-pl { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 6px; }
+.xi-p { font: inherit; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; text-align: left; }
+.xi-p:hover:not(:disabled) { border-color: var(--brand); }
+.xi-p:disabled { opacity: .45; cursor: default; }
+.xi-p.here { opacity: 1; border-color: var(--brand); background: var(--tint); }
+.xi-pn { font-weight: 700; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xi-ps { font-size: .72rem; color: var(--muted); white-space: nowrap; text-align: right; display: flex; flex-direction: column; line-height: 1.3; }
+.xi-where { color: var(--ink); font-weight: 700; }
+.xi-none { color: var(--muted); font-size: .85rem; }
+.xi-pick-foot { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.xi-pick-foot[hidden], .xi-tool[hidden] { display: none; }
+@media (max-width: 480px) {
+  .xi-pick { width: 100%; max-width: none; margin: auto 0 0; border-radius: 18px 18px 0 0; border-width: 1px 0 0; max-height: 82vh; }
+  .xi-pick-in { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .xi-slot { width: 20%; }
+  .xi-dot { width: 2.35rem; height: 2.35rem; font-size: .95rem; }
+  .xi-nm { font-size: .68rem; padding: 1px 3px; }
+}

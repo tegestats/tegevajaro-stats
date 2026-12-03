@@ -1,0 +1,43 @@
+// 理想のスタメン（src/lib/myxi.js）：形はどれも11人・形を変えても誰も消えない・リンクに書いて読み戻せる
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FORMATIONS, slotsOf, refit, encodeHash, decodeHash, postLines, fromLineup } from '../src/lib/myxi.js';
+import { readCsv } from '../src/lib/data.js';
+import { flatPost, xLength } from '../src/lib/util.js';
+
+test('理想のスタメン：どのフォーメーションも11人で、形の名前と人数が合う', () => {
+  for (const f of FORMATIONS) {
+    const s = slotsOf(f.id);
+    assert.equal(s.length, 11, f.id);
+    assert.equal(s.filter(x => x.group === 'GK').length, 1, f.id);
+    assert.deepEqual(f.rows.slice(1).map(r => r.length).join('-').startsWith(f.id.slice(0, 1)), true, f.id);
+  }
+});
+
+test('理想のスタメン：形を変えても選んだ11人はそのまま', () => {
+  const xi = Array.from({ length: 11 }, (_, i) => `p${i}`);
+  for (const a of FORMATIONS) for (const b of FORMATIONS) {
+    assert.deepEqual([...refit(a.id, b.id, xi)].sort(), [...xi].sort(), `${a.id}→${b.id}`);
+  }
+});
+
+test('理想のスタメン：リンク（#）に書いて読み戻せる・ポスト文が長すぎない', () => {
+  const players = readCsv('players');
+  const noOf = new Map(players.map(p => [p.name, p.no]));
+  const nameOf = new Map(players.map(p => [String(Number(p.no)), p.name]));
+  const names = players.map(p => p.name);
+  const st = { f: '4-4-2d', xi: names.slice(0, 11), c: 3, bench: names.slice(11, 20) };
+  const back = decodeHash('#' + encodeHash(st, noOf), nameOf);
+  assert.deepEqual(back, st);
+  // いちばん長い名前の11人でも、X の文字数（280）に収まる
+  const longest = [...names].sort((a, b) => b.length - a.length).slice(0, 11);
+  const text = flatPost(postLines({ f: '4-4-2d', xi: longest, c: 0, bench: [] }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
+  assert.ok(xLength(text, 'https://tegestats.com/myxi/#f=x') <= 280, text);
+});
+
+test('理想のスタメン：「前節のスタメンから始める」が使える', () => {
+  const rows = readCsv('lineups');
+  const last = Math.max(...rows.map(r => Number(r.round)));
+  const r = fromLineup(rows.filter(x => Number(x.round) === last));
+  assert.ok(r && r.xi.length === 11 && new Set(r.xi).size === 11);
+});
