@@ -221,8 +221,15 @@ export function initMyXi() {
       g.fillStyle = POS_COLOR[k]; g.beginPath(); g.arc(lx + 10, 1306, 10, 0, 2 * Math.PI); g.fill();
       g.fillStyle = MUTED; g.font = font(700, 22); g.textAlign = 'left'; g.fillText(k, lx + 26, 1314); lx += 26 + g.measureText(k).width + 22;
     });
+    // キャプテンを選んだときは「C＝キャプテン」も
+    if (st.cap) {
+      g.fillStyle = DEEP; g.beginPath(); g.arc(lx + 11, 1306, 11, 0, 2 * Math.PI); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 14); g.fillText('C', lx + 11, 1307);
+      g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = MUTED; g.font = font(700, 22);
+      g.fillText('キャプテン', lx + 28, 1314); lx += 28 + g.measureText('キャプテン').width + 22;
+    }
     // サイト名は色の意味の右の残りの幅に収める（フォントで字の幅が変わるので、はみ出すなら小さくする）
-    const site = 'テゲスタ！ tegestats.com（非公式サポーターサイト）';
+    const site = 'テゲスタ！ tegestats.com（非公式）';
     g.textAlign = 'right'; g.fillStyle = MUTED;
     fitText(site, W - 60 - (lx + 16), 700, 24);
     g.fillText(site, W - 60, 1314);
