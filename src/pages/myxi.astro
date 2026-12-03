@@ -11,6 +11,7 @@ const players = readCsv('players').map(p => ({ no: p.no, name: p.name, pos: p.po
 const lineups = readCsv('lineups');
 const lastRound = Math.max(0, ...lineups.map(r => Number(r.round)));
 const last = fromLineup(lineups.filter(r => Number(r.round) === lastRound));
+if (last && last.xi.includes(SITE.captain)) last.cap = SITE.captain;
 const data = JSON.stringify({ players, last, lastRound, hashtags: SITE.hashtags, formations: FORMATIONS.map(f => f.id) }).replace(/</g, '\\u003c');
 const top = href('');
 ---

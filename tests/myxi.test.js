@@ -41,3 +41,8 @@ test('理想のスタメン：「前節のスタメンから始める」が使�
   const r = fromLineup(rows.filter(x => Number(x.round) === last));
   assert.ok(r && r.xi.length === 11 && new Set(r.xi).size === 11);
 });
+
+test('理想のスタメン：今季のキャプテンは在籍選手', async () => {
+  const { SITE } = await import('../src/config/site.js');
+  assert.ok(readCsv('players').some(p => p.name === SITE.captain), SITE.captain);
+});

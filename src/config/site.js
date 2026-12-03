@@ -26,6 +26,8 @@ export const SITE = {
   // Google Search Console の「HTML タグ」で確認するときの content の値（空なら出さない）
   googleSiteVerification: '',
   hashtags: '#テゲバジャーロ宮崎 #テゲバ #テゲスタ',
+  // 今季のキャプテン（理想のスタメンの「第〇節のスタメンから始める」で C を付ける。スタメンにいないときは付けない）
+  captain: '奥村 晃司',
   // 誕生日を一緒にお祝いするマスコット（年齢は出さない。birth は「月-日」だけ）
   mascots: [{ name: 'ジャーロくん', birth: '11-11' }],
   // Football LAB 由来のデータを表示するか（問い合わせ結果で切り替える）
