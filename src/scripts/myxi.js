@@ -20,6 +20,8 @@ export function initMyXi() {
   const byName = new Map(D.players.map(p => [p.name, p]));
   const noOf = new Map(D.players.map(p => [p.name, p.no]));
   const nameOf = new Map(D.players.map(p => [String(Number(p.no)), p.name]));
+  // 予想するのは次節だけ（相手は次節の相手で固定）。保存した予想が前の節のものなら使わない
+  const OPP = D.next ? D.next.opp : '', ROUND = D.next ? String(D.next.round) : '';
   const valid = st => st && FORMATIONS.some(f => f.id === st.f);
   const clean = st => {
     // 今季いない選手・同じ人の重複は外す
@@ -29,25 +31,25 @@ export function initMyXi() {
     const bench = (st.bench || []).filter(ok).slice(0, BENCH_MAX);
     // 動かした位置（なければ null＝はじめの位置）
     const pos = xi.map((_, i) => { const p = st.pos?.[i]; return Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) ? clampPos(p) : null; });
-    const opp = D.clubs[st.opp] ? st.opp : '';   // 対戦相手（略称。なければ理想のスタメン）
-    return { f: st.f, xi, cap: xi.includes(st.cap) ? st.cap : null, bench, pos, opp };
+    return { f: st.f, xi, cap: xi.includes(st.cap) ? st.cap : null, bench, pos, opp: OPP, round: ROUND };
   };
-  const empty = (f, opp = '') => ({ f, xi: slotsOf(f).map(() => null), cap: null, bench: [], pos: slotsOf(f).map(() => null), opp });
+  const empty = f => ({ f, xi: slotsOf(f).map(() => null), cap: null, bench: [], pos: slotsOf(f).map(() => null), opp: OPP, round: ROUND });
   const posOf = i => st.pos[i] || defaultPos(st.f)[i];
   const defF = D.last ? D.last.f : '4-4-2';
 
   // はじめの状態：リンク（#）＞ このブラウザに保存したもの ＞ 空
   const saved = load();
-  let st = valid(saved) ? clean(saved) : empty(defF);
+  const savedOk = valid(saved) && String(saved.round || '') === ROUND;
+  let st = savedOk ? clean(saved) : empty(defF);
   let mine = null;   // リンクのスタメンを開いたとき、自分が作っていたもの
   const fromHash = decodeHash(location.hash, nameOf);
   if (fromHash) {
     const h = clean({ ...fromHash, cap: fromHash.c >= 0 ? fromHash.xi[fromHash.c] : null });
-    if (valid(saved) && JSON.stringify(clean(saved)) !== JSON.stringify(h) && clean(saved).xi.some(Boolean)) mine = clean(saved);
+    if (savedOk && JSON.stringify(clean(saved)) !== JSON.stringify(h) && clean(saved).xi.some(Boolean)) mine = clean(saved);
     st = h;
   }
 
-  const lib = () => ({ f: st.f, xi: st.xi, c: st.cap ? st.xi.indexOf(st.cap) : -1, bench: st.bench, pos: st.pos, opp: st.opp, oppFull: D.clubs[st.opp] || '' });
+  const lib = () => ({ f: st.f, xi: st.xi, c: st.cap ? st.xi.indexOf(st.cap) : -1, bench: st.bench, pos: st.pos, opp: st.opp, oppFull: D.next ? D.next.full : '', round: ROUND });
   const shareUrl = () => `${location.origin}${location.pathname}#${encodeHash(lib(), noOf)}`;
   const filled = () => st.xi.filter(Boolean).length;
 
@@ -60,7 +62,7 @@ export function initMyXi() {
     st.bench.sort((a, b) => order.get(a) - order.get(b));
     const slots = slotsOf(st.f);
     const short = { get: n => n };   // 名前はフルネーム
-    pitch.innerHTML = pitchLines + `<span class="lu-form">${esc(formLabel(st.f))}</span>` + (st.opp ? `<span class="xi-vs">vs ${esc(D.clubs[st.opp])}</span>` : '') + slots.map((s, i) => {
+    pitch.innerHTML = pitchLines + `<span class="lu-form">${esc(formLabel(st.f))}</span>` + (D.next ? `<span class="xi-vs">vs ${esc(D.next.full)}</span>` : '') + slots.map((s, i) => {
       const n = st.xi[i]; const p = n && byName.get(n);
       const lab = p ? `${s.role}：${n}（背番号${p.no}）${st.cap === n ? '・キャプテン' : ''}` : `${s.role}：空き。押して選手を選ぶ`;
       return `<button type="button" class="xi-slot g-${s.group}${p ? '' : ' empty'}" data-i="${i}" aria-label="${esc(lab)}">`
@@ -76,7 +78,6 @@ export function initMyXi() {
     }).join('') + `<li><button type="button" class="xi-bc add" data-k="new">${st.bench.length ? 'サブを選びなおす' : `＋ サブを選ぶ（${BENCH_MAX}人まで）`}</button></li>`;
     document.querySelectorAll('.xi-forms [data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === st.f)));
     $('xiFSel').value = st.f;
-    $('xiOpp').value = st.opp;
     const left = 11 - filled();
     $('xiLeft').textContent = left ? `あと${left}人でスタメンがそろいます` : `11人そろいました！${st.cap ? '' : '（キャプテンも選べます）'}`;
     const post = $('xiPost');
@@ -198,14 +199,14 @@ export function initMyXi() {
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     const fl = formLabel(st.f);
     g.font = font(800, 34); const fw = g.measureText(fl).width + 44;
-    // 見出し：上に TFM の名前、大きく「わたしの理想のスタメン」か「vs 対戦相手」（長いクラブ名は字を小さく）
+    // 見出し：上に TFM の名前、大きく「vs 次節の相手」（長いクラブ名は字を小さく）、下に「第〇節 スタメン予想」
     g.fillStyle = INK; g.font = font(800, 26); g.fillText('TFM', 62, 62);
     const tfmW = g.measureText('TFM').width;
     g.fillStyle = MUTED; g.font = font(600, 24); g.fillText('テゲバジャーロ宮崎フォーメーションメーカー', 62 + tfmW + 14, 62);
-    const title = titleOf(D.clubs[st.opp] || '');
+    const title = titleOf(D.next ? D.next.full : '');
     g.font = font(800, 56); let ts = 56; while (g.measureText(title).width > W - 60 - fw - 30 - 60 && ts > 34) { ts -= 2; g.font = font(800, ts); }
     g.fillStyle = FG; g.fillText(title, 60, 128);
-    g.fillStyle = MUTED; g.font = font(600, 28); g.fillText(st.opp ? 'テゲバジャーロ宮崎 わたしのスタメン' : 'テゲバジャーロ宮崎', 62, 168);
+    g.fillStyle = MUTED; g.font = font(600, 28); g.fillText(`${D.next ? `第${D.next.round}節 ${D.next.when}　` : ''}テゲバジャーロ宮崎 スタメン予想`, 62, 168);
     g.fillStyle = DEEP; rr(W - 60 - fw, 84, fw, 58, 29); g.fill();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(fl, W - 60 - fw / 2, 125);
     // ピッチ（自陣の半分。上がハーフウェーライン）
@@ -321,7 +322,6 @@ export function initMyXi() {
   const setF = f => { if (!f || f === st.f) return; st.xi = refit(st.f, f, st.xi); st.f = f; st.pos = st.xi.map(() => null); render(); };
   document.querySelector('.xi-forms').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setF(b.dataset.f); });
   $('xiFSel').addEventListener('change', e => setF(e.target.value));
-  $('xiOpp').addEventListener('change', e => { st.opp = D.clubs[e.target.value] ? e.target.value : ''; render(); });
   pitch.addEventListener('click', e => { const b = e.target.closest('.xi-slot'); if (b && !suppress) openPick({ kind: 'xi', i: Number(b.dataset.i) }); });
   $('xiReset').addEventListener('click', () => { st.pos = st.xi.map(() => null); render(); });
   $('xiBench').addEventListener('click', e => { const b = e.target.closest('.xi-bc'); if (b) openPick({ kind: 'bench' }); });
@@ -335,8 +335,8 @@ export function initMyXi() {
     st.xi[target.i] = null;
     dlg.close(); render();
   });
-  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: D.last.bench || [], pos: [], opp: st.opp }); mine = null; render(); });
-  $('xiClear').addEventListener('click', () => { st = empty(st.f, st.opp); mine = null; render(); });
+  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: D.last.bench || [], pos: [] }); mine = null; render(); });
+  $('xiClear').addEventListener('click', () => { st = empty(st.f); mine = null; render(); });
   $('xiBack').addEventListener('click', () => { st = mine; mine = null; render(); });
   $('xiSave').addEventListener('click', async () => {
     try { download(await drawImage()); hint('画像を保存しました。'); } catch { hint('画像を作れませんでした。'); }

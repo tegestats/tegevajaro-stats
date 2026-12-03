@@ -1,5 +1,5 @@
 ---
-// TFM（テゲバジャーロ宮崎フォーメーションメーカー）：好きなフォーメーションに今季の選手を並べて、画像つきでポストできる。対戦相手も選べる（いまはテスト用サイトだけ。本番ではトップへ移す）
+// TFM（テゲバジャーロ宮崎フォーメーションメーカー）：次節のスタメンを予想して、画像つきでポストできる（相手は次節の相手で固定）（いまはテスト用サイトだけ。本番ではトップへ移す）
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config/site.js';
 import { readCsv } from '../lib/data.js';
@@ -22,27 +22,25 @@ lineups.filter(r => r.line === '0').forEach(r => { cnt[r.formation] = (cnt[r.for
 const teg = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
 const forms = [...FORMATIONS].sort((a, b) => Number(b.id === teg) - Number(a.id === teg));
 const allSame = Object.keys(cnt).length === 1;
-// 対戦相手：次の試合（日程でまだ結果のない最初の節）と、J2 のクラブ
+// 次節：日程でまだ結果のない最初の節。相手・日時・ホーム/アウェイ
 const played = Math.max(0, ...readCsv('matches').map(r => Number(r.round)));
 const nx = readCsv('fixtures').filter(r => Number(r.round) > played).sort((a, b) => Number(a.round) - Number(b.round))[0];
-const next = nx && CLUB_LIST.some(c => c[0] === nx.opponent) ? { round: nx.round, opp: nx.opponent, ha: nx.ha } : null;
 const clubs = Object.fromEntries(CLUB_LIST.map(([short, full]) => [short, full]));
-const data = JSON.stringify({ chars: href('chars/'), clubs, players, last, lastRound, hashtags: SITE.hashtags, formations: FORMATIONS.map(f => f.id) }).replace(/</g, '\\u003c');
+const wd = d => '日月火水木金土'[new Date(`${d}T12:00:00+09:00`).getDay()];
+const next = nx ? { round: nx.round, opp: nx.opponent, full: clubs[nx.opponent] || nx.opponent_full || nx.opponent, ha: nx.ha,
+  when: `${Number(nx.date.slice(5, 7))}/${Number(nx.date.slice(8, 10))}（${wd(nx.date)}）${nx.kickoff ? ` ${nx.kickoff}` : ''}` } : null;
+const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRound, hashtags: SITE.hashtags, formations: FORMATIONS.map(f => f.id) }).replace(/</g, '\\u003c');
 const top = href('');
 ---
 {SITE.test ? (
-<Base current="myxi" title="TFM（テゲバジャーロ宮崎フォーメーションメーカー）" noindex description="TFM（テゲバジャーロ宮崎フォーメーションメーカー）。好きなフォーメーションにテゲバの今季の選手を並べて、理想のスタメンや次の対戦相手へのスタメンを作ろう。画像にしてXでポストできます（非公式サポーターサイト）。">
+<Base current="myxi" title="TFM（テゲバジャーロ宮崎フォーメーションメーカー）" noindex description="TFM（テゲバジャーロ宮崎フォーメーションメーカー）。テゲバの次節のスタメンを予想しよう！フォーメーションに選手を並べて、画像にしてXでポスト。みんなで予想しよう（非公式サポーターサイト）。">
   <section class="card xi-card">
     <h1 class="xi-h">TFM<small>テゲバジャーロ宮崎フォーメーションメーカー</small></h1>
-    <p class="page-lead">理想のスタメンも、対戦相手を選んでその試合のスタメンも作れます。フォーメーションを選んで、ピッチのシャツを押すと選手を選べます。シャツをドラッグ（スマホは指でなぞる）すると位置を細かく動かせます。できたら画像にしてポストしよう。</p>
-    {/* 対戦相手（任意）：なし＝理想のスタメン。次の試合の相手を先頭に */}
-    <label class="xi-osel">対戦相手
-      <select id="xiOpp">
-        <option value="">なし（理想のスタメン）</option>
-        {next && <optgroup label="次の試合"><option value={next.opp}>{`第${next.round}節 ${clubs[next.opp]}（${next.ha === 'H' ? 'ホーム' : 'アウェイ'}）`}</option></optgroup>}
-        <optgroup label="J2のクラブ">{CLUB_LIST.map(([short, full]) => <option value={short}>{full}</option>)}</optgroup>
-      </select>
-    </label>
+    {next ? (
+      <p class="xi-next"><span class="xi-nr">第{next.round}節</span>{next.when}<span class="xi-ha">{next.ha === 'H' ? 'ホーム' : 'アウェイ'}</span><b>vs {next.full}</b></p>
+    ) : <p class="xi-next">次の試合の日程が決まったら予想できます。</p>}
+    <p class="page-lead">次節のテゲバのスタメンを予想しよう！フォーメーションを選んで、シャツを押して選手を入れるだけ。できたら画像にしてXでポスト、みんなで予想しよう！</p>
+    <p class="xi-tip">シャツはドラッグ（スマホは指でなぞる）で位置を細かく動かせます。</p>
     {/* PC はボタン、スマホはプルダウン。テゲバのいつもの形に印 */}
     <div class="xi-forms" role="group" aria-label="フォーメーション">
       {forms.map(f => <button type="button" data-f={f.id} aria-pressed="false">{f.label || f.id}{f.id === teg && <small class="xi-teg">テゲバ</small>}</button>)}

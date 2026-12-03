@@ -33,7 +33,7 @@ test('理想のスタメン：リンク（#）に書いて読み戻せる・ポ�
   assert.deepEqual(back, st);
   // いちばん長い名前の11人でも、X の文字数（280）に収まる
   const longest = [...names].sort((a, b) => b.length - a.length).slice(0, 11);
-  const text = flatPost(postLines({ f: '4-4-2', xi: longest, c: 0, bench: [], oppFull: '北海道コンサドーレ札幌' }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
+  const text = flatPost(postLines({ f: '4-4-2', xi: longest, c: 0, bench: [], oppFull: '北海道コンサドーレ札幌', round: 38 }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
   assert.ok(xLength(text, 'https://tegestats.com/myxi/#f=x') <= 280, text);
 });
 
@@ -59,7 +59,7 @@ test('TFM：対戦相手はどのクラブでもポスト文が長すぎない',
   const names = readCsv('players').map(p => p.name);
   const longest = [...names].sort((a, b) => b.length - a.length).slice(0, 11);
   for (const [, full] of CLUB_LIST) {
-    const text = flatPost(postLines({ f: '3-4-2-1', xi: longest, c: 0, bench: [], oppFull: full }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
+    const text = flatPost(postLines({ f: '3-4-2-1', xi: longest, c: 0, bench: [], oppFull: full, round: 38 }, '#テゲバジャーロ宮崎 #テゲバ #テゲスタ'));
     assert.ok(xLength(text, 'https://tegestats.com/myxi/#f=x') <= 280, text);
   }
 });

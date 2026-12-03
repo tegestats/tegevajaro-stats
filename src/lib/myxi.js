@@ -102,16 +102,16 @@ export function decodeHash(hash, nameOf) {
   return { f, xi, c: Number.isInteger(c) && xi[c] ? c : -1, bench, pos, opp: q.get('o') || '' };
 }
 
-/** 見出し：対戦相手（正式名）を選んだら「vs 〇〇」 */
-export const titleOf = oppFull => (oppFull ? `vs ${oppFull}` : 'わたしの理想のスタメン');
+/** 見出し：次節の相手（正式名）があれば「vs 〇〇」 */
+export const titleOf = oppFull => (oppFull ? `vs ${oppFull}` : 'スタメン予想');
 
-/** ポスト文（改行は flatPost で1行にする）。GK・DF・MF・FW ごとに苗字を並べる。キャプテンは（C）。st.oppFull があれば対戦相手 */
+/** ポスト文（改行は flatPost で1行にする）。GK・DF・MF・FW ごとにフルネーム。キャプテンは（C）。st.round・st.oppFull は次節と相手 */
 export function postLines(st, hashtags) {
   const slots = slotsOf(st.f);
   const short = { get: n => n.replace(/\s+/g, '') };   // フルネーム（ポスト文は空白を詰める）
   const by = {};
   slots.forEach((s, i) => { if (st.xi[i]) (by[s.group] ||= []).push(short.get(st.xi[i]) + (st.c === i ? '（C）' : '')); });
   const body = GROUPS.filter(g => by[g]).map(g => `${g} ${by[g].join('・')}`).join(' / ');
-  const head = st.oppFull ? `${st.oppFull}戦のスタメン` : 'わたしの理想のスタメン';
+  const head = `${st.round ? `第${st.round}節 ` : ''}${st.oppFull ? `${st.oppFull}戦の` : ''}スタメン予想`;
   return `【TFM】${head}（${formLabel(st.f)}）\n${body}\n${hashtags}`;
 }
