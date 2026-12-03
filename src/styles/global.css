@@ -1596,8 +1596,8 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
   -webkit-mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; }
 .xi-arm-b { fill: var(--brand-deep); }
-.xi-arm-l { stroke: #111; stroke-width: 1.4; fill: none; }
-.xi-arm-t { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; }
+.xi-arm-l { stroke: #111; stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.xi-arm-t { fill: #fff; font-size: 9.4px; font-weight: 900; text-anchor: middle; dominant-baseline: middle; }
 .xi-nm { max-width: 100%; font-size: .74rem; font-weight: 700; line-height: 1.25; color: #231A20; background: rgba(255,255,255,.92); border-radius: 6px; padding: 1px 5px; text-align: center; overflow-wrap: anywhere; }
 .xi-slot.empty .xi-nm { color: var(--g); background: rgba(255,255,255,.7); font-weight: 600; }
 .xi-legend { list-style: none; display: flex; justify-content: center; gap: 14px; margin: 10px 0 0; padding: 0; font-size: .75rem; font-weight: 700; color: var(--muted); }

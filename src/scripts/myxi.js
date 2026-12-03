@@ -175,12 +175,18 @@ export function initMyXi() {
     dlg.close(); render();
   }
 
-  // キャプテンの腕章の位置（シャツの絵 128×128 の中の座標。中心・角度・長さ・太さ）。ページ（SVG）と画像で同じ
-  const ARM = { cx: 112, cy: 50, a: -18, L: 26, T: 13 };
+  // キャプテンの腕章（シャツの絵 128×128 の中の座標）：中心・角度・長さ・太さ・腕に巻いた丸み・線の太さ（シャツの線と同じくらい）
+  // 上下のふちを少し下にふくらませて腕に巻いたように見せ、シャツと同じ黒い線でふちどる。ページ（SVG）と画像で同じ形
+  const ARM = { cx: 112, cy: 49, a: -20, L: 30, T: 12, cv: 2.2, sw: 2.6 };
+  const armPath = () => {
+    const { cx, cy, L, T, cv } = ARM, x0 = cx - L / 2, x1 = cx + L / 2, y0 = cy - T / 2, y1 = cy + T / 2;
+    return { fill: `M${x0} ${y0}Q${cx} ${y0 + cv * 2} ${x1} ${y0}L${x1} ${y1}Q${cx} ${y1 + cv * 2} ${x0} ${y1}Z`,
+      line: `M${x0} ${y0}Q${cx} ${y0 + cv * 2} ${x1} ${y0}M${x1} ${y1}Q${cx} ${y1 + cv * 2} ${x0} ${y1}`, ty: cy + ARM.cv * 0.9 + 0.6 };
+  };
+  const AP = armPath();
   const ARM_SVG = `<svg class="xi-arm" viewBox="0 0 128 128" aria-hidden="true"><g transform="rotate(${ARM.a} ${ARM.cx} ${ARM.cy})">`
-    + `<rect x="${ARM.cx - ARM.L / 2}" y="${ARM.cy - ARM.T / 2}" width="${ARM.L}" height="${ARM.T}" rx="2" class="xi-arm-b"/>`
-    + `<path d="M${ARM.cx - ARM.L / 2} ${ARM.cy - ARM.T / 2}h${ARM.L}M${ARM.cx - ARM.L / 2} ${ARM.cy + ARM.T / 2}h${ARM.L}" class="xi-arm-l"/>`
-    + `<text x="${ARM.cx}" y="${ARM.cy + 0.8}" class="xi-arm-t">C</text></g></svg>`;
+    + `<path d="${AP.fill}" class="xi-arm-b"/><path d="${AP.line}" class="xi-arm-l"/>`
+    + `<text x="${ARM.cx}" y="${AP.ty}" class="xi-arm-t">C</text></g></svg>`;
 
   // ---- 画像 ----
   // シャツの色（ポジションの色を薄くしたもの。線と背番号が読めるように）。CSS の --gt と同じ
@@ -244,12 +250,10 @@ export function initMyXi() {
       const c = document.createElement('canvas'); c.width = c.height = SH;
       const t = c.getContext('2d');
       const k = SH / 128;
-      t.translate(ARM.cx * k, ARM.cy * k); t.rotate(ARM.a * Math.PI / 180); t.scale(k, k);
-      t.fillStyle = DEEP; t.strokeStyle = '#111'; t.lineWidth = 1.4;
-      t.beginPath(); t.roundRect(-ARM.L / 2, -ARM.T / 2, ARM.L, ARM.T, 2); t.fill();
-      // 腕章のふち（上下の線）と「C」
-      t.beginPath(); t.moveTo(-ARM.L / 2, -ARM.T / 2); t.lineTo(ARM.L / 2, -ARM.T / 2); t.moveTo(-ARM.L / 2, ARM.T / 2); t.lineTo(ARM.L / 2, ARM.T / 2); t.stroke();
-      t.fillStyle = '#fff'; t.font = font(800, 10); t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillText('C', 0, 0.8);
+      t.scale(k, k); t.translate(ARM.cx, ARM.cy); t.rotate(ARM.a * Math.PI / 180); t.translate(-ARM.cx, -ARM.cy);
+      t.fillStyle = DEEP; t.fill(new Path2D(AP.fill));
+      t.strokeStyle = '#111'; t.lineWidth = ARM.sw; t.lineCap = 'round'; t.stroke(new Path2D(AP.line));
+      t.fillStyle = '#fff'; t.font = font(900, ARM.T * 0.78); t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillText('C', ARM.cx, AP.ty);
       // シャツの形で切り抜く
       t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'destination-in'; t.drawImage(maskImg, 0, 0, SH, SH);
       return (arm = c);
