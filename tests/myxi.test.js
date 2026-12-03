@@ -63,3 +63,12 @@ test('TFM：対戦相手はどのクラブでもポスト文が長すぎない',
     assert.ok(xLength(text, 'https://tegestats.com/myxi/#f=x') <= 280, text);
   }
 });
+
+test('TFM：選べる選手はみんな背番号入りシャツの絵がある', async () => {
+  const fs = await import('node:fs');
+  const { SITE } = await import('../src/config/site.js');
+  for (const p of readCsv('players').filter(p => !SITE.notInSquad.includes(p.name))) {
+    for (const d of ['numbers', 'numbers-s']) assert.ok(fs.existsSync(`public/chars/${d}/${p.no}.png`), `${d}/${p.no}.png（${p.name}）`);
+  }
+  assert.ok(fs.existsSync('public/chars/jersey-mask.png') && fs.existsSync('public/chars/jersey-mask-s.png'));
+});

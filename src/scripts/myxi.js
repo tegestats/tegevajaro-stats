@@ -64,7 +64,7 @@ export function initMyXi() {
       const n = st.xi[i]; const p = n && byName.get(n);
       const lab = p ? `${s.role}：${n}（背番号${p.no}）${st.cap === n ? '・キャプテン' : ''}` : `${s.role}：空き。押して選手を選ぶ`;
       return `<button type="button" class="xi-slot g-${s.group}${p ? '' : ' empty'}" data-i="${i}" aria-label="${esc(lab)}">`
-        + `<span class="xi-dot">${p ? esc(p.no) : '+'}${st.cap === n && p ? '<span class="xi-c" aria-hidden="true">C</span>' : ''}</span>`
+        + `<span class="xi-shirt">${p ? `<img src="${esc(`${D.chars}numbers-s/${p.no}.png`)}" alt="" width="64" height="64" draggable="false" />` : '<span class="xi-plus" aria-hidden="true">+</span>'}${st.cap === n && p ? '<span class="xi-c" aria-hidden="true">C</span>' : ''}</span>`
         + `<span class="xi-nm">${p ? esc(short.get(n)) : esc(s.role)}</span></button>`;
     }).join('');
     // 位置は CSSOM で置く（style 属性は CSP で使わない）
@@ -176,6 +176,9 @@ export function initMyXi() {
   }
 
   // ---- 画像 ----
+  // シャツの色（ポジションの色を薄くしたもの。線と背番号が読めるように）。CSS の --gt と同じ
+  const SHIRT = { GK: '#F2E3B3', DF: '#C9DAF3', MF: '#C6E6D1', FW: '#DCCDF0' };
+  const loadImg = src => new Promise((ok, ng) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ng; im.src = src; });
   async function drawImage() {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const W = 1080, H = 1350;
@@ -186,7 +189,6 @@ export function initMyXi() {
     const FG = '#231A20', MUTED = '#6E6068', BRAND = '#F16682', DEEP = '#C8375F', INK = '#B42A55';
     const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-    g.fillStyle = BRAND; g.fillRect(0, 0, W, 12);
     // 見出し
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     const fl = formLabel(st.f);
@@ -224,27 +226,38 @@ export function initMyXi() {
     g.beginPath(); g.ellipse(PX + PW / 2, PY + PH - paH, PW * 0.105, PH * 0.045, 0, Math.PI, 2 * Math.PI); g.stroke();
     g.restore();
     g.strokeStyle = '#CFE6D4'; g.lineWidth = 4; rr(PX, PY, PW, PH, 24); g.stroke();
-    // 選手
+    // 選手：背番号入りのシャツ（線の絵。太い線の numbers-s のほうが背番号が読みやすい）を、ポジションの色で塗った形の上に重ねる
     const slots = slotsOf(st.f);
+    const [maskImg, ...shirtImgs] = await Promise.all([loadImg(`${D.chars}jersey-mask-s.png`), ...st.xi.map(n => (n ? loadImg(`${D.chars}numbers-s/${byName.get(n).no}.png`) : null))]);
+    const SH = 112;   // シャツの大きさ
+    const tinted = {};
+    const tint = grp => {
+      if (tinted[grp]) return tinted[grp];
+      const c = document.createElement('canvas'); c.width = c.height = SH;
+      const t = c.getContext('2d'); t.drawImage(maskImg, 0, 0, SH, SH);
+      t.globalCompositeOperation = 'source-in'; t.fillStyle = SHIRT[grp]; t.fillRect(0, 0, SH, SH);
+      return (tinted[grp] = c);
+    };
     const fitText = (text, max, w, px) => { let s = px; g.font = font(w, s); while (g.measureText(text).width > max && s > 18) { s -= 2; g.font = font(w, s); } return s; };
     slots.forEach((s, i) => {
       const n = st.xi[i]; if (!n) return;
       const p = byName.get(n);
       const [rx, ry] = posOf(i);
       const x = PX + PW * rx / 100, y = PY + PH * ry / 100;
-      g.fillStyle = POS_COLOR[s.group]; g.strokeStyle = '#fff'; g.lineWidth = 5;
-      g.beginPath(); g.arc(x, y, 46, 0, 2 * Math.PI); g.fill(); g.stroke();
-      g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 40); g.fillText(p.no, x, y + 2);
+      g.save(); g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
+      g.drawImage(tint(s.group), x - SH / 2, y - SH / 2, SH, SH); g.restore();
+      if (shirtImgs[i]) g.drawImage(shirtImgs[i], x - SH / 2, y - SH / 2, SH, SH);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
       if (st.cap === n) {
-        g.fillStyle = DEEP; g.beginPath(); g.arc(x + 38, y - 36, 19, 0, 2 * Math.PI); g.fill(); g.lineWidth = 4; g.stroke();
-        g.fillStyle = '#fff'; g.font = font(800, 22); g.fillText('C', x + 38, y - 35);
+        g.fillStyle = DEEP; g.strokeStyle = '#fff'; g.beginPath(); g.arc(x + 44, y - 40, 19, 0, 2 * Math.PI); g.fill(); g.lineWidth = 4; g.stroke();
+        g.fillStyle = '#fff'; g.font = font(800, 22); g.fillText('C', x + 44, y - 39);
       }
       const label = short.get(n);
       const max = Math.min(PW / (s.n + 1) - 12, 230);
       const px = fitText(label, max - 24, 700, 30);
       const tw = Math.min(g.measureText(label).width + 26, max);
-      g.fillStyle = 'rgba(255,255,255,.94)'; rr(x - tw / 2, y + 54, tw, px + 16, (px + 16) / 2); g.fill();
-      g.fillStyle = FG; g.fillText(label, x, y + 54 + (px + 16) / 2 + 1);
+      g.fillStyle = 'rgba(255,255,255,.94)'; rr(x - tw / 2, y + 56, tw, px + 16, (px + 16) / 2); g.fill();
+      g.fillStyle = FG; g.fillText(label, x, y + 56 + (px + 16) / 2 + 1);
     });
     // 控え
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
@@ -263,7 +276,7 @@ export function initMyXi() {
     // 色の意味とサイト名
     let lx = 60;
     GROUPS.forEach(k => {
-      g.fillStyle = POS_COLOR[k]; g.beginPath(); g.arc(lx + 10, 1306, 10, 0, 2 * Math.PI); g.fill();
+      g.fillStyle = SHIRT[k]; g.strokeStyle = POS_COLOR[k]; g.lineWidth = 3; g.beginPath(); g.arc(lx + 10, 1306, 10, 0, 2 * Math.PI); g.fill(); g.stroke();
       g.fillStyle = MUTED; g.font = font(700, 22); g.textAlign = 'left'; g.fillText(k, lx + 26, 1314); lx += 26 + g.measureText(k).width + 22;
     });
     // キャプテンを選んだときは「C＝キャプテン」も

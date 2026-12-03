@@ -1560,7 +1560,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 
 /* ===== 理想のスタメン（/myxi/） ===== */
 /* ポジションの色（GK・DF・MF・FW）。ピッチの丸は「枠」の色、一覧と控えの番号は「選手の登録ポジション」の色 */
-.g-GK { --g: #8C6A12; } .g-DF { --g: #2F5E9E; } .g-MF { --g: #2E7D4F; } .g-FW { --g: #6A44A0; }
+.g-GK { --g: #8C6A12; --gt: #F2E3B3; } .g-DF { --g: #2F5E9E; --gt: #C9DAF3; } .g-MF { --g: #2E7D4F; --gt: #C6E6D1; } .g-FW { --g: #6A44A0; --gt: #DCCDF0; }
 .xi-h { margin: 0 0 4px; font-size: 1.25rem; }
 .xi-forms { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
 .xi-forms button { font: inherit; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
@@ -1578,20 +1578,25 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 }
 .xi-forms button:focus-visible, .xi-slot:focus-visible, .xi-bc:focus-visible, .xi-p:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 /* 丸は % の位置（left・top は script で置く）に、丸の中心が来るように置く。ドラッグで動かせる */
-.xi-pitch { --d: 2.6rem; display: block; max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1.12; padding: 0; touch-action: pan-y; }
+.xi-pitch { --d: 3.4rem; display: block; max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1.12; padding: 0; touch-action: pan-y; }
 .xi-slot { all: unset; box-sizing: border-box; position: absolute; z-index: 1; cursor: grab; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 22%; min-width: 0;
   transform: translate(-50%, calc(var(--d) / -2)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .xi-slot.dragging { z-index: 3; cursor: grabbing; }
-.xi-slot.dragging .xi-dot { transform: scale(1.12); box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(0,0,0,.25); }
-.xi-dot { position: relative; display: grid; place-items: center; width: var(--d); height: var(--d); border-radius: 50%; background: var(--g); color: #fff; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(0,0,0,.18); transition: transform .15s var(--ease); }
-.xi-slot:hover .xi-dot { transform: scale(1.06); }
-.xi-slot.empty .xi-dot { background: rgba(255,255,255,.7); color: var(--g); box-shadow: inset 0 0 0 2px var(--g); font-size: 1.3rem; font-weight: 600; }
-.xi-c { position: absolute; top: -6px; right: -8px; width: 1.15rem; height: 1.15rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand-deep); color: #fff; font-size: .66rem; font-weight: 800; box-shadow: 0 0 0 2px #fff; }
+.xi-slot.dragging .xi-shirt { transform: scale(1.12); filter: drop-shadow(0 6px 8px rgba(0,0,0,.28)); }
+/* 背番号入りシャツ：形（jersey-mask-s.png）をポジションの色で塗り、その上に線の絵を重ねる */
+.xi-shirt { position: relative; display: block; width: var(--d); height: var(--d); filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); transition: transform .15s var(--ease); }
+.xi-shirt::before { content: ''; position: absolute; inset: 0; background: var(--gt);
+  -webkit-mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; }
+.xi-shirt img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.xi-slot:hover .xi-shirt { transform: scale(1.06); }
+.xi-slot.empty .xi-shirt::before { background: rgba(255,255,255,.7); }
+.xi-slot.empty .xi-shirt { filter: none; }
+.xi-plus { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 12%; color: var(--g); font-size: 1.4rem; font-weight: 700; }
+.xi-c { position: absolute; top: -2px; right: -6px; width: 1.15rem; height: 1.15rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand-deep); color: #fff; font-size: .66rem; font-weight: 800; box-shadow: 0 0 0 2px #fff; }
 .xi-nm { max-width: 100%; font-size: .74rem; font-weight: 700; line-height: 1.25; color: #231A20; background: rgba(255,255,255,.92); border-radius: 6px; padding: 1px 5px; text-align: center; overflow-wrap: anywhere; }
 .xi-slot.empty .xi-nm { color: var(--g); background: rgba(255,255,255,.7); font-weight: 600; }
 .xi-legend { list-style: none; display: flex; justify-content: center; gap: 14px; margin: 10px 0 0; padding: 0; font-size: .75rem; font-weight: 700; color: var(--muted); }
-.xi-legend li::before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--g); margin-right: 4px; vertical-align: -.05em; }
+.xi-legend li::before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--gt); box-shadow: inset 0 0 0 2px var(--g); margin-right: 4px; vertical-align: -.05em; }
 .xi-sub { font-size: .95rem; margin: 18px 0 8px; }
 .xi-sub small { font-weight: 400; color: var(--muted); font-size: .75rem; margin-left: 4px; }
 .xi-bl { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
@@ -1636,8 +1641,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 @media (max-width: 480px) {
   .xi-pick { width: 100%; max-width: none; margin: auto 0 0; border-radius: 18px 18px 0 0; border-width: 1px 0 0; max-height: 82vh; }
   .xi-pick-in { padding-bottom: calc(14px + env(safe-area-inset-bottom)); max-height: 82vh; }
-  .xi-pitch { --d: 2.35rem; }
-  .xi-dot { font-size: .95rem; }
+  .xi-pitch { --d: 2.9rem; }
   .xi-nm { font-size: .68rem; padding: 1px 3px; }
 }
 /* TFM：名前の下に正式名、対戦相手のプルダウン、ピッチの右上に「vs 相手」 */
