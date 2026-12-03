@@ -1579,7 +1579,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-forms button:focus-visible, .xi-slot:focus-visible, .xi-bc:focus-visible, .xi-p:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 /* 丸は % の位置（left・top は script で置く）に、丸の中心が来るように置く。ドラッグで動かせる */
 .xi-pitch { --d: 3.4rem; display: block; max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1.12; padding: 0; touch-action: pan-y; }
-.xi-slot { all: unset; box-sizing: border-box; position: absolute; z-index: 1; cursor: grab; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 22%; min-width: 0;
+.xi-slot { all: unset; box-sizing: border-box; position: absolute; z-index: 1; cursor: grab; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 17%; min-width: 0;
   transform: translate(-50%, calc(var(--d) / -2)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .xi-slot.dragging { z-index: 3; cursor: grabbing; }
 .xi-slot.dragging .xi-shirt { transform: scale(1.12); filter: drop-shadow(0 6px 8px rgba(0,0,0,.28)); }
@@ -1599,6 +1599,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-arm-l { stroke: #111; stroke-width: 2.6; stroke-linecap: round; fill: none; }
 .xi-arm-t { fill: #fff; font-size: 9.4px; font-weight: 900; text-anchor: middle; dominant-baseline: middle; }
 .xi-nm { max-width: 100%; font-size: .74rem; font-weight: 700; line-height: 1.25; color: #231A20; background: rgba(255,255,255,.92); border-radius: 6px; padding: 1px 5px; text-align: center; overflow-wrap: anywhere; }
+.xi-nm .nw { display: inline-block; white-space: nowrap; }
 .xi-slot.empty .xi-nm { color: var(--g); background: rgba(255,255,255,.7); font-weight: 600; }
 .xi-legend { list-style: none; display: flex; justify-content: center; gap: 14px; margin: 10px 0 0; padding: 0; font-size: .75rem; font-weight: 700; color: var(--muted); }
 .xi-legend li::before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--gt); box-shadow: inset 0 0 0 2px var(--g); margin-right: 4px; vertical-align: -.05em; }

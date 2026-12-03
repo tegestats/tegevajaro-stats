@@ -3,7 +3,7 @@
 // - 控えは任意（9人まで）
 // - 作ったスタメンはこのブラウザに保存し、URL の # 以降にも書き出す（そのリンクを開くと同じスタメンが出る）
 // - 11人そろったら、画像（canvas で作る）つきでポスト・画像だけ保存ができる
-import { FORMATIONS, BENCH_MAX, GROUPS, slotsOf, shortNames, refit, encodeHash, decodeHash, postLines, formLabel, defaultPos, clampPos, titleOf } from '../lib/myxi.js';
+import { FORMATIONS, BENCH_MAX, GROUPS, slotsOf, refit, encodeHash, decodeHash, postLines, formLabel, defaultPos, clampPos, titleOf } from '../lib/myxi.js';
 import { flatPost, POS_COLOR } from '../lib/util.js';
 import { touch } from './postimage.js';
 
@@ -59,13 +59,13 @@ export function initMyXi() {
   function render() {
     st.bench.sort((a, b) => order.get(a) - order.get(b));
     const slots = slotsOf(st.f);
-    const short = shortNames([...st.xi, ...st.bench].filter(Boolean));
+    const short = { get: n => n };   // 名前はフルネーム
     pitch.innerHTML = pitchLines + `<span class="lu-form">${esc(formLabel(st.f))}</span>` + (st.opp ? `<span class="xi-vs">vs ${esc(D.clubs[st.opp])}</span>` : '') + slots.map((s, i) => {
       const n = st.xi[i]; const p = n && byName.get(n);
       const lab = p ? `${s.role}：${n}（背番号${p.no}）${st.cap === n ? '・キャプテン' : ''}` : `${s.role}：空き。押して選手を選ぶ`;
       return `<button type="button" class="xi-slot g-${s.group}${p ? '' : ' empty'}" data-i="${i}" aria-label="${esc(lab)}">`
         + `<span class="xi-shirt">${p ? `<img src="${esc(`${D.chars}numbers-s/${p.no}.png`)}" alt="" width="64" height="64" draggable="false" />` : '<span class="xi-plus" aria-hidden="true">+</span>'}${st.cap === n && p ? ARM_SVG : ''}</span>`
-        + `<span class="xi-nm">${p ? esc(short.get(n)) : esc(s.role)}</span></button>`;
+        + `<span class="xi-nm">${p ? nameHtml(n) : esc(s.role)}</span></button>`;
     }).join('');
     // 位置は CSSOM で置く（style 属性は CSP で使わない）
     pitch.querySelectorAll('.xi-slot').forEach(el => place(el, posOf(Number(el.dataset.i))));
@@ -89,6 +89,8 @@ export function initMyXi() {
     history.replaceState(null, '', '#' + encodeHash(lib(), noOf));
   }
 
+  // フルネームは姓と名で折り返す（狭いときは2行に。名の中では折り返さない）
+  const nameHtml = n => { const k = n.indexOf(' '); return k < 0 ? esc(n) : `<span class="nw">${esc(n.slice(0, k))}</span> <span class="nw">${esc(n.slice(k + 1))}</span>`; };
   function place(el, [x, y]) { el.style.left = `${x}%`; el.style.top = `${y}%`; }
 
   // ---- 位置の微調整：丸をドラッグ（マウス・指どちらも）。矢印キーでも動かせる ----
@@ -219,7 +221,7 @@ export function initMyXi() {
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(fl, W - 60 - fw / 2, 125);
     // ピッチ（自陣の半分。上がハーフウェーライン）
     const bench = st.bench.length > 0;
-    const short = shortNames([...st.xi, ...st.bench].filter(Boolean));
+    const short = { get: n => n };   // 名前はフルネーム
     // 控えの札の並び（先に決めて、ピッチの高さを残りに合わせる）
     const chips = []; let cx = 140, line = 0;
     st.bench.forEach(n => {
@@ -278,12 +280,20 @@ export function initMyXi() {
       if (shirtImgs[i]) g.drawImage(shirtImgs[i], x - SH / 2, y - SH / 2, SH, SH);
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (st.cap === n) g.drawImage(armband(), x - SH / 2, y - SH / 2, SH, SH);
+      // フルネーム。1行で 24px より小さくなるときは、姓と名の2行にする
       const label = short.get(n);
-      const max = Math.min(PW / (s.n + 1) - 12, 230);
-      const px = fitText(label, max - 24, 700, 30);
-      const tw = Math.min(g.measureText(label).width + 26, max);
-      g.fillStyle = 'rgba(255,255,255,.94)'; rr(x - tw / 2, y + 56, tw, px + 16, (px + 16) / 2); g.fill();
-      g.fillStyle = FG; g.fillText(label, x, y + 56 + (px + 16) / 2 + 1);
+      const max = Math.min(PW / (s.n + 1) - 10, 240);
+      let lines = [label], px = fitText(label, max - 24, 700, 30);
+      if (px < 24 && label.includes(' ')) {
+        const k = label.indexOf(' ');
+        lines = [label.slice(0, k), label.slice(k + 1)];
+        px = Math.min(...lines.map(t => fitText(t, max - 24, 700, 28)));
+      }
+      g.font = font(700, px);
+      const tw = Math.min(Math.max(...lines.map(t => g.measureText(t).width)) + 26, max);
+      const lh = px * 1.18, th = lh * lines.length + 14;
+      g.fillStyle = 'rgba(255,255,255,.94)'; rr(x - tw / 2, y + 56, tw, th, lines.length > 1 ? 16 : th / 2); g.fill();
+      g.fillStyle = FG; lines.forEach((t, j) => g.fillText(t, x, y + 56 + 7 + lh * (j + 0.5) + 1));
     });
     // 控え
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';

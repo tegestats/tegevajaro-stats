@@ -108,7 +108,7 @@ export const titleOf = oppFull => (oppFull ? `vs ${oppFull}` : 'わたしの理�
 /** ポスト文（改行は flatPost で1行にする）。GK・DF・MF・FW ごとに苗字を並べる。キャプテンは（C）。st.oppFull があれば対戦相手 */
 export function postLines(st, hashtags) {
   const slots = slotsOf(st.f);
-  const short = shortNames(st.xi.filter(Boolean));
+  const short = { get: n => n.replace(/\s+/g, '') };   // フルネーム（ポスト文は空白を詰める）
   const by = {};
   slots.forEach((s, i) => { if (st.xi[i]) (by[s.group] ||= []).push(short.get(st.xi[i]) + (st.c === i ? '（C）' : '')); });
   const body = GROUPS.filter(g => by[g]).map(g => `${g} ${by[g].join('・')}`).join(' / ');
