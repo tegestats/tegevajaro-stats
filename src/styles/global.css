@@ -1598,9 +1598,12 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-shared { margin: 0 0 10px; font-size: .85rem; color: var(--muted); }
 .xi-link { all: unset; cursor: pointer; color: var(--ink); text-decoration: underline; margin-left: 4px; }
 /* 選手を選ぶ（スマホは下から出るシート、PC は真ん中） */
-.xi-pick { width: min(520px, calc(100% - 32px)); max-height: min(80vh, 720px); padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--fg); }
+.xi-pick { width: min(520px, calc(100% - 32px)); max-height: min(80vh, 720px); overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--fg); }
 .xi-pick::backdrop { background: rgba(40, 20, 28, .35); }
-.xi-pick-in { padding: 14px 16px; }
+/* 見出し（人数・決定）と絞り込みは上に残し、一覧だけスクロール */
+.xi-pick-in { padding: 14px 16px; display: flex; flex-direction: column; max-height: min(80vh, 720px); }
+.xi-pick .xi-pl { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 2px; overscroll-behavior: contain; }
+.xi-pick .xi-pick-foot { flex: none; }
 .xi-pick-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .xi-pick-top h2 { margin: 0; font-size: 1rem; }
 .xi-x { font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
@@ -1608,7 +1611,8 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-p { font: inherit; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; text-align: left; }
 .xi-p:hover:not(:disabled) { border-color: var(--brand); }
 .xi-p:disabled { opacity: .45; cursor: default; }
-.xi-p.here { opacity: 1; border-color: var(--brand); background: var(--tint); }
+.xi-p.here, .xi-p.on { opacity: 1; border-color: var(--brand); background: var(--tint); }
+.xi-p.on { box-shadow: inset 0 0 0 1px var(--brand); }
 .xi-pn { font-weight: 700; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xi-ps { font-size: .72rem; color: var(--muted); white-space: nowrap; text-align: right; display: flex; flex-direction: column; line-height: 1.3; }
 .xi-where { color: var(--ink); font-weight: 700; }
@@ -1617,7 +1621,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-pick-foot[hidden], .xi-tool[hidden] { display: none; }
 @media (max-width: 480px) {
   .xi-pick { width: 100%; max-width: none; margin: auto 0 0; border-radius: 18px 18px 0 0; border-width: 1px 0 0; max-height: 82vh; }
-  .xi-pick-in { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .xi-pick-in { padding-bottom: calc(14px + env(safe-area-inset-bottom)); max-height: 82vh; }
   .xi-slot { width: 20%; }
   .xi-dot { width: 2.35rem; height: 2.35rem; font-size: .95rem; }
   .xi-nm { font-size: .68rem; padding: 1px 3px; }

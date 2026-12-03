@@ -64,8 +64,8 @@ export function initMyXi() {
     }).join('')}</div>`).join('');
     $('xiBench').innerHTML = st.bench.map((n, k) => {
       const p = byName.get(n);
-      return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`控え：${n}（背番号${p.no}）。押して入れかえ・外す`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
-    }).join('') + (st.bench.length < BENCH_MAX ? `<li><button type="button" class="xi-bc add" data-k="new">＋ 控えを選ぶ</button></li>` : '');
+      return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`控え：${n}（背番号${p.no}）。押して控えを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
+    }).join('') + `<li><button type="button" class="xi-bc add" data-k="new">${st.bench.length ? '控えを選びなおす' : `＋ 控えを選ぶ（${BENCH_MAX}人まで）`}</button></li>`;
     document.querySelectorAll('.xi-forms [data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === st.f)));
     const left = 11 - filled();
     $('xiLeft').textContent = left ? `あと${left}人でスタメンがそろいます` : `11人そろいました！${st.cap ? '' : '（キャプテンも選べます）'}`;
@@ -81,54 +81,51 @@ export function initMyXi() {
 
   // ---- 選手を選ぶ ----
   const dlg = $('xiPick');
-  let target = null;   // { kind: 'xi', i } か { kind: 'bench', k }（k は番号か 'new'）
+  let target = null;   // { kind: 'xi', i }（1枠を選ぶ）か { kind: 'bench' }（控えをまとめて選ぶ）
   let filter = '';
   function listPlayers() {
-    const short = new Map(D.players.map(p => [p.name, p.name]));
     const slots = slotsOf(st.f);
+    const multi = target.kind === 'bench', full = st.bench.length >= BENCH_MAX;
+    if (multi) $('xiPickH').textContent = `控えを選ぶ（${st.bench.length}/${BENCH_MAX}人）`;
     $('xiPl').innerHTML = D.players.filter(p => !filter || p.pos === filter).map(p => {
       const xi = st.xi.indexOf(p.name), bn = st.bench.indexOf(p.name);
-      const here = (target.kind === 'xi' && xi === target.i) || (target.kind === 'bench' && bn === target.k);
-      // 控えの「追加」では、スタメン・控えにいる人は選べない（入れかえは、その人の枠から）
-      const off = target.kind === 'bench' && target.k === 'new' && (xi >= 0 || bn >= 0);
-      const where = xi >= 0 ? `スタメン ${slots[xi].role}` : bn >= 0 ? '控え' : '';
+      const here = !multi && xi === target.i;
+      // 控えをまとめて選ぶとき：押すたびに入れる／外す。スタメンの人と、9人そろったあとの残りは選べない
+      const on = multi && bn >= 0;
+      const off = multi && (xi >= 0 || (full && !on));
+      const where = xi >= 0 ? `スタメン ${slots[xi].role}` : bn >= 0 && !multi ? '控え' : '';
       const stat = `${p.apps}試合${p.goals ? ` ${p.goals}点` : ''}`;
-      return `<li><button type="button" class="xi-p${here ? ' here' : ''}" data-name="${esc(p.name)}"${off || here ? ' disabled' : ''}>`
-        + `<span class="xi-pno g-${p.pos}">${esc(p.no)}</span><span class="xi-pn">${esc(short.get(p.name))}</span>`
-        + `<span class="xi-ps">${where ? `<b class="xi-where">${esc(where)}</b>` : ''}${stat}</span></button></li>`;
+      return `<li><button type="button" class="xi-p${here ? ' here' : ''}${on ? ' on' : ''}" data-name="${esc(p.name)}"${multi ? ` aria-pressed="${on}"` : ''}${off || here ? ' disabled' : ''}>`
+        + `<span class="xi-pno g-${p.pos}">${esc(p.no)}</span><span class="xi-pn">${esc(p.name)}</span>`
+        + `<span class="xi-ps">${on ? '<b class="xi-where">✓ 控え</b>' : where ? `<b class="xi-where">${esc(where)}</b>` : ''}${stat}</span></button></li>`;
     }).join('') || '<li class="xi-none">この条件の選手はいません</li>';
     document.querySelectorAll('.xi-pf [data-g]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === filter)));
   }
   function openPick(t) {
     target = t;
     const slots = slotsOf(st.f);
-    const cur = t.kind === 'xi' ? st.xi[t.i] : t.k === 'new' ? null : st.bench[t.k];
+    const cur = t.kind === 'xi' ? st.xi[t.i] : null;
     filter = t.kind === 'xi' ? slots[t.i].group : '';
-    $('xiPickH').textContent = t.kind === 'xi' ? `${slots[t.i].role}を選ぶ` : t.k === 'new' ? '控えを選ぶ' : '控えを入れかえる';
+    $('xiPickH').textContent = t.kind === 'xi' ? `${slots[t.i].role}を選ぶ` : '';
+    $('xiPickX').textContent = t.kind === 'xi' ? '閉じる' : '決定';
     $('xiPickFoot').hidden = !cur;
-    $('xiCap').hidden = t.kind !== 'xi';
     $('xiCap').setAttribute('aria-pressed', String(!!cur && st.cap === cur));
     $('xiCap').textContent = cur && st.cap === cur ? 'キャプテンをやめる' : 'キャプテンにする';
-    $('xiOut').textContent = t.kind === 'xi' ? 'この枠を空ける' : '控えから外す';
     listPlayers();
     dlg.showModal();
   }
   function choose(name) {
-    const t = target;
     const xi = st.xi.indexOf(name), bn = st.bench.indexOf(name);
-    if (t.kind === 'xi') {
-      const old = st.xi[t.i];
-      if (xi >= 0) { st.xi[xi] = old; st.xi[t.i] = name; }                         // スタメンどうしで入れかえ
-      else if (bn >= 0) { if (old) st.bench[bn] = old; else st.bench.splice(bn, 1); st.xi[t.i] = name; }   // 控えと入れかえ
-      else st.xi[t.i] = name;
-    } else if (t.k === 'new') {
-      st.bench.push(name);
-    } else {
-      const old = st.bench[t.k];
-      if (xi >= 0) { st.xi[xi] = old; st.bench[t.k] = name; if (st.cap === name) st.cap = null; }
-      else if (bn >= 0) { st.bench[bn] = old; st.bench[t.k] = name; }
-      else st.bench[t.k] = name;
+    if (target.kind === 'bench') {
+      // 控え：押すたびに入れる／外す（開いたまま続けて選べる）
+      if (bn >= 0) st.bench.splice(bn, 1); else if (xi < 0 && st.bench.length < BENCH_MAX) st.bench.push(name);
+      render(); listPlayers();
+      return;
     }
+    const old = st.xi[target.i];
+    if (xi >= 0) { st.xi[xi] = old; st.xi[target.i] = name; }                         // スタメンどうしで入れかえ
+    else if (bn >= 0) { if (old) st.bench[bn] = old; else st.bench.splice(bn, 1); st.xi[target.i] = name; }   // 控えと入れかえ
+    else st.xi[target.i] = name;
     if (st.cap && !st.xi.includes(st.cap)) st.cap = null;
     dlg.close(); render();
   }
@@ -238,14 +235,15 @@ export function initMyXi() {
     st.xi = refit(st.f, b.dataset.f, st.xi); st.f = b.dataset.f; render();
   });
   pitch.addEventListener('click', e => { const b = e.target.closest('.xi-slot'); if (b) openPick({ kind: 'xi', i: Number(b.dataset.i) }); });
-  $('xiBench').addEventListener('click', e => { const b = e.target.closest('.xi-bc'); if (b) openPick({ kind: 'bench', k: b.dataset.k === 'new' ? 'new' : Number(b.dataset.k) }); });
+  $('xiBench').addEventListener('click', e => { const b = e.target.closest('.xi-bc'); if (b) openPick({ kind: 'bench' }); });
   $('xiPl').addEventListener('click', e => { const b = e.target.closest('.xi-p'); if (b && !b.disabled) choose(b.dataset.name); });
   document.querySelector('.xi-pf').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { filter = b.dataset.g; listPlayers(); } });
   $('xiPickX').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // 外側を押したら閉じる
   $('xiCap').addEventListener('click', () => { const n = st.xi[target.i]; st.cap = st.cap === n ? null : n; dlg.close(); render(); });
   $('xiOut').addEventListener('click', () => {
-    if (target.kind === 'xi') { if (st.cap === st.xi[target.i]) st.cap = null; st.xi[target.i] = null; } else st.bench.splice(target.k, 1);
+    if (st.cap === st.xi[target.i]) st.cap = null;
+    st.xi[target.i] = null;
     dlg.close(); render();
   });
   $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: null, bench: [] }); mine = null; render(); });
