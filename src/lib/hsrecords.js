@@ -82,8 +82,7 @@ export const tilt = h => (h.w > h.l ? 'up' : h.w < h.l ? 'down' : 'even');
 const nn = v => `<span class="nn">${v}</span>`;
 export const TILT = { up: '勝ち越し', even: '五分', down: '負け越し' };
 const link = (url, text, cls = '') => url ? `<a${cls ? ` class="${cls}"` : ''} href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : `<span>${esc(text)}</span>`;
-/* Xでポスト：大きいボタン（PostBox と同じ見た目）と、行ごとの小さい丸ボタン。asOf は「第〇節時点」（過去のシーズンは ''） */
-export const postBtn = (what, text, url, asOf) => `<div class="post"><a class="postbtn xbtn" href="${esc(xIntent(text, url, asOf))}" target="_blank" rel="noopener noreferrer" aria-label="「${esc(what)}」をXでポスト" title="「${esc(what)}」をXでポスト">${X_MARK}</a></div>`;
+/* Xでポスト：小さい丸ボタン（X のロゴだけ）。asOf は「第〇節時点」（過去のシーズンは ''） */
 export const xMini = (label, text, url, asOf) => `<a class="hs-x xbtn sm" href="${esc(xIntent(text, url, asOf))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}をXでポスト" title="${esc(label)}をXでポスト">${X_MARK}</a>`;
 const rangeText = (a, b) => `${a.date.slice(0, 4)}年${md(a.date)}〜${b.date.slice(0, 4) !== a.date.slice(0, 4) ? b.date.slice(0, 4) + '年' : ''}${md(b.date)}`;
 
@@ -115,14 +114,12 @@ export function renderRecords(ms, { playerUrl = {}, note = '', kind = 'all', sea
   const h2hText = h => postText(`テゲバジャーロ宮崎と${h.full}の対戦成績（${scope}）`, `${h.p}試合${h.w}勝${h.d}分${h.l}敗・${h.gf}得点${h.ga}失点で${TILT[tilt(h)]}`, '');
   const span = `${ms[0].date.slice(0, 4)}年${md(ms[0].date)}〜${ms.at(-1).date.slice(0, 4)}年${md(ms.at(-1).date)}`;
   const cnt = k => h2h.filter(h => tilt(h) === k).length;
-  return `<p class="hs-total card"><b>${rec.p}</b>試合　<b>${rec.w}</b>勝<b>${rec.d}</b>分<b>${rec.l}</b>敗　${rec.gf}得点・${rec.ga}失点<span class="note">（${span}${note}）</span></p>
-${postBtn(rp.what, rp.text, url, asOf)}
+  return `<p class="hs-total card"><b>${rec.p}</b>試合　<b>${rec.w}</b>勝<b>${rec.d}</b>分<b>${rec.l}</b>敗　${rec.gf}得点・${rec.ga}失点<span class="note">（${span}${note}）</span>${xMini(rp.what, rp.text, url, asOf)}</p>
 <div class="grid hs-best">${best.map(b => `<div class="card hs-bcard">${xMini(b.label, bestText(b), url, asOf)}<span class="hs-bl">${esc(b.label)}</span><b class="hs-bv">${esc(b.value)}</b><span class="hs-bm">${esc(b.m
     ? `${b.m.date.slice(0, 4)}年 ${matchLabel(b.m)} ${b.m.oppFull}戦（${haWord(b.m.ha)}） ${b.m.gf}-${b.m.ga}${b.ties > 1 ? `など${b.ties}試合` : ''}`
     : rangeText(b.range[0], b.range[1]))}</span></div>`).join('')}</div>
-<h3 class="hs-h3">得点ランキング</h3>
+<h3 class="hs-h3 hs-h3x"><span>得点ランキング</span>${top.length ? xMini(`${seasonLabel ? seasonLabel + 'の' : '通算'}得点ランキング`, postText(`${T}${scope}の得点ランキング`, r5, ''), url, asOf) : ''}</h3>
 ${renderScorers(top, playerUrl)}
-${top.length ? postBtn(`${seasonLabel ? seasonLabel + 'の' : '通算'}得点ランキング`, postText(`${T}${scope}の得点ランキング`, r5, ''), url, asOf) : ''}
 <h3 class="hs-h3">相手ごとの対戦成績</h3>
 <p class="note hs-h2h-note">勝ちが負けより多い相手は「勝ち越し」、少ない相手は「負け越し」、同じ数なら「五分」。得点・失点は、その相手との試合での宮崎の合計です。クラブ名の横は、その相手の${CATEGORY_SEASON}シーズンのカテゴリ（J1・J2・J3・JFLなど）です。</p>
 <div class="hs-h2h-tools"><div class="seg hs-tilt" role="group" aria-label="対戦成績で絞り込む">${[['', 'すべて', h2h.length], ['up', '勝ち越し', cnt('up')], ['even', '五分', cnt('even')], ['down', '負け越し', cnt('down')]]
