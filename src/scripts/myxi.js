@@ -333,7 +333,7 @@ export function initMyXi() {
     st.xi[target.i] = null;
     dlg.close(); render();
   });
-  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: [], pos: [], opp: st.opp }); mine = null; render(); });
+  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: D.last.bench || [], pos: [], opp: st.opp }); mine = null; render(); });
   $('xiClear').addEventListener('click', () => { st = empty(st.f, st.opp); mine = null; render(); });
   $('xiBack').addEventListener('click', () => { st = mine; mine = null; render(); });
   $('xiSave').addEventListener('click', async () => {

@@ -1,7 +1,7 @@
 // Jリーグ公式の試合ページ（…/match/j2/2026/〇〇〇〇〇〇/stats/）を開いたブラウザで実行し、
 // 試合の記録を短い JSON 1行で返す。結果は private/matches/<節>.json に保存して tools/apply_match.mjs に渡す
 // （ページ全体を読むより、ずっと少ない量で済む）
-// 返す内容：日時・相手・ホーム/アウェイ・宮崎の布陣（背番号と位置）・出来事（得点・交代・警告・退場）・アシスト・観客・天候・気温・チームスタッツ
+// 返す内容：日時・相手・ホーム/アウェイ・宮崎の布陣（背番号と位置）・控え（ベンチ入りの名前）・出来事（得点・交代・警告・退場）・アシスト・観客・天候・気温・チームスタッツ
 (async () => {
   for (let k = 0; k < 20 && !/チームスタッツ/.test(document.body.innerText); k++) await new Promise(r => setTimeout(r, 300));
   const h = [...document.scripts].filter(s => !s.src).map(s => s.textContent).join('\n').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
@@ -36,12 +36,23 @@
   // 並び：シュート数・枠内・支配率・パス成功率・CK・FK・オフサイド・ファウル・警告・退場（ホームの10個 → アウェイの10個）
   const hs = nums.slice(0, 10), as = nums.slice(10, 20);
   const st = a => ({ shots: a[0], on: a[1], poss: (a[2] || '').replace('%', ''), yc: a[8], rc: a[9] });
-  const title = document.title;
+  const title = document.title, path = location.pathname;
+  // 控え（ベンチ入り）：「ラインナップ」のタブを開き、控えメンバーの左の列（ホーム）か右の列（アウェイ）の名前。読めなければ空
+  let bench = [];
+  const tab = [...document.querySelectorAll('a')].find(a => /#lineup$/.test(a.getAttribute('href') || ''));
+  if (tab) {
+    tab.click();
+    for (let k = 0; k < 30 && !document.querySelector('[class*=reserve-members] [class*=m-lineup-list-item__content]'); k++) await new Promise(r => setTimeout(r, 300));
+    const items = [...document.querySelectorAll('[class*=reserve-members] [class*=m-lineup-list-item__content]')]
+      .map(e => ({ x: e.getBoundingClientRect().x, name: (e.innerText.split('\n').map(s => s.trim()).filter(Boolean)[1] || '') }));
+    const xs = [...new Set(items.map(i => Math.round(i.x)))].sort((a, b) => a - b);
+    if (xs.length === 2) bench = items.filter(i => Math.round(i.x) === (homeIsMz ? xs[0] : xs[1])).map(i => i.name).filter(Boolean);
+  }
   return JSON.stringify({
-    url: location.pathname.replace(/[^/]*\/?$/, ''), date: (title.match(/(\d{4})年(\d+)月(\d+)日/) || []).slice(1).map(x => x.padStart(2, '0')).join('-'),
+    url: path.replace(/[^/]*\/?$/, ''), date: (title.match(/(\d{4})年(\d+)月(\d+)日/) || []).slice(1).map(x => x.padStart(2, '0')).join('-'),
     ha: homeIsMz ? 'H' : 'A', opponent: op.teamName, formation: mz.formation,
     starters: mz.players.map(p => `${p.id}:${p.positionX}:${p.positionY}`).join(' '),
-    ev, assists,
+    bench: bench.join('・'), ev, assists,
     att: pick(/入場者数[:：]\s*([\d,]+)/).replace(/,/g, ''), weather: pick(/天候[:：]\s*([^｜|\s]+)/), temp: pick(/気温[:：]\s*([\d.]+)/),
     mz: st(homeIsMz ? hs : as), op: st(homeIsMz ? as : hs),
   });

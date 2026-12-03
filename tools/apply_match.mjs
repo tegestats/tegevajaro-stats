@@ -1,7 +1,7 @@
 // 試合1つ分の記録（tools/jleague_extract.js の結果を private/matches/<節>.json に保存したもの）を、CSV と site.js に書き込む
 // 使い方：node tools/apply_match.mjs <節> [--rank 6] [--pending 11/8:6] [--video https://www.youtube.com/watch?v=…]
 // --pending：順位が暫定のとき「残り試合の日付:下がりうるいちばん下の順位」。付けなければ確定（rankPending: null）
-// 書き込む：matches・appearances・goals・goals_all・lineups・players（出場・先発・分・得点・警告・退場を数え直し、アシストを足す）・suspension（警告を足す）・site.js
+// 書き込む：matches・appearances・goals・goals_all・lineups・benches（控え）・players（出場・先発・分・得点・警告・退場を数え直し、アシストを足す）・suspension（警告を足す）・site.js
 // 同じ節をもう一度流すと、その節の行を入れかえる（二重にならない）
 import fs from 'node:fs';
 import path from 'node:path';
@@ -85,6 +85,13 @@ const ap = replaceRound(apBefore, apRows); write('appearances', ap);
 const xs = [...new Set(starters.map(s => s.x))].sort((a, b) => a - b);
 const luRows = xs.flatMap((x, line) => starters.filter(s => s.x === x).sort((a, b) => a.y - b.y).map((s, i) => ({ round: R, formation: J.formation, line, slot: i + 1, name: s.name })));
 write('lineups', replaceRound(read('lineups'), luRows));
+// 控え（ベンチ入り）。取れなかった試合（古い JSON）は書きかえない
+if (J.bench) {
+  const bench = J.bench.split('・').filter(Boolean);
+  const bad = bench.filter(n => !known.has(n));
+  if (bad.length) throw new Error('控えに players.csv にない選手：' + bad.join('・'));
+  write('benches', replaceRound(read('benches'), bench.map(name => ({ round: R, name }))));
+} else console.warn('控え（bench）が JSON にない：benches.csv は変えない');
 
 // ---- 選手の累計（出場記録とゴール一覧から数え直す。アシストはこの節の分を足す） ----
 const allGoals = read('goals').rows;

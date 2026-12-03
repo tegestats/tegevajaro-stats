@@ -72,3 +72,17 @@ test('TFM：選べる選手はみんな背番号入りシャツの絵がある',
   }
   assert.ok(fs.existsSync('public/chars/jersey-mask.png') && fs.existsSync('public/chars/jersey-mask-s.png'));
 });
+
+test('控え（benches.csv）：名簿にいる選手・1試合9人まで・その節の先発と重ならない', () => {
+  const names = new Set(readCsv('players').map(p => p.name));
+  const lu = readCsv('lineups');
+  const by = {};
+  readCsv('benches').forEach(r => (by[r.round] ||= []).push(r.name));
+  for (const [round, list] of Object.entries(by)) {
+    assert.ok(list.length <= 9, `第${round}節の控えが${list.length}人`);
+    for (const n of list) {
+      assert.ok(names.has(n), `第${round}節の控え ${n} が players.csv にない`);
+      assert.ok(!lu.some(r => r.round === round && r.name === n), `第${round}節の控え ${n} が先発にもいる`);
+    }
+  }
+});

@@ -13,6 +13,9 @@ const lineups = readCsv('lineups');
 const lastRound = Math.max(0, ...lineups.map(r => Number(r.round)));
 const last = fromLineup(lineups.filter(r => Number(r.round) === lastRound));
 if (last && last.xi.includes(SITE.captain)) last.cap = SITE.captain;
+// その節の控え（benches.csv）。今は選べない選手は外す
+const benchLast = readCsv('benches').filter(r => Number(r.round) === lastRound && players.some(p => p.name === r.name)).map(r => r.name);
+if (last) last.bench = benchLast;
 // テゲバのいつもの形（今季のスタメンでいちばん多い形）。先頭に置き、印を付ける
 const cnt: Record<string, number> = {};
 lineups.filter(r => r.line === '0').forEach(r => { cnt[r.formation] = (cnt[r.formation] || 0) + 1; });
@@ -62,7 +65,7 @@ const top = href('');
       <ul class="xi-bl" id="xiBench"></ul>
     </div>
     <div class="xi-tools">
-      {last && <button type="button" class="xi-tool" id="xiLast">第{lastRound}節のスタメンから始める</button>}
+      {last && <button type="button" class="xi-tool" id="xiLast">{`第${lastRound}節のスタメン${benchLast.length ? '・控え' : ''}から始める`}</button>}
       <button type="button" class="xi-tool" id="xiReset" hidden>位置を元に戻す</button>
       <button type="button" class="xi-tool" id="xiClear">すべて外す</button>
     </div>

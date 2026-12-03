@@ -23,6 +23,7 @@
    - `goals.csv`（宮崎の得点）・`goals_all.csv`（両チームの得点）
    - `players.csv`：シーズン累計（出場・先発・分・得点・アシスト・警告など）
    - `suspension.csv`：累積警告
+   - `benches.csv`：控え（ベンチ入り。`round,name`）。`tools/jleague_extract.js` が試合ページの「ラインナップ」タブの控えメンバー（宮崎の列）を読み、`apply_match.mjs` が書く。TFM の「第〇節のスタメン・控えから始める」に使う
    - `lineups.csv`：スタメンの配置（`round,formation,line,slot,name`）。line は 0=GK・1=最終ライン…、slot は宮崎が上に攻める向きで左から1。出典は Jリーグ公式の試合ページ（`https://www.jleague.jp/match/j2/2026/月日番号/`）のフォーメーション図。ページの中のデータに宮崎の `formation` と各選手の `playerNumber`・`positionX`（小さいほど後ろ。GK がいちばん小さい）・`positionY`（マイナスが宮崎の左）が入っているので、positionX で列に分け、列の中を positionY の小さい順に 1, 2, … と番号をふる。背番号は `players.csv` で名前にする。図だけ見るときは、宮崎が下に攻める向きで描かれている試合があるので左右を入れかえて読む。確かめられないときだけ CB を `2-3`、ボランチを `1-2` と書く（同じ行に並べるだけになる）
    - Football LAB 由来：`xg.csv`・`cbp.csv`・`pass_pairs.csv`、`players.csv` の shots / last_passes、`matches.csv` の xg 列
    - 選手の加入・退団があれば `profiles.csv`（経歴は「宮崎に来る直前まで」を `→` でつなぐ）
