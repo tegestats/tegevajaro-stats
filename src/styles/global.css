@@ -1665,3 +1665,9 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 /* TFM：名前の下に正式名、ピッチの右上に「vs 次節の相手」 */
 .xi-h small { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
 .xi-vs { position: absolute; top: 6px; right: 10px; z-index: 1; font-size: .75rem; font-weight: 700; color: var(--ink); background: rgba(255,255,255,.85); border-radius: 999px; padding: 1px 8px; }
+
+/* 「予想」のなかの切りかえ（スコア予想・スタメン予想） */
+.yt-tabs { display: flex; gap: 6px; margin: 0 0 14px; }
+.yt-tabs a { flex: 1; max-width: 12rem; text-align: center; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font-weight: 700; font-size: .9rem; text-decoration: none; }
+.yt-tabs a[aria-current='page'] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
+.yt-tabs a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }

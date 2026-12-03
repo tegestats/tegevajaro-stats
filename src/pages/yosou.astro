@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Yosou from '../components/Yosou.astro';
+import YosouTabs from '../components/YosouTabs.astro';
 import { SITE } from '../config/site.js';
 import { readCsv } from '../lib/data.js';
 import { yosouData } from '../lib/yosou.js';
@@ -12,6 +13,7 @@ const api = SITE.spots.api ? new URL('/api/yosou', SITE.spots.api).href : '';
 const res = (gf: number, ga: number) => (gf > ga ? '勝ち' : gf === ga ? '分け' : '負け');
 ---
 <Base current="yosou" title="みんなのスコア予想" description={`${open ? `第${open.round}節 ${open.oppFull}戦（${open.day}）のスコアを予想しよう。` : ''}テゲバジャーロ宮崎の次の試合のスコアを、テゲサポのみんなで予想。キックオフまで受付、試合のあとは答え合わせ（非公式サポーターサイト）。`}>
+  <YosouTabs current="score" />
   <Yosou id="yosou" />
   {!open && <section class="card"><p class="page-lead">次の試合の日程が決まったら、ここで予想できるようになります。</p></section>}
   <section class="card yh">

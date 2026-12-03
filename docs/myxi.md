@@ -1,6 +1,6 @@
 # TFM（テゲバジャーロ宮崎フォーメーションメーカー。/myxi/）
 
-いまは **テスト用サイトだけ** に出している（`SITE.test` のときだけページとメニューを作る。本番の /myxi/ はトップへ移すだけのページ）。
+メニューの「予想」（`/yosou/` のスコア予想と、このスタメン予想を上の切りかえ `YosouTabs.astro` で行き来する）。いまは **テスト用サイトだけ** に出している（`SITE.test` のときだけページとメニューを作る。本番の /myxi/ はトップへ移すだけのページ）。
 
 - フォーメーション（PC はボタン・スマホはプルダウン。今季のスタメンでいちばん多い形を先頭に置き「テゲバ」の印）：`src/lib/myxi.js` の `FORMATIONS`（後ろの行から、行ごとに左から右の役割）。色分けは行で決める（1行目 GK・2行目 DF・最後の行 FW・あいだ MF。色は `POS_COLOR` と同じ）
 - 選べる選手：`players.csv` の今季の在籍選手（今はチームにいない選手は `site.js` の `notInSquad` で外す）。サブ（控え）は任意で9人まで（GK・DF・MF・FW の順に並ぶ。一覧を開いたまま押すたびに入れる・外すで、まとめて選べる）。キャプテンは1人
@@ -14,4 +14,4 @@
   - 画像を保存：PNG をダウンロード
 
 ## 本番に出すとき
-`src/pages/myxi.astro` の `SITE.test ?` と、`Base.astro` のメニューの `SITE.test ?` を外し、`sitemap.xml.ts` に `myxi/` を足す。
+`src/pages/myxi.astro` の `SITE.test ?`・`Base.astro` のメニュー「予想」の `SITE.test ?`・`YosouTabs.astro` の `SITE.test &&` を外し、`sitemap.xml.ts` に `myxi/` を足す。

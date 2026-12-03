@@ -1,6 +1,7 @@
 ---
 // TFM（テゲバジャーロ宮崎フォーメーションメーカー）：次節のスタメンを予想して、画像つきでポストできる（相手は次節の相手で固定）（いまはテスト用サイトだけ。本番ではトップへ移す）
 import Base from '../layouts/Base.astro';
+import YosouTabs from '../components/YosouTabs.astro';
 import { SITE } from '../config/site.js';
 import { readCsv } from '../lib/data.js';
 import { FORMATIONS, BENCH_MAX, fromLineup } from '../lib/myxi.js';
@@ -33,7 +34,8 @@ const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRo
 const top = href('');
 ---
 {SITE.test ? (
-<Base current="myxi" title="TFM（テゲバジャーロ宮崎フォーメーションメーカー）" noindex description="TFM（テゲバジャーロ宮崎フォーメーションメーカー）。テゲバの次節のスタメンを予想しよう！フォーメーションに選手を並べて、画像にしてXでポスト。みんなで予想しよう（非公式サポーターサイト）。">
+<Base current="yosou" title="TFM（テゲバジャーロ宮崎フォーメーションメーカー）" noindex description="TFM（テゲバジャーロ宮崎フォーメーションメーカー）。テゲバの次節のスタメンを予想しよう！フォーメーションに選手を並べて、画像にしてXでポスト。みんなで予想しよう（非公式サポーターサイト）。">
+  <YosouTabs current="xi" />
   <section class="card xi-card">
     <h1 class="xi-h">TFM<small>テゲバジャーロ宮崎フォーメーションメーカー</small></h1>
     {next ? (
