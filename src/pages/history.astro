@@ -86,7 +86,7 @@ const firstHtml = renderRecords(pickKind(matches, 'all'), { playerUrl: playerUrl
             <span class="hs-sy">{s.label}</span>
             <span class="hs-sl">{s.league}</span>
             {s.rank && <span class="hs-sr">{s.rank}位{s.season === '2026/27' ? '（途中）' : ''}</span>}
-            <span class="hs-sw">{s.rec.w}勝{s.rec.d}分{s.rec.l}敗</span>
+            <span class="hs-sw"><b>{s.rec.w}</b>勝<b>{s.rec.d}</b>分<b>{s.rec.l}</b>敗</span>
           </summary>
           <p class="hs-meta">勝ち点{s.rec.pts}・{s.rec.gf}得点{s.rec.ga}失点{s.top && <>・チーム得点王 {urlOf.get(s.top.name) ? <a class="pl-link" href={urlOf.get(s.top.name)} target="_blank" rel="noopener noreferrer">{s.top.name}</a> : s.top.name}（{s.top.goals}点）</>}{s.note && <>・{s.note}</>}</p>
           {s.table.length > 0 && (
