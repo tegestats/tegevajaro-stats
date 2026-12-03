@@ -26,7 +26,8 @@ test('理想のスタメン：リンク（#）に書いて読み戻せる・ポ�
   const noOf = new Map(players.map(p => [p.name, p.no]));
   const nameOf = new Map(players.map(p => [String(Number(p.no)), p.name]));
   const names = players.map(p => p.name);
-  const st = { f: '4-4-2', xi: names.slice(0, 11), c: 3, bench: names.slice(11, 20) };
+  const pos = Array(11).fill(null); pos[2] = [30, 70]; pos[10] = [55, 14];
+  const st = { f: '4-4-2', xi: names.slice(0, 11), c: 3, bench: names.slice(11, 20), pos };
   const back = decodeHash('#' + encodeHash(st, noOf), nameOf);
   assert.deepEqual(back, st);
   // いちばん長い名前の11人でも、X の文字数（280）に収まる

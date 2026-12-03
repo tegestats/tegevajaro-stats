@@ -25,7 +25,7 @@ const top = href('');
 <Base current="myxi" title="理想のスタメン" noindex description="好きなフォーメーションにテゲバジャーロ宮崎の今季の選手を並べて、わたしの理想のスタメンを作ろう。画像にしてXでポストできます（非公式サポーターサイト）。">
   <section class="card xi-card">
     <h1 class="xi-h">わたしの理想のスタメン</h1>
-    <p class="page-lead">フォーメーションを選んで、ピッチの丸を押すと選手を選べます。できたら画像にしてポストしよう。</p>
+    <p class="page-lead">フォーメーションを選んで、ピッチの丸を押すと選手を選べます。丸をドラッグ（スマホは指でなぞる）すると位置を細かく動かせます。できたら画像にしてポストしよう。</p>
     {/* PC はボタン、スマホはプルダウン。テゲバのいつもの形に印 */}
     <div class="xi-forms" role="group" aria-label="フォーメーション">
       {forms.map(f => <button type="button" data-f={f.id} aria-pressed="false">{f.label || f.id}{f.id === teg && <small class="xi-teg">テゲバ</small>}</button>)}
@@ -49,6 +49,7 @@ const top = href('');
     </div>
     <div class="xi-tools">
       {last && <button type="button" class="xi-tool" id="xiLast">第{lastRound}節のスタメンから始める</button>}
+      <button type="button" class="xi-tool" id="xiReset" hidden>位置を元に戻す</button>
       <button type="button" class="xi-tool" id="xiClear">すべて外す</button>
     </div>
     <div class="xi-share">

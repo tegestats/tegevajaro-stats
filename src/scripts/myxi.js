@@ -3,7 +3,7 @@
 // - 控えは任意（9人まで）
 // - 作ったスタメンはこのブラウザに保存し、URL の # 以降にも書き出す（そのリンクを開くと同じスタメンが出る）
 // - 11人そろったら、画像（canvas で作る）つきでポスト・画像だけ保存ができる
-import { FORMATIONS, BENCH_MAX, GROUPS, slotsOf, shortNames, refit, encodeHash, decodeHash, postLines, formLabel } from '../lib/myxi.js';
+import { FORMATIONS, BENCH_MAX, GROUPS, slotsOf, shortNames, refit, encodeHash, decodeHash, postLines, formLabel, defaultPos, clampPos } from '../lib/myxi.js';
 import { flatPost, POS_COLOR } from '../lib/util.js';
 import { touch } from './postimage.js';
 
@@ -27,9 +27,12 @@ export function initMyXi() {
     const ok = n => n && byName.has(n) && !seen.has(n) && seen.add(n);
     const xi = slotsOf(st.f).map((_, i) => (ok(st.xi?.[i]) ? st.xi[i] : null));
     const bench = (st.bench || []).filter(ok).slice(0, BENCH_MAX);
-    return { f: st.f, xi, cap: xi.includes(st.cap) ? st.cap : null, bench };
+    // 動かした位置（なければ null＝はじめの位置）
+    const pos = xi.map((_, i) => { const p = st.pos?.[i]; return Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) ? clampPos(p) : null; });
+    return { f: st.f, xi, cap: xi.includes(st.cap) ? st.cap : null, bench, pos };
   };
-  const empty = f => ({ f, xi: slotsOf(f).map(() => null), cap: null, bench: [] });
+  const empty = f => ({ f, xi: slotsOf(f).map(() => null), cap: null, bench: [], pos: slotsOf(f).map(() => null) });
+  const posOf = i => st.pos[i] || defaultPos(st.f)[i];
   const defF = D.last ? D.last.f : '4-4-2';
 
   // はじめの状態：リンク（#）＞ このブラウザに保存したもの ＞ 空
@@ -43,7 +46,7 @@ export function initMyXi() {
     st = h;
   }
 
-  const lib = () => ({ f: st.f, xi: st.xi, c: st.cap ? st.xi.indexOf(st.cap) : -1, bench: st.bench });
+  const lib = () => ({ f: st.f, xi: st.xi, c: st.cap ? st.xi.indexOf(st.cap) : -1, bench: st.bench, pos: st.pos });
   const shareUrl = () => `${location.origin}${location.pathname}#${encodeHash(lib(), noOf)}`;
   const filled = () => st.xi.filter(Boolean).length;
 
@@ -56,15 +59,16 @@ export function initMyXi() {
     st.bench.sort((a, b) => order.get(a) - order.get(b));
     const slots = slotsOf(st.f);
     const short = shortNames([...st.xi, ...st.bench].filter(Boolean));
-    const rows = [];
-    slots.forEach((s, i) => (rows[s.row] ||= []).push([s, i]));
-    pitch.innerHTML = pitchLines + `<span class="lu-form">${esc(formLabel(st.f))}</span>` + rows.slice().reverse().map(r => `<div class="xi-row">${r.map(([s, i]) => {
+    pitch.innerHTML = pitchLines + `<span class="lu-form">${esc(formLabel(st.f))}</span>` + slots.map((s, i) => {
       const n = st.xi[i]; const p = n && byName.get(n);
       const lab = p ? `${s.role}：${n}（背番号${p.no}）${st.cap === n ? '・キャプテン' : ''}` : `${s.role}：空き。押して選手を選ぶ`;
       return `<button type="button" class="xi-slot g-${s.group}${p ? '' : ' empty'}" data-i="${i}" aria-label="${esc(lab)}">`
         + `<span class="xi-dot">${p ? esc(p.no) : '+'}${st.cap === n && p ? '<span class="xi-c" aria-hidden="true">C</span>' : ''}</span>`
         + `<span class="xi-nm">${p ? esc(short.get(n)) : esc(s.role)}</span></button>`;
-    }).join('')}</div>`).join('');
+    }).join('');
+    // 位置は CSSOM で置く（style 属性は CSP で使わない）
+    pitch.querySelectorAll('.xi-slot').forEach(el => place(el, posOf(Number(el.dataset.i))));
+    $('xiReset').hidden = !st.pos.some(Boolean);
     $('xiBench').innerHTML = st.bench.map((n, k) => {
       const p = byName.get(n);
       return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`控え：${n}（背番号${p.no}）。押して控えを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
@@ -82,6 +86,41 @@ export function initMyXi() {
     if (!mine) store(st);
     history.replaceState(null, '', '#' + encodeHash(lib(), noOf));
   }
+
+  function place(el, [x, y]) { el.style.left = `${x}%`; el.style.top = `${y}%`; }
+
+  // ---- 位置の微調整：丸をドラッグ（マウス・指どちらも）。矢印キーでも動かせる ----
+  let drag = null, suppress = false;
+  pitch.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.xi-slot'); if (!el || e.button > 0) return;
+    drag = { el, i: Number(el.dataset.i), x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId };
+  });
+  pitch.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+    if (!drag.moved) { drag.moved = true; drag.el.setPointerCapture(e.pointerId); drag.el.classList.add('dragging'); }
+    const r = pitch.getBoundingClientRect();
+    drag.p = clampPos([(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]);
+    place(drag.el, drag.p);
+  });
+  const endDrag = e => {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const d = drag; drag = null;
+    if (!d.moved) return;
+    d.el.classList.remove('dragging');
+    suppress = true; setTimeout(() => { suppress = false; }, 0);   // ドラッグのあとの click では選手の一覧を開かない
+    if (d.p) { st.pos[d.i] = d.p; render(); }
+  };
+  pitch.addEventListener('pointerup', endDrag);
+  pitch.addEventListener('pointercancel', endDrag);
+  pitch.addEventListener('keydown', e => {
+    const el = e.target.closest('.xi-slot'); const k = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+    if (!el || !k) return;
+    e.preventDefault();
+    const i = Number(el.dataset.i), [x, y] = posOf(i);
+    st.pos[i] = clampPos([x + k[0], y + k[1]]); render();
+    pitch.querySelector(`.xi-slot[data-i="${i}"]`)?.focus();
+  });
 
   // ---- 選手を選ぶ ----
   const dlg = $('xiPick');
@@ -179,14 +218,12 @@ export function initMyXi() {
     g.strokeStyle = '#CFE6D4'; g.lineWidth = 4; rr(PX, PY, PW, PH, 24); g.stroke();
     // 選手
     const slots = slotsOf(st.f);
-    const nRows = Math.max(...slots.map(s => s.row)) + 1;
-    const yFront = PY + 92, yBack = PY + PH - 104;
     const fitText = (text, max, w, px) => { let s = px; g.font = font(w, s); while (g.measureText(text).width > max && s > 18) { s -= 2; g.font = font(w, s); } return s; };
     slots.forEach((s, i) => {
       const n = st.xi[i]; if (!n) return;
       const p = byName.get(n);
-      const x = PX + PW * (s.col + 1) / (s.n + 1);
-      const y = nRows > 1 ? yBack - (yBack - yFront) * s.row / (nRows - 1) : yBack;
+      const [rx, ry] = posOf(i);
+      const x = PX + PW * rx / 100, y = PY + PH * ry / 100;
       g.fillStyle = POS_COLOR[s.group]; g.strokeStyle = '#fff'; g.lineWidth = 5;
       g.beginPath(); g.arc(x, y, 46, 0, 2 * Math.PI); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 40); g.fillText(p.no, x, y + 2);
@@ -244,10 +281,11 @@ export function initMyXi() {
   const hint = t => { $('xiHint').textContent = t; };
 
   // ---- 操作 ----
-  const setF = f => { if (!f || f === st.f) return; st.xi = refit(st.f, f, st.xi); st.f = f; render(); };
+  const setF = f => { if (!f || f === st.f) return; st.xi = refit(st.f, f, st.xi); st.f = f; st.pos = st.xi.map(() => null); render(); };
   document.querySelector('.xi-forms').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setF(b.dataset.f); });
   $('xiFSel').addEventListener('change', e => setF(e.target.value));
-  pitch.addEventListener('click', e => { const b = e.target.closest('.xi-slot'); if (b) openPick({ kind: 'xi', i: Number(b.dataset.i) }); });
+  pitch.addEventListener('click', e => { const b = e.target.closest('.xi-slot'); if (b && !suppress) openPick({ kind: 'xi', i: Number(b.dataset.i) }); });
+  $('xiReset').addEventListener('click', () => { st.pos = st.xi.map(() => null); render(); });
   $('xiBench').addEventListener('click', e => { const b = e.target.closest('.xi-bc'); if (b) openPick({ kind: 'bench' }); });
   $('xiPl').addEventListener('click', e => { const b = e.target.closest('.xi-p'); if (b && !b.disabled) choose(b.dataset.name); });
   document.querySelector('.xi-pf').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { filter = b.dataset.g; listPlayers(); } });
@@ -259,7 +297,7 @@ export function initMyXi() {
     st.xi[target.i] = null;
     dlg.close(); render();
   });
-  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: [] }); mine = null; render(); });
+  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: [], pos: [] }); mine = null; render(); });
   $('xiClear').addEventListener('click', () => { st = empty(st.f); mine = null; render(); });
   $('xiBack').addEventListener('click', () => { st = mine; mine = null; render(); });
   $('xiSave').addEventListener('click', async () => {

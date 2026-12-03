@@ -63,6 +63,15 @@ export function fromLineup(rows) {
   return { f: id, xi: lines.flat().map(r => r.name) };
 }
 
+/** 枠のはじめの位置（ピッチの左上を 0、右下を 100 とした %）：行の中は等間隔、前の行（FW）が上 */
+export function defaultPos(id) {
+  const slots = slotsOf(id);
+  const nRows = Math.max(...slots.map(s => s.row)) + 1;
+  return slots.map(s => [Math.round((s.col + 1) / (s.n + 1) * 1000) / 10, Math.round((86 - (86 - 12) * s.row / (nRows - 1)) * 10) / 10]);
+}
+/** 動かした位置の範囲（名前の札がピッチからはみ出さない） */
+export const clampPos = ([x, y]) => [Math.min(94, Math.max(6, Math.round(x))), Math.min(88, Math.max(5, Math.round(y)))];
+
 /** リンクの # 以降（背番号で書く）。f=形 / p=枠ごとの背番号（空きは 0）/ c=キャプテンの枠 / b=控えの背番号 */
 export function encodeHash(st, noOf) {
   const q = new URLSearchParams();
@@ -70,6 +79,9 @@ export function encodeHash(st, noOf) {
   q.set('p', st.xi.map(n => (n && noOf.get(n)) || 0).join('.'));
   if (st.c >= 0 && st.xi[st.c]) q.set('c', String(st.c));
   if (st.bench.length) q.set('b', st.bench.map(n => noOf.get(n)).filter(Boolean).join('.'));
+  // m=動かした枠だけ「枠_x_y」（% の整数）
+  const m = (st.pos || []).map((p, i) => (p ? `${i}_${p[0]}_${p[1]}` : '')).filter(Boolean);
+  if (m.length) q.set('m', m.join('.'));
   return q.toString();
 }
 export function decodeHash(hash, nameOf) {
@@ -81,7 +93,12 @@ export function decodeHash(hash, nameOf) {
   const xi = slotsOf(f).map((_, i) => pick((q.get('p') || '').split('.')[i] || '0'));
   const c = Number(q.get('c') ?? -1);
   const bench = (q.get('b') || '').split('.').filter(Boolean).map(pick).filter(Boolean).slice(0, BENCH_MAX);
-  return { f, xi, c: Number.isInteger(c) && xi[c] ? c : -1, bench };
+  const pos = xi.map(() => null);
+  (q.get('m') || '').split('.').forEach(t => {
+    const [i, x, y] = t.split('_').map(Number);
+    if (Number.isInteger(i) && i >= 0 && i < pos.length && Number.isFinite(x) && Number.isFinite(y)) pos[i] = clampPos([x, y]);
+  });
+  return { f, xi, c: Number.isInteger(c) && xi[c] ? c : -1, bench, pos };
 }
 
 /** ポスト文（改行は flatPost で1行にする）。GK・DF・MF・FW ごとに苗字を並べる。キャプテンは（C） */
