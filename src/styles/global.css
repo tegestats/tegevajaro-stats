@@ -162,7 +162,7 @@ input[type=search] { flex: 1 1 10rem; }
 .chip.plink:hover { background: var(--soft); }
 .chip.plink:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 .chip.w { border-color: var(--bad); color: var(--bad); }
-.bchip { position: absolute; right: 12px; bottom: 8px; font-size: .7rem; background: #fff; color: #B8571A; border-radius: 999px; padding: 1px 8px; display: inline-flex; gap: 4px; align-items: center; }
+.bchip { position: absolute; right: 12px; top: 10px; font-size: .7rem; background: #fff; color: #B8571A; border-radius: 999px; padding: 1px 8px; display: inline-flex; gap: 4px; align-items: center; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .8rem; color: var(--muted); }
 .legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: 4px; vertical-align: -1px; background: var(--pc); }
 
@@ -1282,11 +1282,17 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
   .hs-cat { grid-column: 4; }
   .hs-hp { grid-column: 1; text-align: left; }
   .hs-hg { grid-column: 3; }
-  .hs-h2h .hs-x { grid-row: 3; grid-column: 1 / -1; justify-self: end; }
+  .hs-h2h .hs-x { grid-row: 2; grid-column: 4; justify-self: end; align-self: center; }   /* 成績の行の右の空きに置く（ボタンだけの行を作らない） */
   .hh-t, .hh-o, .hh-c { display: none; }
   .hh-p { grid-column: 1; text-align: left; }
   .hh-r { grid-column: 2; }
   .hh-g { grid-column: 3; }
+}
+/* とても細い画面（320px など）：字を少し小さくし、列を詰めて横にはみ出さない */
+@media (max-width: 360px) {
+  .hs-h2h li { grid-template-columns: 4.4em max-content minmax(0, 1fr) 2.6em; column-gap: 6px; font-size: .78rem; }
+  .hs-h2h .hs-hg { grid-column: 3 / 5; }
+  .hs-h2h .hs-x { grid-row: 3; grid-column: 1 / -1; }   /* 成績の横に入らないので、下の行に */
 }
 /* 対戦成績：勝ち越し（ピンクの塗り）・五分（淡いピンク）・負け越し（グレーの枠）の札と、絞り込み */
 .hs-h2h-note { margin: -4px 0 10px; }
@@ -1294,6 +1300,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .hs-h2h-tools .hs-search { flex: 1 1 200px; max-width: 320px; }
 .hs-tn { margin-left: 4px; font-size: .75rem; opacity: .8; }
 .hs-ho { min-width: 0; }
+.hs-meta .pl-link { white-space: nowrap; }   /* チーム得点王の名前を姓と名で分けて改行しない */
 .hs-tag { font-size: .72rem; font-weight: 700; padding: 0 4px; text-align: center; justify-self: stretch; border-radius: 999px; line-height: 1.6; white-space: nowrap; border: 1px solid transparent; }
 .hs-tag.up { background: var(--brand-deep); color: #fff; }
 .hs-tag.even { background: var(--tint); color: var(--ink); }
@@ -1693,7 +1700,9 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .post > .xbtn:not(.sm) { width: 38px; height: 38px; }
 .post > .xbtn:not(.sm) .xm { width: 17px !important; height: 17px !important; }
 :has(> .post > .xbtn) { position: relative; }
-:has(+ .post > .xbtn):not(.shot):not(.rank):not(.more):not(.hs-list):not(.hs-none) { padding-right: 50px; min-height: 38px; }
+:has(+ .post > .xbtn):not(.shot):not(.rank):not(.more):not(.hs-list):not(.hs-none):not(.ms-block) { padding-right: 50px; min-height: 38px; }
+/* 記録まであと少し：一覧は横いっぱいに使い、最後の行だけ右をボタンの分だけ空ける */
+.ms-block:has(+ .post > .xbtn) .ms-list li:last-child { margin-right: 50px; }
 /* 一覧で終わるカード（ランキング・シーズンの試合）は、一覧の下に右寄せで（一覧の数字と重ねない） */
 .rank + .post:has(> .xbtn), .more + .post:has(> .xbtn), .hs-none + .post:has(> .xbtn) { position: static; align-self: flex-end; margin-top: 8px !important; }
 .hs-none + .post:has(> .xbtn) { padding: 4px 12px 12px !important; }
