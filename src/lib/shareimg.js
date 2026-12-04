@@ -81,9 +81,10 @@ const outline = (w, shadow = 'rgba(120,20,45,.35)') => {
   return s.join(', ');
 };
 // 下に引く黄色の筆の線
-const underline = w => svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="26" viewBox="0 0 ${w} 26"><path d="M6 15 C ${w * .3} 6, ${w * .6} 20, ${w - 8} 10" stroke="${P.yellow}" stroke-width="11" fill="none" stroke-linecap="round"/></svg>`);
+const underline = (w, color = P.yellow) => svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="26" viewBox="0 0 ${w} 26"><path d="M6 15 C ${w * .3} 6, ${w * .6} 20, ${w - 8} 10" stroke="${color}" stroke-width="11" fill="none" stroke-linecap="round"/></svg>`);
 // 応援のひとことの最後の文字の右上に付ける「ぱっ」（文字のほうから外へ広がる向き）
-const burst = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90" viewBox="0 0 90 90"><g transform="translate(90 0) scale(-1 1)" stroke="${P.yellow}" stroke-width="9" stroke-linecap="round"><line x1="12" y1="52" x2="42" y2="44"/><line x1="18" y1="22" x2="44" y2="36"/><line x1="44" y1="6" x2="54" y2="30"/></g></svg>`);
+const burstOf = color => svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90" viewBox="0 0 90 90"><g transform="translate(90 0) scale(-1 1)" stroke="${color}" stroke-width="9" stroke-linecap="round"><line x1="12" y1="52" x2="42" y2="44"/><line x1="18" y1="22" x2="44" y2="36"/><line x1="44" y1="6" x2="54" y2="30"/></g></svg>`);
+const burst = burstOf(P.yellow);
 
 // 大きな数字（白ふちの黒い数字＋白ふちのピンクの単位）
 // 数字は画像（src/assets/share/digits。本人が用意した字。白ふち・影つき、背景は透明）を並べる
@@ -204,9 +205,10 @@ export function shareTree(item, asOf = SITE.roundLabel) {
 }
 
 /* ---------- リンクカード（1200×630・横長）：X などで URL を貼ると出るサムネイル。中身は縦長の画像と同じ ---------- */
-// ポストの文は短くし、内容はこの画像で伝える
+// ポストの文は短くし、内容はこの画像で伝える。白地にロゴ（ページごとのサムネイル og/p-〇〇.png と同じ雰囲気）。
+// 布の背景は使わない（ファイルが軽くなり、X がカードを早く出せる）
 const CW = 1200, CH = 630, CP = 54;
-const BG_TOP = -300;   // 背景（1200×1600 に拡大）のどこを見せるか：筆の帯と網点のあたり
+const K = { line: '#F9C3D1', soft: '#FFF1F4', deep: '#B42A55' };   // 下線・ぱっ／2位からの欄の地／ラベルの色
 // 区切り（chunks）ごとに詰めて並べたときの行数と、maxLines 行に収まるいちばん大きい字
 const lines = (text, size, width) => { let n = text ? 1 : 0, x = 0; for (const c of chunks(text)) { const w = len(c) * size; if (x && x + w > width * .96) { n++; x = 0; } x += w; } return n; };
 const packSize = (text, width, maxLines, max, min) => { for (let z = max; z > min; z--) if (lines(text, z, width) <= maxLines) return z; return min; };
@@ -221,7 +223,7 @@ function cardTopicBody(item) {
     h('div', { display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, heroNum(big, heroSize(big, hw - 120, heroMax, 90))),
     item.sub && h('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', alignSelf: 'center' },
       h('div', { display: 'flex', justifyContent: 'center', textAlign: 'center', textShadow: outline(4, 'rgba(0,0,0,0)') }, wrapEl(item.sub, subSize, P.dark, 900, true)),
-      lines(item.sub, subSize, hw) === 1 && img(underline(Math.round(len(item.sub) * subSize * .8)), Math.round(len(item.sub) * subSize * .8), 22, { marginTop: -4 })),
+      lines(item.sub, subSize, hw) === 1 && img(underline(Math.round(len(item.sub) * subSize * .8), K.line), Math.round(len(item.sub) * subSize * .8), 22, { marginTop: -4 })),
   ];
 }
 function cardRankBody(item) {
@@ -245,10 +247,10 @@ function cardRankBody(item) {
       !shared && r.display && numEl(r.display, Math.round(nameMax * .85), P.deep, P.deep))),
     n > firsts.length && h('div', { display: 'flex', fontSize: 22, fontWeight: 900, color: P.dark }, `ほか${n - firsts.length}${unit}`),
     shared && h('div', { display: 'flex', marginTop: 2 }, heroNum(shared, heroSize(shared, leftW - 40, n === 1 ? 150 : n === 2 ? 104 : 84, 60))));
-  const right = rest.length > 0 && h('div', { display: 'flex', flexDirection: 'column', width: CW - CP * 2 - leftW - 24, padding: '6px 20px', backgroundColor: 'rgba(255,248,250,.93)', border: `3px dashed ${P.deep}`, borderRadius: 16 },
+  const right = rest.length > 0 && h('div', { display: 'flex', flexDirection: 'column', width: CW - CP * 2 - leftW - 24, padding: '6px 20px', backgroundColor: K.soft, borderRadius: 16 },
     ...rest.map((r, i) => {
       const vSize = 36, vW = r.display ? Math.ceil(numWidth(r.display) * vSize) + 8 : 0;
-      return h('div', { display: 'flex', alignItems: 'center', gap: 12, height: 52, borderTop: i ? '2px dotted #E7A9B7' : 'none' },
+      return h('div', { display: 'flex', alignItems: 'center', gap: 12, height: 52, borderTop: i ? `2px dotted ${K.line}` : 'none' },
         h('div', { display: 'flex', width: 38, height: 38, borderRadius: 38, flex: 'none', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FBE0E7', fontFamily: 'Num', fontSize: 28, fontWeight: 900, color: P.dark, paddingTop: 2 }, String(r.rank)),
         h('div', { display: 'flex', flex: 1, minWidth: 0 }, nameEl(r.name, fit(r.name, CW - CP * 2 - leftW - 24 - 100 - vW, 32, 20), P.dark)),
         r.display && h('div', { display: 'flex', flex: 'none' }, numEl(r.display, vSize, P.dark, '#8A6B74')));
@@ -263,25 +265,24 @@ export function cardTree(item, asOf = SITE.roundLabel) {
   const tag = item.tag || (isRank ? 'RANKING' : 'TOPIC');
   const credit = [...(item.timeless ? [] : [item.upto ? `第${item.upto}節まで` : `${asOf}時点`]), ...creditOf(item)].join('・');
   const cheerSize = Math.min(32, Math.floor(1000 / Math.max(1, len(item.cheer || ''))));   // 1行に収める
-  return h('div', { width: CW, height: CH, display: 'flex', fontFamily: 'Jp', fontWeight: 700, position: 'relative', backgroundColor: P.base },
-    img(bgUri(), CW, Math.round(CW * H / W), { position: 'absolute', left: 0, top: BG_TOP }),
+  return h('div', { width: CW, height: CH, display: 'flex', fontFamily: 'Jp', fontWeight: 700, position: 'relative', backgroundColor: '#FFFFFF' },
     h('div', { display: 'flex', flexDirection: 'column', flexGrow: 1, position: 'relative', padding: `${CP - 18}px ${CP}px 0` },
-    // 上の段：左に種類とラベル、右にロゴ
+    // 上の段：左にロゴ、右に種類とラベル
     h('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+      img(logoUri(), 232, 52),
       h('div', { display: 'flex', alignItems: 'center', gap: 12 },
-        h('div', { display: 'flex', fontFamily: 'SairaLabel', fontWeight: 900, fontSize: 30, letterSpacing: 2, color: '#FFFFFF', backgroundColor: P.deep, padding: '1px 14px 0', lineHeight: 1.2 }, tag),
-        img(iconUri(item.icon, P.deep), 34, 34),
-        h('div', { display: 'flex', fontSize: 30, color: P.deep, fontWeight: 900, textShadow: outline(3, 'rgba(0,0,0,0)') }, item.label)),
-      h('div', { display: 'flex', alignItems: 'center', padding: '6px 12px', backgroundColor: 'rgba(255,255,255,.92)', borderRadius: 12 }, img(logoUri(), 196, 44))),
+        h('div', { display: 'flex', fontFamily: 'SairaLabel', fontWeight: 900, fontSize: 28, letterSpacing: 2, color: '#FFFFFF', backgroundColor: K.deep, padding: '1px 14px 0', lineHeight: 1.2, borderRadius: 6 }, tag),
+        img(iconUri(item.icon, K.deep), 32, 32),
+        h('div', { display: 'flex', fontSize: 28, color: K.deep, fontWeight: 900 }, item.label))),
     ...(isRank ? cardRankBody(item) : cardTopicBody(item)),
     // 応援のひとこと（まんなか）
     item.cheer && h('div', { display: 'flex', flex: 'none', alignItems: 'center', justifyContent: 'center', marginTop: 6 },
-      h('div', { display: 'flex', textShadow: outline(4, 'rgba(0,0,0,0)') }, wrapEl(item.cheer, cheerSize, P.deep, 900)),
-      img(burst, 44, 44, { alignSelf: 'flex-start', marginLeft: -16, marginTop: -18 })),
+      h('div', { display: 'flex', textShadow: outline(4, 'rgba(0,0,0,0)') }, wrapEl(item.cheer, cheerSize, K.deep, 900)),
+      img(burstOf(K.line), 44, 44, { alignSelf: 'flex-start', marginLeft: -16, marginTop: -18 })),
     // いちばん下のまんなか：サイトの説明・時点・データ元
     h('div', { display: 'flex', flex: 'none', height: 46 }),
     h('div', { display: 'flex', position: 'absolute', left: 0, right: 0, bottom: 12, justifyContent: 'center' },
-      h('div', { display: 'flex', padding: '3px 12px', backgroundColor: 'rgba(255,255,255,.88)', borderRadius: 10, fontSize: 17, color: C.muted, lineHeight: 1.35 },
+      h('div', { display: 'flex', fontSize: 17, color: C.muted, lineHeight: 1.35 },
         [`${SITE.tagline}・非公式サポーターサイト`, credit].filter(Boolean).join('　｜　')))));
 }
 
