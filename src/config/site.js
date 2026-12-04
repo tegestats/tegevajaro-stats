@@ -25,6 +25,8 @@ export const SITE = {
   team: 'テゲバジャーロ宮崎',
   // Google Search Console の「HTML タグ」で確認するときの content の値（空なら出さない）
   googleSiteVerification: '',
+  // Bing Webmaster Tools の「HTML メタタグ」で確認するときの content の値（msvalidate.01。空なら出さない）。ChatGPT・Copilot の検索は Bing を使う
+  bingSiteVerification: '',
   hashtags: '#テゲバジャーロ宮崎 #テゲバ #テゲスタ',
   // 今季のキャプテン（理想のスタメンの「第〇節のスタメンから始める」で C を付ける。スタメンにいないときは付けない）
   captain: '奥村 晃司',

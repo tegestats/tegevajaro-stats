@@ -40,8 +40,8 @@ img, svg { max-width: 100%; }
 .site-head { padding: 20px 0 8px; }
 .site-head .row { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
 .badge { display: inline-block; font-size: 12px; color: #fff; background: var(--brand-deep); border-radius: 999px; padding: 1px 10px; }
-.site-head h1 { margin: 6px 0 2px; font-size: clamp(1.4rem, 4.5vw, 2rem); line-height: 1.25; font-weight: 700; }
-.site-head h1 a { color: inherit; text-decoration: none; }
+.site-head .site-title { margin: 6px 0 2px; font-size: clamp(1.4rem, 4.5vw, 2rem); line-height: 1.25; font-weight: 700; }
+.site-head .site-title a { color: inherit; text-decoration: none; }
 .lead { color: var(--muted); margin: 0; }
 .site-nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); }
 .site-nav ul { list-style: none; margin: 0 auto; padding: 0 16px; max-width: 1120px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -415,8 +415,8 @@ p, .sub, .sb, .note, .lead, .page-lead { text-wrap: pretty; }
 .seg { overscroll-behavior: contain; touch-action: pan-x; }
 
 /* サイト名「テゲスタ！」とサブタイトル */
-.site-head h1 { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 2px 12px; font-size: clamp(1.8rem, 7vw, 2.6rem); letter-spacing: .02em; }
-.site-head h1 a { color: var(--ink); }
+.site-head .site-title { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 2px 12px; font-size: clamp(1.8rem, 7vw, 2.6rem); letter-spacing: .02em; }
+.site-head .site-title a { color: var(--ink); }
 .site-head .logo-link { display: block; line-height: 0; }
 .site-head .logo { display: block; height: clamp(40px, 11vw, 58px); width: auto; }
 .site-head .tagline { padding-bottom: 2px; }
@@ -1736,3 +1736,9 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .ab-faq summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
 .ab-faq details p { margin: 0 0 12px; line-height: 1.7; font-size: .92rem; }
 .ab-asof { text-align: right; margin: 0; }
+
+/* ページの名前（h1）：メインのいちばん上に、小さなパンくずとして（トップへのリンク／ページ名） */
+.crumbs { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; margin: 4px 2px 10px; font-size: .8rem; color: var(--muted); }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.crumbs .page-h1 { margin: 0; font-size: .95rem; font-weight: 700; color: var(--ink); }

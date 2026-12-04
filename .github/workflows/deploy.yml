@@ -53,3 +53,15 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # 公開したら、IndexNow（Bing など。ChatGPT・Copilot の検索は Bing を使う）にページの更新を知らせる。
+      # 鍵は public/<鍵>.txt に置いた公開用の値。毎日の作り直しでは送らない（push で中身が変わったときだけ）。失敗しても公開は止めない
+      - if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: 120aa04859e10632e13dd459ab23219f
+        run: |
+          sleep 30
+          urls=$(curl -fsS https://tegestats.com/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' | jq -R . | jq -sc .)
+          jq -nc --arg key "$INDEXNOW_KEY" --argjson urls "$urls" \
+            '{host: "tegestats.com", key: $key, keyLocation: ("https://tegestats.com/" + $key + ".txt"), urlList: $urls}' |
+            curl -sS -o /dev/null -w 'IndexNow: %{http_code}\n' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data-binary @-

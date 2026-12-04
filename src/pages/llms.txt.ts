@@ -1,11 +1,13 @@
 // llms.txt：AI 向けのサイト紹介（https://llmstxt.org の形）。数字はビルドした日の時点で、サイトに載っているものだけ
 import { SITE } from '../config/site.js';
+import { CLUB_LIST } from '../config/clubs.js';
 import { getData, readCsv } from '../lib/data.js';
 import { facts, faqItems } from '../lib/seo.js';
 import { readSuki, tagCounts } from '../lib/suki.js';
 
 export const GET = () => {
   const d = getData();
+  const FULL = Object.fromEntries(CLUB_LIST);
   const fixtures = readCsv('fixtures');
   const { sr } = facts(d, fixtures);
   const suki = readSuki(), sukiN = suki.length;
@@ -33,7 +35,7 @@ export const GET = () => {
     page('spots/', 'みやざき情報', 'スタジアムへのアクセスと、テゲサポおすすめの宮崎のスポット'),
     page('oshiete/', '教えて！', '宮崎のおすすめの場所と、テゲバの情報を発信しているチャンネル・サイトの受付'),
     page('tegesuki/', 'てげ好き', `テゲサポが語る「テゲバの好きなところ」の声${sukiN ? `（${sukiN}件）` : ''}。選手・応援・スタジアム・宮崎などのタグつき`),
-    page('yosou/', 'みんなのスコア予想', '次の試合のスコアを、テゲサポのみんなで予想する（試合のあとは答え合わせ）'),
+    page('yosou/', 'みんなの予想', '次の試合のスタメン予想（フォーメーションに選手を並べて画像でポスト）と、スコア予想（テゲサポのみんなで予想し、試合のあとは答え合わせ）'),
     page('updates/', '更新履歴', 'いつ何を更新したか'),
     page('about/', 'このサイトについて', '運営（個人・非公式・広告や収益化なし）、データの出典と使い方、使っていないもの（写真・映像・エンブレム・歌詞）、確かめた利用規約、投稿と個人情報の扱い、お問い合わせ'),
     '',
@@ -44,6 +46,17 @@ export const GET = () => {
       ...suki.slice(0, 5).map(r => { const b = [...r.body.replace(/\s+/g, ' ')]; return `- 「${b.slice(0, 80).join('')}${b.length > 80 ? '…' : ''}」（${r.date}）`; }),
       '',
     ] : []),
+    // 直近の試合・これからの試合・選手（AI が「いつ時点の何か」を取り違えないよう、日付と節を入れる）
+    '## 直近5試合',
+    ...d.matches.slice(-5).reverse().map(m => `- 第${m.round}節 ${m.date} ${m.ha === 'H' ? 'ホーム' : 'アウェイ'} ${FULL[m.opponent] || m.opponent}戦 ${m.gf}-${m.ga}（${m.result === '勝' ? '勝ち' : m.result === '分' ? '分け' : '負け'}）`),
+    '',
+    '## これからの試合',
+    ...fixtures.filter(f => Number(f.round) > Math.max(0, ...d.matches.map(m => Number(m.round)))).slice(0, 5)
+      .map(f => `- 第${f.round}節 ${f.date}${f.kickoff ? ` ${f.kickoff}` : ''} ${f.ha === 'H' ? 'ホーム' : 'アウェイ'} ${f.opponent_full || f.opponent}戦（${f.venue}）`),
+    '',
+    `## 選手（背番号・ポジション・今季のJ2リーグ戦の出場と得点、${SITE.roundLabel}時点）`,
+    ...d.players.filter(p => !SITE.notInSquad.includes(p.name)).sort((a, b) => Number(a.no) - Number(b.no)).map(p => `- ${p.no} ${p.name}（${p.pos}）${Number(p.apps) || 0}試合${Number(p.goals) ? `・${p.goals}得点` : ''}`),
+    '',
     '## よくある質問',
     ...faqItems(d, fixtures).map(x => `- ${x.q} ${x.a}`),
     '',

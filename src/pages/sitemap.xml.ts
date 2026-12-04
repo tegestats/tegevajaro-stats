@@ -4,7 +4,9 @@ import { SITE } from '../config/site.js';
 export const GET = () => {
   const pages = ['', 'ranking/', 'players/', 'goals/', 'schedule/', 'history/', 'spots/', 'chants/', 'links/', 'oshiete/', 'yosou/', 'tegesuki/', 'updates/', 'about/'];
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const body = pages.map(p => `  <url><loc>${esc(SITE.url + '/' + p)}</loc><lastmod>${SITE.asOf}</lastmod></url>`).join('\n');
+  // 試合の記録で変わるページはデータの時点、決まった内容のページはその更新日
+  const FIXED = { 'about/': '2026-12-04' };
+  const body = pages.map(p => `  <url><loc>${esc(SITE.url + '/' + p)}</loc><lastmod>${FIXED[p] || SITE.asOf}</lastmod></url>`).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`, {
     headers: { 'Content-Type': 'application/xml; charset=utf-8' },
   });

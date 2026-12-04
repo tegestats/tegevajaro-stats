@@ -1,4 +1,4 @@
-// リンクのサムネイル画像（1200×630）をビルド時に作る。中身はテゲスタ！のロゴだけ（全ページ共通）。
+// リンクのサムネイル画像（1200×630）をビルド時に作る。トップはロゴだけ、ほかのページはロゴ＋ページの名前（OG_PAGES）。
 // Satori で SVG を作り、resvg で PNG にする
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,5 +26,23 @@ export function logoTree() {
 
 export async function renderLogoPng() {
   const svg = await satori(logoTree(), { width: 1200, height: 630, fonts: loadFonts() });
+  return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
+}
+
+// ページごとのサムネイル（og/p-<key>.png）。リンクを貼ったときに、どのページかが分かるように。名前はページの見出しと同じ
+export const OG_PAGES = {
+  ranking: '選手ランキング', players: '選手一覧・選手名鑑', goals: 'スタメン・試合ハイライト', schedule: '試合日程・次の試合',
+  history: '歴史・全試合の記録', chants: 'チャント', links: 'リンク集', spots: 'みやざき情報・アウェイ観戦ガイド', oshiete: '教えて！',
+  yosou: 'みんなの予想', tegesuki: 'てげ好き', updates: '更新履歴', about: 'このサイトについて',
+};
+export function pageTree(label) {
+  const size = [...label].length > 12 ? 64 : 80;
+  return h('div', { width: 1200, height: 630, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px', backgroundColor: '#FFFFFF', fontFamily: 'NotoSansJP' },
+    { type: 'img', props: { src: logoSrc(), width: 520, height: 117 } },
+    h('div', { display: 'flex', marginTop: 46, fontSize: size, fontWeight: 700, color: '#B42A55', lineHeight: 1.2 }, label),
+    h('div', { display: 'flex', marginTop: 26, fontSize: 30, fontWeight: 700, color: '#7A6E73', letterSpacing: 2 }, `${SITE.team}の非公式サポーターサイト`));
+}
+export async function renderPagePng(label) {
+  const svg = await satori(pageTree(label), { width: 1200, height: 630, fonts: loadFonts() });
   return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
 }
