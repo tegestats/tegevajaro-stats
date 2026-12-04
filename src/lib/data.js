@@ -6,7 +6,7 @@ import { RECORDS, rankRows, plainTitle as pTitle } from './meta.js';
 import { ranksOf, movesOf, newLeaders } from './history.js';
 import { milestones } from './milestones.js';
 import { SITE } from '../config/site.js';
-import { splitDisp as splitDispB } from './util.js';
+import { splitDisp as splitDispB, LAB_CREDIT } from './util.js';
 import { cheerOf } from './cheers.js';
 import { historyTopics, historyRecords } from './histtopics.js';
 
@@ -122,7 +122,7 @@ export function getShareables() {
       top: rows.filter(r => r._rank <= 3).slice(0, 3).map(r => ({ rank: r._rank, name: r.name, display: meta.hideValue ? '' : r.display })),
       // 画像でポスト用：上位5行まで（表示はメインの数字だけ）。src・upto はデータ元と「第〇節まで」の表記に使う
       top5: rows.filter(r => r._rank <= 5).slice(0, 5).map(r => ({ rank: r._rank, name: r.name, display: meta.hideValue ? '' : splitDisp(r.display)[0] })), src: meta.src, upto: meta.upto,
-      text: postText(`${title}\n1位は${names}${val ? `（${val}）` : ''}！`, '', cheer).replace('\n\n', '\n') });
+      text: postText(`${title}\n1位は${names}${val ? `（${val}）` : ''}！`, '', cheer, meta.src === 'Football LAB' ? LAB_CREDIT : '').replace('\n\n', '\n') });
   }
   for (const f of [...d.roots_facts].sort((a, b) => a.order - b.order)) {
     out.push({ kind: 'b', id: f.id, label: f.label, icon: f.icon, headline: f.headline, big: f.big, sub: f.sub, cheer: f.cheer,

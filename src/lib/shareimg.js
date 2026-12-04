@@ -9,6 +9,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { SITE } from '../config/site.js';
 import { ICONS } from './meta.js';
+import { LAB_CREDIT } from './util.js';
 
 const W = 1080, H = 1440, PAD = 72;
 const C = { bg: '#FFF1F4', ink: '#C23F63', fg: '#3A3236', muted: '#7A6E73', line: '#F3D3DC', brand: '#F16682', gold: '#F5C451' };
@@ -257,5 +258,5 @@ export function shortPost(item) {
   const all = String(item.big || '').split('・');
   const n = Math.max(firsts.length, all.length);
   const who = n > 2 ? `${all[0]}ほか${n - 1}${all[0].includes('＆') ? '組' : '人'}` : all.join('・');
-  return `${item.label} 1位は${who}！\n${SITE.hashtags}`;
+  return `${item.label} 1位は${who}！\n${item.src === 'Football LAB' ? `${LAB_CREDIT}\n` : ''}${SITE.hashtags}`;
 }
