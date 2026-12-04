@@ -204,7 +204,7 @@ export function shareTree(item, asOf = SITE.roundLabel) {
 }
 
 /* ---------- リンクカード（1200×630・横長）：X などで URL を貼ると出るサムネイル。中身は縦長の画像と同じ ---------- */
-// ポストの文は短くし、内容はこの画像で伝える。X はカードの左下にドメインを重ねるので、左下には大事なものを置かない
+// ポストの文は短くし、内容はこの画像で伝える
 const CW = 1200, CH = 630, CP = 54;
 const BG_TOP = -300;   // 背景（1200×1600 に拡大）のどこを見せるか：筆の帯と網点のあたり
 // 区切り（chunks）ごとに詰めて並べたときの行数と、maxLines 行に収まるいちばん大きい字
@@ -278,9 +278,9 @@ export function cardTree(item, asOf = SITE.roundLabel) {
     item.cheer && h('div', { display: 'flex', flex: 'none', alignItems: 'center', justifyContent: 'center', marginTop: 6 },
       h('div', { display: 'flex', textShadow: outline(4, 'rgba(0,0,0,0)') }, wrapEl(item.cheer, cheerSize, P.deep, 900)),
       img(burst, 44, 44, { alignSelf: 'flex-start', marginLeft: -16, marginTop: -18 })),
-    // いちばん下の右：サイトの説明・時点・データ元（左下は X がドメインを重ねるので空ける）
+    // いちばん下のまんなか：サイトの説明・時点・データ元
     h('div', { display: 'flex', flex: 'none', height: 46 }),
-    h('div', { display: 'flex', position: 'absolute', right: CP, bottom: 12 },
+    h('div', { display: 'flex', position: 'absolute', left: 0, right: 0, bottom: 12, justifyContent: 'center' },
       h('div', { display: 'flex', padding: '3px 12px', backgroundColor: 'rgba(255,255,255,.88)', borderRadius: 10, fontSize: 17, color: C.muted, lineHeight: 1.35 },
         [`${SITE.tagline}・非公式サポーターサイト`, credit].filter(Boolean).join('　｜　')))));
 }
