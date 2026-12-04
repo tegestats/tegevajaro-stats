@@ -390,3 +390,15 @@ test('Ｊリーグ公式ランキングのテゲバ：順位は1以上、URLは�
     for (const p of c.players) { assert.ok(p.rank >= 1 && Number.isInteger(p.rank), `${c.id} ${p.name}`); assert.ok(known.has(p.name), `${c.id} ${p.name}`); }
   }
 });
+
+test('リンクカード（tools/postcards.mjs）：1行目が見出し、「／」で本文の行に分け、ハッシュタグとデータ元は本文に入れない。絵文字はカードから消す', async () => {
+  const { cardOf } = await import('../tools/postcards.mjs');
+  const c = cardOf('見出し🎂\nA／B\nC\nデータ：Football LAB\n#テゲバ #テゲスタ', '第20節', 'https://tegestats.com/history/#s2025', 'ラベル');
+  assert.equal(c.headline, '見出し');
+  assert.deepEqual(c.rows, ['A', 'B', 'C']);
+  assert.equal(c.credit, '第20節時点・データ：Football LAB');
+  assert.equal(c.tag, 'HISTORY');
+  assert.equal(c.short, '見出し🎂 #テゲバ #テゲスタ');
+  assert.match(c.slug, /^p-[0-9a-f]{10}$/);
+  assert.equal(cardOf('見出し🎂\nA／B\nC\nデータ：Football LAB\n#テゲバ #テゲスタ', '第20節', 'https://tegestats.com/history/#s2025', 'ラベル').slug, c.slug);
+});

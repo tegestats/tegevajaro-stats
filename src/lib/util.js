@@ -36,6 +36,9 @@ export const flatPost = (text, asOf = '') => {
 export function xIntent(text, url, asOf = SITE.roundLabel) {
   const q = new URLSearchParams({ text: flatPost(text, asOf) });
   if (url) q.set('url', url);
+  // ビルドのときだけ、改行つきの元の文と時点を付けておく。ビルドのあと tools/postcards.mjs がこれを読んでリンクカードを作り、
+  // リンクを「短い文＋カードの URL」に置き換える（_t・_a は公開するページには残らない）
+  if (typeof window === 'undefined') { q.set('_t', String(text)); if (asOf) q.set('_a', asOf); }
   return 'https://twitter.com/intent/tweet?' + q.toString();
 }
 

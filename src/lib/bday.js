@@ -68,3 +68,12 @@ export function soonHtml(soon) {
   }).join('');
   return `<h2>${icon('cake')}もうすぐ誕生日</h2><div class="row">${cards}</div>`;
 }
+
+/** 「同じ誕生日」のポストの文（誕生日を押すと開く欄。src/scripts/site.js）。same は md（"12-18"）が同じ人たち。
+ * リンクカードは tools/postcards.mjs が誕生日ごとに作る（/s/b-1218/） */
+export function sameBdayText(same, md, hashtags) {
+  const [m, d] = md.split('-').map(Number);
+  const call = p => p.mascot ? p.name : `${p.name}選手`;
+  const who = same.map(call).join('・');
+  return `私も${who}と同じ${m}月${d}日生まれ！🎂\n同じ誕生日の${same.every(p => p.mascot) ? who : '選手'}を応援しよう！\n${hashtags}`;
+}

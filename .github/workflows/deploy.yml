@@ -1,4 +1,4 @@
-# main に push されたら：検算テスト → ビルド（ポスト用画像も生成）→ GitHub Pages に公開
+# main に push されたら：検算テスト → ビルド（リンクカードの画像も生成）→ GitHub Pages に公開
 # 外部の Action は公式のものだけを使い、改ざん対策としてコミット（SHA）で固定している
 name: Deploy
 
@@ -35,6 +35,12 @@ jobs:
       - run: npm audit --audit-level=high --omit=dev
         continue-on-error: true
       - run: npm test
+      # リンクカードの画像（約450枚）を前回のビルドから使い回す（中身が同じ画像は作り直さない。src/lib/shareimg.js）
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/tegesta-share
+          key: share-${{ github.run_id }}
+          restore-keys: share-
       - run: npm run build
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

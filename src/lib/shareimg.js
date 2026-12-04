@@ -286,6 +286,41 @@ export function cardTree(item, asOf = SITE.roundLabel) {
         [`${SITE.tagline}・非公式サポーターサイト`, credit].filter(Boolean).join('　｜　')))));
 }
 
+/* ---------- ほかのポストのリンクカード（試合・シーズン・対戦成績・選手・てげ好きなど。tools/postcards.mjs が使う） ----------
+ * item = { tag, label, headline, rows（本文の行。「／」で分けたもの）, credit（時点・データ元） }
+ * ポストの文の1行目を見出し、残りの行を本文として、白地にそのまま見せる（何をポストしたかがカードでわかる） */
+export function postCardTree(item) {
+  const hw = CW - CP * 2;
+  const rows = (item.rows || []).slice(0, 12);
+  const two = rows.length > 5;                        // 6行以上は2列
+  const perCol = two ? Math.ceil(rows.length / 2) : rows.length;
+  const colW = two ? (hw - 40) / 2 : hw;
+  const headSize = packSize(item.headline, hw, rows.length ? 2 : 3, rows.length ? 50 : 64, 28);
+  const headLines = lines(item.headline, headSize, hw);
+  const avail = CH - 36 - 60 - 16 - headLines * headSize * 1.4 - 70;   // 本文に使える高さ
+  const longest = Math.max(1, ...rows.map(len));
+  // 長い行は折り返す（字は小さくしすぎない）
+  const rowSize = rows.length ? Math.min(40, Math.floor(avail / (perCol * 1.5)), Math.max(26, Math.floor(colW * .96 / longest))) : 0;
+  const rowEl = r => h('div', { display: 'flex', fontSize: rowSize, fontWeight: 700, color: P.dark, lineHeight: 1.45, flexWrap: 'wrap', justifyContent: two ? 'flex-start' : 'center' }, r);
+  const cols = two ? [rows.slice(0, perCol), rows.slice(perCol)] : [rows];
+  return h('div', { width: CW, height: CH, display: 'flex', fontFamily: 'Jp', fontWeight: 700, position: 'relative', backgroundColor: '#FFFFFF' },
+    h('div', { display: 'flex', flexDirection: 'column', flexGrow: 1, position: 'relative', padding: `${CP - 18}px ${CP}px 0` },
+      h('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+        img(logoUri(), 232, 52),
+        h('div', { display: 'flex', alignItems: 'center', gap: 12 },
+          h('div', { display: 'flex', fontFamily: 'SairaLabel', fontWeight: 900, fontSize: 28, letterSpacing: 2, color: '#FFFFFF', backgroundColor: K.deep, padding: '1px 14px 0', lineHeight: 1.2, borderRadius: 6 }, item.tag),
+          h('div', { display: 'flex', fontSize: 28, color: K.deep, fontWeight: 900 }, item.label))),
+      h('div', { display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', gap: 14 },
+        h('div', { display: 'flex', justifyContent: rows.length ? 'flex-start' : 'center' }, wrapEl(item.headline, headSize, P.dark, 900, !rows.length)),
+        rows.length > 0 && h('div', { display: 'flex', gap: 40, justifyContent: 'center', padding: '14px 24px', backgroundColor: K.soft, borderRadius: 16 },
+          ...cols.map(c => h('div', { display: 'flex', flexDirection: 'column', width: two ? colW - 24 : hw - 48 }, ...c.map(rowEl))))),
+      h('div', { display: 'flex', flex: 'none', height: 46 }),
+      h('div', { display: 'flex', position: 'absolute', left: 0, right: 0, bottom: 12, justifyContent: 'center' },
+        h('div', { display: 'flex', fontSize: 17, color: C.muted, lineHeight: 1.35 },
+          [`${SITE.tagline}・非公式サポーターサイト`, item.credit].filter(Boolean).join('　｜　')))));
+}
+export const renderPostCardJpg = item => renderJpg(postCardTree(item), CW, CH);
+
 // ---- 作った画像を手元にとっておく（ビルドを速くする） ----
 // 画像1枚を作るのに約1秒かかり、ビルドの時間の大半を占める。中身（画像の組み立て）・このファイル・字体が前回と同じなら、
 // 前に作った JPEG をそのまま使う。置き場所は node_modules/.cache/tegesta-share（git には入らない。消しても作り直すだけ）

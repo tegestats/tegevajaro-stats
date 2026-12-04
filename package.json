@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "build:test": "PUBLIC_TEGESTA_TEST=1 astro build",
+    "build": "astro build && node tools/postcards.mjs",
+    "build:test": "PUBLIC_TEGESTA_TEST=1 astro build && PUBLIC_TEGESTA_TEST=1 node tools/postcards.mjs",
     "deploy:test": "PUBLIC_TEGESTA_TEST=1 astro build && cd test-site && npx wrangler@4.150.0 pages deploy ../dist-test --project-name test-tegesta --branch main",
     "test:pull": "sh tools/pull_test.sh",
     "preview": "astro preview",

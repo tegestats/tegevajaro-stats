@@ -1,6 +1,6 @@
 // すべてのページで動く小さなスクリプト：スクロール位置・誕生日・紙吹雪（当日だけ読み込む）
-import { icon, xIntent, href, X_MARK } from '../lib/util.js';
-import { bdayInfo, bdayState, bdayKey, hbdHtml, soonHtml } from '../lib/bday.js';
+import { icon, xIntent, href, X_MARK, flatPost } from '../lib/util.js';
+import { bdayInfo, bdayState, bdayKey, hbdHtml, soonHtml, sameBdayText } from '../lib/bday.js';
 import { SITE } from '../config/site.js';
 import { nextMatch, splitLeft } from '../lib/nextmatch.js';
 import { makeFlipBoard } from '../lib/flipboard.js';
@@ -181,9 +181,10 @@ function openBday(birth) {
   const wiki = h('a', 'wiki'); wiki.innerHTML = icon('star'); wiki.append(`${m}月${d}日生まれの有名人を見る`);
   wiki.href = `https://ja.wikipedia.org/wiki/${m}%E6%9C%88${d}%E6%97%A5#%E8%AA%95%E7%94%9F%E6%97%A5`; wiki.target = '_blank'; wiki.rel = 'noopener noreferrer';
   bdPop.append(h('div', 'k', '同じ誕生日の有名人'), wiki, h('span', 'wsrc', `Wikipedia「${m}月${d}日」の誕生日の一覧が開きます`), h('div', 'k', `あなたも${m}月${d}日生まれ？`));
-  const who = same.map(p => callName(p)).join('・');
+  // ポストは短い文（1行目＋ハッシュタグ）とリンクカード（/s/b-1218/。中身は tools/postcards.mjs が作る）
+  const lines = sameBdayText(same, md, SITE.hashtags).split('\n');
   const a = h('a', 'postbtn xbtn'); a.target = '_blank'; a.rel = 'noopener noreferrer';
-  a.href = xIntent(`私も${who}と同じ${m}月${d}日生まれ！🎂\n同じ誕生日の${same.every(p => p.mascot) ? who : '選手'}を応援しよう！\n${SITE.hashtags}`, SITE.url + '/players/', '');
+  a.href = 'https://twitter.com/intent/tweet?' + new URLSearchParams({ text: flatPost(`${lines[0]}\n${lines.at(-1)}`, ''), url: `${SITE.url}/s/b-${md.replace('-', '')}/` }).toString();
   a.innerHTML = X_MARK; a.setAttribute('aria-label', '「同じ誕生日」をXでポスト'); a.title = '「同じ誕生日」をXでポスト';
   bdPop.append(a);
   bdPop.showPopover();
