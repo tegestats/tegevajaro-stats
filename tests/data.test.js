@@ -311,18 +311,20 @@ test('チャント：歌詞の列はなく、音源は YouTube・歌詞カード
   }
 });
 
-test('画像でポスト：短い文は X に収まり、自分のコメントを書く余白（全角70字ぶん以上）が残る', async () => {
-  const { shortPost, shareImgPath } = await import('../src/lib/shareimg.js');
-  const { getShareables } = await import('../src/lib/data.js');
+test('リンクカードでポスト：短い文は X に収まり、自分のコメントを書く余白（全角70字ぶん以上）が残る。受け口の名前は重ならない', async () => {
+  const { shortPost } = await import('../src/lib/shareimg.js');
+  const { cardItems, cardSlug, cardUrl } = await import('../src/lib/cards.js');
   const { flatPost, xLength } = await import('../src/lib/util.js');
-  const items = getShareables().filter(s => s.kind === 't' || s.kind === 'r');
-  const paths = new Set();
-  for (const it of items) {
-    const n = xLength(flatPost(shortPost(it), ''), `${SITE.url}/ranking/#rank-${it.id}`);
-    assert.ok(n <= 280 - 140, `${it.kind}-${it.id}: ${n}`);
-    const p = shareImgPath(it);
-    assert.match(p, /^share\/[tr]-[\w-]+\.jpg$/, p);
-    assert.ok(!paths.has(p), p); paths.add(p);
+  const slugs = new Set();
+  for (const it of cardItems()) {
+    if (it.kind !== 'y') {
+      const n = xLength(flatPost(shortPost(it), ''), cardUrl(it));
+      assert.ok(n <= 280 - 140, `${it.kind}-${it.id}: ${n}`);
+    }
+    const s = cardSlug(it);
+    assert.match(s, /^(t|r)-[\w-]+$|^y-\d+-\d+-\d+$/, s);
+    assert.ok(!slugs.has(s), s); slugs.add(s);
+    assert.ok(it.title && it.target, s);
   }
 });
 

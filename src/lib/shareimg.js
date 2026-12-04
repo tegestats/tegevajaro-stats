@@ -63,7 +63,7 @@ const nameEl = (name, size, color, weight = 900) => h('div', { display: 'flex', 
 const chunks = text => String(text).split(/(?<=[、。／・]|(?<!テゲスタ)[！？])/).filter(Boolean);
 // いちばん長い区切りが1行に収まるよう、文字の大きさを上限で抑える（区切りの途中で折り返さないように）
 const fitChunks = (text, size, min, width = W - PAD * 2) => Math.max(min, Math.min(size, Math.floor(width * .95 / Math.max(1, ...chunks(text).map(len)))));
-const wrapEl = (text, size, color, weight = 700) => h('div', { display: 'flex', flexWrap: 'wrap', fontSize: size, fontWeight: weight, color, lineHeight: 1.4 },
+const wrapEl = (text, size, color, weight = 700, center = false) => h('div', { display: 'flex', flexWrap: 'wrap', justifyContent: center ? 'center' : 'flex-start', fontSize: size, fontWeight: weight, color, lineHeight: 1.4 },
   ...chunks(text).map(p => h('div', { display: 'flex' }, p)));
 
 /* ---------- デザイン：背景はユニフォームの布の画像。数字は白ふちの黒で大きく ---------- */
@@ -203,6 +203,88 @@ export function shareTree(item, asOf = SITE.roundLabel) {
     body, foot);
 }
 
+/* ---------- リンクカード（1200×630・横長）：X などで URL を貼ると出るサムネイル。中身は縦長の画像と同じ ---------- */
+// ポストの文は短くし、内容はこの画像で伝える。X はカードの左下にドメインを重ねるので、左下には大事なものを置かない
+const CW = 1200, CH = 630, CP = 54;
+const BG_TOP = -300;   // 背景（1200×1600 に拡大）のどこを見せるか：筆の帯と網点のあたり
+// 区切り（chunks）ごとに詰めて並べたときの行数と、maxLines 行に収まるいちばん大きい字
+const lines = (text, size, width) => { let n = text ? 1 : 0, x = 0; for (const c of chunks(text)) { const w = len(c) * size; if (x && x + w > width * .96) { n++; x = 0; } x += w; } return n; };
+const packSize = (text, width, maxLines, max, min) => { for (let z = max; z > min; z--) if (lines(text, z, width) <= maxLines) return z; return min; };
+function cardTopicBody(item) {
+  const big = String(item.big || '');
+  const hw = CW - CP * 2;
+  // 補足は2行まで（長いときは字を小さく）
+  const subSize = packSize(item.sub || '', hw, 2, 38, 22);
+  const heroMax = lines(item.sub || '', subSize, hw) > 1 ? 170 : 200;
+  return [
+    h('div', { display: 'flex', marginTop: 8 }, wrapEl(item.headline, packSize(item.headline, hw, 1, 50, 30), P.dark, 900)),
+    h('div', { display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, heroNum(big, heroSize(big, hw - 120, heroMax, 90))),
+    item.sub && h('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', alignSelf: 'center' },
+      h('div', { display: 'flex', justifyContent: 'center', textAlign: 'center', textShadow: outline(4, 'rgba(0,0,0,0)') }, wrapEl(item.sub, subSize, P.dark, 900, true)),
+      lines(item.sub, subSize, hw) === 1 && img(underline(Math.round(len(item.sub) * subSize * .8)), Math.round(len(item.sub) * subSize * .8), 22, { marginTop: -4 })),
+  ];
+}
+function cardRankBody(item) {
+  const rows = (item.top5 || item.top || []).slice(0, 5);
+  const all1 = rows.filter(r => r.rank === 1);
+  const n = all1.length;
+  const firsts = all1.slice(0, 3);   // 横長は高さが足りないので、1位は3人（組）まで。それより多いときは「ほか〇人」
+  const rest = rows.filter(r => r.rank !== 1).slice(0, 4);
+  const unit = all1[0]?.name.includes('＆') ? '組' : '人';
+  const shared = firsts.every(r => r.display === firsts[0].display) ? firsts[0].display : '';
+  const leftW = rest.length ? 640 : CW - CP * 2;
+  const nameMax = n === 1 ? (shared ? 80 : 88) : n === 2 ? 52 : 38;
+  const badge = size => h('div', { display: 'flex', width: size, height: size, borderRadius: size, flex: 'none', backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center',
+    fontFamily: 'Num', fontSize: Math.round(size * .66), fontWeight: 900, color: P.dark, paddingTop: 2, boxShadow: '0 0 0 5px #FFFFFF, 5px 6px 0 5px rgba(120,20,45,.3)' }, '1');
+  const left = h('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', width: leftW, gap: n >= 3 ? 0 : 4 },
+    n === 1 ? badge(56)
+      : h('div', { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4 }, badge(44),
+          h('div', { display: 'flex', fontWeight: 900, fontSize: 26, color: '#FFFFFF', backgroundColor: P.dark, padding: '2px 14px' }, `${n}${unit}が1位タイ！`)),
+    ...firsts.map(r => h('div', { display: 'flex', alignItems: 'baseline', gap: 14 },
+      h('div', { display: 'flex', textShadow: outline(n === 1 ? 6 : 4) }, nameEl(r.name, fit(r.name, shared ? leftW - 20 : leftW - 180, nameMax, 30), P.dark)),
+      !shared && r.display && numEl(r.display, Math.round(nameMax * .85), P.deep, P.deep))),
+    n > firsts.length && h('div', { display: 'flex', fontSize: 22, fontWeight: 900, color: P.dark }, `ほか${n - firsts.length}${unit}`),
+    shared && h('div', { display: 'flex', marginTop: 2 }, heroNum(shared, heroSize(shared, leftW - 40, n === 1 ? 150 : n === 2 ? 104 : 84, 60))));
+  const right = rest.length > 0 && h('div', { display: 'flex', flexDirection: 'column', width: CW - CP * 2 - leftW - 24, padding: '6px 20px', backgroundColor: 'rgba(255,248,250,.93)', border: `3px dashed ${P.deep}`, borderRadius: 16 },
+    ...rest.map((r, i) => {
+      const vSize = 36, vW = r.display ? Math.ceil(numWidth(r.display) * vSize) + 8 : 0;
+      return h('div', { display: 'flex', alignItems: 'center', gap: 12, height: 52, borderTop: i ? '2px dotted #E7A9B7' : 'none' },
+        h('div', { display: 'flex', width: 38, height: 38, borderRadius: 38, flex: 'none', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FBE0E7', fontFamily: 'Num', fontSize: 28, fontWeight: 900, color: P.dark, paddingTop: 2 }, String(r.rank)),
+        h('div', { display: 'flex', flex: 1, minWidth: 0 }, nameEl(r.name, fit(r.name, CW - CP * 2 - leftW - 24 - 100 - vW, 32, 20), P.dark)),
+        r.display && h('div', { display: 'flex', flex: 'none' }, numEl(r.display, vSize, P.dark, '#8A6B74')));
+    }));
+  return [
+    h('div', { display: 'flex', marginTop: 8 }, wrapEl(`${item.label} 1位は…`, packSize(`${item.label} 1位は…`, CW - CP * 2, 1, 48, 30), P.dark, 900)),
+    h('div', { display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', gap: 24, marginTop: 4 }, left, right),
+  ];
+}
+export function cardTree(item, asOf = SITE.roundLabel) {
+  const isRank = item.kind === 'r';
+  const tag = item.tag || (isRank ? 'RANKING' : 'TOPIC');
+  const credit = [...(item.timeless ? [] : [item.upto ? `第${item.upto}節まで` : `${asOf}時点`]), ...creditOf(item)].join('・');
+  const cheerSize = Math.min(32, Math.floor(1000 / Math.max(1, len(item.cheer || ''))));   // 1行に収める
+  return h('div', { width: CW, height: CH, display: 'flex', fontFamily: 'Jp', fontWeight: 700, position: 'relative', backgroundColor: P.base },
+    img(bgUri(), CW, Math.round(CW * H / W), { position: 'absolute', left: 0, top: BG_TOP }),
+    h('div', { display: 'flex', flexDirection: 'column', flexGrow: 1, position: 'relative', padding: `${CP - 18}px ${CP}px 0` },
+    // 上の段：左に種類とラベル、右にロゴ
+    h('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+      h('div', { display: 'flex', alignItems: 'center', gap: 12 },
+        h('div', { display: 'flex', fontFamily: 'SairaLabel', fontWeight: 900, fontSize: 30, letterSpacing: 2, color: '#FFFFFF', backgroundColor: P.deep, padding: '1px 14px 0', lineHeight: 1.2 }, tag),
+        img(iconUri(item.icon, P.deep), 34, 34),
+        h('div', { display: 'flex', fontSize: 30, color: P.deep, fontWeight: 900, textShadow: outline(3, 'rgba(0,0,0,0)') }, item.label)),
+      h('div', { display: 'flex', alignItems: 'center', padding: '6px 12px', backgroundColor: 'rgba(255,255,255,.92)', borderRadius: 12 }, img(logoUri(), 196, 44))),
+    ...(isRank ? cardRankBody(item) : cardTopicBody(item)),
+    // 応援のひとこと（まんなか）
+    item.cheer && h('div', { display: 'flex', flex: 'none', alignItems: 'center', justifyContent: 'center', marginTop: 6 },
+      h('div', { display: 'flex', textShadow: outline(4, 'rgba(0,0,0,0)') }, wrapEl(item.cheer, cheerSize, P.deep, 900)),
+      img(burst, 44, 44, { alignSelf: 'flex-start', marginLeft: -16, marginTop: -18 })),
+    // いちばん下の右：サイトの説明・時点・データ元（左下は X がドメインを重ねるので空ける）
+    h('div', { display: 'flex', flex: 'none', height: 46 }),
+    h('div', { display: 'flex', position: 'absolute', right: CP, bottom: 12 },
+      h('div', { display: 'flex', padding: '3px 12px', backgroundColor: 'rgba(255,255,255,.88)', borderRadius: 10, fontSize: 17, color: C.muted, lineHeight: 1.35 },
+        [`${SITE.tagline}・非公式サポーターサイト`, credit].filter(Boolean).join('　｜　')))));
+}
+
 // ---- 作った画像を手元にとっておく（ビルドを速くする） ----
 // 画像1枚を作るのに約1秒かかり、ビルドの時間の大半を占める。中身（画像の組み立て）・このファイル・字体が前回と同じなら、
 // 前に作った JPEG をそのまま使う。置き場所は node_modules/.cache/tegesta-share（git には入らない。消しても作り直すだけ）
@@ -224,8 +306,10 @@ function prune() {
   try { for (const n of fs.readdirSync(CACHE_DIR)) { const f = path.join(CACHE_DIR, n); if (fs.statSync(f).mtimeMs < old) fs.rmSync(f, { force: true }); } } catch { /* まだない */ }
 }
 
-export async function renderShareJpg(item) {
-  const tree = shareTree(item);
+export const renderShareJpg = item => renderJpg(shareTree(item), W, H);
+/** リンクカードの画像（1200×630） */
+export const renderCardJpg = item => renderJpg(cardTree(item), CW, CH);
+async function renderJpg(tree, width, height) {
   let file;
   try {
     // import.meta.url がビルドの中で読めないときは、とっておかずに毎回作る
@@ -236,8 +320,8 @@ export async function renderShareJpg(item) {
     fs.utimesSync(file, now, now);   // 使った印（古いものを消すときの目安）
     return hit;
   } catch { /* なければ作る */ }
-  const svg = await satori(tree, { width: W, height: H, fonts: loadFonts() });
-  const png = new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng();
+  const svg = await satori(tree, { width, height, fonts: loadFonts() });
+  const png = new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng();
   // 布の写真の質感を残したまま軽くするため JPEG にする（sharp は Astro が使っている部品）。
   // どのアプリでも受け取れるよう、いちばん一般的な形（ベースライン・4:2:0）にする。
   // 以前の「プログレッシブ・4:4:4」は、Android の X アプリで共有すると送信に失敗することがあったため
@@ -247,10 +331,7 @@ export async function renderShareJpg(item) {
   return jpg;
 }
 
-/** 画像のファイル名（/share/t-〇〇.jpg・/share/r-〇〇.jpg） */
-export const shareImgPath = item => `share/${item.kind}-${item.id}.jpg`;
-
-/** 画像でポストするときの短い文（見出し1行＋ハッシュタグ）。中身は画像にあるので、自分のコメントを書く余白を残す */
+/** リンクカードでポストするときの短い文（見出し1行＋ハッシュタグ）。中身はカードの画像にあるので、自分のコメントを書く余白を残す */
 export function shortPost(item) {
   if (item.kind !== 'r') return `${item.headline.split('\n')[0]}\n${SITE.hashtags}`;
   // ランキング：1位が3人（組）以上のときは「〇〇ほか〇人（組）」にまとめる

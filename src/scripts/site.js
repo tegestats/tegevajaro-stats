@@ -6,7 +6,6 @@ import { nextMatch, splitLeft } from '../lib/nextmatch.js';
 import { makeFlipBoard } from '../lib/flipboard.js';
 import { clubUrl } from '../config/clubs.js';
 import { linkPlayers } from '../lib/playerlinks.js';
-import { touch, preload, postImage } from './postimage.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -343,13 +342,3 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   linkPlayers(document, urls, '.rank .nm, .bcard .nm, .champ .nm, .cl-name, .ages .nm, .pref-tip .nm, .school-links td:nth-child(2), .ms-list .who', ['.pitch .pl[data-name]', '.pl-n']);
 }
 
-/* ---------- 画像でポスト（注目トピック・ランキング）：動きは src/scripts/postimage.js（スコア予想と共用） ---------- */
-{
-  const btns = [...document.querySelectorAll('a.postimg[data-img]')];
-  if (touch && 'IntersectionObserver' in window) {
-    // 押したときにすぐ共有メニューを開けるよう、見えてきたボタンの画像を先に読んでおく
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { preload(e.target.dataset.img, e.target.dataset.file); io.unobserve(e.target); } }), { rootMargin: '300px' });
-    btns.forEach(a => io.observe(a));
-  }
-  for (const a of btns) a.addEventListener('click', e => postImage(e, a, { img: a.dataset.img, name: a.dataset.file || 'tegesta.jpg', text: a.dataset.share || '' }));
-}

@@ -3,7 +3,6 @@
 // - 自分の予想はこの端末だけに覚えておく（localStorage。名前などは送らない）
 // - 予想した人と、締め切ったあとは、みんなの予想（人気の順）を見せる
 import { verdict } from '../lib/yosou.js';
-import { touch, preload, postImage } from './postimage.js';
 
 const ls = {
   get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } },
@@ -101,15 +100,12 @@ function setupCard(card) {
       $('[data-mine]').textContent = `${mine.gf}-${mine.ga}`;
       const idx = data.scores.findIndex(s => s.gf === mine.gf && s.ga === mine.ga);
       $('[data-rank]').textContent = idx === 0 ? 'いちばん人気！' : idx > 0 ? `${idx + 1}番人気` : '';
-      // 画像でポスト：スコアごとの画像（/share/y-2-1.jpg）
+      // ポスト：文は短く、URL はスコアごとのリンクカードの受け口（/s/y-節-得点-失点/。カードの画像に予想の中身が出る）
       const a = $('[data-share]');
-      const text = `第${card.dataset.round}節 ${card.dataset.opp}戦のスコア予想は「${mine.gf}-${mine.ga}」！ ${verdict(mine.gf, mine.ga)} みんなも予想しよう ${card.dataset.tags}`;
-      const url = `${card.dataset.site}/yosou/`;
+      const text = `第${card.dataset.round}節 ${card.dataset.opp}戦のスコア予想 ${card.dataset.tags}`;
+      const url = `${card.dataset.cardBase}y-${card.dataset.round}-${mine.gf}-${mine.ga}/`;
       a.href = 'https://twitter.com/intent/tweet?' + new URLSearchParams({ text, url }).toString();
-      a.dataset.img = `${card.dataset.imgBase}y-${mine.gf}-${mine.ga}.jpg`;
-      a.dataset.text = `${text} ${url}`;
-      if (touch) preload(a.dataset.img);   // 先に読んでおく（押したらすぐ共有メニューを開けるように）
-      a.hidden = mine.gf > MAX;
+      a.hidden = mine.gf > MAX || mine.ga > mine.gf;
     } else $('[data-share]').hidden = true;
     $('[data-sum]').textContent = data.total
       ? `${data.total}人が予想${closed() ? '（締め切り）' : ''}`
@@ -139,9 +135,6 @@ function setupCard(card) {
   $('[data-change]').addEventListener('click', () => {
     $('[data-res]').hidden = true; $('[data-form]').hidden = false; draw();
   });
-
-  // 画像でポスト（src/scripts/postimage.js：スマホは共有メニュー、PC は画像を保存して X の投稿画面へ）
-  $('[data-share]').addEventListener('click', e => { const a = e.currentTarget; postImage(e, a, { img: a.dataset.img, text: a.dataset.text }); });
 
   // 締め切りまでの時間
   const dl = $('[data-dl]');

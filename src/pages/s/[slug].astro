@@ -1,0 +1,43 @@
+---
+// リンクカードの受け口（/s/〇〇/）。X などがこのページの og:image（/share/〇〇.jpg）をカードに出す。
+// 開いた人はすぐ元の場所（ランキング・トップの話題・予想のページ）へ移る。検索には出さない
+import { SITE } from '../../config/site.js';
+import { flatPost } from '../../lib/util.js';
+import { cardItems, cardSlug, cardImg, cardUrl } from '../../lib/cards.js';
+export function getStaticPaths() {
+  return cardItems().map(item => ({ params: { slug: cardSlug(item) }, props: { item } }));
+}
+const { item } = Astro.props;
+const to = `${SITE.url}/${item.target}`;
+const title = `${item.title}｜${SITE.name}`;
+const desc = flatPost(item.text || item.title, '').replace(/\s*#\S+/g, '').trim();
+---
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content={desc} />
+  <link rel="canonical" href={to} />
+  <meta http-equiv="refresh" content={`0; url=${to}`} />
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:site_name" content={`${SITE.name} ${SITE.tagline}`} />
+  <meta property="og:title" content={item.title} />
+  <meta property="og:description" content={desc} />
+  <meta property="og:url" content={cardUrl(item)} />
+  <meta property="og:image" content={`${SITE.url}/${cardImg(item)}`} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={desc} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={item.title} />
+  <meta name="twitter:description" content={desc} />
+  <meta name="twitter:image" content={`${SITE.url}/${cardImg(item)}`} />
+</head>
+<body>
+  <p><a href={to}>{SITE.name}で見る</a></p>
+</body>
+</html>
