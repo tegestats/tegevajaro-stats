@@ -1639,6 +1639,8 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-p.is-sub { background: #F1EEEF; border-color: #D8CDD1; }
 .xi-p.is-st .xi-where { color: #2F5E9E; }
 .xi-p.is-sub .xi-where { color: #6E6068; }
+.xi-pnote { margin: 8px 0 0; font-size: .75rem; color: var(--ink); }
+.xi-pnote[hidden] { display: none; }
 .xi-pkey { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; padding: 0; font-size: .72rem; color: var(--muted); }
 .xi-pkey li::before { content: ''; display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: 4px; vertical-align: -.1em; border: 1px solid; }
 .xi-pkey .k-here::before { background: #FDE6EC; border-color: var(--brand); }

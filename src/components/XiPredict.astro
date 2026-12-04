@@ -83,7 +83,8 @@ const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRo
       <button type="button" data-g="MF" aria-pressed="false">MF</button>
       <button type="button" data-g="FW" aria-pressed="false">FW</button>
     </div>
-    <ul class="xi-pkey" aria-label="色の意味"><li class="k-here">いま選ばれている</li><li class="k-st">スタメン</li><li class="k-sub">サブ</li></ul>
+    <p class="xi-pnote" id="xiPickNote" hidden>9人そろっています。ほかの人を押すと、同じポジションのサブと入れかわります。</p>
+  <ul class="xi-pkey" aria-label="色の意味"><li class="k-here">いま選ばれている</li><li class="k-st">スタメン</li><li class="k-sub">サブ</li></ul>
     <ul class="xi-pl" id="xiPl"></ul>
     <div class="xi-pick-foot" id="xiPickFoot">
       <button type="button" class="xi-tool" id="xiCap" aria-pressed="false">キャプテンにする</button>

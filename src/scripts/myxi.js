@@ -128,18 +128,20 @@ export function initMyXi() {
 
   // ---- 選手を選ぶ ----
   const dlg = $('xiPick');
-  let target = null;   // { kind: 'xi', i }（1枠を選ぶ）か { kind: 'bench' }（控えをまとめて選ぶ）
+  let target = null;   // { kind: 'xi', i }（1枠を選ぶ）か { kind: 'bench', focus }（サブをまとめて選ぶ。focus は選びなおしに押したサブの人）
   let filter = '';
   function listPlayers() {
     const slots = slotsOf(st.f);
     const multi = target.kind === 'bench', full = st.bench.length >= BENCH_MAX;
     if (multi) $('xiPickH').textContent = `サブを選ぶ（${st.bench.length}/${BENCH_MAX}人）`;
+    $('xiPickNote').hidden = !(multi && full);
+    if (multi && full) $('xiPickNote').textContent = `9人そろっています。ほかの人を押すと、${target.focus && st.bench.includes(target.focus) ? `${target.focus}と` : '同じポジションのサブと'}入れかわります。`;
     $('xiPl').innerHTML = D.players.filter(p => !filter || p.pos === filter).map(p => {
       const xi = st.xi.indexOf(p.name), bn = st.bench.indexOf(p.name);
       const here = !multi && xi === target.i;
-      // 控えをまとめて選ぶとき：押すたびに入れる／外す。スタメンの人と、9人そろったあとの残りは選べない
+      // サブをまとめて選ぶとき：押すたびに入れる／外す。9人そろっていても、ほかの人を押すと入れかわる。スタメンの人は選べない
       const on = multi && bn >= 0;
-      const off = multi && (xi >= 0 || (full && !on));
+      const off = multi && xi >= 0;
       // 状態で枠を色分け：この枠に入っている人（here）・スタメン（st）・サブ（sub）。右上にも文字で
       const kind = here ? 'here' : on ? 'on' : xi >= 0 ? 'st' : bn >= 0 ? 'sub' : '';
       const where = here ? `いまの${slots[target.i].role}` : on ? '✓ サブ' : xi >= 0 ? `スタメン ${slots[xi].role}` : bn >= 0 ? 'サブ' : '';
@@ -154,7 +156,8 @@ export function initMyXi() {
     target = t;
     const slots = slotsOf(st.f);
     const cur = t.kind === 'xi' ? st.xi[t.i] : null;
-    filter = t.kind === 'xi' ? slots[t.i].group : '';
+    // 1枠：その枠のポジション。サブの選びなおし：押したサブの人のポジション（GK・DF・MF・FW）から
+    filter = t.kind === 'xi' ? slots[t.i].group : t.focus ? byName.get(t.focus).pos : '';
     $('xiPickH').textContent = t.kind === 'xi' ? `${slots[t.i].role}を選ぶ` : '';
     $('xiPickX').textContent = t.kind === 'xi' ? '閉じる' : '決定';
     $('xiPickFoot').hidden = !cur;
@@ -166,8 +169,17 @@ export function initMyXi() {
   function choose(name) {
     const xi = st.xi.indexOf(name), bn = st.bench.indexOf(name);
     if (target.kind === 'bench') {
-      // 控え：押すたびに入れる／外す（開いたまま続けて選べる）
-      if (bn >= 0) st.bench.splice(bn, 1); else if (xi < 0 && st.bench.length < BENCH_MAX) st.bench.push(name);
+      // サブ：押すたびに入れる／外す（開いたまま続けて選べる）
+      if (bn >= 0) { st.bench.splice(bn, 1); if (target.focus === name) target.focus = null; }
+      else if (xi < 0 && st.bench.length < BENCH_MAX) st.bench.push(name);
+      else if (xi < 0) {
+        // 9人そろっているとき：選びなおしに押したサブの人 → 同じポジションのサブ → いちばん後ろのサブ、の順に1人と入れかえる
+        const pos = byName.get(name).pos;
+        const out = (target.focus && st.bench.includes(target.focus)) ? target.focus
+          : [...st.bench].reverse().find(n => byName.get(n).pos === pos) || st.bench[st.bench.length - 1];
+        st.bench[st.bench.indexOf(out)] = name;
+        target.focus = name;
+      }
       render(); listPlayers();
       return;
     }
@@ -324,7 +336,10 @@ export function initMyXi() {
   $('xiFSel').addEventListener('change', e => setF(e.target.value));
   pitch.addEventListener('click', e => { const b = e.target.closest('.xi-slot'); if (b && !suppress) openPick({ kind: 'xi', i: Number(b.dataset.i) }); });
   $('xiReset').addEventListener('click', () => { st.pos = st.xi.map(() => null); render(); });
-  $('xiBench').addEventListener('click', e => { const b = e.target.closest('.xi-bc'); if (b) openPick({ kind: 'bench' }); });
+  $('xiBench').addEventListener('click', e => {
+    const b = e.target.closest('.xi-bc'); if (!b) return;
+    openPick({ kind: 'bench', focus: b.dataset.k === 'new' ? null : st.bench[Number(b.dataset.k)] || null });
+  });
   $('xiPl').addEventListener('click', e => { const b = e.target.closest('.xi-p'); if (b && !b.disabled) choose(b.dataset.name); });
   document.querySelector('.xi-pf').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { filter = b.dataset.g; listPlayers(); } });
   $('xiPickX').addEventListener('click', () => dlg.close());
