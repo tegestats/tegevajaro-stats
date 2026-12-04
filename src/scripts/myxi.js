@@ -72,6 +72,8 @@ export function initMyXi() {
     // 位置は CSSOM で置く（style 属性は CSP で使わない）
     pitch.querySelectorAll('.xi-slot').forEach(el => place(el, posOf(Number(el.dataset.i))));
     $('xiReset').hidden = !st.pos.some(Boolean);
+    $('xiClearXi').hidden = !st.xi.some(Boolean);
+    $('xiClearB').hidden = !st.bench.length;
     $('xiBench').innerHTML = st.bench.map((n, k) => {
       const p = byName.get(n);
       return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`サブ：${n}（背番号${p.no}）。押してサブを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
@@ -352,6 +354,9 @@ export function initMyXi() {
   });
   $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: D.last.bench || [], pos: [] }); mine = null; render(); });
   $('xiClear').addEventListener('click', () => { st = empty(st.f); mine = null; render(); });
+  // スタメンだけ／サブだけ外す（形・サブ・相手はそのまま）
+  $('xiClearXi').addEventListener('click', () => { st.xi = st.xi.map(() => null); st.cap = null; st.pos = st.xi.map(() => null); render(); });
+  $('xiClearB').addEventListener('click', () => { st.bench = []; render(); });
   $('xiBack').addEventListener('click', () => { st = mine; mine = null; render(); });
   $('xiSave').addEventListener('click', async () => {
     try { download(await drawImage()); hint('画像を保存しました。'); } catch { hint('画像を作れませんでした。'); }

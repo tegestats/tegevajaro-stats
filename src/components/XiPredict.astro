@@ -62,6 +62,8 @@ const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRo
   <div class="xi-tools">
     {last && <button type="button" class="xi-tool" id="xiLast">{`第${lastRound}節のスタメン${benchLast.length ? '・サブ' : ''}から始める`}</button>}
     <button type="button" class="xi-tool" id="xiReset" hidden>位置を元に戻す</button>
+    <button type="button" class="xi-tool" id="xiClearXi" hidden>スタメンを外す</button>
+    <button type="button" class="xi-tool" id="xiClearB" hidden>サブを外す</button>
     <button type="button" class="xi-tool" id="xiClear">すべて外す</button>
   </div>
   <div class="xi-share">
