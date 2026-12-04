@@ -60,6 +60,17 @@ CREATE TABLE IF NOT EXISTS removal_requests (
   status     TEXT    NOT NULL DEFAULT 'pending'  -- pending / done（取り下げた） / kept（そのまま）
 );
 
+-- お問い合わせ（公開しない受け箱）。種類・お名前や団体名（任意）・返信先（任意）・内容
+CREATE TABLE IF NOT EXISTS contact_requests (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT    NOT NULL,
+  kind       TEXT    NOT NULL,
+  org        TEXT    NOT NULL DEFAULT '',
+  reply      TEXT    NOT NULL DEFAULT '',
+  body       TEXT    NOT NULL,
+  status     TEXT    NOT NULL DEFAULT 'pending'  -- pending / done（対応した）
+);
+
 -- スコア予想（みんなの予想）。名前は受け取らない。同じ回線から1試合1票（キックオフまでは変えられる）
 -- voter は IP を「その試合だけの鍵」でハッシュ化した値（元の IP には戻せない）。試合の3日後に yosou_tally（数だけ）へまとめて消す
 CREATE TABLE IF NOT EXISTS yosou_votes (

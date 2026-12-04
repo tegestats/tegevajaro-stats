@@ -1,0 +1,204 @@
+---
+// このサイトについて：運営・データの出典と使い方・使っていないもの・守っている規約・投稿の扱い・個人情報・よくある質問・お問い合わせ
+// 「テゲスタ！って大丈夫？」と思った人（権利者の方を含む）が読んで分かるように。メニューには出さず、フッターからリンクする（検索には出す）
+// 規約の中身を書きかえたら AS_OF を更新する。お問い合わせの受付は Worker の /api/contact（worker/README.md）
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config/site.js';
+import { href } from '../lib/util.js';
+
+const AS_OF = '2026年12月4日';
+const KINDS = ['権利者の方からのご連絡', '内容のまちがい', '掲載をやめてほしい（てげ好きの声もこちら）', 'その他'];
+const api = SITE.spots.api ? new URL('/api/contact', SITE.spots.api).href : '';
+const ready = !!(api && SITE.spots.turnstileSiteKey);
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+
+// ひとことで（いちばん上の5つ）
+const promises = [
+  ['広告なし・収益化なし', '個人が趣味で運営しています。お金はいただいていません。'],
+  ['写真・映像・エンブレムは使いません', '選手や試合の写真、試合の映像、クラブ・Jリーグのロゴ・エンブレム、チャントの歌詞は載せていません。'],
+  ['記録は出典を明記して使います', '公開されている試合の記録（数字や事実）だけを使い、どこから取ったかを書いています。'],
+  ['動画や記事はリンクで紹介するだけ', '埋め込み・転載はせず、元のページへ案内しています。'],
+  ['ご連絡にはすぐに対応します', '権利者の方から掲載をやめてほしいとご連絡があれば、理由を問わず、確認できしだい取り下げます。'],
+];
+
+// データの出典と使い方
+const sources = [
+  { name: 'Jリーグ公式サイト', url: 'https://www.jleague.jp/', what: '試合結果・出場記録・スタメンとフォーメーション・選手のプロフィール・Jリーグ公式ランキングの順位',
+    how: '数字や事実だけを使っています。文章・写真・画像は転載していません。選手名からJリーグ公式の選手ページへリンクしています。ランキングや話題は、この記録をもとにテゲスタ！が独自に数えたもので、公式記録ではありません。' },
+  ...(SITE.footballLab ? [{ name: 'Football LAB（©DataStadium Inc.）', url: 'https://www.football-lab.jp/', what: 'シュート・ラストパス・ゴール期待値・プレー指標・パス交換',
+    how: '利用規約にある個人での利用の条件（引用元を明記する・広告などの収益を得ない）に沿って使っています。ページ・画像・Xのポスト文に「データ：Football LAB」と書いています。' }] : []),
+  { name: 'DAZN Japan（YouTube）', url: '', what: '試合のハイライト動画', how: '動画へのリンクだけです。ページへの埋め込みや、動画・画像の転載はしていません。' },
+  { name: 'テゲバジャーロ宮崎 公式サイト', url: 'https://www.tegevajaro.com/', what: '試合日程・マッチデープログラム（選手インタビュー）', how: '日程は事実として使い、インタビューは記事へのリンクで紹介しています（文章は載せていません）。' },
+  { name: '宮崎ブーゲンビリーバー', url: 'https://x.com/Bougainbeliever', what: 'チャントの名前・コール・原曲', how: '歌詞は載せず、ブーゲンビリーバーが公開している歌詞カードへリンクしています。' },
+  { name: 'スポーツナビなどのメディア', url: '', what: '選手名のよみ・得点時間などの補足', how: '事実の確認だけに使い、記事の文章は載せていません。' },
+];
+
+// 確かめた規約・ガイドライン
+const rules = [
+  ['Jリーグ公式サイト 利用規約', 'https://jleague.jp/general/kiyaku/', 'リンクは自由。文章・画像の無断転載は禁止', '文章・画像は使っていません'],
+  ['Jリーグ公式サイト 著作権について', 'https://jleague.jp/general/copyright/', '文書・画像・映像の複製は禁止', '使っているのは記録（事実）だけです'],
+  ['Jリーグ公式試合における写真・動画のインターネット上での使用ガイドライン', 'https://jleague.jp/guidelines/', '試合の写真・動画の扱い', '写真・映像は使っていません'],
+  ...(SITE.footballLab ? [['Football LAB 利用規約', 'https://www.football-lab.jp/pages/rules', '個人のブログ・SNSは、引用元の明記と収益なしを条件にデータを利用できる', '出典を明記し、収益は得ていません']] : []),
+];
+
+// よくある質問（ページにも出し、検索向けの FAQ の印にも使う）
+const faq = [
+  ['テゲスタ！は公式サイトですか？', 'いいえ。テゲバジャーロ宮崎を応援する個人が運営する、非公式のファンサイトです。クラブ・Jリーグ・データの提供元とは関係ありません。公式の情報は、クラブやJリーグの公式サイトでご確認ください。'],
+  ['試合の記録を勝手に使ってもいいのですか？', '使っているのは、公開されている試合結果や出場記録といった事実のデータです。各サイトの利用規約を確かめ、文章・写真・映像は使わず、出典を明記しています。'],
+  ['広告やお金のやりとりはありますか？', 'ありません。広告・有料のサービス・寄付の受付はしていません。スコア予想・スタメン予想も、賞品やお金のやりとりはない遊びです。'],
+  ['選手の写真やエンブレムが出てこないのはなぜですか？', '肖像やエンブレムは、選手・クラブ・Jリーグの大切な権利なので使っていません。選手のシャツの絵は、このサイト用に描いたもので、実際のユニフォームのデザインではありません。'],
+  ['載っている内容のまちがいを見つけました', 'このページの下のフォームから教えてください。確かめて直します。'],
+  ['権利者です。掲載をやめてほしいものがあります', 'このページの下のフォームからご連絡ください。理由を問わず、確認できしだい取り下げます。返信が必要な場合は、返信先を書いてください。'],
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+---
+<Base current="about" ld={[faqLd]} title="このサイトについて" description="テゲスタ！は、テゲバジャーロ宮崎を応援する個人が運営する非公式のファンサイトです。広告・収益化はなく、写真・映像・エンブレムは使いません。公開されている記録を、各サイトの利用規約に沿って出典を明記して使っています。権利者の方からのご連絡には、確認できしだい対応します。">
+  <article class="about">
+    <section class="card ab-hero">
+      <h2 class="ab-h1">このサイトについて</h2>
+      <p class="ab-lead">テゲスタ！は、<b>テゲバジャーロ宮崎を応援する個人が運営する、非公式のファンサイト</b>です。クラブ・Jリーグ・データの提供元とは関係ありません。権利を持つみなさまにご迷惑をかけないよう、次のことを守って運営しています。</p>
+      <ul class="ab-promise">
+        {promises.map(([h, t]) => <li><b>{h}</b><span>{t}</span></li>)}
+      </ul>
+      <nav class="ab-toc" aria-label="このページの内容">
+        <a href="#ab-src">データの出典</a><a href="#ab-not">使っていないもの</a><a href="#ab-rules">確かめた規約</a><a href="#ab-ugc">みんなの投稿</a><a href="#ab-privacy">個人情報</a><a href="#ab-faq">よくある質問</a><a href="#contact">お問い合わせ</a>
+      </nav>
+    </section>
+
+    <section class="card ab-sec" id="ab-src">
+      <h2 class="links-h">データの出典と使い方</h2>
+      <p class="page-lead">どこから、何を、どう使っているかです。</p>
+      <ul class="ab-src">
+        {sources.map(s => (
+          <li>
+            <p class="ab-src-name">{s.url ? <a href={s.url} {...ext}>{s.name}</a> : s.name}</p>
+            <dl>
+              <div><dt>使っているもの</dt><dd>{s.what}</dd></div>
+              <div><dt>使い方</dt><dd>{s.how}</dd></div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="card ab-sec" id="ab-not">
+      <h2 class="links-h">使っていないもの</h2>
+      <ul class="ab-not">
+        <li>選手・試合の写真</li>
+        <li>試合の映像（ハイライトはリンクだけ）</li>
+        <li>クラブ・Jリーグのロゴ・エンブレム・マスコットの絵</li>
+        <li>チャントの歌詞</li>
+        <li>ニュース記事やインタビューの文章</li>
+      </ul>
+      <p class="note">選手のシャツの絵は、このサイト用に描いたものです（実際のユニフォームのデザインではありません）。背番号の数字の書体は、自由に使える書体（Oswald、SIL Open Font License）です。</p>
+    </section>
+
+    <section class="card ab-sec" id="ab-rules">
+      <h2 class="links-h">確かめた規約・ガイドライン</h2>
+      <p class="page-lead">各サイトの決まりを読み、それに沿って使っています。</p>
+      <ul class="ab-rules">
+        {rules.map(([n, u, t, o]) => <li><a href={u} {...ext}>{n}</a><span><b>決まり</b>{t}</span><span><b>テゲスタ！</b>{o}</span></li>)}
+      </ul>
+      <p class="note">{AS_OF}時点で確かめた内容です。規約が変わったときは、それに合わせて見直します。</p>
+    </section>
+
+    <section class="card ab-sec" id="ab-ugc">
+      <h2 class="links-h">みんなの投稿・予想について</h2>
+      <ul class="ab-list">
+        <li>てげ好き・おすすめスポット・リンク集への投稿は、<b>運営者が確認してから</b>載せます。選手や人への悪口、個人情報、ほかのサイトの文章の転載は載せません。</li>
+        <li>載っている内容をやめてほしいときは、<a href={href('removal/')}>掲載をやめる依頼</a>か、このページの下のフォームからご連絡ください。</li>
+        <li>スコア予想・スタメン予想は、賞品やお金のやりとりのない遊びです。</li>
+      </ul>
+    </section>
+
+    <section class="card ab-sec" id="ab-privacy">
+      <h2 class="links-h">個人情報の扱い</h2>
+      <ul class="ab-list">
+        <li>見られているページの数は、Cookie を使わないアクセス解析（Cloudflare Web Analytics）で数えています。</li>
+        <li>スコア予想、いいね！、投稿、お問い合わせでは、同じ人の重ねての送信を防ぐため、IP アドレスをそのまま保存せず、元に戻せない形（ハッシュ）にして使います。</li>
+        <li>お名前や連絡先は求めません。お問い合わせで返信先を書いた場合だけ、お返事のために使います。</li>
+        <li>ボット対策に Cloudflare Turnstile を使っています。</li>
+      </ul>
+    </section>
+
+    <section class="card ab-sec" id="ab-faq">
+      <h2 class="links-h">よくある質問</h2>
+      <div class="ab-faq">
+        {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </section>
+
+    <section class="card ab-sec spot-form-card" id="contact">
+      <h2 class="links-h">お問い合わせ</h2>
+      <p class="page-lead">権利者の方からのご連絡、内容のまちがい、掲載をやめてほしいものなどは、こちらから送ってください。<b>権利者の方からのご依頼は、理由を問わず、確認できしだい対応します。</b></p>
+      {ready ? (
+        <form class="spot-form" id="ctForm" novalidate data-api={api} data-sitekey={SITE.spots.turnstileSiteKey}>
+          <fieldset class="rm-reason">
+            <legend>ご連絡の種類<span class="req">必須</span></legend>
+            {KINDS.map(k => <label class="rm-r"><input type="radio" name="kind" value={k} required />{k}</label>)}
+          </fieldset>
+          <label>お名前・団体名<span class="opt">任意</span><input name="org" maxlength="60" autocomplete="organization" placeholder="例：〇〇株式会社 広報部" /></label>
+          <label>返信先<span class="opt">任意</span><input name="reply" maxlength="120" autocomplete="email" placeholder="メールアドレスなど。お返事が必要なときだけ" /></label>
+          <label>内容<span class="req">必須</span><textarea name="body" maxlength="1000" rows="6" placeholder="例：〇〇のページの△△について、掲載をやめてください（該当するページの URL があれば書いてください）"></textarea></label>
+          <div class="hp" aria-hidden="true"><label>ウェブサイト<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <div class="ts" id="ctTs"></div>
+          <button class="spot-send" type="submit">送る</button>
+          <p class="spot-msg" id="ctMsg" role="status" aria-live="polite"></p>
+        </form>
+      ) : (
+        <p class="spot-wait">受付は準備中です。</p>
+      )}
+      <p class="note">送った内容は公開されません。運営者だけが読みます。</p>
+    </section>
+    <p class="note ab-asof">最終更新：{AS_OF}</p>
+  </article>
+</Base>
+
+<script>
+  const form = document.getElementById('ctForm') as HTMLFormElement | null;
+  if (form) {
+    const msg = document.getElementById('ctMsg')!;
+    const send = form.querySelector<HTMLButtonElement>('.spot-send')!;
+    let token = '';
+    let widget: string | undefined;
+    const say = (t: string, ok = false) => { msg.textContent = t; msg.classList.toggle('ok', ok); };
+    const render = () => {
+      if (widget !== undefined) return;
+      widget = (window as any).turnstile.render('#ctTs', {
+        sitekey: form.dataset.sitekey, action: 'contact', language: 'ja', appearance: 'interaction-only',
+        callback: (t: string) => { token = t; }, 'expired-callback': () => { token = ''; }, 'error-callback': () => { token = ''; },
+      });
+    };
+    // Turnstile はフォームが画面に近づいてから読み込む（このページを読むだけの人には読み込まない）
+    const load = () => {
+      if ((window as any).turnstile) { render(); return; }
+      if (document.getElementById('ts-js')) return;
+      (window as any).onTsLoad = render;
+      const s = document.createElement('script');
+      s.id = 'ts-js'; s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTsLoad'; s.async = true;
+      document.head.append(s);
+    };
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '400px' });
+    io.observe(form);
+    form.addEventListener('focusin', load, { once: true });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = new FormData(form);
+      const body = { kind: String(f.get('kind') || ''), org: String(f.get('org') || ''), reply: String(f.get('reply') || ''), body: String(f.get('body') || ''), website: String(f.get('website') || '') };
+      if (!body.kind) { say('ご連絡の種類を選んでください'); return; }
+      if ([...body.body.trim()].length < 5) { say('ご連絡の内容を書いてください'); return; }
+      if (!token) { say('確認中です。少し待ってから、もう一度「送る」を押してください'); load(); return; }
+      send.disabled = true; say('送っています…');
+      try {
+        const r = await fetch(form.dataset.api!, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, turnstile: token }), credentials: 'omit', referrerPolicy: 'no-referrer' });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) { form.reset(); say('受け付けました。確認して対応します。ありがとうございます。', true); }
+        else say(d.error || '送れませんでした。時間をおいて、もう一度お試しください');
+      } catch { say('送れませんでした。電波のよいところで、もう一度お試しください'); }
+      finally {
+        send.disabled = false; token = '';
+        try { (window as any).turnstile?.reset(widget); } catch { /* 次の送信で確認し直す */ }
+      }
+    });
+  }
+</script>

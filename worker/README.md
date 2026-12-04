@@ -107,6 +107,14 @@ npx wrangler@4.150.0 d1 execute tegesta-spots --remote --command "UPDATE link_su
 
 はじめて使うとき：`schema.sql` を流し直して（`removal_requests` の表が増える）`deploy`。届いたものは `npm run removals:pull` で `private/removals-inbox.json` に。対応の方針は `docs/spots.md`「掲載をやめる依頼」。
 
+## お問い合わせ（/api/contact）
+`/about/` の下のフォームから、種類（権利者の方から・内容のまちがい・掲載をやめてほしい・その他）・お名前や団体名（任意）・返信先（任意）・内容（1000字まで）を受け付けます。ルールはほかの受付と同じ（Turnstile・1日10件・同じ内容は1日1回）。
+
+はじめて使うとき：`schema.sql` を流し直して（`contact_requests` の表が増える）`deploy`。届いたものは `npm run contacts:pull` で `private/contacts-inbox.json` に。権利者の方からの連絡は、確認できしだい取り下げ・修正する（`/about/` に書いた方針）。対応したら status を done に：
+```sh
+npx wrangler@4.150.0 d1 execute tegesta-spots --remote --command "UPDATE contact_requests SET status='done' WHERE id IN (1)"
+```
+
 ## 8. みんなのスコア予想（/api/yosou）
 - サイトのトップ・日程・/yosou/ に出る「みんなのスコア予想」の受付です。名前は受け取らず、同じ回線から1試合1票（キックオフまでは変えられる）。負け予想は受けません。
 - 受け付ける試合とキックオフの時刻は、サイトの `/yosou.json`（毎日のビルドで作る）を見ます。キックオフを過ぎたら締め切ります。

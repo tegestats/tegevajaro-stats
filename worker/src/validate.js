@@ -128,3 +128,22 @@ export function validateRemoval(input) {
   if (note.length > 200) return { ok: false, error: 'ひとことは200文字までです' };
   return { ok: true, value: { item, reason, note } };
 }
+
+// お問い合わせ（権利者の方・内容のまちがい・掲載をやめる依頼など）：種類・お名前や団体名（任意）・返信先（任意）・内容。
+// 権利者の方が出典の URL を書けるよう、内容の URL は受け付ける。返信先はメールアドレスや X のアカウントなど（書いた人にだけ返信する）
+export const CONTACT_KINDS = ['権利者の方からのご連絡', '内容のまちがい', '掲載をやめてほしい（てげ好きの声もこちら）', 'その他'];
+export const CONTACT = { org: 60, reply: 120, body: 1000, min: 5 };
+export function validateContact(input) {
+  if (!input || typeof input !== 'object') return { ok: false, error: '送信内容を読み取れませんでした' };
+  if (String(input.website ?? '').trim() !== '') return { ok: false, error: '送信できませんでした' };
+  const kind = typeof input.kind === 'string' ? input.kind : '';
+  if (!CONTACT_KINDS.includes(kind)) return { ok: false, error: 'ご連絡の種類を選んでください' };
+  const org = clean(input.org, CONTACT.org);
+  const reply = clean(input.reply, CONTACT.reply);
+  const body = cleanText(input.body, CONTACT.body);
+  if (org.length > CONTACT.org) return { ok: false, error: `お名前・団体名は${CONTACT.org}文字までです` };
+  if (reply.length > CONTACT.reply) return { ok: false, error: `返信先は${CONTACT.reply}文字までです` };
+  if ([...body].length < CONTACT.min) return { ok: false, error: 'ご連絡の内容を書いてください' };
+  if ([...body].length > CONTACT.body) return { ok: false, error: `内容は${CONTACT.body}文字までで書いてください` };
+  return { ok: true, value: { kind, org, reply, body } };
+}

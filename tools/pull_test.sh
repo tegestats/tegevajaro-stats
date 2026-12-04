@@ -9,6 +9,7 @@ q suki     "SELECT id, created_at, strftime('%Y-%m-%d', created_at, '+9 hours') 
 q spots    "SELECT * FROM submissions ORDER BY id"
 q links    "SELECT * FROM link_submissions ORDER BY id"
 q removals "SELECT * FROM removal_requests ORDER BY id"
+q contacts "SELECT * FROM contact_requests ORDER BY id"
 q yosou    "SELECT match, gf, ga, COUNT(*) AS n FROM yosou_votes GROUP BY match, gf, ga ORDER BY match, n DESC"
 q likes    "SELECT spot, n FROM hearts ORDER BY spot"
 echo "テスト用データベースから取り出しました（$(date '+%Y-%m-%d %H:%M')）"

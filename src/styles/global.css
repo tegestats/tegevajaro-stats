@@ -1701,3 +1701,38 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .hs-total > .xbtn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
 .hs-total > .xbtn:hover { transform: translateY(calc(-50% - 1px)); }
 .hs-h3x { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* このサイトについて（/about/）：読みやすさ優先。いちばん上に「守っていること」5つ、あとは見出しごとのカード */
+.about { display: grid; gap: 14px; }
+.ab-h1 { margin: 0 0 8px; font-size: 1.35rem; color: var(--ink); }
+.ab-lead { margin: 0 0 12px; line-height: 1.8; }
+.ab-promise { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ab-promise li { display: grid; grid-template-columns: 1.6rem 1fr; column-gap: 8px; align-items: start; padding: 10px 12px; border-radius: 12px; background: var(--tint); }
+.ab-promise li::before { content: '✓'; grid-row: 1 / 3; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--brand-deep); color: #fff; font-weight: 800; font-size: .85rem; }
+.ab-promise b { color: var(--ink); }
+.ab-promise span { color: var(--fg); font-size: .88rem; line-height: 1.6; }
+.ab-toc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.ab-toc a { font-size: .8rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; background: var(--panel); }
+.ab-toc a:hover { border-color: var(--brand); }
+.ab-sec { scroll-margin-top: 64px; }
+.ab-src { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.ab-src > li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.ab-src-name { margin: 0 0 6px; font-weight: 800; }
+.ab-src dl { margin: 0; display: grid; gap: 4px; }
+.ab-src dl > div { display: grid; grid-template-columns: 7em 1fr; gap: 8px; font-size: .88rem; line-height: 1.6; }
+.ab-src dt { color: var(--muted); font-size: .78rem; padding-top: .15em; }
+.ab-src dd { margin: 0; }
+@media (max-width: 480px) { .ab-src dl > div { grid-template-columns: 1fr; gap: 0; } }
+.ab-not { list-style: none; margin: 8px 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ab-not li { font-size: .85rem; padding: 4px 12px; border-radius: 999px; background: var(--soft); }
+.ab-not li::before { content: '×'; margin-right: 6px; color: var(--muted); font-weight: 700; }
+.ab-rules { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.ab-rules li { display: grid; gap: 2px; font-size: .9rem; }
+.ab-rules span { color: var(--muted); font-size: .82rem; }
+.ab-rules span b { display: inline-block; min-width: 5.2em; margin-right: 6px; font-weight: 700; color: var(--fg); font-size: .74rem; }
+.ab-list { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 6px; line-height: 1.7; font-size: .92rem; }
+.ab-faq { display: grid; gap: 6px; margin-top: 8px; }
+.ab-faq details { border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
+.ab-faq summary { cursor: pointer; padding: 10px 0; font-weight: 700; }
+.ab-faq details p { margin: 0 0 12px; line-height: 1.7; font-size: .92rem; }
+.ab-asof { text-align: right; margin: 0; }

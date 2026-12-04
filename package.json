@@ -16,6 +16,7 @@
     "suki:pull": "sh tools/pull_suki.sh && node tools/suki.mjs new",
     "suki:publish": "git push && node tools/suki.mjs mark",
     "removals:pull": "sh tools/pull_removals.sh",
+    "contacts:pull": "sh tools/pull_contacts.sh",
     "spots:names": "node tools/spot_names.mjs",
     "snapshot": "node tools/rank_snapshot.mjs"
   },
