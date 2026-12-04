@@ -66,25 +66,26 @@ const landing = c => `<!doctype html>
 </head><body><p><a href="${escAttr(c.target)}">${escAttr(SITE.name)}で見る</a></p></body></html>
 `;
 
+// X のポストのリンクを1つずつ書き換える。f(tag, q) が新しい href を返す（null ならそのまま）
+const eachIntent = (html, f) => html.replace(/<a\b[^>]*href="https:\/\/twitter\.com\/intent\/tweet\?[^"]*"[^>]*>/g, tag => {
+  const q = new URL(attr(tag, 'href')).searchParams;
+  if (!q.has('_t')) return tag;
+  const to = f(tag, q);
+  return to ? tag.replace(/\shref="[^"]*"/, ` href="${escAttr(to)}"`) : tag;
+});
+const INTENT = 'https://twitter.com/intent/tweet?';
+// 普通のポスト（カードなし）：元の文と元の URL。カードを作れなかったときに戻す
+const plain = q => INTENT + new URLSearchParams({ text: flatPost(q.get('_t'), q.get('_a') || ''), ...(q.get('url') ? { url: q.get('url') } : {}) }).toString();
+
 async function main() {
-  const cards = new Map();
   const files = htmlFiles(DIST);
-  for (const f of files) {
-    let html = fs.readFileSync(f, 'utf8'), n = 0;
-    html = html.replace(/<a\b[^>]*href="https:\/\/twitter\.com\/intent\/tweet\?[^"]*"[^>]*>/g, tag => {
-      const href = attr(tag, 'href');
-      const q = new URL(href).searchParams;
-      if (!q.has('_t')) return tag;
-      const raw = q.get('_t'), asOf = q.get('_a') || '', target = q.get('url') || `${SITE.url}/`;
-      // すでにリンクカード（注目トピック・ランキング。src/lib/cards.js）なら、付けた _t・_a を消すだけ
-      if (target.startsWith(`${SITE.url}/s/`)) { q.delete('_t'); q.delete('_a'); return tag.replace(/\shref="[^"]*"/, ` href="${escAttr('https://twitter.com/intent/tweet?' + q.toString())}"`); }
-      const c = cardOf(raw, asOf, target, labelOf(attr(tag, 'aria-label')));
-      cards.set(c.slug, c); n++;
-      const to = 'https://twitter.com/intent/tweet?' + new URLSearchParams({ text: c.short, url: `${SITE.url}/s/${c.slug}/` }).toString();
-      return tag.replace(/\shref="[^"]*"/, ` href="${escAttr(to)}"`);
-    });
-    if (n) fs.writeFileSync(f, html);
-  }
+  const cards = new Map();
+  // 1. ポストを集める
+  for (const f of files) eachIntent(fs.readFileSync(f, 'utf8'), (tag, q) => {
+    const target = q.get('url') || `${SITE.url}/`;
+    if (!target.startsWith(`${SITE.url}/s/`)) { const c = cardOf(q.get('_t'), q.get('_a') || '', target, labelOf(attr(tag, 'aria-label'))); cards.set(c.slug, c); }
+    return null;
+  });
   // 「同じ誕生日」（ブラウザで作るポスト）：選手・マスコットの誕生日ごとに1枚（/s/b-1218/）
   const people = JSON.parse((fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').match(/id="bday-data"[^>]*>([^<]*)</) || [])[1] || '[]');
   for (const md of new Set(people.filter(p => p.birth).map(p => p.birth.slice(5)))) {
@@ -92,15 +93,48 @@ async function main() {
     c.slug = `b-${md.replace('-', '')}`;
     cards.set(c.slug, c);
   }
+  // 2. カードを作る。作れなかったカードは使わない（そのポストは普通のポストに戻す。サイトの公開は止めない）
+  const failed = new Set();
   fs.mkdirSync(path.join(DIST, 'share'), { recursive: true });
   for (const c of cards.values()) {
-    fs.mkdirSync(path.join(DIST, 's', c.slug), { recursive: true });
-    fs.writeFileSync(path.join(DIST, 's', c.slug, 'index.html'), landing(c));
-    fs.writeFileSync(path.join(DIST, 'share', `${c.slug}.jpg`), await renderPostCardJpg(c));
+    try {
+      const jpg = await renderPostCardJpg(c);
+      fs.mkdirSync(path.join(DIST, 's', c.slug), { recursive: true });
+      fs.writeFileSync(path.join(DIST, 'share', `${c.slug}.jpg`), jpg);
+      fs.writeFileSync(path.join(DIST, 's', c.slug, 'index.html'), landing(c));
+    } catch (e) {
+      failed.add(c.slug);
+      console.warn(`postcards: ${c.slug}（${c.headline}）のカードを作れなかった：${e.message}`);
+      // 「同じ誕生日」はブラウザが受け口の URL を使うので、受け口だけはサイトのサムネイルで作っておく
+      if (c.slug.startsWith('b-')) {
+        fs.mkdirSync(path.join(DIST, 's', c.slug), { recursive: true });
+        fs.writeFileSync(path.join(DIST, 's', c.slug, 'index.html'), landing(c).replace(`${SITE.url}/share/${c.slug}.jpg`, `${SITE.url}/og/site.png`).replace(/<meta property="og:image:(width|height)"[^>]*>/g, ''));
+      }
+    }
   }
-  // 残っていたら公開しない（_t・_a が付いたままのリンクがないか）
-  const left = files.filter(f => /intent\/tweet\?[^"]*_t=/.test(fs.readFileSync(f, 'utf8')));
-  if (left.length) throw new Error('リンクカードにできなかったポストがある: ' + left.join(', '));
-  console.log(`postcards: ${cards.size} 枚`);
+  // 3. リンクを書き換える：カードがあれば「1行目＋ハッシュタグ」とカードの URL、なければ普通のポスト。_t・_a は必ず消す
+  for (const f of files) {
+    const before = fs.readFileSync(f, 'utf8');
+    const html = eachIntent(before, (tag, q) => {
+      const target = q.get('url') || `${SITE.url}/`;
+      if (target.startsWith(`${SITE.url}/s/`)) { q.delete('_t'); q.delete('_a'); return INTENT + q.toString(); }   // すでにカード（src/lib/cards.js）
+      const c = cards.get(cardOf(q.get('_t'), q.get('_a') || '', target, labelOf(attr(tag, 'aria-label'))).slug);
+      return c && !failed.has(c.slug) ? INTENT + new URLSearchParams({ text: c.short, url: `${SITE.url}/s/${c.slug}/` }).toString() : plain(q);
+    });
+    if (html !== before) fs.writeFileSync(f, html);
+  }
+  console.log(`postcards: ${cards.size - failed.size} 枚${failed.size ? `（作れなかった ${failed.size} 件は普通のポストに戻した）` : ''}`);
 }
-if (import.meta.url === `file://${process.argv[1]}`) await main();
+
+// どんなときもサイトの公開は止めない：思わぬエラーで止まったら、残った _t・_a を消して普通のポストに戻す
+async function run() {
+  try { await main(); } catch (e) {
+    console.warn(`postcards: カードを作れなかったので、すべて普通のポストに戻す：${e.stack || e.message}`);
+    for (const f of htmlFiles(DIST)) {
+      const before = fs.readFileSync(f, 'utf8');
+      const html = eachIntent(before, (tag, q) => plain(q));
+      if (html !== before) fs.writeFileSync(f, html);
+    }
+  }
+}
+if (import.meta.url === `file://${process.argv[1]}`) await run();

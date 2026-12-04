@@ -6,6 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import satori from 'satori';
+import { loadDefaultJapaneseParser } from 'budoux';
 import { Resvg } from '@resvg/resvg-js';
 import { SITE } from '../config/site.js';
 import { ICONS } from './meta.js';
@@ -59,8 +60,17 @@ export const creditOf = item => item.kind === 'y' ? (item.credit || []) : item.s
 // 名前（2人組の「＆」は細く小さく。名前の途中で改行しない）
 const nameEl = (name, size, color, weight = 900) => h('div', { display: 'flex', alignItems: 'baseline', fontSize: size, fontWeight: weight, color },
   ...String(name).split('＆').flatMap((p, i) => [i > 0 && h('div', { display: 'flex', fontSize: Math.round(size * .7), fontWeight: 700, color: C.muted, margin: '0 6px' }, '＆'), h('div', { display: 'flex' }, p)]));
-// 文を「、。！？／・空白」のあとで区切り（「テゲスタ！」の！では区切らない）、区切りごとに折り返す（単語の途中で改行しにくくする）
-const chunks = text => String(text).split(/(?<=[、。／・]|(?<!テゲスタ)[！？])/).filter(Boolean);
+// 文を文節（BudouX：Google の日本語の改行位置の判定。Apache-2.0）と「／・」のあとで区切り、区切りの中では改行しない
+// （「試合|は」「テゲ|バ」のような変な場所で改行しない）。日付・節・数字の前後の空白でも区切る（選手名の姓と名のあいだでは区切らない）
+const budoux = loadDefaultJapaneseParser();
+const chunkCache = new Map();
+const chunks = text => {
+  const t = String(text);
+  if (!chunkCache.has(t)) chunkCache.set(t, t.split(/(?<=[／・])/).flatMap(part => budoux.parse(part))
+    .flatMap(c => c.split(/(?<=[0-9日節戦）)] )|(?<= )(?=[0-9第（(])/)).filter(Boolean)
+    .map(c => c.replace(/ /g, '\u00A0')));   // 区切りの端の空白も消えないように
+  return chunkCache.get(t);
+};
 // いちばん長い区切りが1行に収まるよう、文字の大きさを上限で抑える（区切りの途中で折り返さないように）
 const fitChunks = (text, size, min, width = W - PAD * 2) => Math.max(min, Math.min(size, Math.floor(width * .95 / Math.max(1, ...chunks(text).map(len)))));
 const wrapEl = (text, size, color, weight = 700, center = false) => h('div', { display: 'flex', flexWrap: 'wrap', justifyContent: center ? 'center' : 'flex-start', fontSize: size, fontWeight: weight, color, lineHeight: 1.4 },
@@ -219,7 +229,7 @@ function cardTopicBody(item) {
   const subSize = packSize(item.sub || '', hw, 2, 38, 22);
   const heroMax = lines(item.sub || '', subSize, hw) > 1 ? 170 : 200;
   return [
-    h('div', { display: 'flex', marginTop: 8 }, wrapEl(item.headline, packSize(item.headline, hw, 1, 50, 30), P.dark, 900)),
+    h('div', { display: 'flex', marginTop: 8, justifyContent: 'center' }, wrapEl(item.headline, packSize(item.headline, hw, 1, 50, 30), P.dark, 900, true)),
     h('div', { display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }, heroNum(big, heroSize(big, hw - 120, heroMax, 90))),
     item.sub && h('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', alignSelf: 'center' },
       h('div', { display: 'flex', justifyContent: 'center', textAlign: 'center', textShadow: outline(4, 'rgba(0,0,0,0)') }, wrapEl(item.sub, subSize, P.dark, 900, true)),
@@ -256,7 +266,7 @@ function cardRankBody(item) {
         r.display && h('div', { display: 'flex', flex: 'none' }, numEl(r.display, vSize, P.dark, '#8A6B74')));
     }));
   return [
-    h('div', { display: 'flex', marginTop: 8 }, wrapEl(`${item.label} 1位は…`, packSize(`${item.label} 1位は…`, CW - CP * 2, 1, 48, 30), P.dark, 900)),
+    h('div', { display: 'flex', marginTop: 8, justifyContent: 'center' }, wrapEl(`${item.label} 1位は…`, packSize(`${item.label} 1位は…`, CW - CP * 2, 1, 48, 30), P.dark, 900, true)),
     h('div', { display: 'flex', flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'space-between', gap: 24, marginTop: 4 }, left, right),
   ];
 }
@@ -301,7 +311,7 @@ export function postCardTree(item) {
   const longest = Math.max(1, ...rows.map(len));
   // 長い行は折り返す（字は小さくしすぎない）
   const rowSize = rows.length ? Math.min(40, Math.floor(avail / (perCol * 1.5)), Math.max(26, Math.floor(colW * .96 / longest))) : 0;
-  const rowEl = r => h('div', { display: 'flex', fontSize: rowSize, fontWeight: 700, color: P.dark, lineHeight: 1.45, flexWrap: 'wrap', justifyContent: two ? 'flex-start' : 'center' }, r);
+  const rowEl = r => h('div', { display: 'flex', justifyContent: 'center' }, wrapEl(r, rowSize, P.dark, 700, true));
   const cols = two ? [rows.slice(0, perCol), rows.slice(perCol)] : [rows];
   return h('div', { width: CW, height: CH, display: 'flex', fontFamily: 'Jp', fontWeight: 700, position: 'relative', backgroundColor: '#FFFFFF' },
     h('div', { display: 'flex', flexDirection: 'column', flexGrow: 1, position: 'relative', padding: `${CP - 18}px ${CP}px 0` },
@@ -311,9 +321,9 @@ export function postCardTree(item) {
           h('div', { display: 'flex', fontFamily: 'SairaLabel', fontWeight: 900, fontSize: 28, letterSpacing: 2, color: '#FFFFFF', backgroundColor: K.deep, padding: '1px 14px 0', lineHeight: 1.2, borderRadius: 6 }, item.tag),
           h('div', { display: 'flex', fontSize: 28, color: K.deep, fontWeight: 900 }, item.label))),
       h('div', { display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'center', gap: 14 },
-        h('div', { display: 'flex', justifyContent: rows.length ? 'flex-start' : 'center' }, wrapEl(item.headline, headSize, P.dark, 900, !rows.length)),
+        h('div', { display: 'flex', justifyContent: 'center' }, wrapEl(item.headline, headSize, P.dark, 900, true)),
         rows.length > 0 && h('div', { display: 'flex', gap: 40, justifyContent: 'center', padding: '14px 24px', backgroundColor: K.soft, borderRadius: 16 },
-          ...cols.map(c => h('div', { display: 'flex', flexDirection: 'column', width: two ? colW - 24 : hw - 48 }, ...c.map(rowEl))))),
+          ...cols.map(c => h('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', width: two ? colW - 24 : hw - 48 }, ...c.map(rowEl))))),
       h('div', { display: 'flex', flex: 'none', height: 46 }),
       h('div', { display: 'flex', position: 'absolute', left: 0, right: 0, bottom: 12, justifyContent: 'center' },
         h('div', { display: 'flex', fontSize: 17, color: C.muted, lineHeight: 1.35 },
@@ -325,7 +335,7 @@ export const renderPostCardJpg = item => renderJpg(postCardTree(item), CW, CH);
 // 画像1枚を作るのに約1秒かかり、ビルドの時間の大半を占める。中身（画像の組み立て）・このファイル・字体が前回と同じなら、
 // 前に作った JPEG をそのまま使う。置き場所は node_modules/.cache/tegesta-share（git には入らない。消しても作り直すだけ）
 const CACHE_DIR = path.resolve(process.cwd(), 'node_modules/.cache/tegesta-share');
-const CACHE_DAYS = 30;   // これより長く使われなかった画像は消す
+const CACHE_DAYS = 7;   // これより長く使われなかった画像は消す（GitHub の保管場所がふくらまないように）
 let codeKey, pruned = false;
 const sha = (...xs) => { const h = crypto.createHash('sha256'); for (const x of xs) h.update(x); return h.digest('hex'); };
 function cacheKey(tree) {
