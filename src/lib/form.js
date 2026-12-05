@@ -17,7 +17,7 @@ export function formSummary(matches) {
   const badges = [];
   if (winRun >= 2 && !allWin) badges.push(`${winRun}連勝中`);
   if (unbeaten >= 3) badges.push(`${unbeaten}試合負けなし`);
-  const cheer = winRun >= 2 ? 'この勢いで次も勝ち点3を！' : unbeaten >= 3 ? '負けない強さで、次は勝ち切ろう！' : '次こそ勝ち点3を！みんなで後押ししよう！';
+  const cheer = winRun >= 2 ? 'この勢いで次も勝ち点3を！' : unbeaten >= 3 ? '負けない強さで、次は勝ち切ろう！' : winRun === 1 ? 'この勝利を連勝につなげよう！' : '次こそ勝ち点3を！みんなで後押ししよう！';
   const range = last.length ? `第${last[0].round}節〜第${last.at(-1).round}節` : '';
   const sub = `${range}は${w}勝${d}分${l}敗（${gf}得点・${ga}失点）`;
   const line = last.map(m => `${m.opponent} ${m.gf}-${m.ga} ${RES_WORD[m.result] || m.result}`).join('／');
