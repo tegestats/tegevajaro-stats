@@ -8,6 +8,7 @@ import { milestonePost } from '../lib/milestones.js';
 import PostBox from '../components/PostBox.astro';
 import Acc from '../components/Acc.astro';
 import Yosou from '../components/Yosou.astro';
+import Minna from '../components/Minna.astro';
 import { icon, xLength, flatPost } from '../lib/util.js';
 import { formSummary, RES_WORD } from '../lib/form.js';
 import { SITE } from '../config/site.js';
@@ -49,6 +50,9 @@ const faq = faqItems(getData(), readCsv('fixtures'));
   </section>
   <Yosou id="yosou" />
   <BdaySoon />
+  <Acc id="minna" title="みんなでつくる" icon="hearts">
+    <Minna />
+  </Acc>
   <Acc id="topics" title="今季の話題" icon="sparkle" count={items.length}>
     <div class="grid">
       {items.map(item => <ShareCard item={item} />)}

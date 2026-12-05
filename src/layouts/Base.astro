@@ -48,11 +48,14 @@ const bdays = bdayPeople(d.profiles);
 const plUrls = Object.fromEntries(d.players.map(p => [p.name, playerUrl(p.jl_url)]).filter(([, u]) => u));
 const bdToday = bdayState(bdays).today;
 // PC は上のメニュー、スマホは画面の下のメニュー（よく使う4つ＋「メニュー」で全ページの一覧）
+// 前半は「見る」ページ、後半（JOIN）は読者が参加する・教えてくれたものでできている「みんなでつくる」ページ
 const nav = [
-  ['', 'topics', 'トピック'], ['ranking/', 'ranking', 'ランキング'], ['players/', 'players', '選手'], ['yosou/', 'yosou', '予想'],
-  ['goals/', 'goals', 'ハイライト'], ['schedule/', 'schedule', '日程'], ['history/', 'history', '歴史'],
-  ['chants/', 'chants', 'チャント'], ['links/', 'links', 'リンク'], ['tegesuki/', 'tegesuki', 'てげ好き'], ['spots/', 'spots', 'みやざき'],
+  ['', 'topics', 'トピック'], ['ranking/', 'ranking', 'ランキング'], ['players/', 'players', '選手'],
+  ['goals/', 'goals', 'ハイライト'], ['schedule/', 'schedule', '日程'], ['history/', 'history', '歴史'], ['chants/', 'chants', 'チャント'],
+  ['yosou/', 'yosou', '予想'], ['tegesuki/', 'tegesuki', 'てげ好き'], ['spots/', 'spots', 'みやざき'], ['links/', 'links', 'リンク'],
 ];
+const JOIN = ['yosou', 'tegesuki', 'spots', 'links'];
+const navSee = nav.filter(([, id]) => !JOIN.includes(id)), navJoin = nav.filter(([, id]) => JOIN.includes(id));
 // スマホの下のメニュー：アイコン（線の絵）＋文字
 const TAB_IC = {
   topics: '<path d="M3.8 11.2L12 4l8.2 7.2"/><path d="M6 9.6V20h12V9.6"/><path d="M10 20v-5h4v5"/>',
@@ -129,7 +132,7 @@ const inMenu = !TABS.includes(current);
   <span class="navtop" aria-hidden="true"></span>
   <nav class="site-nav" aria-label="ページ">
     <ul>
-      {nav.map(([p, id, label]) => <li><a class={id === 'spots' ? 'nw nav-miya' : 'nw'} href={href(p)} data-astro-prefetch="viewport" aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
+      {nav.map(([p, id, label]) => <li class={id === JOIN[0] ? 'nav-join' : undefined}><a class={id === 'spots' ? 'nw nav-miya' : 'nw'} href={href(p)} data-astro-prefetch="viewport" aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
     </ul>
   </nav>
   <nav class="tabbar" aria-label="ページ（スマホ）">
@@ -141,7 +144,11 @@ const inMenu = !TABS.includes(current);
   <dialog class="navsheet" id="navSheet" aria-labelledby="navSheetH"><div class="navsheet-in">
     <div class="navsheet-h"><h2 id="navSheetH">メニュー</h2><button type="button" class="navsheet-x" id="navClose">閉じる</button></div>
     <ul>
-      {nav.map(([p, id, label]) => <li><a class={id === 'spots' ? 'nav-miya' : undefined} href={href(p)} aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
+      {navSee.map(([p, id, label]) => <li><a href={href(p)} aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
+    </ul>
+    <p class="navsheet-g">みんなでつくる</p>
+    <ul class="navsheet-join">
+      {navJoin.map(([p, id, label]) => <li><a class={id === 'spots' ? 'nav-miya' : undefined} href={href(p)} aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
     </ul>
     <p class="navsheet-ask">テゲスタ！に教えて</p>
     <div class="osh-btns"><a class="ask-btn ask-spot" href={href('oshiete/#spot')}>宮崎のおすすめ</a><a class="ask-btn ask-site" href={href('oshiete/#site')}>テゲバの情報サイト</a><a class="ask-btn ask-suki" href={href('oshiete/#suki')}>てげ好き</a></div>
@@ -152,7 +159,7 @@ const inMenu = !TABS.includes(current);
   <main class="wrap">
     {!isTop && <div class="crumbs"><a href={href('')}>{SITE.name}</a><span class="crumbs-sep" aria-hidden="true">／</span><h1 class="page-h1">{h1 || title}</h1></div>}
     <slot />
-    {!['oshiete', 'spots', 'links', 'tegesuki'].includes(current) && (
+    {!['topics', 'oshiete', 'spots', 'links', 'tegesuki'].includes(current) && (
       <aside class="card osh-foot" aria-label="教えて！">
         <p class="osh-foot-h">テゲスタ！に教えてください</p>
         <p class="osh-foot-p">宮崎のおすすめの場所や、テゲバの情報を発信しているチャンネル・サイト、テゲバの好きなところを、ぜひ。</p>

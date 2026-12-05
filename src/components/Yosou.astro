@@ -57,6 +57,7 @@ const ha = open?.ha === 'H' ? 'ホーム' : 'アウェイ';
       <p class="ys-mine"><span>あなたの予想</span><b data-mine></b><span class="ys-rank" data-rank></span></p>
       <div class="ys-sumrow"><p class="ys-sum" data-sum></p><button type="button" class="ys-change" data-change>予想を変える</button></div>
       <ol class="ys-bars" data-bars></ol>
+      <p class="ys-suki">予想のついでに、テゲバの好きなところも<a href={href('tegesuki/#write')}>てげ好き</a>に書いてみませんか？</p>
       <a class="postbtn ys-share xbtn" data-share href={xIntent(`第${open.round}節 ${open.oppFull}戦のスコアを予想しよう！`, `${SITE.url}/yosou/`, '')} target="_blank" rel="noopener noreferrer" aria-label="「わたしの予想」をXでポスト" title="「わたしの予想」をXでポスト" set:html={X_MARK} />
     </div>
     <p class="ys-msg" data-msg hidden></p>

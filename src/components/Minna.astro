@@ -1,0 +1,77 @@
+---
+// トップの「みんなでつくる」：読者が教えてくれたもの（てげ好き・宮崎のおすすめ・リンク）の入口をまとめる
+// - いまのお題：試合の日と次の日は「今日（昨日）の試合」、ホームゲームの1週間前からは「宮崎のおすすめ」、
+//   それ以外は週ごとに、てげ好きのお題（SUKI_THEMES）を順に出す。ビルドした日（日本時間）で決める（毎日作り直す）
+// - 新しく載ったもの：てげ好きの声1件と、おすすめの場所2件（14日以内に載ったものに「新着」）
+// - これまでの数と、教える入口
+import { readCsv } from '../lib/data.js';
+import { href } from '../lib/util.js';
+import { todayJst } from '../lib/bday.js';
+import { readSuki, nickOf, SUKI_THEMES, matchTheme } from '../lib/suki.js';
+import { clubFull } from '../config/clubs.js';
+
+const today = todayJst().toISOString().slice(0, 10);
+const dayMs = 86400e3;
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / dayMs);
+const fixtures = readCsv('fixtures'), matches = readCsv('matches');
+const played = new Set(matches.map(m => Number(m.round)));
+const next = fixtures.filter(f => !played.has(Number(f.round)) && f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+const live = matchTheme(today, [...new Set([...fixtures.map(f => f.date), ...matches.map(m => m.date)])].filter(Boolean));
+const md = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+
+let odai;
+if (live) {
+  odai = { lead: live.live, q: `${live.t}でグッときたのは？`, to: `tegesuki/?odai=${encodeURIComponent(`【${live.live}】${live.t}`)}#write`, btn: 'てげ好きに書く', kind: 'suki' };
+} else if (next && next.ha === 'H' && daysBetween(today, next.date) <= 7) {
+  odai = { lead: `${md(next.date)} ホーム ${clubFull(next.opponent) || next.opponent_full}戦の前に`, q: '宮崎に来るみなさんに、おすすめの場所を教えて！', to: 'oshiete/#spot', btn: 'おすすめを教える', kind: 'spot' };
+} else {
+  const week = Math.floor(Date.parse(today) / dayMs / 7);
+  const t = SUKI_THEMES[week % SUKI_THEMES.length];
+  odai = { lead: '今週のお題', q: `「${t.t}」を聞かせて！`, to: `tegesuki/?odai=${encodeURIComponent(t.t)}#write`, btn: 'てげ好きに書く', kind: 'suki' };
+}
+
+const isNew = d => d && daysBetween(d, today) <= 14;
+const suki = readSuki();
+const lastSuki = suki.at(-1);
+// 長い声は、50字までの文の終わり（。！？）で切る。なければ44字で「…」
+const cut = text => {
+  const c = [...text.replace(/\s+/g, '')];
+  if (c.length <= 50) return c.join('');
+  const head = c.slice(0, 50).join(''), m = head.match(/^.*[。！？!?]/);
+  return m && m[0].length >= 15 ? m[0] : c.slice(0, 44).join('') + '…';
+};
+const spots = readCsv('spots').filter(s => s.name).sort((a, b) => (b.added || '').localeCompare(a.added || '') || b.id.localeCompare(a.id, 'en', { numeric: true }));
+const links = readCsv('links').filter(l => l.url && l.group !== 'official');
+---
+<section class="card minna">
+  <div class={`minna-odai minna-${odai.kind}`}>
+    <p class="minna-lead">{odai.lead}</p>
+    <p class="minna-q">{odai.q}</p>
+    <a class={`ask-btn ${odai.kind === 'spot' ? 'ask-spot' : 'ask-site'}`} href={href(odai.to)}>{odai.btn}</a>
+  </div>
+  <ul class="minna-new">
+    {lastSuki && (
+      <li>
+        <a href={href(`tegesuki/#r${lastSuki.no}`)}>
+          <span class="minna-k">てげ好き{isNew(lastSuki.date) && <span class="minna-nw">新着</span>}</span>
+          <span class="minna-t">{cut(lastSuki.body)}</span>
+          <span class="minna-by">{nickOf(lastSuki)}</span>
+        </a>
+      </li>
+    )}
+    {spots.slice(0, 2).map(s => (
+      <li>
+        <a href={href(`spots/#spot-${s.id}`)}>
+          <span class="minna-k minna-k-spot">宮崎のおすすめ{isNew(s.added) && <span class="minna-nw">新着</span>}</span>
+          <span class="minna-t"><b>{s.name}</b>{s.area && <span class="minna-area">（{s.area}）</span>}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="minna-n">これまでに集まった声　<b>てげ好き {suki.length}件</b>・<b>宮崎のおすすめ {spots.length}か所</b>・<b>応援する人のリンク {links.length}件</b></p>
+  <div class="osh-btns">
+    <a class="ask-btn ask-spot" href={href('oshiete/#spot')}>宮崎のおすすめ</a>
+    <a class="ask-btn ask-site" href={href('oshiete/#site')}>テゲバの情報サイト</a>
+    <a class="ask-btn ask-suki" href={href('oshiete/#suki')}>てげ好き</a>
+  </div>
+</section>

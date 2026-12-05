@@ -31,6 +31,10 @@ for (const form of document.querySelectorAll('form[data-suki-form]')) {
     if (!theme.value) return;
     put(theme.value); lastStart = theme.value;
   });
+  // ?odai=お題の名前 で来たら（トップの「みんなでつくる」のお題から）、そのお題を選んだ状態にする
+  const odai = new URLSearchParams(location.search).get('odai');
+  const opt = odai && theme && [...theme.options].find(o => o.value && o.textContent === odai);
+  if (opt) { theme.value = opt.value; put(opt.value); lastStart = opt.value; }
 
   // Turnstile：見えてきたら用意する
   const st = { id: undefined, token: '' };
