@@ -3,9 +3,10 @@
 // 開いた人はすぐ元の場所（ランキング・トップの話題・予想のページ）へ移る。検索には出さない
 import { SITE } from '../../config/site.js';
 import { flatPost } from '../../lib/util.js';
-import { cardItems, cardSlug, cardImg, cardUrl } from '../../lib/cards.js';
+import { cardItems, cardSlug, legacySlug, cardImg, cardUrl } from '../../lib/cards.js';
+// 節の入った名前に加えて、前に使っていた節なしの名前（/s/t-〇〇/）でも同じ受け口を出す（前にポストしたリンクが切れないように。画像は最新の節のもの）
 export function getStaticPaths() {
-  return cardItems().map(item => ({ params: { slug: cardSlug(item) }, props: { item } }));
+  return cardItems().flatMap(item => [cardSlug(item), legacySlug(item)].filter(Boolean).map(slug => ({ params: { slug }, props: { item } })));
 }
 const { item } = Astro.props;
 const to = `${SITE.url}/${item.target}`;

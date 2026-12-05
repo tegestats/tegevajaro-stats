@@ -8,8 +8,12 @@ import { yosouData, verdict, YOSOU_UI_MAX } from './yosou.js';
 import { clubFull } from '../config/clubs.js';
 import { todayJst } from './bday.js';
 
-/** 受け口と画像の名前（t-〇〇・r-〇〇・y-節-得点-失点） */
-export const cardSlug = item => `${item.kind}-${item.id}`;
+/** 受け口と画像の名前（t-〇〇-節・r-〇〇-節・y-節-得点-失点）。
+ * 注目トピック・ランキングは中身が節ごとに変わるので、名前に節を入れる（X は同じ URL の画像をしばらく覚えているので、
+ * 名前が同じだと前の節のサムネイルが出てしまう）。前の節にポストしたカードの名前（節なし）は legacySlug で受け口だけ残す */
+const ROUND = Number(String(SITE.roundLabel).replace(/\D/g, '')) || 0;
+export const cardSlug = item => (item.kind === 'y' ? `${item.kind}-${item.id}` : `${item.kind}-${item.id}-${ROUND}`);
+export const legacySlug = item => (item.kind === 'y' ? null : `${item.kind}-${item.id}`);
 export const cardPage = item => `s/${cardSlug(item)}/`;
 export const cardImg = item => `share/${cardSlug(item)}.jpg`;
 

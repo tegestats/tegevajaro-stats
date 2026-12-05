@@ -322,7 +322,7 @@ test('リンクカードでポスト：短い文は X に収まり、自分の�
       assert.ok(n <= 280 - 140, `${it.kind}-${it.id}: ${n}`);
     }
     const s = cardSlug(it);
-    assert.match(s, /^(t|r)-[\w-]+$|^y-\d+-\d+-\d+$/, s);
+    assert.match(s, /^(t|r)-[\w-]+-\d+$|^y-\d+-\d+-\d+$/, s);
     assert.ok(!slugs.has(s), s); slugs.add(s);
     assert.ok(it.title && it.target, s);
   }
