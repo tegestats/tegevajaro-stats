@@ -413,7 +413,7 @@ dash.calc('topics', {
     if (ht.c >= 3 && ht.l === 0) add('halftime', '🏁', '前半リードの法則', '前半リードで折り返せば、負けない！', ht.s, `前半をリードで終えた${ht.c}試合は${ht.s}`, '後半も声で押し切ろう！');
     if (n(tr.scoring) >= 2) add('scoring', '⚽', '連続得点', `${tr.scoring}試合連続ゴール中！`, `${tr.scoring}試合`, `第${ms[ms.length - n(tr.scoring)].round}節から、毎試合ゴールを奪い続けている`, 'ノドの準備をしてスタジアムへ');
     const homeRec = rec(ms.filter(m => m.ha === 'H'));
-    if (n(tr.home_unbeaten) >= 2) add('home', '🏟️', 'ホーム無敗', `いちごで${tr.home_unbeaten}試合負けなし！`, `${tr.home_unbeaten}試合`, `いちごはテゲバの砦。今季のホームは${homeRec.s}`, '砦をスタンドの声で守ろう');
+    if (n(tr.home_unbeaten) >= 2) add('home', '🏟️', 'ホーム無敗', `ホームで${tr.home_unbeaten}試合負けなし！`, `${tr.home_unbeaten}試合`, `ホームはテゲバの砦。今季のホームは${homeRec.s}`, '砦をスタンドの声で守ろう');
     if (n(tr.scorers) > 0) add('scorers', '🎉', 'みんなで取る', `${tr.scorers}人がゴール！誰でも決められるチーム`, `${tr.scorers}人`, `今季の${ms.reduce((s, m) => s + n(m.gf), 0)}得点を${tr.scorers}人で分け合う`, '次は誰が決める？');
     const sr = {};
     goals_all.filter(g => g.team === '宮崎').forEach(g => { (sr[g.scorer] = sr[g.scorer] || new Set()).add(String(g.round)); });
@@ -450,7 +450,7 @@ dash.calc('topics', {
     const hGames = ms.filter(m => m.ha === 'H' && n(m.attendance) > 0);
     const hTotal = hGames.reduce((s, m) => s + n(m.attendance), 0);
     const hBig = [...hGames].sort((a, b) => n(b.attendance) - n(a.attendance))[0];
-    if (hGames.length >= 2) add('homecrowd', '🎉', 'いちごに集まった人', `今季のホームゲームに、のべ${hTotal.toLocaleString()}人！`, `${hTotal.toLocaleString()}人`, `ホーム${hGames.length}試合の入場者数の合計。いちばん多かったのは${hBig.opponent}戦の${n(hBig.attendance).toLocaleString()}人`, '次のホームも、いちごで会おう！');
+    if (hGames.length >= 2) add('homecrowd', '🎉', 'ホームに集まった人', `今季のホームゲームに、のべ${hTotal.toLocaleString()}人！`, `${hTotal.toLocaleString()}人`, `ホーム${hGames.length}試合の入場者数の合計。いちばん多かったのは${hBig.opponent}戦の${n(hBig.attendance).toLocaleString()}人`, '次のホームゲームで会おう！');
     // ラスト15分（後半30分以降）の宮崎のゴール
     const mine = goals_all.filter(g => g.team === '宮崎');
     const late = mine.filter(g => n(g.minute) >= 75).length;
@@ -502,7 +502,7 @@ dash.calc('topics', {
     if (sunny.c >= 3 && rainy.c >= 2) { const s = sunny.ppg >= rainy.ppg; add('weather', s ? '🌤️' : '☔', 'お天気と勝敗', s ? '晴れたらテゲバ日和！' : '雨の日のテゲバは強い！', s ? sunny.s : rainy.s, `晴れの日は${sunny.s}、雨（にわか雨をふくむ）の日は${rainy.s}`, s ? '日焼け止めを持ってスタジアムへ' : 'カッパを持ってスタジアムへ'); }
     // ホームの得点力
     const hm = ms.filter(m => m.ha === 'H'), am = ms.filter(m => m.ha === 'A'), sum = (l, k) => l.reduce((s, m) => s + n(m[k]), 0);
-    if (hm.length && am.length && sum(hm, 'gf') / hm.length > sum(am, 'gf') / am.length) add('homegoals', '🏠', 'ホームの得点力', `いちごでは1試合平均${(sum(hm, 'gf') / hm.length).toFixed(1)}得点！`, `${(sum(hm, 'gf') / hm.length).toFixed(1)}点`, `ホーム${hm.length}試合で${sum(hm, 'gf')}得点・${sum(hm, 'ga')}失点、アウェイ${am.length}試合で${sum(am, 'gf')}得点・${sum(am, 'ga')}失点`, 'ゴールの瞬間はいちごで見よう');
+    if (hm.length && am.length && sum(hm, 'gf') / hm.length > sum(am, 'gf') / am.length) add('homegoals', '🏠', 'ホームの得点力', `ホームでは1試合平均${(sum(hm, 'gf') / hm.length).toFixed(1)}得点！`, `${(sum(hm, 'gf') / hm.length).toFixed(1)}点`, `ホーム${hm.length}試合で${sum(hm, 'gf')}得点・${sum(hm, 'ga')}失点、アウェイ${am.length}試合で${sum(am, 'gf')}得点・${sum(am, 'ga')}失点`, 'ゴールの瞬間はホームで見よう');
     // 総力戦
     const usedP = new Set(appearances.map(a => a.name)), startP = new Set(appearances.filter(a => n(a.started) === 1).map(a => a.name));
     if (usedP.size) add('squad', '👥', '総力戦', `${usedP.size}人が出場！全員で戦う総力戦`, `${usedP.size}人`, `今季の出場は${usedP.size}人、そのうち先発は${startP.size}人`, 'ベンチもスタンドも全員で');

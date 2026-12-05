@@ -25,7 +25,7 @@ export const RECORDS = [
   { id: 'win_contrib', cat: 'goal', title: '🙌 勝利を呼ぶ男', cheer: 'ヒーローインタビュー常連候補', note: '勝った試合で決めた得点', src: SRC_J },
   { id: 'early', cat: 'goal', title: '💨 電光石火', cheer: '開始直後から目が離せない', note: '前半15分までのゴール', src: SRC_J },
   { id: 'late', cat: 'goal', title: '🎆 劇的弾', cheer: '最後まで見た人へのご褒美', note: '後半30分以降（アディショナルタイム含む）のゴール', src: SRC_J },
-  { id: 'home_hero', cat: 'goal', title: '🏟️ いちごの英雄', cheer: 'いちごを沸かせる一撃', note: 'ホームゲームでのゴール', src: SRC_J },
+  { id: 'home_hero', cat: 'goal', title: '🏟️ ホームの英雄', cheer: 'ホームを沸かせる一撃', note: 'ホームゲームでのゴール', src: SRC_J },
   { id: 'away_hero', cat: 'goal', title: '✈️ アウェイの仕事人', cheer: '遠征先でもきっちり決める', note: 'アウェイゲームでのゴール', src: SRC_J },
   { id: 'per_goal', cat: 'goal', title: '🎯 何分に1点？', cheer: 'ゴールまでの待ち時間、短め', note: '出場時間÷得点（2得点以上）。短いほど決めるペースが速い', src: SRC_J, asc: true },
   { id: 'iron', cat: 'time', title: '🦾 鉄人', cheer: 'ピッチに立ち続ける頼もしさ', note: 'リーグ戦の出場時間。出場率は全試合90分出場を100%とした割合（GKは「守護神」で別に比べます）', src: SRC_J },
