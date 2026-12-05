@@ -13,14 +13,14 @@ export const SITE = {
   // 決まったら、ここと astro.config.mjs の site・base、ダッシュボード版の SITE_URL をそろえて変える（CLAUDE.md「公開URLが決まったら」）
   url: 'https://tegestats.com',
   // データの時点
-  asOf: '2026-11-29',          // 年齢を数える基準日（最新の更新日）
-  roundLabel: '第20節',        // 「第13節時点」の表記
-  lastMatch: '11/29 鳥栖戦',   // ページ冒頭の「〜までの記録」
+  asOf: '2026-12-05',          // 年齢を数える基準日（最新の更新日）
+  roundLabel: '第21節',        // 「第13節時点」の表記
+  lastMatch: '12/5 栃木C戦',   // ページ冒頭の「〜までの記録」
   rank: 6,                     // J2 の現在の順位（Jリーグ公式の順位表の値）
   // 順位が暫定のとき（同じ節のほかの試合がまだ残っている）：残り試合の日付と、その結果で下がりうるいちばん下の順位。確定なら null
   // シーズンの全日程が fixtures.csv に入ったら true（日程ページに「残り〇試合」を出す。途中までしか発表されていないあいだは false）
   fixturesAll: false,
-  rankPending: null,
+  rankPending: { until: '12/6', worst: 6 },
   // 検索（SEO）：検索結果やリンクに出る説明。「テゲバジャーロ宮崎」を必ず入れる
   team: 'テゲバジャーロ宮崎',
   // Google Search Console の「HTML タグ」で確認するときの content の値（空なら出さない）
