@@ -1386,7 +1386,11 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .close-all[hidden], .to-top[hidden] { display: none; }
 .close-all:hover, .to-top:hover { background: #FFF1F4; }
 .close-all:focus-visible, .to-top:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-@media (max-width: 640px) { .close-all, .to-top { right: 14px; bottom: calc(60px + 14px + env(safe-area-inset-bottom)); } }
+@media (max-width: 640px) {
+  .close-all, .to-top { right: 14px; bottom: calc(60px + 14px + env(safe-area-inset-bottom)); }
+  .close-all { transition: opacity .2s, transform .2s; }
+  .close-all.away { opacity: 0; transform: translateY(12px); pointer-events: none; }
+}
 
 /* ---------- みんなのスコア予想（src/components/Yosou.astro・src/pages/yosou.astro） ---------- */
 .yosou { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
@@ -1789,3 +1793,25 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
   .navsheet a { font-size: .86rem; }
 }
 .ys-suki { margin: 10px 0 0; font-size: .85rem; color: var(--muted); }
+
+/* ---- スマホ：指で押しやすく、字を読みやすく（タップできるものは高さ 34px 以上を目安に。見た目の大きさを変えたくない小さなものは、押せる範囲だけ広げる） ---- */
+@media (max-width: 640px) {
+  /* 検索・並べ替え：16px 未満だと iPhone で入力のたびに画面が拡大されるので 16px に */
+  main input[type='search'], main input[type='text'], main select, .suki-sort select { font-size: 16px; min-height: 40px; }
+  /* 絞り込みのボタン（すべて・ジャンルなど） */
+  .seg button { min-height: 34px; }
+  /* いいね！・得点者・インタビューなどの小さなボタン */
+  .chant-like, .res-like { min-height: 34px; padding-inline: 12px; }
+  .hs-gb { font-size: .78rem; padding: 4px 12px; }
+  .chip:is(a, button) { min-height: 30px; padding: 3px 12px; }
+  .cl-rec { padding-block: 6px; }
+  /* 見た目は小さいままで、押せる範囲だけ広げる（？の説明・誕生日の「〇月〇日で」） */
+  .info, .bdbtn:not(.chip) { position: relative; }
+  .info::after, .bdbtn:not(.chip)::after { content: ''; position: absolute; inset: -10px; }
+  /* 小さすぎる字を少し大きく */
+  .src { font-size: .7rem; }
+  .form .rd { font-size: .7rem; }
+  .form .newtag { font-size: .66rem; }
+  .chant-lb { font-size: .72rem; }
+  .bchip, .soon { font-size: .74rem; }
+}

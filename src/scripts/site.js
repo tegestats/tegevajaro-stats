@@ -274,7 +274,13 @@ document.addEventListener('click', e => {
   if (closeAll && accs.length) {
     const opened = () => [...document.querySelectorAll('main details[open]')];
     let rq2 = 0;
-    const upd = () => { rq2 = 0; closeAll.hidden = !(scrollY > innerHeight * 0.8 && opened().length > 0); };
+    // スマホでは、下へ読み進めているあいだは引っこめ、上へ戻るときだけ出す（カードの右下の X ボタンなどに重ならないように）
+    let lastY = scrollY;
+    const upd = () => {
+      rq2 = 0;
+      closeAll.hidden = !(scrollY > innerHeight * 0.8 && opened().length > 0);
+      if (Math.abs(scrollY - lastY) > 8) { closeAll.classList.toggle('away', scrollY > lastY); lastY = scrollY; }
+    };
     addEventListener('scroll', () => { if (!rq2) rq2 = requestAnimationFrame(upd); }, { passive: true });
     document.addEventListener('toggle', () => { if (!rq2) rq2 = requestAnimationFrame(upd); }, true);
     upd();
