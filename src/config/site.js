@@ -20,7 +20,7 @@ export const SITE = {
   // 順位が暫定のとき（同じ節のほかの試合がまだ残っている）：残り試合の日付と、その結果で下がりうるいちばん下の順位。確定なら null
   // シーズンの全日程が fixtures.csv に入ったら true（日程ページに「残り〇試合」を出す。途中までしか発表されていないあいだは false）
   fixturesAll: false,
-  rankPending: { until: '12/6', worst: 6 },
+  rankPending: null,
   // 検索（SEO）：検索結果やリンクに出る説明。「テゲバジャーロ宮崎」を必ず入れる
   team: 'テゲバジャーロ宮崎',
   // Google Search Console の「HTML タグ」で確認するときの content の値（空なら出さない）
