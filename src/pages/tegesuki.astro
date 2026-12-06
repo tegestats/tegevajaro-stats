@@ -5,7 +5,7 @@ import { SITE } from '../config/site.js';
 import { href, xIntent, X_MARK } from '../lib/util.js';
 import { readSuki, nickOf, sukiPost, tagCounts } from '../lib/suki.js';
 import { sukiLd } from '../lib/seo.js';
-// てげ好き：テゲサポが教えてくれた「テゲバの好きなところ」を、むかしの掲示板のスレッドのように並べる（>>1 はスレ立て）
+// てげ好き：テゲサポが教えてくれた「テゲバの好きなところ」を、むかしの掲示板のスレッドのように並べる（レス番号は1から。スレの説明は見出しの下に、押すと開く形で）
 // レス番号・いいね！（Worker の /api/likes）・言葉でリアルタイムに絞り込み・タグ・並べかえ・表示件数とページ送り
 // 1件ずつ X でポスト（先頭50字を引用。画像なし）。届いた声は確認して整えてから src/data/suki.json に載せる（docs/suki.md）
 const rows = readSuki();
@@ -14,7 +14,6 @@ const pageUrl = `${SITE.url}/tegesuki/`;
 const likesApi = SITE.spots.api ? new URL('/api/likes', SITE.spots.api).href : '';
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 const stamp = (d: string, t = '') => { const [y, m, dd] = d.split('-').map(Number); return `${y}/${String(m).padStart(2, '0')}/${String(dd).padStart(2, '0')}(${WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]})${t ? ' ' + t : ''}`; };
-const first = rows[0]?.date || new Date().toISOString().slice(0, 10);
 const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags.slice(0, 4).map(t => `${t.tag} ${t.n}件`).join('・')}）` : ''}` : '';
 ---
 <Base current="tegesuki" ld={[sukiLd(rows, pageUrl)]} title="てげ好き テゲバの好きなところを語るスレ"
@@ -22,7 +21,11 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
   <section class="card bbs" data-likes-api={likesApi}>
     <h2 class="bbs-title">【テゲバジャーロ宮崎】てげ好き テゲバの好きなところを語るスレ</h2>
     <!-- 書き込み欄はスレの下（読んでから書きたくなるように）。上には、そこへ移るボタンを置く -->
-    <div class="bbs-sub"><p><b data-suki-n>{rows.length + 1}</b> レス</p><a class="ask-btn ask-site" href="#write">声を書き込む</a></div>
+    <details class="bbs-about">
+      <summary>このスレについて</summary>
+      <p>テゲバの好きなところを、みんなで語ろう。選手のこと、ゴール裏の熱さ、スタジアムの空気、宮崎のこと、忘れられない試合。ひとことでもOK。いいなと思ったレスには「いいね！」を。届いた声は確認してから載せます。載った声は、テゲサポの記録としてずっと残ります。</p>
+    </details>
+    <div class="bbs-sub"><p><b data-suki-n>{rows.length}</b> レス</p><a class="ask-btn ask-site" href="#write">声を書き込む</a></div>
 
     {rows.length > 0 && (
       <div class="bbs-tools">
@@ -55,20 +58,13 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
     )}
 
     <ol class="bbs-list" id="sukiList">
-      <li class="res res-1" id="r1" data-no="1" data-pin>
-        <p class="res-h"><span class="res-no">1</span>：<span class="res-nm">テゲスタ！</span><span class="res-mark">★</span>：<span class="res-at">{stamp(first)}</span></p>
-        <div class="res-body">テゲバの好きなところを、みんなで語ろう。
-選手のこと、ゴール裏の熱さ、スタジアムの空気、宮崎のこと、忘れられない試合。ひとことでもOK。
-いいなと思ったレスには「いいね！」を。
-届いた声は確認してから載せます。載った声は、テゲサポの記録としてずっと残ります。</div>
-      </li>
       {/* はじめは新しい順（スクリプトが動く前から同じ並びにしておく） */}
       {[...rows].reverse().map(r => (
-        <li class="res" id={`r${r.no}`} data-no={r.no} data-date={`${r.date} ${r.time}`} data-len={[...r.body].length} data-tags={r.tags.join('|')}>
+        <li class="res" id={`r${r.no}`} data-no={r.no} data-key={`r${r.id.slice(1)}`} data-date={`${r.date} ${r.time}`} data-len={[...r.body].length} data-tags={r.tags.join('|')}>
           <p class="res-h"><span class="res-no">{r.no}</span>：<span class="res-nm">{nickOf(r)}</span>：<span class="res-at">{stamp(r.date, r.time)}</span></p>
           <div class="res-body">{r.body}</div>
           <div class="res-act">
-            {likesApi && <button type="button" class="res-like" data-like={`r${r.no}`} aria-pressed="false"><span class="lb">いいね！</span><span class="n" data-n></span></button>}
+            {likesApi && <button type="button" class="res-like" data-like={`r${r.id.slice(1)}`} aria-pressed="false"><span class="lb">いいね！</span><span class="n" data-n></span></button>}
             <a class="res-x xbtn sm" href={xIntent(sukiPost(r), `${pageUrl}#r${r.no}`, '')} target="_blank" rel="noopener noreferrer" aria-label={`${r.no}番の声をXでポスト`} title={`${r.no}番の声をXでポスト`} set:html={X_MARK} />
             {r.tags.length > 0 && <span class="res-tags">{r.tags.map(t => <button type="button" data-tagpick={t}>#{t}</button>)}</span>}
           </div>
@@ -99,7 +95,7 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
   import { toHiragana } from '../lib/namesearch.js';
   const list = document.getElementById('sukiList') as HTMLOListElement;
   const all = [...list.querySelectorAll<HTMLLIElement>('li.res')];
-  const items = all.filter(li => !li.hasAttribute('data-pin'));
+  const items = all;
   const byNo = new Map(all.map(li => [li.dataset.no!, li]));
 
   // ---- レスの #タグ：そのタグでしぼりこむ ----
@@ -149,7 +145,6 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
   const pager = document.getElementById('sukiPager')!;
   const range = document.getElementById('sukiRange')!;
   const nums = document.getElementById('sukiNums')!;
-  const pin = byNo.get('1')!;
   let tag = '', page = 0, matched: HTMLLIElement[] = [];
   try { const v = localStorage.getItem('tg:sukiPer'); if (per && v && [...per.options].some(o => o.value === v)) per.value = v; } catch { /* 覚えていなくてもよい */ }
   const size = () => Number(per?.value) || 20;
@@ -159,7 +154,7 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
   const by: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
     old: (a, b) => Number(a.dataset.no) - Number(b.dataset.no),
     new: (a, b) => Number(b.dataset.no) - Number(a.dataset.no),
-    like: (a, b) => (likes.get(`r${b.dataset.no}`) || 0) - (likes.get(`r${a.dataset.no}`) || 0) || Number(a.dataset.no) - Number(b.dataset.no),
+    like: (a, b) => (likes.get(b.dataset.key!) || 0) - (likes.get(a.dataset.key!) || 0) || Number(a.dataset.no) - Number(b.dataset.no),
     long: (a, b) => Number(b.dataset.len) - Number(a.dataset.len),
   };
   const terms = () => (q?.value || '').split(/[\s　]+/).map(norm).filter(Boolean);
@@ -168,7 +163,7 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
     const ts = terms();
     const sorted = [...items].sort(by[sort?.value || 'new'] || by.new);
     matched = sorted.filter(li => (!tag || (li.dataset.tags || '').split('|').includes(tag)) && ts.every(t => text.get(li)!.includes(t)));
-    list.append(pin, ...sorted);
+    list.append(...sorted);
   }
   // 検索した言葉に色を付ける（CSS Custom Highlight API。ページの文字には手を加えないので、リンクや折り返しに影響しない。
   // 使えないブラウザでは色が付かないだけ）。ひらがな・カタカナ・全角半角のちがいは、絞り込みと同じく無視して探す
@@ -207,10 +202,8 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
     const from = page * size(), show = new Set(matched.slice(from, from + size()));
     for (const li of items) li.hidden = !show.has(li);
     mark(show);
-    // >>1（スレのはじめ）は、しぼりこみなしの1ページ目だけ
-    pin.hidden = filtering() || page > 0;
     const f = filtering();
-    count.textContent = String(f ? matched.length : matched.length + 1);
+    count.textContent = String(matched.length);
     if (none) none.hidden = matched.length > 0 || !f;
     const many = matched.length > size();
     pager.hidden = !many;
@@ -241,7 +234,7 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
   // レス番号のレスを見えるようにする（しぼりこみで外れていたら解除して、そのレスのあるページへ）
   function reveal(no: string) {
     const li = byNo.get(no);
-    if (!li || li === pin) { if (filtering() || page > 0) { if (q) q.value = ''; pickTag(''); } return; }
+    if (!li) return;
     if (!matched.includes(li)) { if (q) q.value = ''; tag = ''; for (const b of tagBtns) b.setAttribute('aria-pressed', String(!b.dataset.tag)); compute(); }
     page = Math.floor(matched.indexOf(li) / size());
     render();

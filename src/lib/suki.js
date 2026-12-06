@@ -58,7 +58,7 @@ export function readSuki() {
   if (SITE.test && !rows.length) rows = load('suki-sample.json');
   const tagSet = new Set(SUKI_TAGS.map(t => t[0]));
   return rows
-    .filter(r => r && /^k\d+$/.test(r.id) && Number.isInteger(r.no) && r.no >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && typeof r.body === 'string' && r.body.trim())
+    .filter(r => r && /^k\d+$/.test(r.id) && Number.isInteger(r.no) && r.no >= 1 && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && typeof r.body === 'string' && r.body.trim())
     .map(r => ({ ...r, nickname: String(r.nickname || '').trim(), time: /^\d{1,2}:\d{2}$/.test(r.time || '') ? r.time : '', body: r.body.trim(), tags: (r.tags || []).filter(t => tagSet.has(t)) }))
     .sort((a, b) => a.no - b.no);
 }

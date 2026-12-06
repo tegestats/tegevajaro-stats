@@ -5,7 +5,7 @@ import { sukiPost, sukiQuote, tagCounts, nickOf, QUOTE_LEN, MORE } from '../src/
 import { flatPost } from '../src/lib/util.js';
 
 test('X でポスト：長いときは文の切れ目で切って「（続きは「てげ好き」で）」＋ #てげ好き とハッシュタグ。かぎかっこ・名前は付けない', () => {
-  const base = { id: 'k1', no: 2, date: '2026-11-20', nickname: 'テゲ太郎', tags: [] };
+  const base = { id: 'k1', no: 1, date: '2026-11-20', nickname: 'テゲ太郎', tags: [] };
   // 50字までに文の終わりがある → そこまで
   const a = sukiPost({ ...base, body: 'チャントを覚えて歌えるようになったら、試合がもっと楽しくなりました。まだ全部は覚えてないけど、隣の人が教えてくれます。' });
   assert.match(flatPost(a, ''), /^チャントを覚えて歌えるようになったら、試合がもっと楽しくなりました。（続きは「てげ好き」で） #てげ好き #テゲバジャーロ宮崎/);

@@ -29,7 +29,7 @@ if (cmd === 'new') {
 } else if (cmd === 'add') {
   const box = new Map(inbox().map(r => [r.id, r]));
   const data = rows(), fix = readJson(FIX, {}), m = marks();
-  let no = Math.max(1, ...data.map(r => r.no));
+  let no = Math.max(0, ...data.map(r => r.no));   // レス番号は1から（スレの説明はレスにしない）
   const added = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--skip') { for (const id of args[++i].split(',')) m.rejected.push(Number(id)); continue; }
