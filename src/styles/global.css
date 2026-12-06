@@ -1778,8 +1778,13 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .minna-t b { color: var(--brand-deep); }
 .minna-area { color: var(--muted); font-size: .85rem; }
 .minna-by { font-size: .78rem; color: var(--muted); }
-.minna-n { margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.7; }
-.minna-n b { color: var(--fg); font-weight: 700; white-space: nowrap; }
+.minna-n, .minna-ask { display: grid; gap: 6px; }
+.minna-nl { margin: 0; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.minna-n ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.minna-n li { display: inline-flex; align-items: baseline; gap: 3px; padding: 3px 10px; border-radius: 999px; background: var(--bg, #FFF7F9); border: 1px solid var(--line); font-size: .8rem; color: var(--fg); white-space: nowrap; }
+.minna-n li b { font-size: 1rem; color: var(--brand-deep); }
+.minna-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.minna-btns .ask-btn { min-height: 40px; padding: 0 6px; font-size: .85rem; }
 @media (min-width: 720px) {
   .minna-new { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

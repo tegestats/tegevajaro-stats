@@ -68,10 +68,20 @@ const links = readCsv('links').filter(l => l.url && l.group !== 'official');
       </li>
     ))}
   </ul>
-  <p class="minna-n">これまでに集まった声　<b>てげ好き {suki.length}件</b>・<b>宮崎のおすすめ {spots.length}か所</b>・<b>応援する人のリンク {links.length}件</b></p>
-  <div class="osh-btns">
-    <a class="ask-btn ask-spot" href={href('oshiete/#spot')}>宮崎のおすすめ</a>
-    <a class="ask-btn ask-site" href={href('oshiete/#site')}>テゲバの情報サイト</a>
-    <a class="ask-btn ask-suki" href={href('oshiete/#suki')}>てげ好き</a>
+  <div class="minna-n">
+    <p class="minna-nl">これまでに集まった声</p>
+    <ul>
+      <li>てげ好き<b>{suki.length}</b>件</li>
+      <li>宮崎のおすすめ<b>{spots.length}</b>か所</li>
+      <li>応援する人のリンク<b>{links.length}</b>件</li>
+    </ul>
+  </div>
+  <div class="minna-ask">
+    <p class="minna-nl">教える</p>
+    <div class="minna-btns">
+      <a class="ask-btn ask-spot" href={href('oshiete/#spot')}>おすすめ</a>
+      <a class="ask-btn ask-site" href={href('oshiete/#site')}>情報サイト</a>
+      <a class="ask-btn ask-suki" href={href('oshiete/#suki')}>てげ好き</a>
+    </div>
   </div>
 </section>
