@@ -21,6 +21,18 @@ const json = (status, body, origin) => new Response(JSON.stringify(body), {
 // Turnstile の確認で受け入れるホスト名。テスト用の Worker（TEST_MODE=1）では、テスト用キーが返す example.com も受け入れる
 const tsHosts = (allowed, env) => [...allowed.map(o => new URL(o).hostname), ...(env.TEST_MODE === '1' ? ['example.com'] : [])];
 
+// ---- 届いたことを Discord に知らせる（秘密の値 DISCORD_WEBHOOK があるときだけ。テスト用の Worker には入れない） ----
+// 返信先などの連絡先は載せない。@everyone などで人を呼ばないよう allowed_mentions を空にする。送るのは返事のあと（waitUntil）
+export function notify(env, ctx, title, lines = []) {
+  if (!env.DISCORD_WEBHOOK || !ctx) return;
+  const text = [`**${title}**`, ...lines.filter(Boolean)].join('\n').slice(0, 1900);
+  ctx.waitUntil(fetch(env.DISCORD_WEBHOOK, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content: text, allowed_mentions: { parse: [] } }),
+  }).catch(() => {}));
+}
+
 async function verifyTurnstile(token, secret, ip, hosts, action = 'spot') {
   if (!token || typeof token !== 'string' || token.length > 2048) return false;
   const form = new FormData();
@@ -182,7 +194,7 @@ async function yosou(request, env, okOrigin, allowed) {
 }
 
 // ---- リンク集への情報提供（URL だけ。おすすめスポットと同じルール：Turnstile・1日10件・同じ内容は1日1回） ----
-async function links(request, env, okOrigin, allowed) {
+async function links(request, env, okOrigin, allowed, ctx) {
   if (request.method === 'OPTIONS') {
     if (!okOrigin) return new Response(null, { status: 403 });
     return new Response(null, { status: 204, headers: {
@@ -221,11 +233,12 @@ async function links(request, env, okOrigin, allowed) {
     env.DB.prepare('INSERT OR IGNORE INTO dup_hashes (day, hash) VALUES (?, ?)').bind(day, dup),
     env.DB.prepare('INSERT INTO link_submissions (created_at, url) VALUES (?, ?)').bind(new Date().toISOString(), v.value.url),
   ]);
+  notify(env, ctx, '🔗 リンク集に情報が届きました', [v.value.url, '`npm run links:pull`']);
   return json(201, { ok: true }, okOrigin);
 }
 
 // ---- てげ好き（テゲバの好きなところ）：ニックネーム（任意）と本文だけ。ルールはリンク集と同じ（Turnstile・同じ文は1日1回・回線ごとに1日の上限） ----
-async function suki(request, env, okOrigin, allowed) {
+async function suki(request, env, okOrigin, allowed, ctx) {
   if (request.method === 'OPTIONS') {
     if (!okOrigin) return new Response(null, { status: 403 });
     return new Response(null, { status: 204, headers: {
@@ -263,11 +276,12 @@ async function suki(request, env, okOrigin, allowed) {
     env.DB.prepare('INSERT OR IGNORE INTO dup_hashes (day, hash) VALUES (?, ?)').bind(day, dup),
     env.DB.prepare('INSERT INTO suki_submissions (created_at, nickname, body) VALUES (?, ?, ?)').bind(new Date().toISOString(), v.value.nickname, v.value.body),
   ]);
+  notify(env, ctx, '💗 てげ好きに投稿が届きました', [v.value.nickname && `（${v.value.nickname}）`, v.value.body.slice(0, 300), '`npm run suki:pull`']);
   return json(201, { ok: true }, okOrigin);
 }
 
 // ---- 掲載をやめる依頼（対象と理由だけ。連絡先は受け取らない。ルールはほかの受付と同じ） ----
-async function removal(request, env, okOrigin, allowed) {
+async function removal(request, env, okOrigin, allowed, ctx) {
   if (request.method === 'OPTIONS') {
     if (!okOrigin) return new Response(null, { status: 403 });
     return new Response(null, { status: 204, headers: {
@@ -305,11 +319,12 @@ async function removal(request, env, okOrigin, allowed) {
     env.DB.prepare('INSERT OR IGNORE INTO dup_hashes (day, hash) VALUES (?, ?)').bind(day, dup),
     env.DB.prepare('INSERT INTO removal_requests (created_at, item, reason, note) VALUES (?, ?, ?, ?)').bind(new Date().toISOString(), v.value.item, v.value.reason, v.value.note),
   ]);
+  notify(env, ctx, '⚠️ 掲載をやめる依頼が届きました', [v.value.item, '`npm run removals:pull`']);
   return json(201, { ok: true }, okOrigin);
 }
 
 // ---- お問い合わせ（種類・お名前や団体名（任意）・返信先（任意）・内容。ルールはほかの受付と同じ） ----
-async function contact(request, env, okOrigin, allowed) {
+async function contact(request, env, okOrigin, allowed, ctx) {
   if (request.method === 'OPTIONS') {
     if (!okOrigin) return new Response(null, { status: 403 });
     return new Response(null, { status: 204, headers: {
@@ -347,11 +362,12 @@ async function contact(request, env, okOrigin, allowed) {
     env.DB.prepare('INSERT OR IGNORE INTO dup_hashes (day, hash) VALUES (?, ?)').bind(day, dup),
     env.DB.prepare('INSERT INTO contact_requests (created_at, kind, org, reply, body) VALUES (?, ?, ?, ?, ?)').bind(new Date().toISOString(), v.value.kind, v.value.org, v.value.reply, v.value.body),
   ]);
+  notify(env, ctx, '✉️ お問い合わせが届きました', [v.value.kind, v.value.body.slice(0, 300), '`npm run contacts:pull`']);
   return json(201, { ok: true }, okOrigin);
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
     const allowed = String(env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -360,10 +376,10 @@ export default {
     if (url.pathname === '/api/hearts') return hearts(request, env, okOrigin);
     if (url.pathname === '/api/likes') return likes(request, env, okOrigin);
     if (url.pathname === '/api/yosou') return yosou(request, env, okOrigin, allowed);
-    if (url.pathname === '/api/links') return links(request, env, okOrigin, allowed);
-    if (url.pathname === '/api/suki') return suki(request, env, okOrigin, allowed);
-    if (url.pathname === '/api/removal') return removal(request, env, okOrigin, allowed);
-    if (url.pathname === '/api/contact') return contact(request, env, okOrigin, allowed);
+    if (url.pathname === '/api/links') return links(request, env, okOrigin, allowed, ctx);
+    if (url.pathname === '/api/suki') return suki(request, env, okOrigin, allowed, ctx);
+    if (url.pathname === '/api/removal') return removal(request, env, okOrigin, allowed, ctx);
+    if (url.pathname === '/api/contact') return contact(request, env, okOrigin, allowed, ctx);
     if (url.pathname !== '/api/spots') return json(404, { ok: false, error: 'not found' });
 
     if (request.method === 'OPTIONS') {
@@ -415,6 +431,7 @@ export default {
       env.DB.prepare('INSERT INTO submissions (created_at, name, area, info, x_handle) VALUES (?, ?, ?, ?, ?)')
         .bind(new Date().toISOString(), s.name, s.area, s.info, s.x_handle),
     ]);
+    notify(env, ctx, '📍 宮崎のおすすめが届きました', [s.name, s.area, '`npm run spots:pull`']);
     return json(201, { ok: true }, okOrigin);
   },
 

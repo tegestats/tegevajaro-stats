@@ -132,3 +132,20 @@ Worker を更新してから、サイトを push します（先にサイトを�
 ```sh
 npx wrangler@4.150.0 d1 execute tegesta-spots --remote --command "SELECT match, gf, ga, COUNT(*) AS n FROM yosou_votes GROUP BY match, gf, ga ORDER BY match, n DESC"
 ```
+
+## 届いたことを Discord に知らせる
+
+宮崎のおすすめ（おすすめスポット）・リンク集・てげ好き・掲載をやめる依頼・お問い合わせが届くと、Discord のチャンネルに通知します（ハート・いいね！・スコア予想は数が多いので知らせません）。お問い合わせの返信先は通知に載せません。
+
+はじめて使うとき：
+1. Discord で自分だけのサーバーを作り、通知を受けるチャンネルの「チャンネルの編集 → 連携サービス → ウェブフック → 新しいウェブフック」で「ウェブフックURLをコピー」。
+2. 次のコマンドで URL を秘密の値として登録する（`wrangler.toml` やコードには書かない）。登録するとすぐ効く。
+
+```
+cd worker
+npx wrangler@4.150.0 secret put DISCORD_WEBHOOK   # 1 の URL を貼る
+npx wrangler@4.150.0 deploy
+```
+
+- テスト用の Worker（`--env test`）には登録しない（250件の試し投稿で通知が鳴らないように）。
+- 通知を止めるときは `npx wrangler@4.150.0 secret delete DISCORD_WEBHOOK`。URL が漏れたら Discord でそのウェブフックを消して作り直す。
