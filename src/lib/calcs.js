@@ -404,16 +404,16 @@ dash.calc('topics', {
 
     const pt = top('points');
     if (pt) { const pct = (pt.display.match(/チームの(\d+)%/) || [])[1]; add('points', '💰', '大黒柱', `${pt.name}、勝ち点の${pct}%を稼ぐ大黒柱！`, `${pct}%`, `この人のゴールで積み上げた勝ち点は${pt.value}`, '背中に声援をどっさり！'); }
-    if (tr.unbeaten) add('unbeaten', '🛡️', '無敗街道', `リーグ戦${tr.unbeaten}試合、負け方を忘れ中！`, `${tr.unbeaten}試合`, `第${tr.unbeaten_from}節から一度も負けていない`, 'このまま突き進もう！');
+    if (n(tr.unbeaten) >= 3) add('unbeaten', '🛡️', '無敗街道', `リーグ戦${tr.unbeaten}試合、負け方を忘れ中！`, `${tr.unbeaten}試合`, `第${tr.unbeaten_from}節から一度も負けていない`, 'このまま突き進もう！');
     const lead = rec(ms.filter(m => m.first_goal === '宮崎'));
-    if (lead.c) add('lead', '🥇', '先制の法則', lead.l === 0 ? '先に決めたら、もう負けない！' : '先制した試合の成績', lead.s, `先に点を取った${lead.c}試合は${lead.s}`, 'キックオフから声を出そう！');
+    if (lead.c) add('lead', '🥇', '先制の法則', lead.l === 0 && lead.c >= 3 ? '先に決めたら、もう負けない！' : '先制した試合の成績', lead.s, `先に点を取った${lead.c}試合は${lead.s}`, 'キックオフから声を出そう！');
     // 前半を終えた時点のスコア（前半アディショナルタイムのゴールまで）
     const htLead = ms.filter(m => { const g = goals_all.filter(x => n(x.round) === n(m.round) && String(x.time).startsWith('前半')); return g.filter(x => x.team === '宮崎').length > g.filter(x => x.team !== '宮崎').length; });
     const ht = rec(htLead);
     if (ht.c >= 3 && ht.l === 0) add('halftime', '🏁', '前半リードの法則', '前半リードで折り返せば、負けない！', ht.s, `前半をリードで終えた${ht.c}試合は${ht.s}`, '後半も声で押し切ろう！');
     if (n(tr.scoring) >= 2) add('scoring', '⚽', '連続得点', `${tr.scoring}試合連続ゴール中！`, `${tr.scoring}試合`, `第${ms[ms.length - n(tr.scoring)].round}節から、毎試合ゴールを奪い続けている`, 'ノドの準備をしてスタジアムへ');
     const homeRec = rec(ms.filter(m => m.ha === 'H'));
-    if (n(tr.home_unbeaten) >= 2) add('home', '🏟️', 'ホーム無敗', `ホームで${tr.home_unbeaten}試合負けなし！`, `${tr.home_unbeaten}試合`, `ホームはテゲバの砦。今季のホームは${homeRec.s}`, '砦をスタンドの声で守ろう');
+    if (n(tr.home_unbeaten) >= 3) add('home', '🏟️', 'ホーム無敗', `ホームで${tr.home_unbeaten}試合負けなし！`, `${tr.home_unbeaten}試合`, `ホームはテゲバの砦。今季のホームは${homeRec.s}`, '砦をスタンドの声で守ろう');
     if (n(tr.scorers) > 0) add('scorers', '🎉', 'みんなで取る', `${tr.scorers}人がゴール！誰でも決められるチーム`, `${tr.scorers}人`, `今季の${ms.reduce((s, m) => s + n(m.gf), 0)}得点を${tr.scorers}人で分け合う`, '次は誰が決める？');
     const sr = {};
     goals_all.filter(g => g.team === '宮崎').forEach(g => { (sr[g.scorer] = sr[g.scorer] || new Set()).add(String(g.round)); });
@@ -422,18 +422,18 @@ dash.calc('topics', {
     const st = top('streak');
     if (st) add('streak', '🔥', '連続ゴール', /・継続中/.test(st.display) ? `${st.name}、${st.value}試合連続ゴール継続中！` : /再び/.test(st.display) ? `${st.name}、${st.value}試合連続ゴール！そして再び連続ゴール中` : `${st.name}、${st.value}試合連続ゴールを記録！`, `${st.value}試合`, st.display, 'どこまで伸びるか楽しみ！');
     const day = rec(ms.filter(m => n(String(m.kickoff).slice(0, 2)) < 18)), night = rec(ms.filter(m => n(String(m.kickoff).slice(0, 2)) >= 18));
-    if (day.c) add('daygame', '☀️', '昼の宮崎', day.l === 0 ? 'デーゲーム負けなし！太陽は味方' : 'デーゲームの成績', day.s, `18時より前のキックオフは${day.s}`, '明るいうちからスタジアムへ');
+    if (day.c) add('daygame', '☀️', '昼の宮崎', day.l === 0 && day.c >= 3 ? 'デーゲーム負けなし！太陽は味方' : 'デーゲームの成績', day.s, `18時より前のキックオフは${day.s}`, '明るいうちからスタジアムへ');
     // 平日＝月〜金で、祝日・休日でない日
     const wk = rec(ms.filter(m => ['月', '火', '水', '木', '金'].includes(m.weekday) && !HOLIDAYS.has(m.date)));
-    if (wk.c) add('weekday', '🏢', '平日の宮崎', wk.l === 0 && wk.d === 0 ? `平日開催は${wk.c}戦全勝！` : '平日開催の成績', wk.s, `平日（祝日をのぞく）の試合は${wk.s}`, '平日だって、声は届く');
+    if (wk.c) add('weekday', '🏢', '平日の宮崎', wk.l === 0 && wk.d === 0 && wk.c >= 3 ? `平日開催は${wk.c}戦全勝！` : '平日開催の成績', wk.s, `平日（祝日をのぞく）の試合は${wk.s}`, '平日だって、声は届く');
     const byMonth = {};
     ms.forEach(m => { const k = n(String(m.date).slice(5, 7)); (byMonth[k] = byMonth[k] || []).push(m); });
     const mk = Object.keys(byMonth).map(Number).sort((a, b) => a - b);
-    if (mk.length >= 2) { const f = rec(byMonth[mk[0]]), l = rec(byMonth[mk[mk.length - 1]]); add('monthly', '📈', '右肩上がり', `${mk[mk.length - 1]}月は${l.l === 0 ? '無敗' : l.s}！右肩上がり中`, `${l.s}`, mk.map(k => `${k}月 ${rec(byMonth[k]).s}`).join('／'), '乗るなら今です'); }
+    if (mk.length >= 2) { const f = rec(byMonth[mk[0]]), l = rec(byMonth[mk[mk.length - 1]]); if (l.c >= 2 && l.ppg > f.ppg) add('monthly', '📈', '右肩上がり', `${mk[mk.length - 1]}月は${l.l === 0 ? '無敗' : l.s}！右肩上がり中`, `${l.s}`, mk.map(k => `${k}月 ${rec(byMonth[k]).s}`).join('／'), '乗るなら今です'); }
     const lo = rec(ms.filter(m => n(m.possession) < 50)), hi = rec(ms.filter(m => n(m.possession) >= 50));
-    if (lo.c && hi.c) add('possession', '🎯', '持たせて勝つ', lo.ppg > hi.ppg ? 'ボールは貸しても、勝ち点は貸さない！' : 'ボール保持と勝敗', lo.s, `保持率50%未満の試合は${lo.s}、50%以上は${hi.s}`, 'したたかさも武器');
+    if (lo.c && hi.c) add('possession', '🎯', '持たせて勝つ', lo.ppg > hi.ppg && lo.c >= 3 ? 'ボールは貸しても、勝ち点は貸さない！' : 'ボール保持と勝敗', lo.s, `保持率50%未満の試合は${lo.s}、50%以上は${hi.s}`, 'したたかさも武器');
     const out = rec(ms.filter(m => n(m.shots_for) < n(m.shots_against)));
-    if (out.w) add('outshot', '🥊', 'シュート数じゃない', `少ないシュートで${out.w}勝！決めきる力`, `${out.w}勝`, `シュートが相手より少ない${out.c}試合で${out.s}。チャンスを決めきる勝負強さ`, '最後に笑うのはテゲバ');
+    if (out.w >= 2) add('outshot', '🥊', 'シュート数じゃない', `少ないシュートで${out.w}勝！決めきる力`, `${out.w}勝`, `シュートが相手より少ない${out.c}試合で${out.s}。チャンスを決めきる勝負強さ`, '最後に笑うのはテゲバ');
     const R = Math.PI / 180, km = (a, b) => { const x = Math.sin((b[0] - a[0]) * R / 2) ** 2 + Math.cos(a[0] * R) * Math.cos(b[0] * R) * Math.sin((b[1] - a[1]) * R / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(x)); };
     const home = ms.find(m => m.ha === 'H');
     if (home) {
@@ -454,7 +454,7 @@ dash.calc('topics', {
     // ラスト15分（後半30分以降）の宮崎のゴール
     const mine = goals_all.filter(g => g.team === '宮崎');
     const late = mine.filter(g => n(g.minute) >= 75).length;
-    if (late) add('late', '⏰', 'ラスト15分', `ラスト15分で${late}ゴール！最後まで目が離せない`, `${late}点`, `今季${mine.length}得点のうち${late}点が後半30分以降`, '最後の笛まで声援を！');
+    if (late >= 2) add('late', '⏰', 'ラスト15分', `ラスト15分で${late}ゴール！最後まで目が離せない`, `${late}点`, `今季${mine.length}得点のうち${late}点が後半30分以降`, '最後の笛まで声援を！');
     const used = new Set();
     const lk = top('lucky');
     if (lk) {
@@ -473,17 +473,17 @@ dash.calc('topics', {
     const lastOf = (list, ok) => { let c = 0; for (let i = list.length - 1; i >= 0 && ok(list[i]); i--) c++; return c; };
     // 完封
     const cs = ms.filter(m => n(m.ga) === 0), csRun = lastOf(ms, m => n(m.ga) === 0);
-    if (cs.length) add('cleansheet', '🧤', '完封', csRun >= 2 ? `${csRun}試合連続で完封中！` : `今季${cs.length}試合で完封！`, `${cs.length}試合`, `失点ゼロの${cs.length}試合は${rec(cs).s}${csRun >= 2 ? `。第${ms[ms.length - csRun].round}節からゴールを割らせていない` : ''}`, '守備陣にも大きな拍手を');
+    if (cs.length >= 2) add('cleansheet', '🧤', '完封', csRun >= 2 ? `${csRun}試合連続で完封中！` : `今季${cs.length}試合で完封！`, `${cs.length}試合`, `失点ゼロの${cs.length}試合は${rec(cs).s}${csRun >= 2 ? `。第${ms[ms.length - csRun].round}節からゴールを割らせていない` : ''}`, '守備陣にも大きな拍手を');
     // 連勝
     const wRun = lastOf(ms, m => m.result === '勝');
     let wBest = 0, wCur = 0; ms.forEach(m => { wCur = m.result === '勝' ? wCur + 1 : 0; wBest = Math.max(wBest, wCur); });
     if (wRun >= 2) add('winstreak', '🚀', '連勝', `${wRun}連勝中！止まらないテゲバ`, `${wRun}連勝`, `第${ms[ms.length - wRun].round}節から勝ち続けている${wBest > wRun ? `。今季の最長は${wBest}連勝` : wRun >= 3 ? '。今季いちばんの連勝' : ''}`, '次も勝って記録を伸ばそう');
     // 2点取れば
     const two = rec(ms.filter(m => n(m.gf) >= 2));
-    if (two.c >= 2) add('twogoals', '✌️', '2点の法則', two.l === 0 ? '2点取れば、もう負けない！' : `2点取れば${two.w}勝！`, two.s, `2点以上取った${two.c}試合は${two.s}`, '2点目のチャントは大きめに');
+    if (two.c >= 2) add('twogoals', '✌️', '2点の法則', two.l === 0 && two.c >= 3 ? '2点取れば、もう負けない！' : `2点取れば${two.w}勝！`, two.s, `2点以上取った${two.c}試合は${two.s}`, '2点目のチャントは大きめに');
     // 1点差
     const close = rec(ms.filter(m => Math.abs(n(m.gf) - n(m.ga)) === 1));
-    if (close.c >= 2) add('close', '🤏', '1点差ゲーム', close.ppg >= 2 ? '1点差の勝負に強い！' : '1点差ゲームの成績', close.s, `1点差で決着した${close.c}試合は${close.s}`, '最後の1点まで声を枯らそう');
+    if (close.c >= 2) add('close', '🤏', '1点差ゲーム', close.ppg >= 2 && close.c >= 3 ? '1点差の勝負に強い！' : '1点差ゲームの成績', close.s, `1点差で決着した${close.c}試合は${close.s}`, '最後の1点まで声を枯らそう');
     // 先制されても
     const conc = ms.filter(m => m.first_goal === '相手'), concR = rec(conc), concOk = concR.w + concR.d;
     if (concOk) add('comeback', '💪', '粘り腰', `先制されても${concOk}試合で勝ち点をもぎ取った！`, `${concOk}試合`, `相手に先に決められた${concR.c}試合は${concR.s}`, '1点取られてからが本番');
