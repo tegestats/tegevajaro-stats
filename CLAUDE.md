@@ -46,6 +46,7 @@
 
 ## 更新のしかた（SLP のサイトと同じ）
 - 作業場所は Mac の `~/Documents/tegevajaro-stats`（Claude デスクトップアプリからこのフォルダを直接編集する）。リポジトリは `roastia/tegevajaro-stats`、`main` に push すると GitHub Actions が組み立てて https://tegestats.com に公開する。
+- **本人に打ってもらうコマンドは、必ず1行にまとめて添える**（`cd ~/Documents/tegevajaro-stats && … && git push` のように `&&` でつなぎ、コピーしてそのまま貼れる形。手順が複数あっても分けて並べない）。
 - 1. 始める前に `git pull`（ほかの PC や GitHub 上の変更を取りこむ）。2. ファイルを直接直す。3. 直すたびに `npm test` と `npm run build` を通してからコミット（1つの修正＝1コミット）。4. **push は本人がターミナルで行う**（`git push`）。Claude は push しない。
 - ダッシュボード版（Claude のダッシュボード）は頼まれたときだけ更新する。
 - **クラウドのセッション（claude.ai・スマホのアプリなど）から更新するとき**：本人の Mac の `tegevajaro-stats` フォルダにつながっている必要がある。**つながっていなければ、作業を始めずに「Mac につないでください」とだけ伝える**（パッチファイルを作って渡すことはしない）。つながっていたら、そのフォルダで `git pull` してから作業し、コミットまで Mac のフォルダで行う。Mac の中ではビルド用の部品（画像を作る resvg）が動かないことがあるので、`npm test`・`npm run build` が通らないときは、クラウドに同じリポジトリを用意してそこで確かめ、変更はコミットごとに Mac に入れる（`git am`）。git が `.lock` を残して止まったら、フォルダの削除の許可をもらって消す。
