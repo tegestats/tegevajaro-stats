@@ -1,0 +1,132 @@
+---
+// テゲスタ！への連絡：ほしい機能（/api/want）・掲載をやめる依頼（/api/removal）・お問い合わせ（/api/contact）を1ページにまとめる
+// #want・#removal・#contact で来たら、そちらを開く。動きは src/scripts/contactform.js と src/scripts/wantform.js、受付は Worker（worker/）と Turnstile
+// 掲載をやめる依頼の対象：みやざき（s〇）・リンク（l〇）。てげ好きの声は記録として残すので対象外（お問い合わせで受ける）
+import Base from '../layouts/Base.astro';
+import WantForm from '../components/WantForm.astro';
+import { readCsv } from '../lib/data.js';
+import { href } from '../lib/util.js';
+import { SITE } from '../config/site.js';
+
+const REASONS = ['自分が投稿した', 'お店・施設・場所の関係者', 'リンク先の運営者', '情報が古い・まちがっている', 'その他'];
+const KINDS = ['権利者の方からのご連絡', '内容のまちがい', '掲載をやめてほしい（てげ好きの声もこちら）', 'その他'];
+const items = [
+  ...readCsv('spots').filter(s => s.id && s.name).map(s => ({ id: s.id, name: s.name, kana: s.kana, kind: 'spot' })),
+  ...readCsv('links').filter(l => l.id && l.name).map(l => ({ id: l.id, name: l.name, kana: '', kind: 'link' })),
+];
+const rmApi = SITE.spots.api ? new URL('/api/removal', SITE.spots.api).href : '';
+const ctApi = SITE.spots.api ? new URL('/api/contact', SITE.spots.api).href : '';
+const ts = SITE.spots.turnstileSiteKey;
+---
+<Base current="contact" title="テゲスタ！への連絡" description="テゲスタ！にほしい機能の要望、載っている内容の掲載をやめる依頼、お問い合わせの受付です（非公式サポーターサイト）。">
+  <section class="card osh-hero">
+    <h2 class="links-h">テゲスタ！への連絡</h2>
+    <p class="page-lead">テゲスタ！の運営あてのご連絡は、ここにまとめています。送った内容はサイトには載らず、運営者だけが読みます。</p>
+    <div class="seg osh-seg" role="group" aria-label="ご連絡の種類">
+      <button type="button" data-topic="want" aria-controls="want" aria-pressed="true">ほしい機能</button>
+      <button type="button" data-topic="removal" aria-controls="removal" aria-pressed="false">掲載をやめる依頼</button>
+      <button type="button" data-topic="contact" aria-controls="contact" aria-pressed="false">お問い合わせ</button>
+    </div>
+  </section>
+
+  <section class="card spot-form-card osh-panel" id="want">
+    <h2 class="osh-h">テゲスタ！にほしい機能を教えて！</h2>
+    <p class="spot-ask">「こんな機能があったらうれしい」を、ひとことで教えてください。名前は送られず、サイトにも載りません。届いた声はぜんぶ読んで、これからのテゲスタ！づくりの参考にします。</p>
+    <WantForm />
+    <details class="spot-privacy">
+      <summary>送った内容の扱い</summary>
+      <ul>
+        <li>送ってもらうのは本文だけです。サイトには載せません。</li>
+        <li>同じ回線から1日10件までの確認のため、IP アドレスを、元に戻せない形（日ごとに変わる鍵でハッシュ化した値）にして2日間だけ使い、そのあと消します。</li>
+        <li>ボット対策に Cloudflare Turnstile を使っています。</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card spot-form-card osh-panel" id="removal" hidden>
+    <h2 class="osh-h">掲載をやめる依頼</h2>
+    <p class="spot-ask">みやざき・リンクに載っているもので、掲載をやめてほしいものがあれば、ここから送ってください。<b>理由は問いません。</b>できるだけ早く取り下げます。てげ好きの声は「お問い合わせ」から送ってください。</p>
+    {rmApi && ts ? (
+      <form class="spot-form" novalidate data-removal-form data-api={rmApi} data-sitekey={ts}>
+        <fieldset class="rm-pick">
+          <legend>掲載をやめてほしいもの<span class="req">必須</span></legend>
+          <div class="controls rm-ctl">
+            <div class="seg rm-tabs" role="group" aria-label="種類">
+              <button type="button" data-kind="" aria-pressed="true">すべて</button>
+              <button type="button" data-kind="spot" aria-pressed="false">みやざき</button>
+              <button type="button" data-kind="link" aria-pressed="false">リンク</button>
+            </div>
+            <input type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="名前で検索（漢字・ひらがな・ローマ字）" />
+          </div>
+          <ul class="rm-list">
+            {items.map(it => (
+              <li data-kind={it.kind} data-name={it.name} data-kana={it.kana || undefined}>
+                <label class="rm-item"><input type="radio" name="item" value={it.id} required /><span class="rm-name">{it.name}</span><span class="rm-kind">{it.kind === 'spot' ? 'みやざき' : 'リンク'}</span></label>
+              </li>
+            ))}
+          </ul>
+          <p class="note rm-none" hidden>見つかりませんでした。ほかの言葉や種類で探してみてください。</p>
+        </fieldset>
+        <fieldset class="rm-reason">
+          <legend>理由<span class="req">必須</span></legend>
+          {REASONS.map(r => <label class="rm-r"><input type="radio" name="reason" value={r} required />{r}</label>)}
+        </fieldset>
+        <label>ひとこと<span class="opt">任意</span><textarea name="note" maxlength="200" rows="3" placeholder="例：お店を閉めました／載せている説明がちがいます"></textarea></label>
+        <div class="hp" aria-hidden="true"><label>ウェブサイト<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="ts"></div>
+        <button class="spot-send" type="submit">送る</button>
+        <p class="spot-msg" role="status" aria-live="polite"></p>
+      </form>
+    ) : (
+      <p class="spot-wait">受付は準備中です。</p>
+    )}
+    <details class="spot-privacy">
+      <summary>送った内容の扱い</summary>
+      <ul>
+        <li>送ってもらうのは「掲載をやめてほしいもの・理由・ひとこと（任意）」だけです。お名前や連絡先は送られないので、個別のお返事はできません。取り下げたかどうかは、このサイトでご確認ください。</li>
+        <li>同じ回線から1日10件までの確認のため、IP アドレスを、元に戻せない形（日ごとに変わる鍵でハッシュ化した値）にして2日間だけ使い、そのあと消します。IP アドレスそのものは保存しません。</li>
+        <li>ボット対策に Cloudflare Turnstile を使っています。</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card spot-form-card osh-panel" id="contact" hidden>
+    <h2 class="osh-h">お問い合わせ</h2>
+    <p class="spot-ask">権利者の方からのご連絡、内容のまちがい、てげ好きの声の掲載をやめてほしいときなどは、こちらから送ってください。<b>権利者の方からのご依頼は、理由を問わず、確認できしだい対応します。</b></p>
+    {ctApi && ts ? (
+      <form class="spot-form" novalidate data-contact-form data-api={ctApi} data-sitekey={ts}>
+        <fieldset class="rm-reason">
+          <legend>ご連絡の種類<span class="req">必須</span></legend>
+          {KINDS.map(k => <label class="rm-r"><input type="radio" name="kind" value={k} required />{k}</label>)}
+        </fieldset>
+        <label>お名前・団体名<span class="opt">任意</span><input name="org" maxlength="60" autocomplete="organization" placeholder="例：〇〇株式会社 広報部" /></label>
+        <label>返信先<span class="opt">任意</span><input name="reply" maxlength="120" autocomplete="email" placeholder="メールアドレスなど。お返事が必要なときだけ" /></label>
+        <label>内容<span class="req">必須</span><textarea name="body" maxlength="1000" rows="6" placeholder="例：〇〇のページの△△について、掲載をやめてください（該当するページの URL があれば書いてください）"></textarea></label>
+        <div class="hp" aria-hidden="true"><label>ウェブサイト<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="ts"></div>
+        <button class="spot-send" type="submit">送る</button>
+        <p class="spot-msg" role="status" aria-live="polite"></p>
+      </form>
+    ) : (
+      <p class="spot-wait">受付は準備中です。</p>
+    )}
+    <p class="note">送った内容は公開されません。運営者だけが読みます。運営の方針は<a href={href('about/')}>このサイトについて</a>にまとめています。</p>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/contactform.js';
+  // 切りかえ：#want・#removal・#contact で来たらそちら。押したら URL の # も変える（戻る・共有でも同じものが開く）
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.osh-seg [data-topic]')];
+  const show = (t: string) => {
+    const k = t === 'removal' || t === 'contact' ? t : 'want';
+    for (const b of tabs) b.setAttribute('aria-pressed', String(b.dataset.topic === k));
+    for (const p of document.querySelectorAll<HTMLElement>('.osh-panel')) p.hidden = p.id !== k;
+    // 見えたフォームのボット対策を作る（隠れているあいだは作らない）
+    document.getElementById(k)?.querySelector('form')?.dispatchEvent(new FocusEvent('focusin'));
+  };
+  for (const b of tabs) b.addEventListener('click', () => { history.replaceState(null, '', `${location.search}#${b.dataset.topic}`); show(b.dataset.topic!); });
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  // ?item=s5 で来たら（みやざき・リンクの「掲載をやめる」から）、掲載をやめる依頼を開く
+  show(new URLSearchParams(location.search).get('item') ? 'removal' : location.hash.slice(1));
+</script>

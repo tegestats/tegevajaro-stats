@@ -1,0 +1,37 @@
+---
+// リンクのページの下の「チャンネル・サイトを教える」フォーム。動きは src/scripts/postform.js、受付は Worker の /api/links（URL だけ）
+import { href } from '../lib/util.js';
+import { SITE } from '../config/site.js';
+const api = SITE.spots.api ? new URL('/api/links', SITE.spots.api).href : '';
+const ready = !!(api && SITE.spots.turnstileSiteKey);
+---
+<details class="spot-privacy spot-rules">
+  <summary>投稿のルール</summary>
+  <ul>
+    <li>送ってもらった URL は、すぐにはページに載りません。確認してから、このページに載せます。</li>
+    <li>載せるかどうか・載せる文面は、こちらで判断します（個人の情報がわかるもの、宣伝、悪口などは載せません）。</li>
+    <li>同じ回線（Wi-Fi など）からの送信は1日10件まで、同じ URL は1回だけ受け付けます。</li>
+    <li>載せた内容を消してほしいときは、<a href={href('contact/#removal')}>こちら</a>からご連絡ください。</li>
+  </ul>
+</details>
+{ready ? (
+  <form class="spot-form" novalidate data-post-form="link" data-api={api} data-sitekey={SITE.spots.turnstileSiteKey}>
+    <label>URL<span class="req">必須</span><input name="url" type="url" required maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" placeholder="https://" /></label>
+    <div class="hp" aria-hidden="true"><label>ウェブサイト<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <div class="ts"></div>
+    <button class="spot-send" type="submit">送る</button>
+    <p class="spot-msg" role="status" aria-live="polite"></p>
+  </form>
+) : (
+  <p class="spot-wait">受付は準備中です。</p>
+)}
+<details class="spot-privacy">
+  <summary>送った内容の扱い</summary>
+  <ul>
+    <li>送ってもらうのは URL だけです。お名前などは送られません。</li>
+    <li>同じ回線から1日10件までの確認のため、IP アドレスを、元に戻せない形（日ごとに変わる鍵でハッシュ化した値）にして2日間だけ使い、そのあと消します。IP アドレスそのものは保存しません。</li>
+    <li>同じ URL かどうかの確認のため、URL から作った値を2日間だけ使い、そのあと消します。</li>
+    <li>ボット対策に Cloudflare Turnstile を使っています。</li>
+  </ul>
+</details>
+<script>import '../scripts/postform.js';</script>

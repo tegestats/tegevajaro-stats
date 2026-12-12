@@ -1,15 +1,12 @@
 ---
 // このサイトについて：運営・データの出典と使い方・使っていないもの・守っている規約・投稿の扱い・個人情報・よくある質問・お問い合わせ
 // 「テゲスタ！って大丈夫？」と思った人（権利者の方を含む）が読んで分かるように。メニューには出さず、フッターからリンクする（検索には出す）
-// 規約の中身を書きかえたら AS_OF を更新する。お問い合わせの受付は Worker の /api/contact（worker/README.md）
+// 規約の中身を書きかえたら AS_OF を更新する。お問い合わせの受付は「テゲスタ！への連絡」（src/pages/contact.astro の #contact）
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config/site.js';
 import { href } from '../lib/util.js';
 
 const AS_OF = '2026年12月4日';
-const KINDS = ['権利者の方からのご連絡', '内容のまちがい', '掲載をやめてほしい（てげ好きの声もこちら）', 'その他'];
-const api = SITE.spots.api ? new URL('/api/contact', SITE.spots.api).href : '';
-const ready = !!(api && SITE.spots.turnstileSiteKey);
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
 // ひとことで（いちばん上の5つ）
@@ -47,8 +44,8 @@ const faq = [
   ['試合の記録を勝手に使ってもいいのですか？', '使っているのは、公開されている試合結果や出場記録といった事実のデータです。各サイトの利用規約を確かめ、文章・写真・映像は使わず、出典を明記しています。'],
   ['広告やお金のやりとりはありますか？', 'ありません。広告・有料のサービス・寄付の受付はしていません。スコア予想・スタメン予想も、賞品やお金のやりとりはない遊びです。'],
   ['選手の写真やエンブレムが出てこないのはなぜですか？', '肖像やエンブレムは、選手・クラブ・Jリーグの大切な権利なので使っていません。選手のシャツの絵は、このサイト用に描いたもので、実際のユニフォームのデザインではありません。'],
-  ['載っている内容のまちがいを見つけました', 'このページの下のフォームから教えてください。確かめて直します。'],
-  ['権利者です。掲載をやめてほしいものがあります', 'このページの下のフォームからご連絡ください。理由を問わず、確認できしだい取り下げます。返信が必要な場合は、返信先を書いてください。'],
+  ['載っている内容のまちがいを見つけました', '「テゲスタ！への連絡」のお問い合わせから教えてください。確かめて直します。'],
+  ['権利者です。掲載をやめてほしいものがあります', '「テゲスタ！への連絡」のお問い合わせからご連絡ください。理由を問わず、確認できしだい取り下げます。返信が必要な場合は、返信先を書いてください。'],
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 ---
@@ -104,8 +101,8 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
     <section class="card ab-sec" id="ab-ugc">
       <h2 class="links-h">みんなの投稿・予想について</h2>
       <ul class="ab-list">
-        <li>てげ好き・おすすめスポット・リンク集への投稿は、<b>運営者が確認してから</b>載せます。選手や人への悪口、個人情報、ほかのサイトの文章の転載は載せません。</li>
-        <li>載っている内容をやめてほしいときは、<a href={href('removal/')}>掲載をやめる依頼</a>か、このページの下のフォームからご連絡ください。</li>
+        <li>てげ好き・みやざき・リンクへの投稿は、<b>運営者が確認してから</b>載せます。選手や人への悪口、個人情報、ほかのサイトの文章の転載は載せません。</li>
+        <li>載っている内容をやめてほしいときは、<a href={href('contact/#removal')}>テゲスタ！への連絡</a>から送ってください。</li>
         <li>スコア予想・スタメン予想は、賞品やお金のやりとりのない遊びです。</li>
       </ul>
     </section>
@@ -127,77 +124,11 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
       </div>
     </section>
 
-    <section class="card ab-sec spot-form-card" id="contact">
+    <section class="card ab-sec" id="contact">
       <h2 class="links-h">お問い合わせ</h2>
-      <p class="page-lead">権利者の方からのご連絡、内容のまちがい、掲載をやめてほしいものなどは、こちらから送ってください。<b>権利者の方からのご依頼は、理由を問わず、確認できしだい対応します。</b></p>
-      {ready ? (
-        <form class="spot-form" id="ctForm" novalidate data-api={api} data-sitekey={SITE.spots.turnstileSiteKey}>
-          <fieldset class="rm-reason">
-            <legend>ご連絡の種類<span class="req">必須</span></legend>
-            {KINDS.map(k => <label class="rm-r"><input type="radio" name="kind" value={k} required />{k}</label>)}
-          </fieldset>
-          <label>お名前・団体名<span class="opt">任意</span><input name="org" maxlength="60" autocomplete="organization" placeholder="例：〇〇株式会社 広報部" /></label>
-          <label>返信先<span class="opt">任意</span><input name="reply" maxlength="120" autocomplete="email" placeholder="メールアドレスなど。お返事が必要なときだけ" /></label>
-          <label>内容<span class="req">必須</span><textarea name="body" maxlength="1000" rows="6" placeholder="例：〇〇のページの△△について、掲載をやめてください（該当するページの URL があれば書いてください）"></textarea></label>
-          <div class="hp" aria-hidden="true"><label>ウェブサイト<input name="website" tabindex="-1" autocomplete="off" /></label></div>
-          <div class="ts" id="ctTs"></div>
-          <button class="spot-send" type="submit">送る</button>
-          <p class="spot-msg" id="ctMsg" role="status" aria-live="polite"></p>
-        </form>
-      ) : (
-        <p class="spot-wait">受付は準備中です。</p>
-      )}
-      <p class="note">送った内容は公開されません。運営者だけが読みます。</p>
+      <p class="page-lead">権利者の方からのご連絡、内容のまちがい、掲載をやめてほしいものなどは、<a href={href('contact/#contact')}>テゲスタ！への連絡</a>から送ってください。<b>権利者の方からのご依頼は、理由を問わず、確認できしだい対応します。</b></p>
     </section>
     <p class="note ab-asof">最終更新：{AS_OF}</p>
   </article>
 </Base>
 
-<script>
-  const form = document.getElementById('ctForm') as HTMLFormElement | null;
-  if (form) {
-    const msg = document.getElementById('ctMsg')!;
-    const send = form.querySelector<HTMLButtonElement>('.spot-send')!;
-    let token = '';
-    let widget: string | undefined;
-    const say = (t: string, ok = false) => { msg.textContent = t; msg.classList.toggle('ok', ok); };
-    const render = () => {
-      if (widget !== undefined) return;
-      widget = (window as any).turnstile.render('#ctTs', {
-        sitekey: form.dataset.sitekey, action: 'contact', language: 'ja', appearance: 'interaction-only',
-        callback: (t: string) => { token = t; }, 'expired-callback': () => { token = ''; }, 'error-callback': () => { token = ''; },
-      });
-    };
-    // Turnstile はフォームが画面に近づいてから読み込む（このページを読むだけの人には読み込まない）
-    const load = () => {
-      if ((window as any).turnstile) { render(); return; }
-      if (document.getElementById('ts-js')) return;
-      (window as any).onTsLoad = render;
-      const s = document.createElement('script');
-      s.id = 'ts-js'; s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTsLoad'; s.async = true;
-      document.head.append(s);
-    };
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '400px' });
-    io.observe(form);
-    form.addEventListener('focusin', load, { once: true });
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const f = new FormData(form);
-      const body = { kind: String(f.get('kind') || ''), org: String(f.get('org') || ''), reply: String(f.get('reply') || ''), body: String(f.get('body') || ''), website: String(f.get('website') || '') };
-      if (!body.kind) { say('ご連絡の種類を選んでください'); return; }
-      if ([...body.body.trim()].length < 5) { say('ご連絡の内容を書いてください'); return; }
-      if (!token) { say('確認中です。少し待ってから、もう一度「送る」を押してください'); load(); return; }
-      send.disabled = true; say('送っています…');
-      try {
-        const r = await fetch(form.dataset.api!, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, turnstile: token }), credentials: 'omit', referrerPolicy: 'no-referrer' });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok && d.ok) { form.reset(); say('受け付けました。確認して対応します。ありがとうございます。', true); }
-        else say(d.error || '送れませんでした。時間をおいて、もう一度お試しください');
-      } catch { say('送れませんでした。電波のよいところで、もう一度お試しください'); }
-      finally {
-        send.disabled = false; token = '';
-        try { (window as any).turnstile?.reset(widget); } catch { /* 次の送信で確認し直す */ }
-      }
-    });
-  }
-</script>

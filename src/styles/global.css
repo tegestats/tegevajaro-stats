@@ -1829,3 +1829,24 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .ask-btn.ask-want { background: var(--soft); color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 45%, var(--line)); }
 .ask-want { background: var(--soft); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
 .ask-want .ask-btn { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--brand); }
+
+/* ===== 教えて！の案内板（src/pages/oshiete.astro）：みんなでつくるページへの行き先 ===== */
+.osh-dests { list-style: none; margin-bottom: 0; padding: 0; display: grid; gap: 14px; }
+@media (min-width: 760px) { .osh-dests { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.osh-dest { margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.osh-dest p { margin: 0; }
+.osh-dest-page { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.osh-dest-page a { font-size: 1.1rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.osh-dest-spot .osh-dest-page a { color: var(--apri-ink); }
+.osh-dest-page a:hover { text-decoration: underline; }
+.osh-dest-n { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.osh-dest-what { font-weight: 700; color: var(--fg); }
+.osh-dest-ex { flex: 1; font-size: .85rem; color: var(--muted); }
+.osh-dest .ask-btn { align-self: flex-start; margin-top: 6px; min-height: 40px; }
+.osh-more { text-align: center; }
+/* ページの下の「テゲスタ！に教えてください」：ひとことと「教えて！」ボタン1つ */
+.osh-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.osh-foot-t { flex: 1 1 16em; }
+.osh-foot-t .osh-foot-p { margin-bottom: 0; }
+.osh-foot .ask-btn { min-height: 40px; }
+.navsheet-ask a { color: var(--brand-deep); font-weight: 700; }

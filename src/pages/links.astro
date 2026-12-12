@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Acc from '../components/Acc.astro';
-import Ask from '../components/Ask.astro';
+import LinkForm from '../components/LinkForm.astro';
 import { readCsv } from '../lib/data.js';
-import { siteUrl, href } from '../lib/util.js';
+import { siteUrl } from '../lib/util.js';
 import { SITE } from '../config/site.js';
 import { linksLd } from '../lib/seo.js';
 // リンク集：src/data/links.csv。テゲバを応援・発信している人たちのチャンネルを中心に（公式はクラブ公式サイトのトップとパートナー・スポンサー一覧だけ）
@@ -15,7 +15,7 @@ const GROUPS = [
   ['read', '読みもの', 'gift'],
 ];
 const rows = readCsv('links').map(r => ({ ...r, url: siteUrl(r.url), host: (() => { try { return new URL(r.url).host.replace(/^www\./, ''); } catch { return ''; } })() })).filter(r => r.name && r.url);
-// 情報提供の受付は「教えて！」ページ（src/pages/oshiete.astro）
+// 情報提供の受付は、このページの下（src/components/LinkForm.astro）
 ---
 <Base current="links" ld={[linksLd(rows)]} title="リンク集" description="テゲバジャーロ宮崎を応援・発信している団体やYouTubeチャンネル、応援番組のリンク集（非公式）。">
   <section class="card links-hero">
@@ -40,7 +40,11 @@ const rows = readCsv('links').map(r => ({ ...r, url: siteUrl(r.url), host: (() =
       </Acc>
     );
   })}
-  <Ask topic="site" id="post" q="ここにないチャンネルやサイト、知っていますか？" />
-  <p class="note links-foot">リンク先は、それぞれの運営者のページです。テゲスタ！とは関係ありません。掲載をやめてほしいときは、<a href={href('removal/')}>掲載をやめる依頼</a>から送ってください。</p>
+  <p class="note links-foot">リンク先は、それぞれの運営者のページです。テゲスタ！とは関係ありません。</p>
+  <section class="card spot-form-card osh-site" id="post">
+    <h2 class="osh-h">ここにないチャンネルやサイトを教えて！</h2>
+    <p class="spot-ask">テゲバの情報を発信しているチャンネルやホームページを知っていたら、教えてください。YouTube・ブログ・note・ポッドキャストなど、何でも大歓迎です。自分のチャンネルの紹介もうれしいです！載せたものは、このページに並びます。</p>
+    <LinkForm />
+  </section>
 </Base>
 

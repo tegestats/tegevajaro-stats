@@ -1,7 +1,7 @@
 # てげ好き（テゲバの好きなところ）の受付と掲載
 
 ## 流れ
-1. テゲサポが /tegesuki/ の下の「書き込む」か「教えて！」の #suki から送る（どちらも `src/components/SukiForm.astro`。お題をドロップダウンで選ぶと書き出しが入る。試合の日・翌日は「今日の試合」「昨日の試合」のお題が先頭に出る）（ニックネーム任意・本文600字まで・同意のチェック・Turnstile）。
+1. テゲサポが /tegesuki/ の下の「書き込む」から送る（`src/components/SukiForm.astro`。お題をドロップダウンで選ぶと書き出しが入る。試合の日・翌日は「今日の試合」「昨日の試合」のお題が先頭に出る）（ニックネーム任意・本文600字まで・同意のチェック・Turnstile）。
    受付は Worker の `POST /api/suki` → D1 の `suki_submissions`（公開しない受け箱）。
 2. 取り出す（ユーザーが Mac で）：`npm run suki:pull` → `private/suki-inbox.json`（Git には入らない）。まだ処理していない声だけが1行ずつ表示される。
 3. Claude が `node tools/suki.mjs new` の1行表示だけを読み、1件ずつ「載せる（タグ）／少し直す（直した文）／外す」を短く出す。

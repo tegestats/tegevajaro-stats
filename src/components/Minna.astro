@@ -23,12 +23,12 @@ let odai;
 if (live) {
   odai = { lead: live.live, q: `${live.t}でグッときたのは？`, to: `tegesuki/?odai=${encodeURIComponent(`【${live.live}】${live.t}`)}#write`, btn: 'てげ好きに書く', kind: 'suki' };
 } else if (next && next.ha === 'H' && daysBetween(today, next.date) <= 7) {
-  odai = { lead: `${md(next.date)} ホーム ${clubFull(next.opponent) || next.opponent_full}戦の前に`, q: '宮崎に来るみなさんに、おすすめの場所を教えて！', to: 'oshiete/#spot', btn: 'おすすめを教える', kind: 'spot' };
+  odai = { lead: `${md(next.date)} ホーム ${clubFull(next.opponent) || next.opponent_full}戦の前に`, q: '宮崎に来るみなさんに、おすすめの場所を教えて！', to: 'spots/#post', btn: 'みやざきに教える', kind: 'spot' };
 } else {
   const week = Math.floor(Date.parse(today) / dayMs / 7);
   const t = SUKI_THEMES[week % SUKI_THEMES.length];
   odai = week % 4 === 3
-    ? { lead: '今週のお題', q: 'テゲスタ！に、こんな機能があったらうれしい、を教えて！', to: 'oshiete/#want', btn: '教える', kind: 'suki' }
+    ? { lead: '今週のお題', q: 'テゲスタ！に、こんな機能があったらうれしい、を教えて！', to: 'contact/#want', btn: 'テゲスタ！に送る', kind: 'suki' }
     : { lead: '今週のお題', q: `「${t.t}」を聞かせて！`, to: `tegesuki/?odai=${encodeURIComponent(t.t)}#write`, btn: 'てげ好きに書く', kind: 'suki' };
 }
 
@@ -64,7 +64,7 @@ const links = readCsv('links').filter(l => l.url && l.group !== 'official');
     {spots.slice(0, 2).map(s => (
       <li>
         <a href={href(`spots/#spot-${s.id}`)}>
-          <span class="minna-k minna-k-spot">宮崎のおすすめ{isNew(s.added) && <span class="minna-nw">新着</span>}</span>
+          <span class="minna-k minna-k-spot">みやざき{isNew(s.added) && <span class="minna-nw">新着</span>}</span>
           <span class="minna-t"><b>{s.name}</b>{s.area && <span class="minna-area">（{s.area}）</span>}</span>
         </a>
       </li>
@@ -74,16 +74,16 @@ const links = readCsv('links').filter(l => l.url && l.group !== 'official');
     <p class="minna-nl">これまでに集まった声</p>
     <ul>
       <li>てげ好き<b>{suki.length}</b>件</li>
-      <li>宮崎のおすすめ<b>{spots.length}</b>か所</li>
-      <li>応援する人のリンク<b>{links.length}</b>件</li>
+      <li>みやざき<b>{spots.length}</b>か所</li>
+      <li>リンク<b>{links.length}</b>件</li>
     </ul>
   </div>
   <div class="minna-ask">
-    <p class="minna-nl">教える</p>
+    <p class="minna-nl"><a href={href('oshiete/')}>教える</a></p>
     <div class="minna-btns">
-      <a class="ask-btn ask-spot" href={href('oshiete/#spot')}>おすすめ</a>
-      <a class="ask-btn ask-site" href={href('oshiete/#site')}>情報サイト</a>
-      <a class="ask-btn ask-suki" href={href('oshiete/#suki')}>てげ好き</a>
+      <a class="ask-btn ask-spot" href={href('spots/#post')}>みやざき</a>
+      <a class="ask-btn ask-site" href={href('links/#post')}>リンク</a>
+      <a class="ask-btn ask-suki" href={href('tegesuki/#write')}>てげ好き</a>
     </div>
   </div>
 </section>

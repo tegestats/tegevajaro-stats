@@ -1,11 +1,13 @@
 ---
-// 「教えて！」の問いかけ。読んだ流れで「ちょうど思いついた」人を「教えて！」ページへ（src/pages/oshiete.astro）
-// topic：spot＝宮崎のおすすめ（オレンジ）、site＝テゲバの情報サイト（ピンク）、want＝テゲスタ！にほしい機能（淡いピンク）。q は1行の問いかけ
+// 「教えて！」の問いかけ。読んだ流れで「ちょうど思いついた」人を、それが載るページの下のフォームへ
+// topic：spot＝みやざき（オレンジ）、site＝リンク（ピンク）、want＝テゲスタ！にほしい機能（淡いピンク・テゲスタ！への連絡）。q は1行の問いかけ
 import { href } from '../lib/util.js';
 interface Props { topic: 'spot' | 'site' | 'want'; q: string; id?: string }
 const { topic, q, id } = Astro.props;
+const TO = { spot: ['spots/#post', 'みやざきに教える'], site: ['links/#post', 'リンクに教える'], want: ['contact/#want', 'テゲスタ！に送る'] } as const;
+const [to, btn] = TO[topic];
 ---
 <aside class={`ask ask-${topic}`} id={id}>
   <p class="ask-q">{q}</p>
-  <a class="ask-btn" href={href(`oshiete/#${topic}`)}>教えて！</a>
+  <a class="ask-btn" href={href(to)}>{btn}</a>
 </aside>

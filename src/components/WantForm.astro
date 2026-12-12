@@ -1,5 +1,5 @@
 ---
-// ほしい！の送信フォーム（教えて！の #want）。動きは src/scripts/wantform.js、受付は Worker の /api/want（届くと Discord に通知）
+// ほしい！の送信フォーム（テゲスタ！への連絡の #want）。動きは src/scripts/wantform.js、受付は Worker の /api/want（届くと Discord に通知）
 // 匿名・本文だけ。送った内容はサイトには載せない（運営が読むだけ）
 import { SITE } from '../config/site.js';
 const api = SITE.spots.api ? new URL('/api/want', SITE.spots.api).href : '';

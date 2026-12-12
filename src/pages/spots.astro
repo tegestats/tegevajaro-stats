@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Acc from '../components/Acc.astro';
-import Ask from '../components/Ask.astro';
+import SpotForm from '../components/SpotForm.astro';
 import { readCsv } from '../lib/data.js';
 import { icon, href, xUrl, mapsUrl, siteUrl, STADIUM, distanceKm, distanceLabel, SPOT_GENRES } from '../lib/util.js';
 import { SITE } from '../config/site.js';
@@ -55,7 +55,7 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
           </div>
           <p class="note spot-none" id="spotNone" hidden>見つかりませんでした。ほかの言葉やジャンルで探してみてください。</p>
         </>
-      : <div class="spot-empty"><p>まだありません。最初のおすすめを教えてください！</p><a class="btn-main" href={href('oshiete/#spot')}>おすすめを教える</a></div>}
+      : <div class="spot-empty"><p>まだありません。最初のおすすめを教えてください！</p><a class="btn-main" href="#post">おすすめを教える</a></div>}
     {spots.length > 0 && (
       <ul class="spot-list" id="spotUl" data-hearts={heartsApi || undefined} data-at={builtAt}>
         {spots.map(s => (
@@ -84,7 +84,11 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
   </section>
   </Acc>
 
-  <Ask topic="spot" id="post" q="ここにない、あなたのおすすめはありますか？" />
+  <section class="card spot-form-card osh-spot" id="post">
+    <h2 class="osh-h">ここにない、あなたのおすすめを教えて！</h2>
+    <p class="spot-ask">お店だけじゃなくて、宮崎のいいところなら何でも大歓迎。アウェイから来たみなさんに、見てほしい・食べてほしい・知ってほしい場所を教えてください！載せた場所は、このページに並びます。</p>
+    <SpotForm />
+  </section>
 
 
   <Acc id="away" title="アウェイからお越しのみなさんへ" icon="plane">
