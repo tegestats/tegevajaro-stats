@@ -1,21 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
 import SukiForm from '../components/SukiForm.astro';
+import WantForm from '../components/WantForm.astro';
 import { href } from '../lib/util.js';
 import { SITE } from '../config/site.js';
-// 教えて！：宮崎のおすすめ（/api/spots）・テゲバの情報サイト（/api/links）・てげ好き（/api/suki）の受付をまとめたページ
-// #spot・#site・#suki で来たら、そちらを開く。受付は Cloudflare Workers（worker/）と Turnstile。送った内容は確認してから載せる
+// 教えて！：宮崎のおすすめ（/api/spots）・テゲバの情報サイト（/api/links）・てげ好き（/api/suki）・ほしい！（/api/want）の受付をまとめたページ
+// #spot・#site・#suki・#want で来たら、そちらを開く。受付は Cloudflare Workers（worker/）と Turnstile。送った内容は確認してから載せる
 const linksApi = SITE.spots.api ? new URL('/api/links', SITE.spots.api).href : '';
 const ready = !!(SITE.spots.api && SITE.spots.turnstileSiteKey);
 ---
-<Base current="oshiete" title="教えて！" description="テゲスタ！に、宮崎のおすすめの場所と、テゲバの情報を発信しているチャンネル・サイトを教えてください（非公式サポーターサイト）。">
+<Base current="oshiete" title="教えて！" description="テゲスタ！に、宮崎のおすすめの場所、テゲバの情報を発信しているチャンネル・サイト、テゲバの好きなところ、テゲスタ！にほしいものを教えてください（非公式サポーターサイト）。">
   <section class="card osh-hero">
     <h2 class="links-h">教えて！</h2>
-    <p class="page-lead">テゲスタ！は、テゲサポのみなさんが教えてくれた情報でできています。宮崎のおすすめの場所や、テゲバの情報を発信しているチャンネル・サイトを知っていたら、ぜひ教えてください。</p>
+    <p class="page-lead">テゲスタ！は、テゲサポのみなさんが教えてくれた情報でできています。宮崎のおすすめの場所や、テゲバの情報を発信しているチャンネル・サイト、テゲスタ！にほしいものがあったら、ぜひ教えてください。</p>
     <div class="seg osh-seg" role="group" aria-label="教えてほしいこと">
       <button type="button" data-topic="spot" aria-controls="spot" aria-pressed="true">宮崎のおすすめ</button>
       <button type="button" data-topic="site" aria-controls="site" aria-pressed="false">テゲバの情報サイト</button>
       <button type="button" data-topic="suki" aria-controls="suki" aria-pressed="false">てげ好き</button>
+      <button type="button" data-topic="want" aria-controls="want" aria-pressed="false">ほしい！</button>
     </div>
   </section>
 
@@ -118,13 +120,19 @@ const ready = !!(SITE.spots.api && SITE.spots.turnstileSiteKey);
       </ul>
     </details>
   </section>
+  <section class="card spot-form-card osh-panel osh-want" id="want">
+    <h2 class="osh-h">テゲスタ！にほしいもの教えて！</h2>
+    <p class="spot-ask">「こんなランキングがあったら絶対ポストする」「このページ、もうちょっとこうだったら」。ひとことでOKです。届いた声は「<a href={href('hoshii/')}>ほしい！</a>」のボードに載り、みんなで「わたしもほしい！」を押せます。できたものは名前つきで紹介します。</p>
+    <WantForm id="wantForm" />
+    <p class="note">投稿のルールと送った内容の扱いは、<a href={href('hoshii/#write')}>ほしい！のページ</a>にまとめています。</p>
+  </section>
 </Base>
 
 <script>
   // ---- 切りかえ：#spot・#site で来たらそちら。押したら URL の # も変える（戻る・共有でも同じものが開く） ----
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.osh-seg [data-topic]')];
   const show = (t: string) => {
-    const k = t === 'site' || t === 'suki' ? t : 'spot';
+    const k = t === 'site' || t === 'suki' || t === 'want' ? t : 'spot';
     for (const b of tabs) b.setAttribute('aria-pressed', String(b.dataset.topic === k));
     for (const p of document.querySelectorAll<HTMLElement>('.osh-panel')) p.hidden = p.id !== k;
     document.getElementById(k)?.querySelector('form') && loadTs();

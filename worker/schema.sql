@@ -97,3 +97,14 @@ CREATE TABLE IF NOT EXISTS suki_submissions (
   body       TEXT    NOT NULL,
   status     TEXT    NOT NULL DEFAULT 'pending'  -- pending / approved / rejected
 );
+
+-- ほしい！（テゲスタ！にほしい機能・ランキングの要望。公開しない受け箱）。種類・ニックネーム（任意）・本文だけ。
+-- 確認して、短くまとめた題名を src/data/wants.json に載せる（本文はそのまま載せない）
+CREATE TABLE IF NOT EXISTS want_submissions (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT    NOT NULL,              -- ISO 8601（UTC）
+  kind       TEXT    NOT NULL DEFAULT 'その他',
+  nickname   TEXT    NOT NULL DEFAULT '',
+  body       TEXT    NOT NULL,
+  status     TEXT    NOT NULL DEFAULT 'pending'  -- pending / approved / rejected
+);

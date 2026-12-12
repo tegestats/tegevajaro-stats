@@ -56,6 +56,7 @@
 - 試合後の更新 → `docs/update-match.md`（**最初に読む**。ブラウザで1回 → `tools/apply_match.mjs` で一度に書き込む）
 - 選手の加入・退団・背番号変更 → `docs/roster.md`
 - おすすめスポットの掲載 → `docs/spots.md`
+- ほしい！（テゲスタ！にほしいもの）の掲載 → `docs/wants.md`
 - ダッシュボード版（確認用・頼まれたときだけ更新）→ `docs/dashboard.md`
 - 公開URL・検索（SEO）・Football LAB の切り替え → `docs/publish.md`
 - ファイルの構成 → `docs/structure.md`

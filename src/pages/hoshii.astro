@@ -1,0 +1,161 @@
+---
+import Base from '../layouts/Base.astro';
+import WantForm from '../components/WantForm.astro';
+import { SITE } from '../config/site.js';
+import { href } from '../lib/util.js';
+import { readWants, fromOf, WANT_STATUS } from '../lib/wants.js';
+// ほしい！：テゲサポが「テゲスタ！にこんなのがほしい」を送るページ。たくさん届くように：
+// - 必須は本文だけ（ひとことでOK）。送ったあとも名前は残し、続けて送れる
+// - 届いた声は短くまとめてボードに載せ、ほかの人が「わたしもほしい！」を押せる（Worker の /api/likes。id は w〇）
+// - できたものは「できた！」に、送ってくれた人の名前つきで並べる（声が形になるのが見えると、また送りたくなる）
+// 受付は Worker の /api/want、掲載の手順は docs/wants.md
+const rows = readWants();
+const done = rows.filter(r => r.status === 'done').sort((a, b) => b.done.localeCompare(a.done));
+const open = rows.filter(r => r.status !== 'done').sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id, 'en', { numeric: true }));
+const likesApi = SITE.spots.api ? new URL('/api/likes', SITE.spots.api).href : '';
+const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+---
+<Base current="hoshii" title="ほしい！ テゲスタ！にほしいもの" h1="ほしい！"
+  description="テゲスタ！に「こんなランキングがほしい」「こんなページがあったら」を教えてください。届いた声はボードに載り、みんなで「わたしもほしい！」を押せます。できたものは名前つきで紹介します（非公式サポーターサイト）。">
+  <section class="card osh-hero want-hero">
+    <h2 class="links-h">テゲスタ！にほしい！</h2>
+    <p class="page-lead">「こんなランキングがあったら絶対ポストする」「このページ、もうちょっとこうだったら」。思いついたら、ひとことでどうぞ。テゲスタ！は、テゲサポのみなさんの「ほしい！」で育っていきます。</p>
+    <ol class="want-steps">
+      <li><b>1</b>ひとことで送る</li>
+      <li><b>2</b>ボードに載ると、みんなが一票ずつ押せる</li>
+      <li><b>3</b>形になったら、名前つきで紹介</li>
+    </ol>
+    <div class="want-n">
+      <p>ボードの声<b>{open.length}</b>件</p>
+      <p>できた！<b>{done.length}</b>件</p>
+    </div>
+  </section>
+
+  <section class="card spot-form-card" id="write">
+    <h2 class="osh-h">ほしいものを送る</h2>
+    <WantForm id="wantWrite" />
+    <details class="spot-privacy spot-rules">
+      <summary>投稿のルール</summary>
+      <ul>
+        <li>届いた声は、すぐにはボードに載りません。確認してから、短くまとめた題名で載せます（送ってくれた文章そのままは載せません）。</li>
+        <li>どれを作るか・いつ作るかは、こちらで決めます。全部は作れないかもしれませんが、届いた声はすべて読んでいます。</li>
+        <li>テゲスタ！の決まり（ネガティブなデータは出さない・写真やエンブレムは使わない など）に合わないものは、載せないことがあります。</li>
+        <li>同じ回線（Wi-Fi など）からの送信は1日10件まで、同じ内容は1回だけ受け付けます。</li>
+      </ul>
+    </details>
+    <details class="spot-privacy">
+      <summary>送った内容の扱い</summary>
+      <ul>
+        <li>送ってもらうのは「種類・名前（任意）・本文」だけです。</li>
+        <li>同じ回線から1日10件までの確認のため、IP アドレスを、元に戻せない形（日ごとに変わる鍵でハッシュ化した値）にして2日間だけ使い、そのあと消します。</li>
+        <li>同じ内容の投稿かどうかの確認のため、本文から作った値を2日間だけ使い、そのあと消します。</li>
+        <li>ボット対策に Cloudflare Turnstile を使っています。</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card want-board" id="board" data-likes-api={likesApi}>
+    <div class="want-board-h">
+      <h2 class="osh-h">みんなのほしい！</h2>
+      {open.length > 1 && (
+        <label class="suki-sort"><span class="visually-hidden">並べかえ</span>
+          <select id="wantSort">
+            <option value="new">新しい順</option>
+            <option value="like">ほしい！が多い順</option>
+          </select>
+        </label>
+      )}
+    </div>
+    {open.length > 0 ? (
+      <>
+        <p class="note">「これ、わたしもほしい！」と思ったら押してください。多いものから作りやすくなります。</p>
+        <ul class="want-list" id="wantList">
+          {open.map(r => (
+            <li class="want" id={r.id} data-key={r.id} data-date={r.date}>
+              <p class="want-h"><span class={`want-st st-${r.status}`}>{WANT_STATUS[r.status]}</span><span class="want-k">{r.kind}</span></p>
+              <p class="want-t">{r.title}</p>
+              {r.reply && <p class="want-re"><b>テゲスタ！</b>{r.reply}</p>}
+              <div class="want-act res-act">
+                {likesApi && <button type="button" class="res-like" data-like={r.id} aria-pressed="false"><span class="lb">わたしもほしい！</span><span class="n" data-n></span></button>}
+                <span class="want-by">{fromOf(r)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : (
+      <p class="bbs-empty">まだ載っている声はありません。いちばん乗りで、テゲスタ！にほしいものを教えてください！</p>
+    )}
+  </section>
+
+  <section class="card want-board want-done" id="done" data-likes-api={likesApi}>
+    <h2 class="osh-h">できた！</h2>
+    {done.length > 0 ? (
+      <ul class="want-list">
+        {done.map(r => (
+          <li class="want" id={r.id} data-key={r.id}>
+            <p class="want-h"><span class="want-st st-done">{WANT_STATUS.done}</span><span class="want-k">{r.kind}</span><span class="want-when">{md(r.done)}</span></p>
+            <p class="want-t">{r.title}</p>
+            {r.reply && <p class="want-re"><b>テゲスタ！</b>{r.reply}</p>}
+            <div class="want-act res-act">
+              <a class="ask-btn ask-site want-go" href={href(r.path)}>見てみる</a>
+              {likesApi && <button type="button" class="res-like" data-like={r.id} aria-pressed="false"><span class="lb">いいね！</span><span class="n" data-n></span></button>}
+              <span class="want-by">{fromOf(r)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="bbs-empty">送ってくれた声が形になったら、ここに名前つきで並びます。最初の「できた！」は、あなたの声かもしれません。</p>
+    )}
+  </section>
+</Base>
+
+<script>
+  // ---- わたしもほしい！・いいね！：数は Worker から。押したかどうかはこの端末に覚えておく（てげ好きと同じしくみ・同じ覚え場所） ----
+  const api = document.querySelector<HTMLElement>('.want-board')?.dataset.likesApi;
+  const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('.want-board [data-like]')];
+  const likes = new Map<string, number>();
+  const mine = (() => { try { return new Set<string>(JSON.parse(localStorage.getItem('tg:likes') || '[]')); } catch { return new Set<string>(); } })();
+  const save = () => { try { localStorage.setItem('tg:likes', JSON.stringify([...mine])); } catch { /* 覚えられなくても続ける */ } };
+  const paint = () => buttons().forEach(b => {
+    const id = b.dataset.like!, n = likes.get(id) || 0;
+    b.setAttribute('aria-pressed', String(mine.has(id)));
+    b.querySelector('[data-n]')!.textContent = n ? String(n) : '';
+  });
+
+  // ---- 並べかえ（新しい順・ほしい！が多い順。選んだものはこの端末に覚える） ----
+  const list = document.getElementById('wantList');
+  const sort = document.getElementById('wantSort') as HTMLSelectElement | null;
+  const order = () => {
+    if (!list) return;
+    const items = [...list.querySelectorAll<HTMLLIElement>('li.want')];
+    const byNew = (a: HTMLLIElement, b: HTMLLIElement) => b.dataset.date!.localeCompare(a.dataset.date!);
+    items.sort(sort?.value === 'like' ? (a, b) => (likes.get(b.dataset.key!) || 0) - (likes.get(a.dataset.key!) || 0) || byNew(a, b) : byNew);
+    list.append(...items);
+  };
+  if (sort) {
+    try { const s = localStorage.getItem('tg:wantSort'); if (s && [...sort.options].some(o => o.value === s)) sort.value = s; } catch { /* はじめは新しい順 */ }
+    sort.addEventListener('change', () => { try { localStorage.setItem('tg:wantSort', sort.value); } catch { /* 覚えなくても並べかえる */ } order(); });
+  }
+
+  paint();
+  if (api && buttons().length) {
+    fetch(api, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+      if (d?.counts) { for (const [k, v] of Object.entries(d.counts)) likes.set(k, Number(v)); paint(); order(); }
+    }).catch(() => {});
+    document.addEventListener('click', async e => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.want-board [data-like]');
+      if (!b) return;
+      const id = b.dataset.like!, on = !mine.has(id);
+      if (on) mine.add(id); else mine.delete(id);
+      likes.set(id, Math.max(0, (likes.get(id) || 0) + (on ? 1 : -1))); save(); paint();
+      b.classList.remove('pop'); void b.offsetWidth; if (on) b.classList.add('pop');
+      try {
+        const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on }) });
+        const d = await r.json().catch(() => null);
+        if (d && typeof d.n === 'number') { likes.set(id, d.n); paint(); }
+      } catch { /* 数は次に開いたときにそろう */ }
+    });
+  }
+</script>

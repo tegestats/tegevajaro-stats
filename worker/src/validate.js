@@ -115,6 +115,23 @@ export function validateSuki(input) {
   return { ok: true, value: { nickname, body } };
 }
 
+// ほしい！（テゲスタ！にほしい機能・ランキングの要望）：種類（WANT_KINDS から）・ニックネーム（任意・20字）・本文（5〜400字）。
+// URL は受け付けない（宣伝よけ）。ボードに載せるときは、こちらで短くまとめた題名だけを出す（本文はそのまま載せない）
+export const WANT_KINDS = ['ランキング', 'ページ・機能', '見やすさ', 'その他'];
+export const WANT = { nick: 20, body: 400, min: 5 };
+export function validateWant(input) {
+  if (!input || typeof input !== 'object') return { ok: false, error: '送信内容を読み取れませんでした' };
+  if (String(input.website ?? '').trim() !== '') return { ok: false, error: '送信できませんでした' };
+  const kind = WANT_KINDS.includes(input.kind) ? input.kind : 'その他';
+  const nickname = clean(input.nickname, WANT.nick);
+  const body = cleanText(input.body, WANT.body);
+  if (nickname.length > WANT.nick) return { ok: false, error: `名前は${WANT.nick}文字までです` };
+  if ([...body].length < WANT.min) return { ok: false, error: 'ほしいものを、もう少しくわしく書いてください' };
+  if ([...body].length > WANT.body) return { ok: false, error: `${WANT.body}文字までで書いてください` };
+  if (URL_RE.test(body) || URL_RE.test(nickname)) return { ok: false, error: 'URL は入れられません' };
+  return { ok: true, value: { kind, nickname, body } };
+}
+
 // 掲載をやめる依頼：対象（おすすめスポット s〇・リンク集 l〇）と理由。連絡先は受け取らない（てげ好きの声は記録として残すので対象外）
 export const REMOVAL_REASONS = ['自分が投稿した', 'お店・施設・場所の関係者', 'リンク先の運営者', '情報が古い・まちがっている', 'その他'];
 export function validateRemoval(input) {

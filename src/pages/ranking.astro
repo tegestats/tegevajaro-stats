@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import RankCard from '../components/RankCard.astro';
 import LeagueRanks from '../components/LeagueRanks.astro';
 import Acc from '../components/Acc.astro';
+import Ask from '../components/Ask.astro';
 import { getData, getShareables } from '../lib/data.js';
 const d = getData();
 const share = new Map(getShareables().filter(s => s.kind === 'r').map(s => [s.id, s]));
@@ -28,6 +29,7 @@ const nRank = d.rankings.filter(r => r.rows.length).length;
         </div>
       </Acc>); })}
   </div>
+  <Ask topic="want" kind="ランキング" q="「このランキングがあったら絶対ポストする」というアイデア、ありませんか？" />
 </Base>
 <script>
   // 行をタップすると内訳（「ピッチにいる間 得点18・失点13」など）を開く

@@ -2,7 +2,7 @@
 import { SITE } from '../config/site.js';
 
 export const GET = () => {
-  const pages = ['', 'ranking/', 'players/', 'goals/', 'schedule/', 'history/', 'spots/', 'chants/', 'links/', 'oshiete/', 'yosou/', 'tegesuki/', 'updates/', 'about/'];
+  const pages = ['', 'ranking/', 'players/', 'goals/', 'schedule/', 'history/', 'spots/', 'chants/', 'links/', 'oshiete/', 'yosou/', 'tegesuki/', 'hoshii/', 'updates/', 'about/'];
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   // 試合の記録で変わるページはデータの時点、決まった内容のページはその更新日
   const FIXED = { 'about/': '2026-12-04' };
