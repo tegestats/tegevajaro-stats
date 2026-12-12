@@ -23,7 +23,8 @@
   // 出来事は「分|前半◯分|M or O|種類|名前」の短い文字列。宮崎の出来事と、相手の得点だけ（相手の交代・警告は使わない）
   const T = { goal: 'g', 'own-goal': 'og', 'sub-in': 'in', 'sub-out': 'out', 'yellow-card': 'y', 'red-card': 'r', 'second-yellow-card': 'y2' };
   const ev = (val('events') || []).flatMap(e => [...(e.homePlayers || []).map(p => ['H', p]), ...(e.awayPlayers || []).map(p => ['A', p])]
-    .map(([s, p]) => [(s === 'H') === homeIsMz ? 'M' : 'O', p, `${e.period}${e.time}分${e.extraTime ? '+' + e.extraTime : ''}`, minute(e.period, e.time, e.extraTime)]))
+    // オウンゴールは得をしたチームの側に載るので、蹴った選手のチームの側に入れかえる
+    .map(([s, p]) => [((s === 'H') === homeIsMz) !== (p.eventType === 'own-goal') ? 'M' : 'O', p, `${e.period}${e.time}分${e.extraTime ? '+' + e.extraTime : ''}`, minute(e.period, e.time, e.extraTime)]))
     .filter(([side, p]) => side === 'M' || /goal/.test(p.eventType))
     .map(([side, p, label, min]) => `${min}|${label}|${side}|${T[p.eventType] || p.eventType}|${p.name}`).reverse();
   // アシスト：得点の解説ウィジェット（分ごと）にある assistPlayer
