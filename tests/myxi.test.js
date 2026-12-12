@@ -37,7 +37,7 @@ test('理想のスタメン：リンク（#）に書いて読み戻せる・ポ�
   assert.ok(xLength(text, 'https://tegestats.com/myxi/#f=x') <= 280, text);
 });
 
-test('理想のスタメン：「前節のスタメンから始める」が使える', () => {
+test('理想のスタメン：はじめに入れる前節のスタメンが作れる', () => {
   const rows = readCsv('lineups');
   const last = Math.max(...rows.map(r => Number(r.round)));
   const r = fromLineup(rows.filter(x => Number(x.round) === last));

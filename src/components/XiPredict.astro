@@ -36,7 +36,7 @@ const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRo
   {next ? (
     <p class="xi-next"><span class="xi-nr">第{next.round}節</span>{next.when}<span class="xi-ha">{next.ha === 'H' ? 'ホーム' : 'アウェイ'}</span><b>vs {next.full}</b></p>
   ) : <p class="xi-next">次の試合の日程が決まったら予想できます。</p>}
-  <p class="page-lead">次節のテゲバのスタメンを予想しよう！フォーメーションを選んで、シャツを押して選手を入れるだけ。できたら画像にしてXでポスト、みんなで予想しよう！</p>
+  <p class="page-lead">{last ? `次節のテゲバのスタメンを予想しよう！はじめは第${lastRound}節のスタメン${benchLast.length ? '・サブ' : ''}が入っているので、シャツを押して選手を入れ替えるだけ。` : '次節のテゲバのスタメンを予想しよう！フォーメーションを選んで、シャツを押して選手を入れるだけ。'}できたら画像にしてXでポスト、みんなで予想しよう！</p>
   <p class="xi-tip">シャツはドラッグ（スマホは指でなぞる）で位置を細かく動かせます。</p>
   {/* PC はボタン、スマホはプルダウン。テゲバのいつもの形に印 */}
   <div class="xi-forms" role="group" aria-label="フォーメーション">
@@ -60,7 +60,7 @@ const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRo
     <ul class="xi-bl" id="xiBench"></ul>
   </div>
   <div class="xi-tools">
-    {last && <button type="button" class="xi-tool" id="xiLast">{`第${lastRound}節のスタメン${benchLast.length ? '・サブ' : ''}から始める`}</button>}
+    {last && <button type="button" class="xi-tool" id="xiLast">{`第${lastRound}節のスタメン${benchLast.length ? '・サブ' : ''}に戻す`}</button>}
     <button type="button" class="xi-tool" id="xiReset" hidden>位置を元に戻す</button>
     <button type="button" class="xi-tool" id="xiClearXi" hidden>スタメンを外す</button>
     <button type="button" class="xi-tool" id="xiClearB" hidden>サブを外す</button>

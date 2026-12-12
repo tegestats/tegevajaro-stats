@@ -1,5 +1,6 @@
 // スタメン予想（予想のページ /yosou/ の上）の動き
 // - ピッチの丸を押す → 選手の一覧（ダイアログ）。選ぶとその枠に入る。ほかの枠にいる人を選ぶと入れかえ
+// - はじめは前節のスタメン・サブが入っている（入れ替えるだけで作れる）
 // - 控えは任意（9人まで）
 // - 作ったスタメンはこのブラウザに保存する（ポストのリンクはページの URL だけ。スタメンは画像と文で伝わる）
 // - 11人そろったら、画像（canvas で作る）つきでポスト・画像だけ保存ができる
@@ -37,10 +38,13 @@ export function initMyXi() {
   const posOf = i => st.pos[i] || defaultPos(st.f)[i];
   const defF = D.last ? D.last.f : '4-4-2';
 
-  // はじめの状態：リンク（#）＞ このブラウザに保存したもの ＞ 空
+  // 前節のスタメン・サブ（はじめから入れておき、入れ替えるだけで作れるように）
+  const fromLast = () => (D.last ? clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: D.last.bench || [], pos: [] }) : empty(defF));
+  // はじめの状態：リンク（#）＞ このブラウザに保存したもの ＞ 前節のスタメン・サブ
   const saved = load();
-  const savedOk = valid(saved) && String(saved.round || '') === ROUND;
-  let st = savedOk ? clean(saved) : empty(defF);
+  // 保存したものでも、だれも入っていなければ前節のスタメンから
+  const savedOk = valid(saved) && String(saved.round || '') === ROUND && (saved.xi || []).some(Boolean);
+  let st = savedOk ? clean(saved) : fromLast();
   let mine = null;   // リンクのスタメンを開いたとき、自分が作っていたもの
   const fromHash = decodeHash(location.hash, nameOf);
   if (fromHash) {
@@ -352,7 +356,7 @@ export function initMyXi() {
     st.xi[target.i] = null;
     dlg.close(); render();
   });
-  $('xiLast')?.addEventListener('click', () => { st = clean({ f: D.last.f, xi: D.last.xi, cap: D.last.cap || null, bench: D.last.bench || [], pos: [] }); mine = null; render(); });
+  $('xiLast')?.addEventListener('click', () => { st = fromLast(); mine = null; render(); });
   $('xiClear').addEventListener('click', () => { st = empty(st.f); mine = null; render(); });
   // スタメンだけ／サブだけ外す（形・サブ・相手はそのまま）
   $('xiClearXi').addEventListener('click', () => { st.xi = st.xi.map(() => null); st.cap = null; st.pos = st.xi.map(() => null); render(); });
