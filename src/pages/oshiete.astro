@@ -9,15 +9,15 @@ import { SITE } from '../config/site.js';
 const linksApi = SITE.spots.api ? new URL('/api/links', SITE.spots.api).href : '';
 const ready = !!(SITE.spots.api && SITE.spots.turnstileSiteKey);
 ---
-<Base current="oshiete" title="教えて！" description="テゲスタ！に、宮崎のおすすめの場所、テゲバの情報を発信しているチャンネル・サイト、テゲバの好きなところ、テゲスタ！にほしいものを教えてください（非公式サポーターサイト）。">
+<Base current="oshiete" title="教えて！" description="テゲスタ！に、宮崎のおすすめの場所、テゲバの情報を発信しているチャンネル・サイト、テゲバの好きなところ、テゲスタ！にほしい機能を教えてください（非公式サポーターサイト）。">
   <section class="card osh-hero">
     <h2 class="links-h">教えて！</h2>
-    <p class="page-lead">テゲスタ！は、テゲサポのみなさんが教えてくれた情報でできています。宮崎のおすすめの場所や、テゲバの情報を発信しているチャンネル・サイト、テゲスタ！にほしいものがあったら、ぜひ教えてください。</p>
+    <p class="page-lead">テゲスタ！は、テゲサポのみなさんが教えてくれた情報でできています。宮崎のおすすめの場所や、テゲバの情報を発信しているチャンネル・サイト、テゲスタ！にほしい機能があったら、ぜひ教えてください。</p>
     <div class="seg osh-seg" role="group" aria-label="教えてほしいこと">
       <button type="button" data-topic="spot" aria-controls="spot" aria-pressed="true">宮崎のおすすめ</button>
       <button type="button" data-topic="site" aria-controls="site" aria-pressed="false">テゲバの情報サイト</button>
       <button type="button" data-topic="suki" aria-controls="suki" aria-pressed="false">てげ好き</button>
-      <button type="button" data-topic="want" aria-controls="want" aria-pressed="false">ほしい！</button>
+      <button type="button" data-topic="want" aria-controls="want" aria-pressed="false">ほしい機能</button>
     </div>
   </section>
 
@@ -121,10 +121,17 @@ const ready = !!(SITE.spots.api && SITE.spots.turnstileSiteKey);
     </details>
   </section>
   <section class="card spot-form-card osh-panel osh-want" id="want">
-    <h2 class="osh-h">テゲスタ！にほしいもの教えて！</h2>
-    <p class="spot-ask">「こんなランキングがあったら絶対ポストする」「このページ、もうちょっとこうだったら」。ひとことでOKです。届いた声は「<a href={href('hoshii/')}>ほしい！</a>」のボードに載り、みんなで「わたしもほしい！」を押せます。できたものは名前つきで紹介します。</p>
-    <WantForm id="wantForm" />
-    <p class="note">投稿のルールと送った内容の扱いは、<a href={href('hoshii/#write')}>ほしい！のページ</a>にまとめています。</p>
+    <h2 class="osh-h">テゲスタ！にほしい機能を教えて！</h2>
+    <p class="spot-ask">「こんな機能があったらうれしい」を、ひとことで教えてください。名前は送られず、サイトにも載りません。届いた声はぜんぶ読んで、これからのテゲスタ！づくりの参考にします。</p>
+    <WantForm />
+    <details class="spot-privacy">
+      <summary>送った内容の扱い</summary>
+      <ul>
+        <li>送ってもらうのは本文だけです。サイトには載せません。</li>
+        <li>同じ回線から1日10件までの確認のため、IP アドレスを、元に戻せない形（日ごとに変わる鍵でハッシュ化した値）にして2日間だけ使い、そのあと消します。</li>
+        <li>ボット対策に Cloudflare Turnstile を使っています。</li>
+      </ul>
+    </details>
   </section>
 </Base>
 

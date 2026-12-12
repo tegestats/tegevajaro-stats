@@ -1,7 +1,7 @@
 ---
 // トップの「みんなでつくる」：読者が教えてくれたもの（てげ好き・宮崎のおすすめ・リンク）の入口をまとめる
 // - いまのお題：試合の日と次の日は「今日（昨日）の試合」、ホームゲームの1週間前からは「宮崎のおすすめ」、
-//   それ以外は週ごとに、てげ好きのお題（SUKI_THEMES）を順に出す（4週に1回は「テゲスタ！にほしいもの」）。ビルドした日（日本時間）で決める（毎日作り直す）
+//   それ以外は週ごとに、てげ好きのお題（SUKI_THEMES）を順に出す（4週に1回は「テゲスタ！にほしい機能」）。ビルドした日（日本時間）で決める（毎日作り直す）
 // - 新しく載ったもの：てげ好きの声1件と、おすすめの場所2件（14日以内に載ったものに「新着」）
 // - これまでの数と、教える入口
 import { readCsv } from '../lib/data.js';
@@ -9,7 +9,6 @@ import { href } from '../lib/util.js';
 import { todayJst } from '../lib/bday.js';
 import { readSuki, nickOf, SUKI_THEMES, matchTheme } from '../lib/suki.js';
 import { clubFull } from '../config/clubs.js';
-import { readWants } from '../lib/wants.js';
 
 const today = todayJst().toISOString().slice(0, 10);
 const dayMs = 86400e3;
@@ -29,7 +28,7 @@ if (live) {
   const week = Math.floor(Date.parse(today) / dayMs / 7);
   const t = SUKI_THEMES[week % SUKI_THEMES.length];
   odai = week % 4 === 3
-    ? { lead: '今週のお題', q: 'テゲスタ！に、こんなランキングやページがあったらいいのに、を教えて！', to: 'hoshii/#write', btn: 'ほしい！を送る', kind: 'suki' }
+    ? { lead: '今週のお題', q: 'テゲスタ！に、こんな機能があったらうれしい、を教えて！', to: 'oshiete/#want', btn: '教える', kind: 'suki' }
     : { lead: '今週のお題', q: `「${t.t}」を聞かせて！`, to: `tegesuki/?odai=${encodeURIComponent(t.t)}#write`, btn: 'てげ好きに書く', kind: 'suki' };
 }
 
@@ -45,7 +44,6 @@ const cut = text => {
 };
 const spots = readCsv('spots').filter(s => s.name).sort((a, b) => (b.added || '').localeCompare(a.added || '') || b.id.localeCompare(a.id, 'en', { numeric: true }));
 const links = readCsv('links').filter(l => l.url && l.group !== 'official');
-const wants = readWants();
 ---
 <section class="card minna">
   <div class={`minna-odai minna-${odai.kind}`}>
@@ -78,7 +76,6 @@ const wants = readWants();
       <li>てげ好き<b>{suki.length}</b>件</li>
       <li>宮崎のおすすめ<b>{spots.length}</b>か所</li>
       <li>応援する人のリンク<b>{links.length}</b>件</li>
-      <li><a class="minna-nlink" href={href('hoshii/')}>テゲスタ！にほしい！<b>{wants.length}</b>件</a></li>
     </ul>
   </div>
   <div class="minna-ask">

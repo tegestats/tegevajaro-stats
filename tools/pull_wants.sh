@@ -1,10 +1,10 @@
 #!/bin/sh
-# ほしい！（テゲスタ！にほしいもの。裏にたまった声）を手元に取り出す。公開しないフォルダ private/ に保存する
-# date・time は送信ボタンが押された日時を日本時間にしたもの（created_at は UTC のまま残す）
+# ほしい機能（匿名・本文だけ）を手元に取り出して、日時と本文を1行ずつ出す。保存先は公開しない private/（Discord の通知を見逃したとき用）
 # 事前に：cd worker && npx wrangler@4.150.0 login
 set -e
 mkdir -p private
 cd worker
 npx --yes wrangler@4.150.0 d1 execute tegesta-spots --remote --json \
-  --command "SELECT id, created_at, strftime('%Y-%m-%d', created_at, '+9 hours') AS date, strftime('%H:%M', created_at, '+9 hours') AS time, kind, nickname, body, status FROM want_submissions ORDER BY id" > ../private/wants-inbox.json
-echo "private/wants-inbox.json に保存しました（$(date '+%Y-%m-%d %H:%M')）"
+  --command "SELECT id, strftime('%Y-%m-%d %H:%M', created_at, '+9 hours') AS at, body FROM want_submissions ORDER BY id" > ../private/wants-inbox.json
+cd ..
+node -e "const r=JSON.parse(require('fs').readFileSync('private/wants-inbox.json','utf8'))[0]?.results||[];if(!r.length)console.log('まだ届いていません');for(const x of r)console.log('#'+x.id+' '+x.at+'｜'+x.body.replace(/\r?\n/g,'⏎'))"

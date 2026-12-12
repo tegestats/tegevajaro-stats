@@ -1,32 +1,18 @@
 ---
-// ほしい！の送信フォーム（/hoshii/ の #write・教えて！の #want で共用）。動きは src/scripts/wantform.js、受付は Worker の /api/want
-// 種類を選ぶと、入力欄の例が変わる。?kind=ランキング で来たら（ランキングの下の問いかけなど）、その種類を選んだ状態にする
-// 送りやすさが大事：必須は本文だけ（ひとことでOK）。同意のチェックは置かない（本文はそのまま載せず、題名にまとめて載せるため）
+// ほしい！の送信フォーム（教えて！の #want）。動きは src/scripts/wantform.js、受付は Worker の /api/want（届くと Discord に通知）
+// 匿名・本文だけ。送った内容はサイトには載せない（運営が読むだけ）
 import { SITE } from '../config/site.js';
-import { href } from '../lib/util.js';
-import { WANT_KINDS, WANT_EXAMPLES } from '../lib/wants.js';
-interface Props { id?: string }
-const { id = 'wantForm' } = Astro.props;
 const api = SITE.spots.api ? new URL('/api/want', SITE.spots.api).href : '';
 const ready = !!(api && SITE.spots.turnstileSiteKey);
 ---
 {ready ? (
-  <form class="spot-form want-form" id={id} novalidate data-want-form data-api={api} data-sitekey={SITE.spots.turnstileSiteKey} data-examples={JSON.stringify(WANT_EXAMPLES)}>
-    <div class="want-kind">
-      <p class="want-kind-l">どんなもの？</p>
-      <div class="seg" role="radiogroup" aria-label="どんなもの？">
-        {WANT_KINDS.map((k, i) => <button type="button" role="radio" data-kind={k} aria-checked={i === 0 ? 'true' : 'false'} aria-pressed={i === 0 ? 'true' : 'false'}>{k}</button>)}
-      </div>
-    </div>
-    <label>ほしいもの<span class="req">必須</span><textarea name="body" required maxlength="400" rows="4" placeholder={WANT_EXAMPLES[WANT_KINDS[0]]}></textarea></label>
-    <p class="note field-hint"><span data-len>0</span>／400字。ひとことでOK。できるかどうかは気にせず、思いついたまま送ってください。URL は入れられません。</p>
-    <label>名前<span class="opt">任意</span><input name="nickname" maxlength="20" autocomplete="off" placeholder="テゲサポさん" /></label>
-    <p class="note field-hint">入れると、ボードに「〇〇さんの声」として載ります。</p>
+  <form class="spot-form want-form" id="wantForm" novalidate data-want-form data-api={api} data-sitekey={SITE.spots.turnstileSiteKey}>
+    <label>あったらうれしい機能<span class="req">必須</span><textarea name="body" required maxlength="400" rows="4" placeholder="例：相手チームとの、これまでの対戦成績がわかるページ"></textarea></label>
+    <p class="note field-hint"><span data-len>0</span>／400字。ひとことでOK。名前は送られません。</p>
     <div class="hp" aria-hidden="true"><label>ウェブサイト<input name="website" tabindex="-1" autocomplete="off" /></label></div>
     <div class="ts"></div>
     <button class="spot-send" type="submit">送る</button>
     <p class="spot-msg" role="status" aria-live="polite"></p>
-    <p class="note suki-flow">届いた声は、確認してから<a href={href('hoshii/')}>ほしい！ボード</a>に短くまとめて載せます（すぐには載りません）。</p>
   </form>
 ) : (
   <p class="spot-wait">受付は準備中です。</p>
