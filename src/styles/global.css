@@ -1855,9 +1855,9 @@ main > .crumbs + .page-intro { margin-top: 0; }
 main > .ask:last-child { margin-bottom: 0; }
 main > .osh-seg { margin-top: 14px; }
 /* ===== パソコンの上のメニュー：Google Chrome のタブのような形 ===== */
-/* 帯は淡いピンク。開いているページのタブだけ白い面で、下のページとつながる（下の角は外へ丸く広がる）。
+/* 帯は白。開いているページのタブだけ淡いピンクの面で、下の淡いピンクの線とつながる（下の角は外へ丸く広がる）。
    ほかのタブは面なしで、あいだに細い仕切り。マウスを乗せると、角の丸い面がうっすら出る */
-.site-nav { background: var(--soft); backdrop-filter: none; }
+.site-nav { background: var(--bg); backdrop-filter: none; box-shadow: inset 0 -4px var(--soft); }
 .site-nav ul { gap: 0; padding: 8px 16px 0; box-shadow: none; }
 .site-nav li { position: relative; display: flex; align-items: stretch; }
 .site-nav li + li::before, .site-nav li.nav-join::before { content: ''; position: absolute; left: 0; top: 50%; width: 1px; height: 18px; margin: -10px 0 0; background: color-mix(in srgb, var(--fg) 20%, transparent); }
@@ -1868,9 +1868,9 @@ main > .osh-seg { margin-top: 14px; }
 .site-nav a { position: relative; z-index: 1; padding: 9px 16px 11px; border: 0; border-radius: 10px 10px 0 0; background: transparent; color: var(--muted); box-shadow: none; transition: color .15s var(--ease); }
 .site-nav a:not([aria-current='page'])::before { content: ''; position: absolute; inset: 2px 3px 6px; z-index: -1; border-radius: 8px; background: transparent; transition: background .15s var(--ease); }
 .site-nav a:not([aria-current='page']):hover { background: transparent; color: var(--fg); }
-.site-nav a:not([aria-current='page']):hover::before { background: var(--soft2); }
-.site-nav a[aria-current='page'] { background: var(--bg); color: var(--ink); font-weight: 700; box-shadow: none; }
+.site-nav a:not([aria-current='page']):hover::before { background: color-mix(in srgb, var(--soft) 65%, var(--bg)); }
+.site-nav a[aria-current='page'] { background: var(--soft); color: var(--ink); font-weight: 700; box-shadow: none; }
 .site-nav a[aria-current='page']::before, .site-nav a[aria-current='page']::after { content: ''; position: absolute; bottom: 0; width: 10px; height: 10px; pointer-events: none; }
-.site-nav a[aria-current='page']::before { left: -10px; border-bottom-right-radius: 10px; box-shadow: 5px 5px 0 5px var(--bg); }
-.site-nav a[aria-current='page']::after { right: -10px; border-bottom-left-radius: 10px; box-shadow: -5px 5px 0 5px var(--bg); }
+.site-nav a[aria-current='page']::before { left: -10px; border-bottom-right-radius: 10px; box-shadow: 5px 5px 0 5px var(--soft); }
+.site-nav a[aria-current='page']::after { right: -10px; border-bottom-left-radius: 10px; box-shadow: -5px 5px 0 5px var(--soft); }
 .site-nav a:focus-visible { outline: 3px solid var(--brand); outline-offset: -4px; }
