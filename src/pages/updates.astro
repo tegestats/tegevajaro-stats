@@ -11,8 +11,8 @@ const long = s => { const [y, m, d] = s.split('-').map(Number); return `${y}年$
 const list = [...updates].sort((a, b) => b.date.localeCompare(a.date));
 ---
 <Base current="updates" title="更新履歴" description="テゲバジャーロ宮崎の非公式サポーターサイト「テゲスタ！」の更新履歴。試合結果の反映や新しいページ・おすすめスポットの追加など、いつ何を変えたかをまとめています。">
+  <Fragment slot="lead">テゲスタ！の更新のお知らせです。</Fragment>
   <section class="card upd-card">
-    <p class="page-lead">テゲスタ！の更新のお知らせです。</p>
     {list.map(u => {
       const p = updatePost(u);
       return (

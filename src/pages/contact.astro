@@ -19,15 +19,12 @@ const ctApi = SITE.spots.api ? new URL('/api/contact', SITE.spots.api).href : ''
 const ts = SITE.spots.turnstileSiteKey;
 ---
 <Base current="contact" title="テゲスタ！への連絡" description="テゲスタ！にほしい機能の要望、載っている内容の掲載をやめる依頼、お問い合わせの受付です（非公式サポーターサイト）。">
-  <section class="card osh-hero">
-    <h2 class="links-h">テゲスタ！への連絡</h2>
-    <p class="page-lead">テゲスタ！の運営あてのご連絡は、ここにまとめています。送った内容はサイトには載らず、運営者だけが読みます。</p>
-    <div class="seg osh-seg" role="group" aria-label="ご連絡の種類">
-      <button type="button" data-topic="want" aria-controls="want" aria-pressed="true">ほしい機能</button>
-      <button type="button" data-topic="removal" aria-controls="removal" aria-pressed="false">掲載をやめる依頼</button>
-      <button type="button" data-topic="contact" aria-controls="contact" aria-pressed="false">お問い合わせ</button>
-    </div>
-  </section>
+  <Fragment slot="lead">テゲスタ！の運営あてのご連絡は、ここにまとめています。送った内容はサイトには載らず、運営者だけが読みます。</Fragment>
+  <div class="seg osh-seg" role="group" aria-label="ご連絡の種類">
+    <button type="button" data-topic="want" aria-controls="want" aria-pressed="true">ほしい機能</button>
+    <button type="button" data-topic="removal" aria-controls="removal" aria-pressed="false">掲載をやめる依頼</button>
+    <button type="button" data-topic="contact" aria-controls="contact" aria-pressed="false">お問い合わせ</button>
+  </div>
 
   <section class="card spot-form-card osh-panel" id="want">
     <h2 class="osh-h">テゲスタ！にほしい機能を教えて！</h2>

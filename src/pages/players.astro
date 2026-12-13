@@ -31,6 +31,7 @@ for (const r of readCsv('interviews').filter(r => r.name && /^https:\/\//.test(r
 const players = [...d.profiles].sort((a, b) => Number(a.no) - Number(b.no));
 ---
 <Base current="players" ld={[playersLd(players, d.players)]} title="選手一覧・選手名鑑" description={`テゲバジャーロ宮崎の今季の選手${players.length}人の一覧。背番号・年齢・出身地・出身校、大学経由・アカデミー育ち・平均年齢などのチームデータ（非公式）。`}>
+  <Fragment slot="lead">今季のテゲバの選手たちです。背番号・年齢・出身地から、チームのいろいろな顔が見えてきます。</Fragment>
   <BdaySoon />
   <Acc id="titles" title="選手名鑑" icon="medal" count={players.length}>
   <section class="card">

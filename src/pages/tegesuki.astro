@@ -18,6 +18,7 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
 ---
 <Base current="tegesuki" ld={[sukiLd(rows, pageUrl)]} title="てげ好き テゲバの好きなところを語るスレ"
   description={`テゲバジャーロ宮崎の好きなところを、テゲサポのみんなで語るスレ「てげ好き」。${summary ? `${summary}。` : ''}選手・応援・スタジアム・宮崎のことまで、テゲバへの声を集めています（非公式サポーターサイト）。`}>
+  <Fragment slot="lead">テゲサポが語る、テゲバの好きなところ。読んで、いいね！して、あなたも書き込んでください。</Fragment>
   <section class="card bbs" data-likes-api={likesApi}>
     <h2 class="bbs-title">【テゲバジャーロ宮崎】てげ好き テゲバの好きなところを語るスレ</h2>
     <!-- 書き込み欄はスレの下（読んでから書きたくなるように）。上には、そこへ移るボタンを置く -->

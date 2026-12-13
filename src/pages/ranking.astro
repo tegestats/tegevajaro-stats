@@ -19,6 +19,7 @@ const leadText = leads.length ? `${leads.join('、')}。` : '';
 const nRank = d.rankings.filter(r => r.rows.length).length;
 ---
 <Base current="ranking" title="選手ランキング" description={`${leadText}テゲバジャーロ宮崎の選手ランキング${nRank}種。得点・アシスト・出場時間・決勝ゴールなど、今季の記録から独自に集計（非公式）。${SITE.roundLabel}時点。`}>
+  <Fragment slot="lead">今季の記録から数えた、テゲバの選手ランキングです。気になるランキングは、そのまま X でポストできます。</Fragment>
   <LeagueRanks />
   {d.prevRound > 0 && <p class="page-lead mv-lead"><span class="mv up" aria-hidden="true">↑2</span><span class="mv down" aria-hidden="true">↓1</span><span class="mv new" aria-hidden="true">NEW</span>は第{d.prevRound}節からの順位の動き（NEW は第{d.prevRound}節でランク外）</p>}
   <div id="recGrid">
@@ -29,7 +30,7 @@ const nRank = d.rankings.filter(r => r.rows.length).length;
         </div>
       </Acc>); })}
   </div>
-  <Ask topic="want" q="「こんなランキングがあったらうれしい」というアイデア、ありませんか？" />
+  <Ask slot="ask" topic="want" q="「こんなランキングがあったらうれしい」というアイデア、ありませんか？" />
 </Base>
 <script>
   // 行をタップすると内訳（「ピッチにいる間 得点18・失点13」など）を開く

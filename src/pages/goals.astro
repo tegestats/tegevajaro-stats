@@ -31,6 +31,7 @@ const resCls = { 勝: 'win', 分: 'draw', 負: 'lose' };
 const resWord = { 勝: '勝ち', 分: '分け', 負: '負け' };
 ---
 <Base current="goals" title="スタメン・試合ハイライト" description={`${latestText}${topText}テゲバジャーロ宮崎の今季のスタメンとフォーメーション、試合ハイライト動画、ゴールした選手を試合ごとにまとめました（非公式）。${SITE.roundLabel}時点。`}>
+  <Fragment slot="lead">今季の試合ごとのスタメンとフォーメーション、ゴール、ハイライト動画へのリンクです。</Fragment>
   <section class="hl-controls" aria-label="絞り込み">
     <div class="controls">
       <div class="seg" id="resSeg" role="group" aria-label="結果">
@@ -86,7 +87,7 @@ const resWord = { 勝: '勝ち', 分: '分け', 負: '負け' };
     </Acc>))}
   </div>
   <p class="hl-empty" id="hlEmpty" hidden>該当する試合はありません</p>
-  <Ask topic="site" q="テゲバの試合を語っている動画やブログ、知っていますか？" />
+  <Ask slot="ask" topic="site" q="テゲバの試合を語っている動画やブログ、知っていますか？" />
 
 </Base>
 <style>

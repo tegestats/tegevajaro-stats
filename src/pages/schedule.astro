@@ -40,6 +40,7 @@ const lastXi = buildLineups({ lineups: readCsv('lineups'), matches: readCsv('mat
 const nextHome = fixtures.find(f => f.ha === 'H');
 ---
 <Base current="schedule" ld={fixtures.length ? [eventsLd(fixtures)] : []} title="試合日程・次の試合" description={`${nextText}テゲバジャーロ宮崎のこれからの試合日程（J2 2026/27）。節・日時・ホーム／アウェイ・会場と、前回の対戦結果・通算成績をまとめています。`}>
+  <Fragment slot="lead">これからの試合の日程です。カレンダーに入れておけば、日程が変わっても自動で新しくなります。</Fragment>
   <Yosou id="yosou" />
   <section class="card fx-card">
     {fixtures.length > 0 ? (

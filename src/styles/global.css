@@ -1364,9 +1364,6 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .fx-main .ask-q { font-size: .85rem; }
 .acc-b > .ask:last-child { margin-bottom: 0; }
 .osh-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.osh-foot { margin: 14px 0; padding: 14px 16px; }
-.osh-foot-h { margin: 0; font-weight: 700; color: var(--ink); }
-.osh-foot-p { margin: 2px 0 10px; font-size: .85rem; color: var(--muted); }
 .navsheet-ask { margin: 14px 0 6px; font-size: .8rem; color: var(--muted); }
 .navsheet .osh-btns .ask-btn { flex: 1 1 40%; height: 40px; padding: 0 10px; }
 @media (max-width: 360px) { .navsheet .osh-btns .ask-btn { font-size: .8rem; padding: 0 6px; } }
@@ -1844,9 +1841,15 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .osh-dest-ex { flex: 1; font-size: .85rem; color: var(--muted); }
 .osh-dest .ask-btn { align-self: flex-start; margin-top: 6px; min-height: 40px; }
 .osh-more { text-align: center; }
-/* ページの下の「テゲスタ！に教えてください」：ひとことと「教えて！」ボタン1つ */
-.osh-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.osh-foot-t { flex: 1 1 16em; }
-.osh-foot-t .osh-foot-p { margin-bottom: 0; }
-.osh-foot .ask-btn { min-height: 40px; }
 .navsheet-ask a { color: var(--brand-deep); font-weight: 700; }
+
+/* ===== ページの形をそろえる ===== */
+/* ページの説明：パンくずのすぐ下の、枠なしの1〜2文（Base の slot="lead"） */
+.page-intro { margin: 0 2px; font-size: .95rem; line-height: 1.8; color: var(--muted); text-wrap: pretty; }
+main > .crumbs + .page-intro { margin-top: 0; }
+/* カードのいちばん上の見出しは、どのページも同じ大きさ・色にする（みやざきのオレンジだけは別） */
+.links-h, .hs-h, .osh-h, .xi-h, .ys-kicker, .bbs-write-h { margin: 0 0 6px; font-size: 1.1rem; font-weight: 800; color: var(--ink); }
+.osh-spot .osh-h { color: var(--apri-ink); }
+/* ページの下の「教えて」は、問いかけ（.ask）と同じ形 */
+main > .ask:last-child { margin-bottom: 0; }
+main > .osh-seg { margin-top: 14px; }

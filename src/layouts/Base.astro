@@ -157,14 +157,14 @@ const inMenu = !TABS.includes(current);
   </div>
   <main class="wrap">
     {!isTop && <div class="crumbs"><a href={href('')}>{SITE.name}</a><span class="crumbs-sep" aria-hidden="true">／</span><h1 class="page-h1">{h1 || title}</h1></div>}
+    {/* ページの説明：どのページも、見出し（パンくず）のすぐ下に、枠なしの1〜2文で（slot="lead"） */}
+    {Astro.slots.has('lead') && <p class="page-intro"><slot name="lead" /></p>}
     <slot />
-    {!['topics', 'oshiete', 'spots', 'links', 'tegesuki', 'contact', 'removal'].includes(current) && (
-      <aside class="card osh-foot" aria-label="教えて！">
-        <div class="osh-foot-t">
-          <p class="osh-foot-h">テゲスタ！に教えてください</p>
-          <p class="osh-foot-p">宮崎のおすすめの場所、テゲバのチャンネル・サイト、テゲバの好きなところを、ぜひ。</p>
-        </div>
-        <a class="ask-btn ask-site" href={href('oshiete/')}>教えて！</a>
+    {/* ページの下の「教えて」は1つだけ：ページが slot="ask" で問いかけを渡したらそれ、なければ「教えて！」への案内（同じ見た目の .ask） */}
+    {Astro.slots.has('ask') ? <slot name="ask" /> : !['topics', 'oshiete', 'spots', 'links', 'tegesuki', 'contact', 'removal'].includes(current) && (
+      <aside class="ask ask-site osh-foot" aria-label="教えて！">
+        <p class="ask-q">宮崎のおすすめ、テゲバのチャンネル、テゲバの好きなところ。テゲスタ！に教えてください</p>
+        <a class="ask-btn" href={href('oshiete/')}>教えて！</a>
       </aside>
     )}
   </main>

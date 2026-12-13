@@ -19,10 +19,7 @@ const dests = [
 ];
 ---
 <Base current="oshiete" title="教えて！" description="テゲスタ！は、テゲサポのみなさんが教えてくれた情報でできています。宮崎のおすすめの場所（みやざき）、テゲバの情報を発信しているチャンネル・サイト（リンク）、テゲバの好きなところ（てげ好き）を教えてください（非公式サポーターサイト）。">
-  <section class="card osh-hero">
-    <h2 class="links-h">教えて！</h2>
-    <p class="page-lead">テゲスタ！は、テゲサポのみなさんが教えてくれた情報でできています。教えてもらったものは、それぞれのページに並びます。書く場所も、そのページのいちばん下にあります。</p>
-  </section>
+  <Fragment slot="lead">テゲスタ！は、テゲサポのみなさんが教えてくれた情報でできています。教えてもらったものは、それぞれのページに並びます。書く場所も、そのページのいちばん下にあります。</Fragment>
   <ul class="osh-dests">
     {dests.map(d => (
       <li class={`card osh-dest osh-dest-${d.k}`}>

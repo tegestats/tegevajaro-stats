@@ -36,10 +36,9 @@ const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.
   .map(r => ({ url: siteUrl(r.url), label: (r.name.match(/（(.+)）/)?.[1] ?? r.name) }));
 ---
 <Base current="chants" ld={[chantsLd(rows)]} title="チャント" description="テゲバジャーロ宮崎の選手チャント・チームチャントの一覧。コール・原曲・音源（YouTube）をまとめています。チャントは宮崎ブーゲンビリーバーが作ったものです（非公式）。">
+  <Fragment slot="lead">選手チャント・チームチャントのコールと原曲、音源へのリンクです。スタジアムで声を合わせる前に、ここで予習しておきましょう！</Fragment>
   <section class="card links-hero">
-    <h2 class="links-h">いっしょに歌おう！</h2>
-    <p class="page-lead">テゲバジャーロ宮崎の選手チャント・チームチャントの一覧です。コールと原曲、音源へのリンクをまとめました。スタジアムで声を合わせる前に、ここで予習しておきましょう！</p>
-    <p class="chant-credit">チャント：<b>宮崎ブーゲンビリーバー</b></p>
+    <h2 class="links-h">チャント：宮崎ブーゲンビリーバー</h2>
     <p class="chant-credit-sub">チャントは、ゴール裏で応援を先導している宮崎ブーゲンビリーバーの歌詞カードにそってまとめています。いつも熱い応援をありがとうございます！</p>
     <ul class="chant-group">
       {group.map(g => <li><a class="btn-sub" href={g.url} target="_blank" rel="noopener noreferrer">{g.label}</a></li>)}
@@ -90,7 +89,7 @@ const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.
       </ul>
     </section>
   </Acc>
-  <Ask topic="site" q="チャントを紹介している動画やサイト、知っていますか？" />
+  <Ask slot="ask" topic="site" q="チャントを紹介している動画やサイト、知っていますか？" />
 
   <p class="note">コール・原曲・音源は、宮崎ブーゲンビリーバーの歌詞カード・紹介ポスト・YouTube をもとにまとめています。原曲がわからないチャントは、空けています。ひょっとこは歌詞カードにない昔からのチャントで、ブーゲンビリーバーの音源がないチャント（We are テゲバ・ひょっとこ）は TEGEmania channel の録音にリンクしています。テゲスタ！は宮崎ブーゲンビリーバーとは別の、非公式のサイトです。</p>
   <div hidden data-chant-likes={likesApi}></div>
