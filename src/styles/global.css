@@ -1414,11 +1414,14 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
   background: color-mix(in srgb, var(--brand) 9%, var(--panel)); }
 .ys-side { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; flex: 1; }
 .ys-team { font-size: .82rem; font-weight: 700; text-align: center; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
-.ys-dial { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ys-dial { display: flex; flex-direction: row; align-items: center; gap: 12px; }
+/* −・点・＋ を横に並べる（スマホもパソコンも同じ並び。縦幅をおさえる） */
+.ys-pm[data-by="-1"] { order: -1; }
+.ys-pm[data-by="1"] { order: 1; }
 .ys-n { min-width: 1.2em; text-align: center; font-size: clamp(2.3rem, 10vw, 3rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fg); }
 .ys-n-us { color: var(--brand-deep); }
-.ys-dash { font-size: 2rem; font-weight: 800; color: var(--muted); padding-top: 1.4rem; }
-.ys-pm { width: 44px; height: 32px; border-radius: 50%; border: 1px solid var(--brand); background: var(--panel); color: var(--brand-deep); font: inherit; font-size: 1.3rem; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.ys-dash { font-size: 1.8rem; font-weight: 800; color: var(--muted); padding-top: 1.3rem; }
+.ys-pm { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--brand); background: var(--panel); color: var(--brand-deep); font: inherit; font-size: 1.3rem; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
 .ys-pm:hover:not(:disabled) { background: #FFF1F4; }
 .ys-pm:active:not(:disabled) { transform: scale(.92); }
 .ys-pm:disabled { opacity: .35; cursor: default; }
@@ -1461,9 +1464,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 @media (prefers-reduced-motion: reduce) { .ys-nope { animation: none; } }
 /* スマホ：＋−は数字の左右に並べて、縦をおさえる（PC は上下） */
 @media (max-width: 899px) {
-  .ys-dial { flex-direction: row; gap: 6px; }
-  .ys-pm[data-by="-1"] { order: -1; }
-  .ys-pm[data-by="1"] { order: 1; }
+  .ys-dial { gap: 6px; }
   .ys-pm { width: 34px; height: 34px; }
   .ys-n { font-size: 2.3rem; min-width: 1em; }
   .ys-dash { padding-top: 1.2rem; font-size: 1.6rem; }
