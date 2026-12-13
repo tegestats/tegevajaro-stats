@@ -284,7 +284,7 @@ p, .sub, .sb, .note, .lead, .page-lead { text-wrap: pretty; }
 .fbadge { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: .8rem; color: #fff; background: linear-gradient(120deg, var(--brand-deep), var(--brand)); border-radius: 999px; padding: 3px 12px; }
 .form { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .form > div { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 4px 8px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted); text-align: center; }
-.form .res { font-weight: 700; font-size: .78rem; white-space: nowrap; }
+.form .res { font-weight: 700; font-size: .78rem; white-space: nowrap; padding: 0; border: 0; scroll-margin-top: 0; }   /* てげ好きのレス（.res）の余白・点線を受けない */
 .form .sc { font-weight: 700; font-size: clamp(1.1rem, 4vw, 1.5rem); line-height: 1.1; color: var(--fg); font-variant-numeric: tabular-nums; }
 .form .op { font-size: .7rem; line-height: 1.25; color: var(--fg); word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; margin-top: 2px; }
 /* スマホ：相手の名前は2行ぶんの高さをそろえる（1行の名前の箱も、下の節・ホーム／アウェイの位置がそろう） */
