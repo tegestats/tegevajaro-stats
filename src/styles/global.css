@@ -1861,8 +1861,8 @@ main > .osh-seg { margin-top: 14px; }
 .site-nav ul { gap: 6px; padding: 6px 16px 12px; box-shadow: none; }
 .site-nav li { position: relative; display: flex; align-items: center; }
 .site-nav li + li::before { content: none; }
-.site-nav li.nav-join { padding-left: 12px; }
-.site-nav li.nav-join::before { content: ''; position: absolute; left: 3px; top: 50%; width: 1px; height: 22px; margin-top: -11px; background: var(--line); }
+.site-nav li.nav-join { padding-left: 0; }
+.site-nav li.nav-join::before { content: none; }   /* 「チャント」と「予想」のあいだの線は付けない */
 .site-nav a { padding: 7px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--fg); box-shadow: none; transition: background .15s var(--ease), border-color .15s var(--ease); }
 .site-nav a:hover { background: var(--bg); border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); color: var(--ink); }
 .site-nav a[aria-current='page'] { background: var(--soft); border-color: var(--brand); color: var(--ink); font-weight: 700; }
