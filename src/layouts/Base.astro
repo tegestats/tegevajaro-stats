@@ -34,6 +34,8 @@ const image = imageProp || (OG_PAGES[pageKey] ? `og/p-${pageKey}.png` : 'og/site
 const imageUrl = SITE.url + '/' + image;
 // 見出し（h1）：トップはサイト名（ロゴ）、ほかのページはページの名前（上のパンくずの中）。どのページも h1 は1つ
 const isTop = !title;
+// 新しい見た目（横いっぱいに使う・ヘッダーを1段に）。まずテスト用サイトだけで試す（global.css の最後の「ui2」）
+const ui2 = SITE.test;
 const HeadTag = isTop ? 'h1' : 'p';
 const d = getData();
 const sr = seasonRecord(d.matches);
@@ -70,7 +72,7 @@ const tabs = nav.filter(([, id]) => TABS.includes(id));
 const inMenu = !TABS.includes(current);
 ---
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class={SITE.test ? 'ui2' : undefined}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -152,10 +154,17 @@ const inMenu = !TABS.includes(current);
     </ul>
     <p class="navsheet-ask"><a href={href('contact/')} aria-current={current === 'contact' ? 'page' : undefined}>テゲスタ！への連絡（ほしい機能・お問い合わせ）</a></p>
   </div></dialog>
-  <div class="wrap">
+  {/* 新しい見た目（ui2・いまはテスト用サイトだけ）：トップでは「おたんじょうび」を main の先頭の「今日のテゲバ」の列に入れる */}
+  {!(ui2 && isTop) && <div class="wrap">
     <section class="hbd" id="hbd" hidden={!bdToday.length} aria-live="polite" data-key={bdayKey(bdToday)} set:html={hbdHtml(bdToday, plUrls)}></section>
-  </div>
+  </div>}
   <main class="wrap">
+    {ui2 && isTop && (
+      <div class="top-today">
+        <section class="hbd" id="hbd" hidden={!bdToday.length} aria-live="polite" data-key={bdayKey(bdToday)} set:html={hbdHtml(bdToday, plUrls)}></section>
+        <div class="top-today-cards"><slot name="today" /></div>
+      </div>
+    )}
     {!isTop && <div class="crumbs"><a href={href('')}>{SITE.name}</a><span class="crumbs-sep" aria-hidden="true">／</span><h1 class="page-h1">{h1 || title}</h1></div>}
     {/* ページの説明：どのページも、見出し（パンくず）のすぐ下に、枠なしの1〜2文で（slot="lead"） */}
     {Astro.slots.has('lead') && <p class="page-intro"><slot name="lead" /></p>}

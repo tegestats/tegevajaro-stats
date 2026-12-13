@@ -4,12 +4,12 @@ import Base from '../layouts/Base.astro';
 import { clubUrl, clubFull, nameParts } from '../config/clubs.js';
 import ShareCard from '../components/ShareCard.astro';
 import { getData, getShareables } from '../lib/data.js';
-import { milestonePost } from '../lib/milestones.js';
 import PostBox from '../components/PostBox.astro';
 import Acc from '../components/Acc.astro';
 import Yosou from '../components/Yosou.astro';
 import Minna from '../components/Minna.astro';
-import { icon, xLength, flatPost } from '../lib/util.js';
+import Milestones from '../components/Milestones.astro';
+import { icon } from '../lib/util.js';
 import { formSummary, RES_WORD } from '../lib/form.js';
 import { SITE } from '../config/site.js';
 import { readCsv } from '../lib/data.js';
@@ -18,16 +18,19 @@ const fs = formSummary(getData().matches);
 // 首位浮上はランキングのページの先頭に出す
 const items = getShareables().filter(s => s.kind === 't' && s.id !== 'climb' && s.group !== 'hist');
 // J参入（2021年）からの全試合から作る話題（この日のテゲバ・次の相手との通算成績・トリビアなど。src/lib/histtopics.js）
-const hist = getShareables().filter(s => s.kind === 't' && s.group === 'hist');
-// 記録まであと少し：ポスト文は X に収まるだけ載せる
-const ms = getData().milestones;
-const msUrl = `${SITE.url}/`;
-const msText = milestonePost(ms, t => xLength(flatPost(`${t}\n${SITE.hashtags}`, SITE.roundLabel), msUrl) <= 280) + `\n${SITE.hashtags}`;
-const msNear = ms.near.slice(0, 6);
+const histAll = getShareables().filter(s => s.kind === 't' && s.group === 'hist');
+// 新しい見た目（テスト用サイトだけ）：「この日のテゲバ」と「次の相手との通算成績」は毎日・毎節変わるので、いちばん上の列に出す（下の一覧からは外す）
+const ui2 = SITE.test;
+const TODAY_IDS = ['onthisday', 'nextopp'];
+const todayItems = ui2 ? TODAY_IDS.map(id => histAll.find(s => s.id === id)).filter(Boolean) : [];
+const Pair = ui2 ? 'div' : Fragment;
+const hist = histAll.filter(s => !todayItems.includes(s));
 // よくある質問：今の順位・得点王・次の試合など、サイトの数字から作る（検索や AI の要約で、いつ時点の答えかが伝わるように）
 const faq = faqItems(getData(), readCsv('fixtures'));
 ---
 <Base current="topics" ld={[faqLd(faq)]}>
+  {todayItems.map(item => <ShareCard item={item} slot="today" />)}
+  <Pair class={ui2 ? 'top-pair' : undefined}>
   <section class="card formcard reveal" id="form">
     <div class="label"><Fragment set:html={icon('chartup')} />直近5試合</div>
     <div class="ftitle">{fs.show}</div>
@@ -49,10 +52,19 @@ const faq = faqItems(getData(), readCsv('fixtures'));
     <PostBox what="直近5試合" text={fs.text} url={`${SITE.url}/`} />
   </section>
   <Yosou id="yosou" />
+  </Pair>
   <BdaySoon />
-  <Acc id="minna" title="みんなでつくる" icon="hearts">
+  {!ui2 && <Acc id="minna" title="みんなでつくる" icon="hearts">
     <Minna />
-  </Acc>
+  </Acc>}
+  {ui2 ? (
+    <div class="top-pair top-pair-ms">
+      <Milestones />
+      <Acc id="minna" title="みんなでつくる" icon="hearts">
+        <Minna />
+      </Acc>
+    </div>
+  ) : null}
   <Acc id="topics" title="今季の話題" icon="sparkle" count={items.length}>
     <div class="grid">
       {items.map(item => <ShareCard item={item} />)}
@@ -65,29 +77,7 @@ const faq = faqItems(getData(), readCsv('fixtures'));
       </div>
     </Acc>
   )}
-  {(ms.near.length > 0 || ms.done.length > 0) && (
-    <Acc id="milestones" title="記録まであと少し" icon="flag" count={ms.done.length + msNear.length}>
-    <section class="card mscard reveal">
-            {ms.done.length > 0 && (
-        <div class="ms-block">
-          <h2 class="ms-h done"><Fragment set:html={icon('party')} />第{ms.round}節で達成！</h2>
-          <ul class="ms-list">
-            {ms.done.map(x => <li class="done"><Fragment set:html={icon(x.icon)} /><span><b class="who">{x.who}</b><span class="tx">{x.text}</span></span></li>)}
-          </ul>
-        </div>
-      )}
-      {msNear.length > 0 && (
-        <div class="ms-block">
-          <h2 class="ms-h"><Fragment set:html={icon('target')} />次の試合で記録がかかる</h2>
-          <ul class="ms-list">
-            {msNear.map(x => <li><Fragment set:html={icon(x.icon)} /><span><b class="who">{x.who}</b><span class="tx">{x.text}</span></span></li>)}
-          </ul>
-        </div>
-      )}
-      <PostBox what="記録まであと少し" text={msText} url={msUrl} />
-    </section>
-    </Acc>
-  )}
+  {!ui2 && <Milestones />}
   <Acc id="faq" title="よくある質問" icon="magnifier" open={false}>
     <section class="card faq">
       {faq.map(x => (

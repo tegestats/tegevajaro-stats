@@ -1,0 +1,37 @@
+---
+// トップの「記録まであと少し」（src/lib/milestones.js）
+import Acc from './Acc.astro';
+import PostBox from './PostBox.astro';
+import { getData } from '../lib/data.js';
+import { milestonePost } from '../lib/milestones.js';
+import { icon, xLength, flatPost } from '../lib/util.js';
+import { SITE } from '../config/site.js';
+// 記録まであと少し：ポスト文は X に収まるだけ載せる
+const ms = getData().milestones;
+const msUrl = `${SITE.url}/`;
+const msText = milestonePost(ms, t => xLength(flatPost(`${t}\n${SITE.hashtags}`, SITE.roundLabel), msUrl) <= 280) + `\n${SITE.hashtags}`;
+const msNear = ms.near.slice(0, 6);
+---
+{(ms.near.length > 0 || ms.done.length > 0) && (
+  <Acc id="milestones" title="記録まであと少し" icon="flag" count={ms.done.length + msNear.length}>
+  <section class="card mscard reveal">
+          {ms.done.length > 0 && (
+      <div class="ms-block">
+        <h2 class="ms-h done"><Fragment set:html={icon('party')} />第{ms.round}節で達成！</h2>
+        <ul class="ms-list">
+          {ms.done.map(x => <li class="done"><Fragment set:html={icon(x.icon)} /><span><b class="who">{x.who}</b><span class="tx">{x.text}</span></span></li>)}
+        </ul>
+      </div>
+    )}
+    {msNear.length > 0 && (
+      <div class="ms-block">
+        <h2 class="ms-h"><Fragment set:html={icon('target')} />次の試合で記録がかかる</h2>
+        <ul class="ms-list">
+          {msNear.map(x => <li><Fragment set:html={icon(x.icon)} /><span><b class="who">{x.who}</b><span class="tx">{x.text}</span></span></li>)}
+        </ul>
+      </div>
+    )}
+    <PostBox what="記録まであと少し" text={msText} url={msUrl} />
+  </section>
+  </Acc>
+)}

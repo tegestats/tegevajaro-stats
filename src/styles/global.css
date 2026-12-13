@@ -1923,3 +1923,72 @@ main > .osh-seg { margin-top: 14px; }
 }
 /* 幅の狭いスマホ（〜374px）：キックオフまでの数字は見出しの下に */
 @media (max-width: 374px) { .sn-count { flex-wrap: wrap; } }
+
+/* ===== 新しい見た目（ui2）：横いっぱいに使う・ヘッダーを1段に・トップは左右に並べる =====
+   いまはテスト用サイトだけ（Base.astro が SITE.test のとき <html class="ui2">）。本番に出すときは .ui2 を外してまとめる */
+.ui2 .wrap, .ui2 .site-nav ul { max-width: 1480px; padding-inline: clamp(16px, 2.4vw, 32px); }
+.ui2 main > .top-today { margin-top: 0; }
+.ui2 .top-today { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: stretch; }
+.ui2 .top-today > * { margin: 0; }
+.ui2 .top-today > .hbd[hidden] { display: none; }
+.ui2 .top-today > .hbd { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.ui2 .top-today > .hbd .msg { width: min(100%, 20rem); margin: 0; }
+.ui2 .top-pair > * { margin-top: 0; }
+.ui2 .top-pair > * + * { margin-top: 14px; }
+
+/* ヘッダー：ロゴ・順位・成績・次の試合を1段に（白地に区切り線） */
+@media (min-width: 1024px) {
+  .ui2 .site-head { padding: 14px 0 12px; }
+  .ui2 .site-head .wrap { display: flex; align-items: center; gap: 28px; }
+  .ui2 .site-head .site-title { flex: none; margin: 0; }
+  .ui2 .site-head .logo { height: 52px; }
+  .ui2 .season { flex: 1; min-width: 0; margin: 0; padding: 0 0 0 28px; background: none; border-radius: 0; border-left: 1px solid var(--line); grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; }
+  .ui2 .season > .season-next { padding-left: 28px; }
+  .ui2 .season-k { background: var(--soft); }
+  .ui2 .season-rec .rank { background: var(--soft); }
+  .ui2 .season-rec { gap: 2px 16px; }
+  .ui2 .season-next .sn-row { flex-direction: row; align-items: center; justify-content: space-between; }
+  .ui2 .season-next .fl { font-size: 20px; }
+  .ui2 .season-next .fb { gap: 10px; }
+  /* メニュー：淡いピンクの帯に、文字だけを横いっぱいに均等に並べる（選んでいるページは白い丸） */
+  .ui2 .site-nav { background: var(--soft); }
+  .ui2 .site-nav ul { justify-content: space-between; gap: 2px; padding-block: 6px; }
+  .ui2 .site-nav li { flex: 1 1 auto; justify-content: center; }
+  .ui2 .site-nav a { flex: 1; text-align: center; padding: 7px 10px; border-color: transparent; background: none; font-weight: 700; }
+  .ui2 .site-nav a:hover { background: color-mix(in srgb, #fff 60%, transparent); border-color: transparent; }
+  .ui2 .site-nav a[aria-current='page'] { background: #fff; border-color: transparent; color: var(--ink); }
+  .ui2 main { padding-top: 18px; }
+}
+
+/* トップ：直近5試合とスコア予想、記録まであと少しとみんなでつくる を左右に */
+@media (min-width: 1100px) {
+  .ui2 .top-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .ui2 .top-pair > * + * { margin-top: 0; }
+  .ui2 .top-pair-ms { align-items: start; }
+  /* 半分の幅に収まるように、中の並びを詰める */
+  .ui2 .top-pair .formcard { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "title" "badges" "sub" "chips" "cheer" "post"; }
+  .ui2 .top-pair .formcard > .form { margin-top: 6px; }
+  .ui2 .top-pair .mscard { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1100px) {
+  .ui2 .top-pair .yosou { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); column-gap: 20px; }
+  .ui2 .top-pair .ys-board { gap: 6px; }
+  .ui2 .top-pair .ys-dial { gap: 6px; }
+  .ui2 .top-pair .ys-pm { width: 32px; height: 32px; font-size: 1.1rem; }
+}
+.ui2 .top-today-cards { display: contents; }
+/* スマホ：「この日のテゲバ」「次の相手との通算成績」は横にめくる1列にして、縦をおさえる */
+@media (max-width: 760px) {
+  .ui2 .top-today { grid-template-columns: minmax(0, 1fr); }
+  .ui2 .top-today-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 88%; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px, 2.4vw, 32px)); padding-inline: clamp(16px, 2.4vw, 32px); scroll-padding-inline: clamp(16px, 2.4vw, 32px); }
+  .ui2 .top-today-cards::-webkit-scrollbar { display: none; }
+  .ui2 .top-today-cards > * { scroll-snap-align: start; margin: 0; }
+  .ui2 .site-head { padding-top: 12px; }
+  .ui2 .season { margin-top: 8px; padding: 10px 14px; }
+}
+@media (min-width: 1024px) {
+  .ui2 .site-head { padding: 10px 0; }
+  .ui2 .site-head .logo { height: 46px; }
+  .ui2 .season { row-gap: 0; }
+  .ui2 .season-next { gap: 2px; }
+}
