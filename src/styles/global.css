@@ -1853,3 +1853,16 @@ main > .crumbs + .page-intro { margin-top: 0; }
 /* ページの下の「教えて」は、問いかけ（.ask）と同じ形 */
 main > .ask:last-child { margin-bottom: 0; }
 main > .osh-seg { margin-top: 14px; }
+/* ===== パソコンの上のメニュー：押せるとわかるタブの形 ===== */
+/* 下に1本の線（タブの付け根）。選んでいないタブは淡いピンクの面、選んだタブは白い面で線とつながる */
+.site-nav ul { gap: 4px; padding-top: 8px; box-shadow: inset 0 -1px var(--line); }
+.site-nav li { display: flex; align-items: flex-end; }
+.site-nav a { padding: 8px 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--soft); color: var(--fg); transition: background .15s var(--ease); }
+.site-nav a:hover { background: var(--soft2); color: var(--ink); }
+.site-nav a[aria-current='page'] { background: var(--bg); border-color: var(--line); box-shadow: inset 0 3px var(--brand); color: var(--ink); font-weight: 700; }
+.site-nav a.nav-miya { background: var(--apri-soft); color: var(--apri-ink); }
+.site-nav a.nav-miya:hover { background: color-mix(in srgb, var(--apri) 25%, var(--bg)); color: var(--apri-ink); }
+.site-nav a.nav-miya[aria-current='page'] { background: var(--bg); border-color: var(--line); box-shadow: inset 0 3px var(--apri); }
+.site-nav a:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.site-nav li.nav-join { align-items: flex-end; }
+.site-nav li.nav-join::before { align-self: center; }
