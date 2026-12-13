@@ -4,6 +4,9 @@ import { href } from '../lib/util.js';
 import { SITE } from '../config/site.js';
 const ready = !!(SITE.spots.api && SITE.spots.turnstileSiteKey);
 ---
+<details class="post-fold">
+<summary class="btn-main fold-btn">おすすめを書く</summary>
+<div class="fold-body">
 <p class="spot-examples"><b>たとえば</b>ごはん・カフェ／海や山の景色／神社・観光地／温泉・銭湯／お土産が買えるお店／試合の前後にちょっと寄れる場所</p>
 <details class="spot-privacy spot-rules">
   <summary>投稿のルール</summary>
@@ -39,4 +42,6 @@ const ready = !!(SITE.spots.api && SITE.spots.turnstileSiteKey);
     <li>ボット対策に Cloudflare Turnstile を使っています。</li>
   </ul>
 </details>
-<script>import '../scripts/postform.js';</script>
+</div>
+</details>
+<script>import '../scripts/postform.js'; import '../scripts/fold.js';</script>

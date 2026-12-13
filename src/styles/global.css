@@ -1869,3 +1869,57 @@ main > .osh-seg { margin-top: 14px; }
 .site-nav a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 /* メニューのすぐ下の「おたんじょうびおめでとう！」は、メニューの下の余白（12px）とあわせて14px ほどあける */
 .hbd { margin-top: 2px; }
+
+/* ===== 縦幅をおさえる（全ページ） ===== */
+/* フッター：文言はそのまま、字と行間を少し小さく */
+.site-foot { padding-top: 12px; font-size: .74rem; line-height: 1.65; }
+.site-foot p { margin: 2px 0; }
+.site-foot ul { margin: 2px 0; }
+/* ランキングのカード：「すべて表示」があるときは、Xのボタンをその行の右に重ねる（ボタンだけの行を作らない）。開いたら一覧の下へ */
+.more:not([open]) + .post:has(> .xbtn) { position: absolute; right: 12px; bottom: 12px; margin: 0 !important; }
+.more:not([open]) { margin-right: 50px; }
+.more:not([open]) summary { min-height: 38px; display: flex; align-items: center; margin: 0; }
+/* パソコン：「おたんじょうびおめでとう！」は、文字の絵と名前を横に並べる */
+@media (min-width: 641px) {
+  .hbd { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 28px; }
+  .hbd .msg { flex: none; width: min(100%, 22rem); margin: 0; }
+  .hbd-title { width: 100%; }
+}
+/* スマホ */
+@media (max-width: 640px) {
+  /* 上のロゴと「今季の成績」：数字を少し小さくして、順位・勝敗・勝ち点を1行に。キックオフまでの数字も小さく、見出しの横に */
+  .site-head { padding-top: 12px; }
+  .season { margin-top: 8px; padding: 10px 14px; gap: 4px; }
+  .season-rec { gap: 0 12px; }
+  .season-rec .wdl b, .season-rec .pts b, .season-rec .rank b { font-size: 1.6rem; }
+  .season-rec .gl { font-size: .75rem; }
+  .season-next { margin-top: 4px; padding-top: 6px; gap: 2px; }
+  .sn-row { gap: 2px 10px; }
+  .sn-count { flex-wrap: nowrap; }
+  .season-next .fl { font-size: 18px; }
+  .season-next .fb { gap: 8px; }
+  /* もうすぐ誕生日：縦に積まず、横にすべらせて見る */
+  .bday { padding: 12px; }
+  .bday .row { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .bday .row::-webkit-scrollbar { display: none; }
+  .bcard { flex: 0 0 min(82%, 17rem); scroll-snap-align: start; }
+  /* おたんじょうびおめでとう！ */
+  .hbd { padding: 10px 12px; }
+}
+/* 投稿フォームの折りたたみ（みやざき・リンク・てげ好き）：ふだんはボタン1つ。押すとフォームが開き、ボタンは消える */
+.post-fold > summary { list-style: none; cursor: pointer; margin-top: 4px; }
+.post-fold > summary::-webkit-details-marker { display: none; }
+.post-fold[open] > summary { display: none; }
+.fold-body > :first-child { margin-top: 0; }
+/* スタメン予想：パソコンでは、ピッチの右にサブ・ボタン・ポストを並べる（ピッチの両わきの空きを使って縦をおさえる） */
+.xi-cols, .xi-col { display: contents; }
+@media (min-width: 900px) {
+  .xi-cols { display: flex; align-items: flex-start; gap: 24px; margin-top: 12px; }
+  .xi-col { display: block; }
+  .xi-col-pitch { flex: 0 0 min(520px, 55%); }
+  .xi-col-pitch > .xi-pitch { margin: 0; }
+  .xi-col-side { flex: 1; min-width: 0; }
+  .xi-col-side > :first-child { margin-top: 0; }
+}
+/* 幅の狭いスマホ（〜374px）：キックオフまでの数字は見出しの下に */
+@media (max-width: 374px) { .sn-count { flex-wrap: wrap; } }

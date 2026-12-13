@@ -49,12 +49,16 @@ const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRo
   </label>
   {teg && <p class="xi-tegnote"><small class="xi-teg">テゲバ</small>今季のテゲバは{allSame ? 'すべての試合で' : 'いちばん多く'} {teg} です。</p>}
   <p class="xi-shared" id="xiShared" hidden>リンクのスタメンを表示しています。<button type="button" class="xi-link" id="xiBack">自分が作っていたスタメンに戻す</button></p>
+  <div class="xi-cols">
+  <div class="xi-col xi-col-pitch">
   <div class="xi-pitch pitch" id="xiPitch">
     <span class="pa" aria-hidden="true"></span><span class="ga" aria-hidden="true"></span><span class="parc" aria-hidden="true"></span>
   </div>
   <ul class="xi-legend" aria-label="色の意味">
     <li class="g-GK">GK</li><li class="g-DF">DF</li><li class="g-MF">MF</li><li class="g-FW">FW</li>
   </ul>
+  </div>
+  <div class="xi-col xi-col-side">
   <div class="xi-bench">
     <h2 class="xi-sub">サブ<small>（選ばなくてもOK・{BENCH_MAX}人まで）</small></h2>
     <ul class="xi-bl" id="xiBench"></ul>
@@ -73,6 +77,8 @@ const data = JSON.stringify({ chars: href('chars/'), next, players, last, lastRo
       <button type="button" class="xi-save" id="xiSave" disabled>画像を保存</button>
     </div>
     <p class="xi-hint" id="xiHint"></p>
+  </div>
+  </div>
   </div>
 </section>
 <dialog class="xi-pick" id="xiPick" aria-labelledby="xiPickH">

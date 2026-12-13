@@ -5,6 +5,9 @@ import { SITE } from '../config/site.js';
 const api = SITE.spots.api ? new URL('/api/links', SITE.spots.api).href : '';
 const ready = !!(api && SITE.spots.turnstileSiteKey);
 ---
+<details class="post-fold">
+<summary class="btn-main fold-btn">URLを送る</summary>
+<div class="fold-body">
 <details class="spot-privacy spot-rules">
   <summary>投稿のルール</summary>
   <ul>
@@ -34,4 +37,6 @@ const ready = !!(api && SITE.spots.turnstileSiteKey);
     <li>ボット対策に Cloudflare Turnstile を使っています。</li>
   </ul>
 </details>
-<script>import '../scripts/postform.js';</script>
+</div>
+</details>
+<script>import '../scripts/postform.js'; import '../scripts/fold.js';</script>

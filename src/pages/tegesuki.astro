@@ -87,7 +87,11 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
 
   <section class="card bbs-write" id="write">
     <h2 class="bbs-write-h">書き込む</h2>
-    <SukiForm id="sukiWrite" />
+    <details class="post-fold" data-odai>
+      <summary class="btn-main fold-btn">声を書き込む</summary>
+      <div class="fold-body"><SukiForm id="sukiWrite" /></div>
+    </details>
+    <script>import '../scripts/fold.js';</script>
   </section>
   <p class="note suki-note">届いた声は、テゲスタ！で確認してから載せています。読みやすいように、一部の表現を整えていることがあります。ここに並ぶ声は、テゲバを応援してきたテゲサポの記録として、ずっと大切に残していきます。</p>
 </Base>
