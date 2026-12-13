@@ -1992,3 +1992,6 @@ main > .osh-seg { margin-top: 14px; }
   .ui2 .season { row-gap: 0; }
   .ui2 .season-next { gap: 2px; }
 }
+/* トップ以外のページの「おたんじょうびおめでとう！」：上のメニューとのあいだを、トップの「この日のテゲバ」の列と同じくらいあける */
+.ui2 div.wrap > .hbd { margin-top: 16px; }
+@media (min-width: 1024px) { .ui2 div.wrap > .hbd { margin-top: 18px; } }
