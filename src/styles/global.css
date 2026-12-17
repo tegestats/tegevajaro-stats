@@ -864,6 +864,10 @@ p, .sub, .sb, .note, .lead, .page-lead { text-wrap: pretty; }
 /* ホーム＝ピンク、アウェイ＝濃いグレー（ひと目で見分けられるように） */
 .sn-ha.h { background: var(--brand); color: #fff; }
 .sn-ha.a { background: var(--fg); color: #fff; }
+.sn-match { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+/* スタジアム名：押すと Google マップ（リンクとわかるように細い下線） */
+a.sn-venue { font-size: .74rem; font-weight: 400; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; overflow-wrap: anywhere; }
+a.sn-venue:hover { color: var(--ink); text-decoration-color: currentColor; }
 .sn-count { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .sn-big { font-weight: 700; color: var(--ink); font-size: 1.05rem; white-space: nowrap; }
 .season-next.is-count .sn-big { font-size: .78rem; color: var(--muted); }

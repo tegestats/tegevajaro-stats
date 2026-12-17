@@ -1,5 +1,5 @@
 // すべてのページで動く小さなスクリプト：スクロール位置・誕生日・紙吹雪（当日だけ読み込む）
-import { icon, xIntent, href, X_MARK, flatPost } from '../lib/util.js';
+import { icon, xIntent, href, X_MARK, flatPost, venueMapUrl } from '../lib/util.js';
 import { bdayInfo, bdayState, bdayKey, hbdHtml, soonHtml, sameBdayText } from '../lib/bday.js';
 import { SITE } from '../config/site.js';
 import { nextMatch, splitLeft } from '../lib/nextmatch.js';
@@ -223,6 +223,8 @@ document.addEventListener('click', e => {
       set('club', nx.vs.replace(/戦$/, ''));
       const clubEl = q('club'), cu = clubUrl(nx.fx.opponent_full) || clubUrl(nx.fx.opponent);
       if (clubEl) { if (cu) clubEl.href = cu; else clubEl.removeAttribute('href'); }
+      const venEl = q('venue'), vu = venueMapUrl(nx.fx.venue);
+      if (venEl) { venEl.textContent = nx.fx.venue || ''; venEl.hidden = !nx.fx.venue; venEl.setAttribute('aria-label', `${nx.fx.venue}（Google マップで開く）`); if (vu) venEl.href = vu; else venEl.removeAttribute('href'); }
       set('big', nx.count ? (nx.mode === 'today' ? '今日！キックオフまで' : 'キックオフまで') : nx.big);
     };
     draw(); tick();

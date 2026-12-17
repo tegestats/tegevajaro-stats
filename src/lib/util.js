@@ -79,6 +79,14 @@ export const mapsUrl = (lat, lng, name = '', placeId = '') => {
 
 /** ホームスタジアム（Google マップの施設の位置。いちご宮崎新富サッカー場の公式サイトの地図リンクから） */
 export const STADIUM = { name: 'いちご宮崎新富サッカー場', lat: 32.0737818, lng: 131.4909384 };
+// 次の試合のスタジアム → Google マップ。ホームは施設の位置、ほかはスタジアム名で検索（同じ名前がほかにもありそうな所だけ地名を足す）
+const VENUE_Q = { 'CITY FOOTBALL STATION': 'CITY FOOTBALL STATION 栃木', 'KUROKIRI STADIUM': 'KUROKIRI STADIUM 都城' };
+export const venueMapUrl = venue => {
+  const v = String(venue || '').trim();
+  if (!v) return '';
+  if (v === STADIUM.name) return mapsUrl(STADIUM.lat, STADIUM.lng);
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(VENUE_Q[v] || v)}`;
+};
 /** 2点の直線距離（km）。地球を半径6371kmの球として計算 */
 export function distanceKm(lat1, lng1, lat2, lng2) {
   const r = d => d * Math.PI / 180, R = 6371;

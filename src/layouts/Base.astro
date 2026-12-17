@@ -4,7 +4,7 @@ import '../styles/global.css';
 import { clubUrl } from '../config/clubs.js';
 import { SITE } from '../config/site.js';
 import { getData } from '../lib/data.js';
-import { icon, href, playerUrl } from '../lib/util.js';
+import { icon, href, playerUrl, venueMapUrl } from '../lib/util.js';
 import { seasonRecord } from '../lib/form.js';
 import { readCsv } from '../lib/data.js';
 import { nextMatch } from '../lib/nextmatch.js';
@@ -119,7 +119,7 @@ const inMenu = !TABS.includes(current);
             <script type="application/json" id="next-data" is:inline set:html={JSON.stringify({ fixtures, matches: lite }).replace(/</g, '\\u003c')}></script>
             <div class="season-h"><span class="season-k">次の試合</span><span class="season-when" data-sn="when">{nxWhen}</span></div>
             <div class="sn-row">
-              <span class="sn-vs"><span class={`sn-ha ${nx.fx.ha === 'H' ? 'h' : 'a'}`} data-sn="ha">{nx.fx.ha === 'H' ? 'ホーム' : 'アウェイ'}</span><span>vs <a class="club-link" data-sn="club" href={clubUrl(nx.fx.opponent_full) || clubUrl(nx.fx.opponent) || undefined} target="_blank" rel="noopener noreferrer">{nx.vs.replace(/戦$/, '')}</a></span></span>
+              <span class="sn-match"><span class="sn-vs"><span class={`sn-ha ${nx.fx.ha === 'H' ? 'h' : 'a'}`} data-sn="ha">{nx.fx.ha === 'H' ? 'ホーム' : 'アウェイ'}</span><span>vs <a class="club-link" data-sn="club" href={clubUrl(nx.fx.opponent_full) || clubUrl(nx.fx.opponent) || undefined} target="_blank" rel="noopener noreferrer">{nx.vs.replace(/戦$/, '')}</a></span></span><a class="sn-venue" data-sn="venue" href={venueMapUrl(nx.fx.venue) || undefined} hidden={!nx.fx.venue} target="_blank" rel="noopener noreferrer" aria-label={`${nx.fx.venue}（Google マップで開く）`}>{nx.fx.venue}</a></span>
               <span class="sn-count">
                 {/* ブラウザで書きかえたあとと同じ形で書き出す（ページを移るたびに「あと〇日」や高さがチラつかないように）。得点板は空の枠だけ先に置き、数字は site.js が入れる */}
                 <span class="sn-big" data-sn="big">{nx.count ? (nx.mode === 'today' ? '今日！キックオフまで' : 'キックオフまで') : nx.big}</span>

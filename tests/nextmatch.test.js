@@ -43,3 +43,11 @@ test('前回の対戦をふまえたひとこと', () => {
   assert.match(nextMatch(fx, [], at('2026-11-20T12:00+09:00')).hook, /スタジアムで一緒に勝ち点3/);
 });
 
+
+test('次の試合のスタジアム名 → Google マップ', async () => {
+  const { venueMapUrl, STADIUM } = await import('../src/lib/util.js');
+  assert.match(venueMapUrl(STADIUM.name), /query=32\.0737818,131\.4909384$/);
+  assert.equal(venueMapUrl('クラサスドーム大分'), 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('クラサスドーム大分'));
+  assert.equal(venueMapUrl(''), '');
+  for (const f of fixtures) assert.ok(venueMapUrl(f.venue).startsWith('https://www.google.com/maps/search/?api=1&query='), f.round);
+});
