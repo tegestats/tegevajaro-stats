@@ -23,13 +23,13 @@
     "i18n:check": "node tools/i18n_missing.mjs"
   },
   "dependencies": {
-    "astro": "7.4.2",
+    "astro": "7.4.14",
     "canvas-confetti": "1.9.4"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
     "budoux": "0.10.5",
-    "satori": "0.63.2"
+    "satori": "0.64.3"
   },
   "overrides": {
     "fflate": "0.8.3",
