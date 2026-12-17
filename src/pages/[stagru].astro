@@ -1,7 +1,7 @@
 ---
 // スタグル（スタジアムグルメ）：ホームゲームに出店したお店。データは src/data/stagru.csv・stagru_shops.csv（docs/stagru.md）
 // いまはテスト用サイトだけで出す（本番では作らない）。本番に出すときは src/pages/stagru.astro に移して getStaticPaths を消す
-// 公式の記事の内容を集めて並べるだけ（ランキングにしない）。お店へのリンクは載せない（外へのリンクのきまり）
+// 公式の記事の内容を集めて並べるだけ（ランキングにしない）。お店へのリンク・金額は載せない（データの price は持っておくだけ）
 import Base from '../layouts/Base.astro';
 import Acc from '../components/Acc.astro';
 import { readCsv } from '../lib/data.js';
@@ -38,7 +38,7 @@ const { matches, games, shops } = stagruData(readCsv('stagru'), readCsv('stagru_
           <summary class="stg-gsum"><span class="stg-gt">{g.label}</span><span class="stg-gn">{g.rows.length}店</span></summary>
           <ul class="stg-rows">
             {g.rows.map(r => (
-              <li><span class="stg-shop">{r.shop}</span>{(r.item || r.price) && <span class="stg-item">{r.item}{r.price && <span class="stg-price">{r.price}</span>}</span>}{r.first && <span class="stg-first">{r.first}</span>}</li>
+              <li><span class="stg-shop">{r.shop}</span>{r.item && <span class="stg-item">{r.item}</span>}{r.first && <span class="stg-first">{r.first}</span>}</li>
             ))}
           </ul>
         </details>
@@ -46,7 +46,7 @@ const { matches, games, shops } = stagruData(readCsv('stagru'), readCsv('stagru_
     </section>
   </Acc>
 
-  <p class="note links-foot">クラブ公式サイトのお知らせ「スタジアムグルメ情報」（{matches}試合分）と「2025シーズンのスタジアムグルメ出店店舗」をもとにまとめています。出店やメニュー・価格は当日に変わることがあります。</p>
+  <p class="note links-foot">クラブ公式サイトのお知らせ「スタジアムグルメ情報」（{matches}試合分）と「2025シーズンのスタジアムグルメ出店店舗」をもとにまとめています。出店やメニューは当日に変わることがあります。</p>
 </Base>
 
 <script>

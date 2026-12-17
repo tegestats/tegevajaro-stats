@@ -31,7 +31,7 @@ export function stagruData(rows, shopRows) {
   const games = [...byGame.values()].sort((a, b) => b.date.localeCompare(a.date)).map(g => ({
     ...g,
     label: `${md(g.date)} ${g.opponent}戦${/J2|百年構想リーグ$/.test(g.competition) ? '' : `（${g.competition.replace(/百年構想リーグ /, '')}）`}`,
-    rows: g.rows.map(r => ({ shop: r.shop, item: r.item, price: r.price, first: r.first_note })),
+    rows: g.rows.map(r => ({ shop: r.shop, item: r.item, first: r.first_note })),
   }));
 
   // お店ごと（よみの順。よみがわからないお店は最後に、名前の順で）

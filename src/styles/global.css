@@ -2030,7 +2030,6 @@ main > .osh-seg { margin-top: 14px; }
 .stg-rows li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .stg-rows .stg-shop { font-weight: 700; }
 .stg-rows .stg-item { font-size: .8rem; color: var(--muted); }
-.stg-price { margin-left: 6px; font-variant-numeric: tabular-nums; }
 .stg-first { font-size: .7rem; color: var(--ink); background: var(--soft); border-radius: 6px; padding: 0 6px; }
 .stg-flat { padding: 0; }
 .stg-flat li[hidden] { display: none; }

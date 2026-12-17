@@ -1568,20 +1568,14 @@
 "{0}/{1} {2}戦（ルヴァンカップ）": "{0|mon} {1} vs {2} (Levain Cup)",
 "{0}/{1} {2}戦（プレーオフラウンド）": "{0|mon} {1} vs {2} (Play-off round)",
 "{0}店": "{0} shops",
-"{0}円": "¥{0}",
-"{0}円〜": "from ¥{0}",
-"{0}円～": "from ¥{0}",
-"{0}〜{1}円": "¥{0}–{1}",
-"{0}～{1}円": "¥{0}–{1}",
-"{0}円（メガサイズ{1}円）": "¥{0} (mega size ¥{1})",
 "今季初出店": "First this season",
 "初出店": "First appearance",
 "見つかりませんでした。ほかの言葉で探してみてください。": "Nothing found. Try another word.",
 "{0}回出店（最近は{1}/{2}）": "{0} appearances (latest {1|mon} {2})",
 "{0}シーズンの一覧に掲載": "On the {0} season list",
 "ホームゲームに出店したお店を、クラブ公式サイトの「スタジアムグルメ情報」から集めました。今日はどれにする？の参考にどうぞ！": "Shops that set up at home games, gathered from the club's official \"Stadium food info\" posts. Use it to decide what to eat today!",
-"クラブ公式サイトのお知らせ「スタジアムグルメ情報」（{0}試合分）と「{1}シーズンのスタジアムグルメ出店店舗」をもとにまとめています。出店やメニュー・価格は当日に変わることがあります。": "Compiled from the club's official \"Stadium food info\" posts ({0} matches) and the \"{1} season stadium food shops\" post. Shops, menus and prices may change on the day.",
-"クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー・価格）": "The club's official \"Stadium food info\" posts (stadium food shops, featured menus and prices)",
 "お店": "Shops",
-"お店の名前で検索（漢字・ひらがな・ローマ字）": "Search shops by name (kanji, hiragana or romaji)"
+"お店の名前で検索（漢字・ひらがな・ローマ字）": "Search shops by name (kanji, hiragana or romaji)",
+"クラブ公式サイトのお知らせ「スタジアムグルメ情報」（{0}試合分）と「{1}シーズンのスタジアムグルメ出店店舗」をもとにまとめています。出店やメニューは当日に変わることがあります。": "Compiled from the club's official \"Stadium food info\" posts ({0} matches) and the \"{1} season stadium food shops\" post. Shops and menus may change on the day.",
+"クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー）": "The club's official \"Stadium food info\" posts (stadium food shops and featured menus)"
 }
