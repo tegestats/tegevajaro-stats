@@ -2017,3 +2017,25 @@ main > .osh-seg { margin-top: 14px; }
 /* トップ以外のページの「おたんじょうびおめでとう！」：上のメニューとのあいだを、トップの「この日のテゲバ」の列と同じくらいあける */
 .ui2 div.wrap > .hbd { margin-top: 16px; }
 @media (min-width: 1024px) { .ui2 div.wrap > .hbd { margin-top: 18px; } }
+
+/* スタグル（src/pages/[stagru].astro。いまはテスト用サイトだけ） */
+.stg-grid { display: grid; gap: 14px; }
+@media (min-width: 761px) { .stg-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); } }
+.stg-grid .note { margin: 0 0 8px; }
+.rank .nm .stg-shop { display: block; font-weight: 700; }
+.rank .nm .stg-item { display: block; font-size: .75rem; color: var(--muted); }
+.stg-games { display: grid; gap: 8px; }
+.stg-game { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.stg-gsum { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.stg-gsum::-webkit-details-marker { display: none; }
+.stg-gt { font-weight: 700; color: var(--ink); }
+.stg-gn { margin-left: auto; font-size: .8rem; color: var(--muted); }
+.stg-rows { list-style: none; margin: 0; padding: 0 14px 10px; display: grid; gap: 0; }
+@media (min-width: 761px) { .stg-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; } }
+.stg-rows li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.stg-rows .stg-shop { font-weight: 700; }
+.stg-rows .stg-item { font-size: .8rem; color: var(--muted); }
+.stg-price { margin-left: 6px; font-variant-numeric: tabular-nums; }
+.stg-first { font-size: .7rem; color: var(--ink); background: var(--soft); border-radius: 6px; padding: 0 6px; }
+.stg-flat { padding: 0; }
+.stg-flat li[hidden] { display: none; }

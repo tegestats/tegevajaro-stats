@@ -196,6 +196,7 @@ const inMenu = !TABS.includes(current);
         <li>試合ハイライト：DAZN Japan の YouTube チャンネルの動画へのリンク（埋め込み・転載はしていません）</li>
         {SITE.footballLab && <li><a href="https://www.football-lab.jp/" rel="noopener noreferrer" target="_blank">Football LAB</a> ©DataStadium Inc.（シュート・ラストパス・ゴール期待値・プレー指標・パス交換）</li>}
         <li>各メディア・クラブ公式サイト（得点時間・経歴の補足、スポーツナビの選手名のよみ、観戦ガイド・アクセス、試合日程）</li>
+        {SITE.test && <li>クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー・価格）</li>}
         <li>テゲサポのみなさん（おすすめスポットの情報）</li>
       </ul>
       <p>データ時点：{SITE.roundLabel}（{SITE.asOf}）・<a href={href('updates/')}>更新履歴</a>・<a href={href('about/')}>このサイトについて</a>・<a href={href('contact/')}>テゲスタ！への連絡</a></p>
