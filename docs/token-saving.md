@@ -55,3 +55,8 @@
 ## CLAUDE.md について
 - CLAUDE.md は毎回読みこまれる。**いつも守る決まりだけ**を短く書き、くわしい手順は `docs/` に分ける（今の形）。
 - 作業ごとの手順を CLAUDE.md に足さない。足すなら `docs/` に書いて、CLAUDE.md には1行のリンクだけ。
+
+## 2026-12 の見直し（参考：angel「Claude hace todo esto」の CLAUDE.md・Skills の項）
+- CLAUDE.md を 16.8KB → 約9KB に。「見た目のきまり」は `docs/design-rules.md`、「セキュリティ」は `docs/security.md` に移し、CLAUDE.md には「触るときは先に読む」の1行と、いちばん多い直しだけを残した。
+- `.claude/settings.json` で、読まなくてよいもの（`node_modules`・`dist`・`dist-test`・`package-lock.json`・`Claude outputs`・`.wrangler`）を読めないようにした。`.gitignore` にも `Claude outputs/`・`.wrangler/` を足した（検索の対象から外れる）。
+- 記事の「Prompt caching」は API を使う人向け。サブスクリプションの Claude では自動で効いているので、こちらでの設定はいらない（キャッシュを切らさない使い方は上の「セッションの始め方・終わり方」）。

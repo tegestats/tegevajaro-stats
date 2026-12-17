@@ -8,3 +8,5 @@ dist-test/
 private/
 worker/.wrangler/
 worker/.dev.vars
+Claude outputs/
+.wrangler/
