@@ -1612,8 +1612,11 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xi-slot.empty .xi-shirt { filter: none; }
 .xi-plus { position: absolute; inset: 0; display: grid; place-items: center; padding-top: 12%; color: var(--g); font-size: 1.4rem; font-weight: 700; }
 .xi-c { position: absolute; top: -4px; right: -6px; width: 1.15rem; height: 1.15rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand-deep); color: #fff; font-size: .66rem; font-weight: 800; box-shadow: 0 0 0 2px #fff; }
-.xi-nm { max-width: 100%; font-size: .74rem; font-weight: 700; line-height: 1.25; color: #231A20; background: rgba(255,255,255,.92); border-radius: 6px; padding: 1px 5px; text-align: center; overflow-wrap: anywhere; }
-.xi-nm .nw { display: inline-block; white-space: nowrap; }
+.xi-nm { flex: none; font-size: .74rem; font-weight: 700; line-height: 1.25; color: #231A20; background: rgba(255,255,255,.92); border-radius: 6px; padding: 1px 5px; text-align: center; white-space: nowrap; }
+/* 名前の札：ふだんは1行。入らないときは姓／名の2行（src/scripts/myxi.js の fitNames） */
+.xi-nm.two .nw { display: block; }
+/* 2行のときは自分のシャツのすそに少し重ねて、下の選手にかからないように */
+.xi-nm.two { margin-top: -.9em; position: relative; }
 .xi-slot.empty .xi-nm { color: var(--g); background: rgba(255,255,255,.7); font-weight: 600; }
 .xi-legend { list-style: none; display: flex; justify-content: center; gap: 14px; margin: 10px 0 0; padding: 0; font-size: .75rem; font-weight: 700; color: var(--muted); }
 .xi-legend li::before { content: ''; display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--gt); box-shadow: inset 0 0 0 2px var(--g); margin-right: 4px; vertical-align: -.05em; }
@@ -1675,6 +1678,8 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
   .xi-pitch { --d: 2.9rem; }
   .xi-nm { font-size: .68rem; padding: 1px 3px; }
 }
+/* とても狭いスマホ（幅 360px 以下）はシャツを小さくして、上下の選手と重ならないように */
+@media (max-width: 360px) { .xi-pitch { --d: 2.5rem; } }
 /* スタメン予想：次節の札（節・日時・ホーム/アウェイ・相手）と、操作のヒント */
 .xi-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 10px 0 8px; font-size: .85rem; color: var(--muted); }
 .xi-next b { color: var(--fg); font-size: 1.05rem; }

@@ -75,6 +75,7 @@ export function initMyXi() {
     }).join('');
     // 位置は CSSOM で置く（style 属性は CSP で使わない）
     pitch.querySelectorAll('.xi-slot').forEach(el => place(el, posOf(Number(el.dataset.i))));
+    fitNames();
     $('xiReset').hidden = !st.pos.some(Boolean);
     $('xiClearXi').hidden = !st.xi.some(Boolean);
     $('xiClearB').hidden = !st.bench.length;
@@ -95,8 +96,29 @@ export function initMyXi() {
     if (!mine) store(st);
   }
 
-  // フルネームは姓と名で折り返す（狭いときは2行に。名の中では折り返さない）
+  // フルネームは姓と名で分ける（入らないときだけ2行に。名の中では折り返さない。fitNames）
   const nameHtml = n => { const k = n.indexOf(' '); return k < 0 ? esc(n) : `<span class="nw">${esc(n.slice(0, k))}</span> <span class="nw">${esc(n.slice(k + 1))}</span>`; };
+  // 名前の札を、となりの選手にかからない幅に収める（2行にすると下の選手にかかるので、まずは1行のまま字を少し小さく）
+  // 1行で入らない → 字を小さく（8.5px まで）→ それでも入らなければ姓／名の2行 → まだ入らなければ字を小さく
+  function fitNames() {
+    const W = pitch.clientWidth; if (!W) return;
+    const slots = slotsOf(st.f);
+    const MIN1 = 8.5, MIN2 = 8.5;
+    pitch.querySelectorAll('.xi-slot:not(.empty) .xi-nm').forEach(el => {
+      const s = slots[Number(el.closest('.xi-slot').dataset.i)];
+      const max = W * Math.min(1 / (s.n + 1) - 0.015, 0.38);   // となりの枠との間隔まで（1人の行は広め）
+      el.style.fontSize = ''; el.classList.remove('two');
+      if (el.scrollWidth <= max) return;
+      const fs = parseFloat(getComputedStyle(el).fontSize);
+      const shrink = () => Math.floor(fs * max / el.scrollWidth * 10) / 10;
+      const one = shrink();
+      if (one >= MIN1) { el.style.fontSize = `${one}px`; return; }
+      el.classList.add('two');
+      if (el.scrollWidth > max) el.style.fontSize = `${Math.max(MIN2, shrink())}px`;
+    });
+  }
+  let fitT = 0;
+  window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitNames, 100); });
   function place(el, [x, y]) { el.style.left = `${x}%`; el.style.top = `${y}%`; }
 
   // ---- 位置の微調整：丸をドラッグ（マウス・指どちらも）。矢印キーでも動かせる ----
