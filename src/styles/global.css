@@ -2050,3 +2050,44 @@ main > .osh-seg { margin-top: 14px; }
 main:has(> .toc) .acc[open] > .acc-h { position: static; }
 /* 目次があるページで飛んだ先は、目次のすぐ下に（ページ全体の scroll-padding-top: 64px は足さない。--stick に目次の高さが入っている） */
 html:has(main > .toc) { scroll-padding-top: 0; }
+
+/* ===== トップ以外のページのヘッダー：今季の成績・次の試合を1行にたたむ（Base.astro の season-fold。いまはテスト用サイトだけ） ===== */
+.season-wrap { display: contents; }
+.season-fold { margin-top: 10px; }
+.season-fold > summary { list-style: none; }
+.season-fold > summary::-webkit-details-marker { display: none; }
+.season-mini { display: flex; align-items: center; gap: 4px 12px; padding: 7px 12px; border-radius: 12px; background: var(--soft); color: var(--fg); font-size: .8rem; font-weight: 700; line-height: 1.3; white-space: nowrap; cursor: pointer; user-select: none; }
+.season-mini b { color: var(--ink); font-size: 1.15rem; margin: 0 1px; font-variant-numeric: tabular-nums; }
+.season-mini .sm-rank b { margin-left: 3px; }
+.season-mini .sm-rank small { margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; font-size: .62rem; }
+.season-mini .sm-k { color: var(--muted); font-weight: 500; font-size: .75rem; margin-right: 4px; }
+.season-mini .sm-next b { font-size: .95rem; }
+.season-mini .sm-x { margin-left: auto; flex: none; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 5px; color: var(--muted); font-size: .72rem; }
+.season-mini .sm-x::before { content: ''; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.season-mini .sm-xc { display: none; }
+.season-fold[open] .season-mini .sm-xo { display: none; }
+.season-fold[open] .season-mini .sm-xc { display: inline; }
+.season-fold[open] .season-mini .sm-x::before { transform: translateY(2px) rotate(-135deg); }
+.season-mini:hover .sm-x { color: var(--ink); }
+.season-mini:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+/* 開いたら、1行と詳しい表示を1つの淡いピンクの面にまとめる（面を二重にしない） */
+.season-fold[open] { border-radius: 12px; background: var(--soft); }
+.season-fold > .season { margin-top: 0; padding-top: 4px; background: none; }
+@media (max-width: 400px) { .season-mini { gap: 4px 9px; padding-inline: 10px; } .season-mini .sm-xo, .season-mini .sm-xc { display: none !important; } }
+@media (max-width: 350px) { .season-mini .sm-k { display: none; } }
+@media (prefers-reduced-motion: reduce) { .season-mini .sm-x::before { transition: none; } }
+@media (min-width: 1024px) {
+  /* PC：ロゴの横に1行。開いたら、その下に今の詳しい表示（区切り線なしで） */
+  .ui2 .site-head .season-fold { flex: 1; min-width: 0; margin: 0 56px 0 0; }
+  .ui2 .site-head .season-fold[open] { background: none; }
+  .ui2 .season-mini { font-size: .88rem; padding: 9px 16px; gap: 6px 18px; }
+  .ui2 .season-mini b { font-size: 1.3rem; }
+  .ui2 .season-fold > .season { margin-top: 10px; padding-left: 0; border-left: 0; }
+}
+
+/* ヘッダー（PC・1段）：幅 1024〜1279px では「次の試合」の列がつぶれて縦書きのようになるので、次の試合を成績の下に並べる */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ui2 .season { grid-template-columns: minmax(0, 1fr); }
+  .ui2 .season > .season-next { grid-column: 1; grid-row: auto; margin-top: 6px; padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+

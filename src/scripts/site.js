@@ -213,7 +213,7 @@ document.addEventListener('click', e => {
     const tick = () => { if (nx?.count) board.set(splitLeft(nx.target - Date.now())); };
     const draw = () => {
       nx = nextMatch(data.fixtures, data.matches, new Date());
-      if (!nx) { box.hidden = true; return; }
+      if (!nx) { box.hidden = true; const mn = document.querySelector('[data-sm="next"]'); if (mn) mn.hidden = true; return; }
       box.dataset.mode = nx.mode;
       box.classList.toggle('is-count', nx.count);
       if (boardBox) boardBox.hidden = !nx.count;
@@ -226,6 +226,8 @@ document.addEventListener('click', e => {
       const venEl = q('venue'), vu = venueMapUrl(nx.fx.venue);
       if (venEl) { venEl.textContent = nx.fx.venue || ''; venEl.hidden = !nx.fx.venue; venEl.setAttribute('aria-label', `${nx.fx.venue}（Google マップで開く）`); if (vu) venEl.href = vu; else venEl.removeAttribute('href'); }
       set('big', nx.count ? (nx.mode === 'today' ? '今日！キックオフまで' : 'キックオフまで') : nx.big);
+      // トップ以外のページの、たたんだ1行（「次の試合 あと〇日」）も同じに
+      const mini = document.querySelector('[data-sm="big"]'); if (mini) mini.textContent = nx.big;
     };
     draw(); tick();
     // 秒読み：毎秒めくる。表示の切り替わり（当日・試合中など）は1分ごとに見直す

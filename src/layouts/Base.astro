@@ -37,6 +37,10 @@ const imageUrl = SITE.url + '/' + image;
 const isTop = !title;
 // 新しい見た目（横いっぱいに使う・ヘッダーを1段に）。まずテスト用サイトだけで試す（global.css の最後の「ui2」）
 const ui2 = SITE.test;
+// トップ以外のページでは、ヘッダーの「今季の成績・次の試合」を1行にたたむ（押すと今の詳しい表示が開く）。いまはテスト用サイトだけ。
+// たたむときは details で包み、たたまないときは形のない div（display: contents）で包む（中身は同じものを1つだけ書く）
+const foldSeason = ui2 && !isTop;
+const SeasonWrap = foldSeason ? 'details' : 'div';
 const HeadTag = isTop ? 'h1' : 'p';
 const d = getData();
 const sr = seasonRecord(d.matches);
@@ -113,6 +117,15 @@ const inMenu = !TABS.includes(current);
       <HeadTag class="site-title"><a href={href('')} class="logo-link"><img class="logo" src={href('logo-tegesta.svg')} alt={SITE.name} width="1731" height="388" /></a><span class="head-sub"><span class="tagline">{SITE.tagline}</span><span class="unofficial">非公式サポーターサイト</span></span></HeadTag>
       {/* 英語・日本語の切りかえ（src/scripts/i18n.js。英語のときは「日本語」と出す） */}
       <button type="button" class="lang-btn" data-noi18n lang="en" aria-label="English">EN</button>
+      <SeasonWrap class={foldSeason ? 'season-fold' : 'season-wrap'}>
+      {foldSeason && (
+        <summary class="season-mini">
+          {SITE.rank && <span class="sm-rank">J2<b>{SITE.rank}</b>位{SITE.rankPending && <small>暫定</small>}</span>}
+          <span class="sm-wdl"><b>{sr.w}</b>勝<b>{sr.d}</b>分<b>{sr.l}</b>敗</span>
+          {nx && <span class="sm-next" data-sm="next"><span class="sm-k">次の試合</span><b data-sm="big">{nx.big}</b></span>}
+          <span class="sm-x" aria-hidden="true"><span class="sm-xo">くわしく</span><span class="sm-xc">閉じる</span></span>
+        </summary>
+      )}
       <section class="season" aria-label="今季の成績">
         <div class="season-h"><span class="season-k">今季の成績</span><span class="season-when">J2 {SITE.roundLabel}時点（{SITE.lastMatch}まで）</span></div>
         <div class="season-rec">
@@ -136,6 +149,7 @@ const inMenu = !TABS.includes(current);
           </div>
         )}
       </section>
+      </SeasonWrap>
     </div>
   </header>
   <span class="navtop" aria-hidden="true"></span>
