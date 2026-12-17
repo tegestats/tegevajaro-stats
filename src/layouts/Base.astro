@@ -156,7 +156,10 @@ const inMenu = !TABS.includes(current);
   <nav class="site-nav" aria-label="ページ">
     <ul>
       {nav.map(([p, id, label]) => <li class={id === JOIN[0] ? 'nav-join' : undefined}><a class="nw" href={href(p)} data-astro-prefetch="viewport" aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
+      {/* 入りきらない幅では、うしろの項目をここにまとめる（src/scripts/site.js の「メニューのその他」。いまはテスト用サイトだけ） */}
+      {ui2 && <li class="nav-more" hidden><button type="button" class="nav-more-btn" popovertarget="navMore" aria-haspopup="true">その他</button></li>}
     </ul>
+    {ui2 && <div class="nav-more-pop" id="navMore" popover><ul></ul></div>}
   </nav>
   <nav class="tabbar" aria-label="ページ（スマホ）">
     <ul>

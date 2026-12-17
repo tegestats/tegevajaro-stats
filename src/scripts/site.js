@@ -74,6 +74,41 @@ addEventListener('pageshow', () => { navClicked = false; });
   }
 }
 
+/* ---------- メニューのその他：PC の上のメニューが1列に入りきらない幅では、うしろの項目から「その他」にまとめる ---------- */
+// いま開いているページの項目は、まとめずに残す。英語にして文字が長くなったときも、幅が変わるたびに並べなおす
+{
+  const ul = document.querySelector('.site-nav > ul'), more = ul?.querySelector('.nav-more'), pop = document.getElementById('navMore');
+  if (ul && more && pop && pop.showPopover) {
+    const items = [...ul.children].filter(li => li !== more);
+    const list = pop.querySelector('ul'), btn = more.querySelector('button');
+    let rq = 0, busy = false;
+    const fit = () => {
+      rq = 0; busy = true;
+      for (const li of items) li.hidden = false;
+      more.hidden = true;
+      const hid = [];
+      if (ul.clientWidth && ul.scrollWidth > ul.clientWidth + 1) {
+        more.hidden = false;
+        for (let i = items.length - 1; i >= 0 && ul.scrollWidth > ul.clientWidth + 1; i--) {
+          if (items[i].querySelector('[aria-current="page"]')) continue;
+          items[i].hidden = true; hid.unshift(items[i]);
+        }
+      }
+      list.replaceChildren(...hid.map(li => { const c = li.cloneNode(true); c.hidden = false; c.removeAttribute('class'); return c; }));
+      if (!hid.length && pop.matches(':popover-open')) pop.hidePopover();
+      requestAnimationFrame(() => { busy = false; });
+    };
+    const later = () => { if (!busy && !rq) rq = requestAnimationFrame(fit); };
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(later); ro.observe(ul); items.forEach(li => ro.observe(li)); }
+    addEventListener('resize', later);
+    fit();
+    // 「その他」の一覧は、ボタンの下に右をそろえて出す
+    const place = () => { const r = btn.getBoundingClientRect(); Object.assign(pop.style, { position: 'fixed', inset: 'auto', margin: '0', top: `${Math.round(r.bottom + 6)}px`, left: `${Math.round(Math.max(8, r.right - pop.offsetWidth))}px` }); };
+    pop.addEventListener('toggle', e => { btn.setAttribute('aria-expanded', String(e.newState === 'open')); if (e.newState === 'open') place(); else pop.removeAttribute('style'); });
+    addEventListener('scroll', () => { if (pop.matches(':popover-open')) pop.hidePopover(); }, { passive: true });
+  }
+}
+
 /* ---------- ランキング・ゴール集の名前：長い名前は文字を少し小さくして1行に収める（省略しない） ---------- */
 // まとめて「戻す → 測る → 縮める」の順に行う（1つずつ測ると、そのたびにページ全体の配置を計算しなおして重くなるため）
 {

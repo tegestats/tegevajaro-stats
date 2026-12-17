@@ -2091,3 +2091,17 @@ html:has(main > .toc) { scroll-padding-top: 0; }
   .ui2 .season > .season-next { grid-column: 1; grid-row: auto; margin-top: 6px; padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--line); }
 }
 
+/* ===== PC の上のメニュー：見る・みんなでつくるのあいだを少しあけ、文字と余白を少し詰める。入らない幅は「その他」に（いまはテスト用サイトだけ） ===== */
+.site-nav ul > li[hidden] { display: none; }
+.ui2 .site-nav li.nav-join { margin-left: 12px; }
+.ui2 .site-nav a { padding-inline: 10px; }
+@media (min-width: 1024px) and (max-width: 1279px) { .ui2 .site-nav a { padding-inline: 7px; font-size: .92rem; } }
+.nav-more { flex: none; display: flex; align-items: center; }
+.nav-more-btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 700; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+.nav-more-btn::after { content: ''; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.nav-more-btn:hover, .nav-more-btn[aria-expanded="true"] { color: var(--ink); background: #fff; }
+.nav-more-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.nav-more-pop { border: 1px solid var(--line); border-radius: 12px; padding: 6px; background: #fff; color: var(--fg); box-shadow: 0 8px 24px rgba(58, 50, 54, .12); min-width: 9rem; }
+.site-nav .nav-more-pop ul { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 2px; overflow: visible; }
+.site-nav .nav-more-pop a { display: block; margin: 0; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--fg); text-decoration: none; font-weight: 700; white-space: nowrap; text-align: left; }
+.site-nav .nav-more-pop a:hover { background: var(--soft); color: var(--ink); }
