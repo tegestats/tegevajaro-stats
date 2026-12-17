@@ -243,11 +243,56 @@ document.addEventListener('click', e => {
 /* ---------- アコーディオン：開け閉めを覚える（同じタブの間）・#id へのリンクで中を開く ---------- */
 {
   // 開いているアコーディオンの見出しは、上のメニューのすぐ下に貼りつく（--stick にメニューの高さ）
-  const nav = document.querySelector('.site-nav');
-  const stickH = () => (nav ? nav.getBoundingClientRect().height : 0);
-  const setStick = () => document.documentElement.style.setProperty('--stick', `${Math.round(stickH())}px`);
+  // 目次（.toc）があるページは、目次もメニューの下に貼りつくので、その高さも足す（--navh はメニューだけの高さ）
+  const nav = document.querySelector('.site-nav'), toc = document.querySelector('.toc');
+  const h = el => (el ? el.getBoundingClientRect().height : 0);
+  const stickH = () => h(nav) + h(toc);
+  const setStick = () => { const s = document.documentElement.style; s.setProperty('--navh', `${Math.round(h(nav))}px`); s.setProperty('--stick', `${Math.round(stickH())}px`); };
   setStick();
-  if (nav && 'ResizeObserver' in window) new ResizeObserver(setStick).observe(nav);
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(setStick); if (nav) ro.observe(nav); if (toc) ro.observe(toc); }
+  // 目次：いま読んでいるまとまりの名前を光らせる（スクロールスパイ）。光った名前が目次の外に隠れないよう横にずらす
+  if (toc) {
+    const links = [...toc.querySelectorAll('a[href^="#"]')];
+    const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+    const ul = toc.querySelector('ul');
+    let rqT = 0, lock = 0, curI = -2;
+    const mark = i => {
+      if (i === curI) return; curI = i;
+      links.forEach((a, j) => { if (j === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      toc.classList.toggle('on', i >= 0);
+      const a = links[i];
+      if (a && ul) { const l = a.offsetLeft - ul.offsetLeft, r = l + a.offsetWidth;
+        if (r > ul.scrollLeft + ul.clientWidth) ul.scrollLeft = r - ul.clientWidth + 12; else if (l < ul.scrollLeft) ul.scrollLeft = Math.max(0, l - 12); }
+    };
+    // pin：目次で押した名前。ページの終わり近くでそれ以上下へ動けないときも、押した名前を光らせておく（自分でスクロールしたら外す）
+    let pin = null;
+    const spy = () => {
+      rqT = 0; if (Date.now() < lock) return;
+      if (pin && Math.abs(scrollY - pin.y) < 4) return mark(pin.i);
+      pin = null;
+      const y = stickH() + 24; let i = -1;
+      secs.forEach((s, j) => { if (s && s.getBoundingClientRect().top <= y) i = j; });
+      // いちばん下まで読んだら、画面の上半分に見出しがある最後のまとまり
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) secs.forEach((s, j) => { if (s && s.getBoundingClientRect().top < innerHeight / 2) i = Math.max(i, j); });
+      mark(i);
+    };
+    addEventListener('scroll', () => { if (!rqT) rqT = requestAnimationFrame(spy); }, { passive: true });
+    addEventListener('resize', spy); document.addEventListener('toggle', () => { if (!rqT) rqT = requestAnimationFrame(spy); }, true);
+    // 押したら、すべらせずにそこへ飛ぶ（長いページをすべると、途中でカードの高さが決まって着地がずれるため）。
+    // 画面の外のカードの高さが決まりきったあと（下の reveal の 1.5 秒後）に、もう一度見出しを画面の上に合わせる
+    links.forEach((a, j) => a.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      const hash = a.getAttribute('href'), t = secs[j];
+      history.replaceState(null, '', hash);
+      lock = Date.now() + 400; mark(j);
+      reveal(hash, false);
+      requestAnimationFrame(() => requestAnimationFrame(() => { pin = { i: j, y: scrollY }; }));
+      let moved = false; const off = () => { moved = true; };
+      addEventListener('wheel', off, { once: true, passive: true }); addEventListener('touchstart', off, { once: true, passive: true });
+      setTimeout(() => { removeEventListener('wheel', off); removeEventListener('touchstart', off); if (!moved && t) { t.scrollIntoView({ block: 'start' }); pin = { i: j, y: scrollY }; } spy(); }, 1600);
+    }));
+    spy();
+  }
   // 貼りついている見出しに .stuck（見た目を平らな帯に変える）
   const heads = [...document.querySelectorAll('details.acc > .acc-h')];
   let rq = 0;

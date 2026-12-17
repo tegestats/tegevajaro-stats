@@ -5,6 +5,7 @@ import RankCard from '../components/RankCard.astro';
 import LeagueRanks from '../components/LeagueRanks.astro';
 import Acc from '../components/Acc.astro';
 import Ask from '../components/Ask.astro';
+import Toc from '../components/Toc.astro';
 import { getData, getShareables } from '../lib/data.js';
 const d = getData();
 const share = new Map(getShareables().filter(s => s.kind === 'r').map(s => [s.id, s]));
@@ -20,6 +21,8 @@ const nRank = d.rankings.filter(r => r.rows.length).length;
 ---
 <Base current="ranking" title="選手ランキング" description={`${leadText}テゲバジャーロ宮崎の選手ランキング${nRank}種。得点・アシスト・出場時間・決勝ゴールなど、今季の記録から独自に集計（非公式）。${SITE.roundLabel}時点。`}>
   <Fragment slot="lead">今季の記録から数えた、テゲバの選手ランキングです。気になるランキングは、そのまま X でポストできます。</Fragment>
+  {/* 目次（いまはテスト用サイトだけ。本番に出すときは SITE.test の条件をはずす） */}
+  {SITE.test && <Toc label="ランキングの種類" items={cats as [string, string][]} />}
   <LeagueRanks />
   {d.prevRound > 0 && <p class="page-lead mv-lead"><span class="mv up" aria-hidden="true">↑2</span><span class="mv down" aria-hidden="true">↓1</span><span class="mv new" aria-hidden="true">NEW</span>は第{d.prevRound}節からの順位の動き（NEW は第{d.prevRound}節でランク外）</p>}
   <div id="recGrid">

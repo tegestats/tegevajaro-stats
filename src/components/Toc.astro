@@ -1,0 +1,14 @@
+---
+// 長いページの目次：まとまり（アコーディオン）の名前を1列に並べる。押すとそこへ飛ぶ（たたまれていたら開く）
+// 画面の上に貼りつき、いま読んでいるまとまりの名前が光る（src/scripts/site.js の「目次」）
+// 目次があるページでは、まとまりの見出しは貼りつかない（目次が「いまどこ」を見せるので、縦幅をおさえる）
+interface Props { items: [string, string][]; label: string }
+const { items, label } = Astro.props;
+---
+{items.length > 1 && (
+  <nav class="toc" aria-label={label}>
+    <ul>
+      {items.map(([id, name]) => <li><a href={`#${id}`}>{name}</a></li>)}
+    </ul>
+  </nav>
+)}
