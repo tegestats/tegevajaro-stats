@@ -55,6 +55,8 @@ const bdToday = bdayState(bdays).today;
 const nav = [
   ['', 'topics', 'トピック'], ['ranking/', 'ranking', 'ランキング'], ['players/', 'players', '選手'],
   ['goals/', 'goals', 'ハイライト'], ['schedule/', 'schedule', '日程'], ['history/', 'history', '歴史'], ['chants/', 'chants', 'チャント'],
+  // スタグル（いまはテスト用サイトだけ。本番に出すときは SITE.test の条件をはずす）。「見る」の最後、チャントのとなり
+  ...(SITE.test ? [['stagru/', 'stagru', 'スタグル']] : []),
   ['yosou/', 'yosou', '予想'], ['tegesuki/', 'tegesuki', 'てげ好き'], ['spots/', 'spots', 'みやざき'], ['links/', 'links', 'リンク'], ['oshiete/', 'oshiete', '教えて！'],
 ];
 const JOIN = ['yosou', 'tegesuki', 'spots', 'links', 'oshiete'];

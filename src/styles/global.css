@@ -2034,3 +2034,5 @@ main > .osh-seg { margin-top: 14px; }
 .stg-flat { padding: 0; }
 .stg-flat li[hidden] { display: none; }
 #stgUl { margin-top: 10px; }
+/* みやざきの「スタグル」の案内：ボタン2つ（テゲスタ！のスタグルのページ・クラブ公式サイト。いまはテスト用サイトだけ） */
+.ag-tiles li .ag-btns { grid-column: 1 / -1; align-self: end; display: grid; gap: 6px; }

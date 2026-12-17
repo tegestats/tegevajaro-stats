@@ -1577,5 +1577,7 @@
 "お店": "Shops",
 "お店の名前で検索（漢字・ひらがな・ローマ字）": "Search shops by name (kanji, hiragana or romaji)",
 "クラブ公式サイトのお知らせ「スタジアムグルメ情報」（{0}試合分）と「{1}シーズンのスタジアムグルメ出店店舗」をもとにまとめています。出店やメニューは当日に変わることがあります。": "Compiled from the club's official \"Stadium food info\" posts ({0} matches) and the \"{1} season stadium food shops\" post. Shops and menus may change on the day.",
-"クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー）": "The club's official \"Stadium food info\" posts (stadium food shops and featured menus)"
+"クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー）": "The club's official \"Stadium food info\" posts (stadium food shops and featured menus)",
+"これまでに出店したお店とおすすめメニューは、{0}のスタグルのページにまとめています。その日の出店情報は、クラブ公式サイトのお知らせで確認できます。": "Shops that have set up so far and their featured menus are collected on {0}'s stadium food page. For the day's shops, check the news on the club's official site.",
+"スタグルのページ": "Stadium food page"
 }

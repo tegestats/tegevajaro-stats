@@ -110,8 +110,11 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       <li>
         <span class="ag-ic"><Fragment set:html={icon('food')} /></span>
         <b>スタグル</b>
-        <p>スタジアムグルメ（スタグル）の出店情報は、クラブ公式サイトのお知らせで確認できます。</p>
-        <a class="ag-btn" href="https://www.tegevajaro.com/" target="_blank" rel="noopener noreferrer">クラブ公式サイト</a>
+        {SITE.test
+          ? <><p>これまでに出店したお店とおすすめメニューは、テゲスタ！のスタグルのページにまとめています。その日の出店情報は、クラブ公式サイトのお知らせで確認できます。</p>
+              <span class="ag-btns"><a class="ag-btn" href={href('stagru/')}>スタグルのページ</a><a class="ag-btn" href="https://www.tegevajaro.com/" target="_blank" rel="noopener noreferrer">クラブ公式サイト</a></span></>
+          : <><p>スタジアムグルメ（スタグル）の出店情報は、クラブ公式サイトのお知らせで確認できます。</p>
+              <a class="ag-btn" href="https://www.tegevajaro.com/" target="_blank" rel="noopener noreferrer">クラブ公式サイト</a></>}
       </li>
       <li>
         <span class="ag-ic"><Fragment set:html={icon('flag')} /></span>
