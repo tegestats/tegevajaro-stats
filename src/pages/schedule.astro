@@ -5,7 +5,7 @@ import Ask from '../components/Ask.astro';
 import { loadHistory, headToHead } from '../lib/clubhistory.js';
 import { getData, readCsv } from '../lib/data.js';
 import { clubUrl } from '../config/clubs.js';
-import { href, icon, playerUrl } from '../lib/util.js';
+import { href, icon, playerUrl, venueMapUrl } from '../lib/util.js';
 import { SITE } from '../config/site.js';
 import { eventsLd } from '../lib/seo.js';
 import { todayJst } from '../lib/bday.js';
@@ -68,7 +68,7 @@ const nextHome = fixtures.find(f => f.ha === 'H');
                         {f === fixtures[0] && <span class="fx-next">次の試合</span>}
                         <span class="fx-wait" hidden>結果は更新待ち</span>
                       </div>
-                      <div class="fx-venue">{f.venue}</div>
+                      <div class="fx-venue">{venueMapUrl(f.venue) ? <a href={venueMapUrl(f.venue)} target="_blank" rel="noopener noreferrer" aria-label={`${f.venue}（Google マップで開く）`}>{f.venue}</a> : f.venue}</div>
                       {f === fixtures[0] && lastXi && <a class="fx-xi" href={href(`goals/#xi-${lastXi.round}`)}>前節（第{lastXi.round}節）のスタメンを見る<span>{lastXi.formation}</span></a>}
                       {f === nextHome && <Ask topic="spot" q="試合の前後に寄りたい宮崎のお店、教えてください" />}
                       {bd.length > 0 && <div class="fx-bd"><Fragment set:html={icon('cake')} /><span>この日は{bd.map((b, i) => <>{i > 0 && '・'}{b.url ? <a href={b.url} target="_blank" rel="noopener noreferrer">{b.name}</a> : b.name}選手の{b.age}歳</>)}の誕生日！</span></div>}

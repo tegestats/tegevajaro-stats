@@ -866,8 +866,8 @@ p, .sub, .sb, .note, .lead, .page-lead { text-wrap: pretty; }
 .sn-ha.a { background: var(--fg); color: #fff; }
 .sn-match { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 /* スタジアム名：押すと Google マップ（リンクとわかるように細い下線） */
-a.sn-venue { font-size: .74rem; font-weight: 400; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; overflow-wrap: anywhere; }
-a.sn-venue:hover { color: var(--ink); text-decoration-color: currentColor; }
+a.sn-venue, .fx-venue a { font-size: .74rem; font-weight: 400; color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; overflow-wrap: anywhere; }
+a.sn-venue:hover, .fx-venue a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .sn-count { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .sn-big { font-weight: 700; color: var(--ink); font-size: 1.05rem; white-space: nowrap; }
 .season-next.is-count .sn-big { font-size: .78rem; color: var(--muted); }
@@ -1019,6 +1019,7 @@ p .ss, .spot-info .ss, .pop .ss, .ms-list .tx .ss, .det .ss, .pref-tip .ss, .spo
 .fx-next, .fx-wait { font-size: .68rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--brand); color: #fff; }
 .fx-wait { background: var(--muted); }
 .fx-venue { margin-top: 2px; font-size: .8rem; color: var(--muted); }
+.fx-venue a { font-size: inherit; }
 .fx-prev { font-size: .78rem; color: var(--muted); white-space: nowrap; text-align: right; }
 .fx-prev .fx-h2h { display: block; }   /* J参入からの通算成績（前回の結果の下に） */
 .fx-res { font-weight: 700; color: var(--fg); }
