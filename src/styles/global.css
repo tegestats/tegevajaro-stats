@@ -558,6 +558,18 @@ p, .sub, .sb, .note, .lead, .page-lead { text-wrap: pretty; }
 .site-head .head-sub .tagline { padding-bottom: 0; }
 .site-head .unofficial { font-size: 11px; font-weight: 500; line-height: 1.3; color: var(--muted); letter-spacing: .02em; white-space: nowrap; }
 
+/* ===== 英語表示の切りかえ（src/scripts/i18n.js）===== */
+/* 英語を選んだ端末では、訳し終わるまで隠す（訳せなくても3秒で必ず出す） */
+html.i18n-wait body { visibility: hidden; animation: i18n-show 0s 3s forwards; }
+@keyframes i18n-show { to { visibility: visible; } }
+/* ヘッダーの右上の小さなボタン */
+.site-head .wrap { position: relative; }
+/* 「テゲバのスタッツ」の行より上に出す（スマホで文字と重ならないように） */
+.lang-btn { position: absolute; top: -10px; right: 16px; z-index: 2; font: inherit; font-size: 12px; font-weight: 700; line-height: 1; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+.lang-btn:hover { background: var(--soft); }
+/* 英語の文は単語の間で改行する */
+html[lang="en"] body { word-break: normal; overflow-wrap: break-word; }
+
 /* ===== 配色：ロゴの #F16682 に合う、やさしい単色（グラデーションは使わない） =====
    ピンク（#F16682）を主役に、淡いピンクの面・あたたかいグレーの文字。黄色は GK と1位の印だけ、アプリコットは「みやざき情報」だけ */
 :root {

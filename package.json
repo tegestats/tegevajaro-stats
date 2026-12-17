@@ -19,7 +19,8 @@
     "removals:pull": "sh tools/pull_removals.sh",
     "contacts:pull": "sh tools/pull_contacts.sh",
     "spots:names": "node tools/spot_names.mjs",
-    "snapshot": "node tools/rank_snapshot.mjs"
+    "snapshot": "node tools/rank_snapshot.mjs",
+    "i18n:check": "node tools/i18n_missing.mjs"
   },
   "dependencies": {
     "astro": "7.4.2",

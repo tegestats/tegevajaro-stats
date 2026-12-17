@@ -24,7 +24,7 @@ for (const form of document.querySelectorAll('form[data-want-form]')) {
     if (st.id !== undefined) return;
     const ts = await whenTs();
     st.id = ts.render(form.querySelector('.ts'), {
-      sitekey: form.dataset.sitekey, action: 'want', language: 'ja', appearance: 'interaction-only',
+      sitekey: form.dataset.sitekey, action: 'want', language: document.documentElement.lang === 'en' ? 'en' : 'ja', appearance: 'interaction-only',
       callback: t => { st.token = t; }, 'expired-callback': () => { st.token = ''; }, 'error-callback': () => { st.token = ''; },
     });
   };

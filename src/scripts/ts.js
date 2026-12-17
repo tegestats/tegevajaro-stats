@@ -18,7 +18,7 @@ export function mountTs(form, action) {
     st.busy = true;
     const ts = await whenTs();
     st.id = ts.render(form.querySelector('.ts'), {
-      sitekey: form.dataset.sitekey, action, language: 'ja', appearance: 'interaction-only',
+      sitekey: form.dataset.sitekey, action, language: document.documentElement.lang === 'en' ? 'en' : 'ja', appearance: 'interaction-only',
       callback: t => { st.token = t; }, 'expired-callback': () => { st.token = ''; }, 'error-callback': () => { st.token = ''; },
     });
   };

@@ -33,7 +33,7 @@ for (const form of document.querySelectorAll('form[data-suki-form]')) {
   });
   // ?odai=お題の名前 で来たら（トップの「みんなでつくる」のお題から）、そのお題を選んだ状態にする
   const odai = new URLSearchParams(location.search).get('odai');
-  const opt = odai && theme && [...theme.options].find(o => o.value && o.textContent === odai);
+  const opt = odai && theme && [...theme.options].find(o => o.value && (o.dataset.t === odai || o.textContent === odai));
   if (opt) { theme.value = opt.value; put(opt.value); lastStart = opt.value; }
 
   // Turnstile：見えてきたら用意する
@@ -42,7 +42,7 @@ for (const form of document.querySelectorAll('form[data-suki-form]')) {
     if (st.id !== undefined) return;
     const ts = await whenTs();
     st.id = ts.render(form.querySelector('.ts'), {
-      sitekey: form.dataset.sitekey, action: 'suki', language: 'ja', appearance: 'interaction-only',
+      sitekey: form.dataset.sitekey, action: 'suki', language: document.documentElement.lang === 'en' ? 'en' : 'ja', appearance: 'interaction-only',
       callback: t => { st.token = t; }, 'expired-callback': () => { st.token = ''; }, 'error-callback': () => { st.token = ''; },
     });
   };

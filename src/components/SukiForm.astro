@@ -20,7 +20,7 @@ const themes = live ? [live, ...SUKI_THEMES] : SUKI_THEMES;
     <label class="suki-theme"><span>なにを書こうか迷ったら、お題を使ってみてください</span>
       <select data-theme>
         <option value="">お題を選ぶ（書き出しが入ります）</option>
-        {themes.map(t => <option value={t.s}>{t.live ? `【${t.live}】${t.t}` : t.t}</option>)}
+        {themes.map(t => <option value={t.s} data-t={t.t}>{t.live ? `【${t.live}】${t.t}` : t.t}</option>)}
       </select>
     </label>
     <label>名前<span class="opt">任意</span><input name="nickname" maxlength="20" autocomplete="off" placeholder="テゲサポさん" /></label>
