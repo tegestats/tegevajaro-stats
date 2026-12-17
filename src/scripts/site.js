@@ -279,17 +279,24 @@ document.addEventListener('click', e => {
     addEventListener('scroll', () => { if (!rqT) rqT = requestAnimationFrame(spy); }, { passive: true });
     addEventListener('resize', spy); document.addEventListener('toggle', () => { if (!rqT) rqT = requestAnimationFrame(spy); }, true);
     // 押したら、すべらせずにそこへ飛ぶ（長いページをすべると、途中でカードの高さが決まって着地がずれるため）。
-    // 画面の外のカードの高さが決まりきったあと（下の reveal の 1.5 秒後）に、もう一度見出しを画面の上に合わせる
+    // 画面の外のカードの高さが決まりきったあと（下の reveal の 1.5 秒後）に、もう一度見出しを画面の上に合わせる。
+    // 合わせなおすのは、いちばん最後に押したものだけ・飛んだあと自分で動かしていないときだけ（続けて押すと前のところへ戻ってしまうため）
+    let fix = 0, seq = 0;
     links.forEach((a, j) => a.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
       const hash = a.getAttribute('href'), t = secs[j];
+      clearTimeout(fix); const n = ++seq;
       history.replaceState(null, '', hash);
       lock = Date.now() + 400; mark(j);
       reveal(hash, false);
-      requestAnimationFrame(() => requestAnimationFrame(() => { pin = { i: j, y: scrollY }; }));
-      let moved = false; const off = () => { moved = true; };
-      addEventListener('wheel', off, { once: true, passive: true }); addEventListener('touchstart', off, { once: true, passive: true });
-      setTimeout(() => { removeEventListener('wheel', off); removeEventListener('touchstart', off); if (!moved && t) { t.scrollIntoView({ block: 'start' }); pin = { i: j, y: scrollY }; } spy(); }, 1600);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (n !== seq) return;   // そのあいだに別の名前が押された
+        const y0 = scrollY; pin = { i: j, y: y0 };
+        fix = setTimeout(() => {
+          if (t && Math.abs(scrollY - y0) < 4) { t.scrollIntoView({ block: 'start' }); pin = { i: j, y: scrollY }; }
+          spy();
+        }, 1600);
+      }));
     }));
     spy();
   }
