@@ -1,6 +1,7 @@
 ---
 // スタグル（スタジアムグルメ）：ホームゲームに出店したお店。データは src/data/stagru.csv・stagru_shops.csv（docs/stagru.md）
 // いまはテスト用サイトだけで出す（本番では作らない）。本番に出すときは src/pages/stagru.astro に移して getStaticPaths を消す
+// 公式の記事の内容を集めて並べるだけ（ランキングにしない）。お店へのリンクは載せない（外へのリンクのきまり）
 import Base from '../layouts/Base.astro';
 import Acc from '../components/Acc.astro';
 import { readCsv } from '../lib/data.js';
@@ -11,37 +12,20 @@ export function getStaticPaths() {
   return SITE.test ? [{ params: { stagru: 'stagru' } }] : [];
 }
 
-const { matches, games, ranks, newFaces, shops } = stagruData(readCsv('stagru'), readCsv('stagru_shops'));
+const { matches, games, shops } = stagruData(readCsv('stagru'), readCsv('stagru_shops'));
 ---
 <Base current="stagru" path="stagru/" title="スタグル" description="テゲバジャーロ宮崎のホームゲームに出店したスタジアムグルメのお店と、おすすめメニューのまとめ（非公式）。">
   <Fragment slot="lead">ホームゲームに出店したお店を、クラブ公式サイトの「スタジアムグルメ情報」から集めました。今日はどれにする？の参考にどうぞ！</Fragment>
 
-  <Acc id="stagru-rank" title="スタグルのランキング" icon="food">
-    <div class="stg-grid">
-      {ranks.map(r => (
-        <section class="card rec">
-          <h2 class="links-h">{r.title}</h2>
-          <p class="note">{r.note}</p>
-          <ol class="rank">
-            {r.rows.map(x => (
-              <li class={x.rank === 1 ? 'r1' : undefined}>
-                <span class={`bar w${x.w}`}></span><span class="rk">{x.rank}</span>
-                <span class="nm"><span class="stg-shop">{x.shop}</span>{x.item && <span class="stg-item">{x.item}</span>}</span>
-                <span class="dv">{x.value}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
-    </div>
-  </Acc>
-
-  <Acc id="stagru-new" title="2026/27シーズンの新顔" icon="sprout" count={newFaces.length}>
+  <Acc id="stagru-shops" title="お店" icon="food" count={shops.length}>
     <section class="link-body">
-      <p class="note">2025シーズンの出店店舗一覧にも、百年構想リーグの記事にも名前がなく、2026/27シーズンから記事に出てきたお店です。</p>
-      <ul class="stg-rows stg-flat">
-        {newFaces.map(s => (
-          <li><span class="stg-shop">{s.name}</span><span class="stg-item">{s.first}にデビュー・{s.count}回出店</span></li>
+      <div class="controls">
+        <input id="stgq" type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="お店の名前で検索（漢字・ひらがな・ローマ字）" />
+      </div>
+      <p class="note" id="stgNone" hidden>見つかりませんでした。ほかの言葉で探してみてください。</p>
+      <ul class="stg-rows stg-flat" id="stgUl">
+        {shops.map(s => (
+          <li data-name={s.name} data-kana={s.kana || undefined} data-alias={s.alias || undefined}><span class="stg-shop">{s.name}</span><span class="stg-item">{s.count > 0 ? `${s.count}回出店（最近は${s.last}）` : '2025シーズンの一覧に掲載'}</span>{s.item && <span class="stg-item">{s.item}</span>}</li>
         ))}
       </ul>
     </section>
@@ -62,34 +46,22 @@ const { matches, games, ranks, newFaces, shops } = stagruData(readCsv('stagru'),
     </section>
   </Acc>
 
-  <Acc id="stagru-shops" title="お店をさがす" icon="magnifier" count={shops.length}>
-    <section class="link-body">
-      <div class="controls">
-        <input id="stgq" type="search" placeholder="お店の名前・メニューで検索" aria-label="お店の名前・メニューで検索" />
-      </div>
-      <p class="note" id="stgNone" hidden>見つかりませんでした。ほかの言葉で探してみてください。</p>
-      <ul class="stg-rows stg-flat" id="stgUl">
-        {shops.map(s => (
-          <li data-q={s.q}><span class="stg-shop">{s.name}</span><span class="stg-item">{s.count > 0 ? `${s.count}回出店（最近は${s.last}）` : '2025シーズンの一覧に掲載'}</span>{s.item && <span class="stg-item">{s.item}</span>}</li>
-        ))}
-      </ul>
-    </section>
-  </Acc>
-
   <p class="note links-foot">クラブ公式サイトのお知らせ「スタジアムグルメ情報」（{matches}試合分）と「2025シーズンのスタジアムグルメ出店店舗」をもとにまとめています。出店やメニュー・価格は当日に変わることがあります。</p>
 </Base>
 
 <script>
-  import { stagruKey } from '../lib/stagru.js';
+  import { shopKeys, matchShop } from '../lib/stagru.js';
+  // 名前検索（選手名と同じ：漢字・ひらがな・カタカナ・ローマ字のどれでも、打つそばから絞り込む）
   const ul = document.getElementById('stgUl');
   const q = document.getElementById('stgq') as HTMLInputElement | null;
   const none = document.getElementById('stgNone');
   if (ul && q && none) {
     const items = [...ul.querySelectorAll<HTMLElement>(':scope > li')];
+    const keys = new Map(items.map(li => [li, shopKeys({ name: li.dataset.name, kana: li.dataset.kana, alias: li.dataset.alias })]));
     q.addEventListener('input', () => {
-      const s = stagruKey(q.value);
+      const s = q.value.trim();
       let shown = 0;
-      for (const li of items) { li.hidden = !!s && !(li.dataset.q || '').includes(s); if (!li.hidden) shown++; }
+      for (const li of items) { li.hidden = !!s && !matchShop(keys.get(li)!, s); if (!li.hidden) shown++; }
       none.hidden = shown > 0;
     });
   }
