@@ -2132,3 +2132,16 @@ html:has(main > .toc) { scroll-padding-top: 0; }
 .navtips .nt-tip svg { width: 22px; height: 22px; }
 .navtips .nt-tip:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 @media (max-width: 340px) { .navtiles .nt-d { font-size: .7rem; } .navsheet .navtiles .nt-chips a { padding: 0 9px; } }
+
+/* スマホの下のメニューの帯をなくし、右下の「メニュー」ボタン1つにする（ui2・テスト用サイトだけ。押すと「メニュー」の一覧が開く）
+   帯がないぶん、画面の下まで中身が見える。ページのいちばん下だけ、ボタンに隠れないよう余白をとる */
+.navfab { display: none; }
+@media (max-width: 640px) {
+  .ui2 body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .ui2 .navfab { display: inline-flex; align-items: center; gap: 6px; position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 30;
+    height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: var(--brand-deep); color: #fff; font: inherit; font-size: .9rem; font-weight: 700;
+    box-shadow: 0 4px 14px rgba(60, 20, 35, .22); cursor: pointer; }
+  .ui2 .navfab svg { width: 22px; height: 22px; }
+  .ui2 .navfab:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .ui2 .close-all, .ui2 .to-top { bottom: calc(14px + 48px + 10px + env(safe-area-inset-bottom)); }
+}

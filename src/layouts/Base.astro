@@ -161,12 +161,17 @@ const inMenu = !TABS.includes(current);
     </ul>
     {ui2 && <div class="nav-more-pop" id="navMore" popover><ul></ul></div>}
   </nav>
-  <nav class="tabbar" aria-label="ページ（スマホ）">
-    <ul>
-      {tabs.map(([p, id, label]) => <li><a href={href(p)} data-astro-prefetch="viewport" aria-current={current === id ? 'page' : undefined}><Fragment set:html={tabSvg(id as keyof typeof TAB_IC)} /><span>{label}</span></a></li>)}
-      <li><button type="button" class={inMenu && current ? 'on' : undefined} id="navOpen" aria-haspopup="dialog" aria-controls="navSheet"><Fragment set:html={tabSvg('menu')} /><span>メニュー</span></button></li>
-    </ul>
-  </nav>
+  {/* スマホのメニュー。新しい見た目（ui2・テスト用サイトだけ）は下のメニューの帯をなくし、右下の「メニュー」ボタン1つにする（画面を広く使う） */}
+  {ui2 ? (
+    <button type="button" class="navfab" id="navOpen" aria-haspopup="dialog" aria-controls="navSheet"><Fragment set:html={tabSvg('menu')} /><span>メニュー</span></button>
+  ) : (
+    <nav class="tabbar" aria-label="ページ（スマホ）">
+      <ul>
+        {tabs.map(([p, id, label]) => <li><a href={href(p)} data-astro-prefetch="viewport" aria-current={current === id ? 'page' : undefined}><Fragment set:html={tabSvg(id as keyof typeof TAB_IC)} /><span>{label}</span></a></li>)}
+        <li><button type="button" class={inMenu && current ? 'on' : undefined} id="navOpen" aria-haspopup="dialog" aria-controls="navSheet"><Fragment set:html={tabSvg('menu')} /><span>メニュー</span></button></li>
+      </ul>
+    </nav>
+  )}
   <dialog class="navsheet" id="navSheet" aria-labelledby="navSheetH"><div class="navsheet-in">
     <div class="navsheet-h"><h2 id="navSheetH">メニュー</h2><button type="button" class="navsheet-x" id="navClose">閉じる</button></div>
     {ui2 ? (
