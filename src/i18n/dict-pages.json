@@ -1604,5 +1604,12 @@
 "{0}を発信する人のリンク集": "Links to people sharing {0}",
 "{0}に教える入口": "How to tell {0}",
 "日程をカレンダーに": "Fixtures to your calendar",
-"新しくなったこと": "What's new"
+"新しくなったこと": "What's new",
+"拡大": "Zoom in",
+"縮小": "Zoom out",
+"全体": "All",
+"ピンを押すと名前が出ます。地図は国土数値情報（行政区域データ）をもとに作成": "Tap a pin to see its name. Map based on National Land Numerical Information (administrative boundaries)",
+"国土数値情報（行政区域データ）（国土交通省）を加工して作成（みやざき情報のおすすめスポットの地図）": "Created from National Land Numerical Information (administrative boundaries), Ministry of Land, Infrastructure, Transport and Tourism (map of recommended spots on the Miyazaki page)",
+"おすすめスポットの地図": "Map of recommended spots",
+"くわしく見る": "See details"
 }

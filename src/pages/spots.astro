@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Acc from '../components/Acc.astro';
 import SpotForm from '../components/SpotForm.astro';
+import SpotMap from '../components/SpotMap.astro';
 import { readCsv } from '../lib/data.js';
 import { icon, href, xUrl, mapsUrl, siteUrl, STADIUM, distanceKm, distanceLabel, SPOT_GENRES } from '../lib/util.js';
 import { SITE } from '../config/site.js';
@@ -54,6 +55,8 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
             </div>}
           </div>
           <p class="note spot-none" id="spotNone" hidden>見つかりませんでした。ほかの言葉やジャンルで探してみてください。</p>
+          {/* 地図（いまはテスト用サイトだけ）。検索・ジャンルの絞りこみはピンにも効く */}
+          {SITE.test && <SpotMap spots={spots} />}
         </>
       : <div class="spot-empty"><p>まだありません。最初のおすすめを教えてください！</p><a class="btn-main" href="#post">おすすめを教える</a></div>}
     {spots.length > 0 && (
@@ -150,6 +153,7 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
         let shown = 0;
         for (const li of items) { li.hidden = (!!s && !matchName(keys.get(li)!, s)) || (!!genre && li.dataset.genre !== genre); if (!li.hidden) shown++; }
         none.hidden = shown > 0;
+        document.dispatchEvent(new Event('spotfilter'));   // 地図のピンも同じように絞る（src/scripts/spotmap.js）
       };
       q.addEventListener('input', draw);
       seg?.addEventListener('click', e => {

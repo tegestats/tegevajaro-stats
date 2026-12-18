@@ -264,6 +264,7 @@ const inMenu = !TABS.includes(current);
         <li>各メディア・クラブ公式サイト（得点時間・経歴の補足、スポーツナビの選手名のよみ、観戦ガイド・アクセス、試合日程）</li>
         {SITE.test && <li>クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー）</li>}
         <li>テゲサポのみなさん（おすすめスポットの情報）</li>
+        {SITE.test && <li>国土数値情報（行政区域データ）（国土交通省）を加工して作成（みやざき情報のおすすめスポットの地図）</li>}
       </ul>
       <p>データ時点：{SITE.roundLabel}（{SITE.asOf}）・<a href={href('updates/')}>更新履歴</a>・<a href={href('about/')}>このサイトについて</a>・<a href={href('contact/')}>テゲスタ！への連絡</a></p>
     </div>

@@ -2170,3 +2170,37 @@ html:has(main > .toc) { scroll-padding-top: 0; }
 .ui2 .navsheet-ask { margin: 10px 0 4px; }
 .navsheet-foot { margin-top: 8px; padding-top: 8px; }
 .navsheet .navsheet-xb { height: 42px; }
+
+/* おすすめスポットの地図（src/components/SpotMap.astro・src/scripts/spotmap.js。いまはテスト用サイトだけ）
+   海は白、陸は淡いピンク、ピンはロゴのピンク（ジャンルで色を分けない）。スタジアムは濃いピンクの丸 */
+.smap { margin: 12px 0 14px; }
+.smap-box { position: relative; aspect-ratio: 1 / 1; max-height: 62vh; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #fff; }
+@media (min-width: 760px) { .smap-box { aspect-ratio: 4 / 3; max-height: 560px; } }
+.smap-svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.smap-svg:active { cursor: grabbing; }
+.smap-near { fill: #F5F1F2; stroke: none; }
+.smap-land path { fill: var(--soft); stroke: color-mix(in srgb, var(--brand) 28%, #fff); stroke-width: .8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.smap-names text { fill: color-mix(in srgb, var(--fg) 55%, #fff); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--soft); font-weight: 700; pointer-events: none; }
+.smap-k { cursor: pointer; outline: none; }
+.smap-pin-b { fill: var(--brand); stroke: #fff; stroke-width: 1.6; }
+.smap-pin-d { fill: #fff; }
+.smap-pin.on .smap-pin-b, .smap-pin:focus-visible .smap-pin-b { fill: var(--brand-deep); stroke-width: 2.4; }
+.smap-pin.off { display: none; }
+.smap-st-b { fill: var(--ink); stroke: #fff; stroke-width: 2; }
+.smap-st-i { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.smap-st.on .smap-st-b, .smap-st:focus-visible .smap-st-b { stroke: var(--brand); stroke-width: 3; }
+.smap-tools { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.smap-tools button { min-width: 38px; height: 38px; padding: 0 8px; font: inherit; font-size: .85rem; font-weight: 700; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.smap-tools button[data-z='in'], .smap-tools button[data-z='out'] { font-size: 1.15rem; line-height: 1; }
+.smap-tools button:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.smap-pick { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.smap-pick-n { margin: 0; font-weight: 700; }
+.smap-pick-m { margin: 2px 0 0; font-size: .8rem; color: var(--muted); }
+.smap-pick-m:empty { display: none; }
+.smap-pick-b { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.smap-pick-b:empty { display: none; }
+.smap-more { font: inherit; cursor: pointer; }
+.smap-src { margin: 6px 0 0; }
+@keyframes smapflash { from { background: var(--soft); } to { background: #fff; } }
+.spot-list li.smap-flash { animation: smapflash 1.6s ease-out; }
+.smap-more[hidden] { display: none; }

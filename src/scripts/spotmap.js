@@ -1,0 +1,151 @@
+// おすすめスポットの地図（src/components/SpotMap.astro）の動き
+// ・指1本（マウス）で動かす、指2本で拡大縮小。パソコンはトラックパッドのピンチ（ctrl＋ホイール）でも。＋・−・全体のボタン
+// ・ピンや文字は、拡大縮小しても画面の上で同じ大きさ（倍率 k をかけ直す）
+// ・ピンを押すと、地図の下に名前・ジャンル・スタジアムからの距離と「くわしく見る」「Googleマップ」。くわしく見る→リストのそのスポットを開く
+// ・検索・ジャンルで隠れたスポットは、地図のピンも隠す（spots.astro の draw が document に 'spotfilter' を出す）
+export function initSpotMap() {
+  const root = document.getElementById('smap');
+  const svg = document.getElementById('smapSvg');
+  if (!root || !svg) return;
+  const box = svg.parentElement;
+  const W = Number(root.dataset.w), H = Number(root.dataset.h);
+  const fit = (root.dataset.fit || '').split(' ').map(Number);
+  const marks = [...svg.querySelectorAll('.smap-k')];
+  const names = svg.querySelector('.smap-names');
+  // 見ている範囲：中心 (cx, cy) と、画面 1px あたりの地図の大きさ s（地図の 1 = 約100m）
+  let cx = 0, cy = 0, s = 1, pw = 1, ph = 1;
+  const sMin = 0.06;                                  // いちばん寄ったとき（1px ≒ 6m）
+  const sMax = () => Math.max(W / pw, H / ph) * 1.05; // いちばん引いたとき（県全体）
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const draw = () => {
+    s = clamp(s, sMin, sMax());
+    cx = clamp(cx, 0, W); cy = clamp(cy, 0, H);
+    const vw = pw * s, vh = ph * s;
+    svg.setAttribute('viewBox', `${(cx - vw / 2).toFixed(1)} ${(cy - vh / 2).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+    for (const m of marks) m.setAttribute('transform', `translate(${m.dataset.x} ${m.dataset.y}) scale(${s.toFixed(3)})`);
+    names?.setAttribute('font-size', (11 * s).toFixed(2));
+    names?.setAttribute('stroke-width', (3 * s).toFixed(2));
+  };
+  const size = () => { const r = box.getBoundingClientRect(); pw = Math.max(1, r.width); ph = Math.max(1, r.height); };
+  // 全体：スポットとスタジアムがすべて入るように。ピンは地点の上に伸びるので、上の余白を広めにとる（画面の px で）
+  const showAll = () => {
+    size();
+    const T = 44, B = 18, X = 30;
+    s = Math.max((fit[2] - fit[0]) / Math.max(1, pw - X * 2), (fit[3] - fit[1]) / Math.max(1, ph - T - B));
+    cx = (fit[0] + fit[2]) / 2; cy = (fit[1] + fit[3]) / 2 - ((T - B) / 2) * s;
+    draw();
+  };
+  // 画面の点 (px, py) を動かさずに倍率を変える
+  const zoomAt = (f, px, py) => {
+    const r = box.getBoundingClientRect();
+    const ox = px - r.left - pw / 2, oy = py - r.top - ph / 2;
+    const mx = cx + ox * s, my = cy + oy * s;
+    s = clamp(s / f, sMin, sMax());
+    cx = mx - ox * s; cy = my - oy * s;
+    draw();
+  };
+  showAll();
+  new ResizeObserver(() => { const oldW = pw; size(); if (Math.abs(oldW - pw) > 1) draw(); }).observe(box);
+
+  // ---- 動かす・拡大縮小（ポインター） ----
+  const pts = new Map();
+  let moved = 0, pinch = 0, downMark = null;
+  svg.addEventListener('pointerdown', e => {
+    if (pts.size === 0) downMark = e.target.closest('.smap-k');
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    svg.setPointerCapture?.(e.pointerId);
+    if (pts.size === 1) moved = 0;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
+  });
+  svg.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    if (pts.size === 1) {
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      moved += Math.abs(dx) + Math.abs(dy);
+      cx -= dx * s; cy -= dy * s; draw();
+    } else if (pts.size === 2) {
+      p.x = e.clientX; p.y = e.clientY;
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch > 0) zoomAt(d / pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      pinch = d; moved += 10;
+      return;
+    }
+    p.x = e.clientX; p.y = e.clientY;
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; };
+  svg.addEventListener('pointerup', up);
+  svg.addEventListener('pointercancel', up);
+  // パソコン：トラックパッドのピンチ・ctrl＋ホイールで拡大縮小（ふつうのホイールはページをスクロール）
+  svg.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); zoomAt(Math.exp(-e.deltaY / 200), e.clientX, e.clientY); }, { passive: false });
+  root.querySelector('.smap-tools')?.addEventListener('click', e => {
+    const b = e.target.closest('button[data-z]'); if (!b) return;
+    const r = box.getBoundingClientRect();
+    if (b.dataset.z === 'all') showAll();
+    else {
+      // ピンを選んでいるときは、そのピンを真ん中にして拡大縮小する
+      if (cur && b.dataset.z === 'in') { cx = Number(cur.dataset.x); cy = Number(cur.dataset.y) - 10 * s; }
+      zoomAt(b.dataset.z === 'in' ? 1.8 : 1 / 1.8, r.left + pw / 2, r.top + ph / 2);
+    }
+  });
+
+  // ---- ピンを押す ----
+  const pick = document.getElementById('smapPick');
+  const pn = document.getElementById('smapPickN'), pm = document.getElementById('smapPickM');
+  const more = document.getElementById('smapMore'), gbox = document.getElementById('smapG');
+  // 「くわしく見る」：リストのそのスポットを開いて、そこまで動かす（文字はページに書いておく。英語表示でも訳されるように）
+  more.addEventListener('click', () => {
+    const li = cur?.dataset.id ? liOf(cur.dataset.id) : null; if (!li) return;
+    li.querySelector('details')?.setAttribute('open', '');
+    li.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    li.classList.remove('smap-flash'); void li.offsetWidth; li.classList.add('smap-flash');
+  });
+  let cur = null;
+  const liOf = id => document.getElementById(`spot-${id}`);
+  const select = m => {
+    cur?.classList.remove('on');
+    cur = m;
+    if (!m) { pick.hidden = true; return; }
+    m.classList.add('on');
+    m.parentNode.appendChild(m);   // いちばん上に描く
+    gbox.textContent = '';
+    if (m.hasAttribute('data-stadium')) {
+      pn.textContent = m.getAttribute('aria-label') || '';
+      pm.textContent = '';
+      more.hidden = true;
+    } else {
+      more.hidden = false;
+      const li = liOf(m.dataset.id);
+      // 名前・距離はリストの表示から写す（英語表示のときは訳された文になる）
+      pn.textContent = li?.querySelector('.spot-name')?.textContent?.trim() || m.getAttribute('aria-label') || '';
+      // ジャンルはジャンルのボタンの文字（英語表示なら訳された文字）
+      const genre = li?.dataset.genre ? (document.querySelector(`#genreSeg button[data-genre="${CSS.escape(li.dataset.genre)}"]`)?.textContent?.trim() || li.dataset.genre) : '';
+      pm.textContent = [genre, li?.querySelector('.spot-km')?.getAttribute('aria-label') || ''].filter(Boolean).join('・');
+      const g = li?.querySelector('a.spot-btn[href^="https://www.google.com/maps/"]');
+      if (g) gbox.appendChild(g.cloneNode(true));
+    }
+    pick.hidden = false;
+  };
+  svg.addEventListener('click', e => {
+    if (moved > 8) return;   // 動かしただけのときは選ばない
+    // 押した場所はポインターを捕まえる前の要素で見る（捕まえると click は地図全体に届くため）
+    const m = downMark || e.target.closest('.smap-k');
+    downMark = null;
+    select(m && m !== cur ? m : null);
+  });
+  svg.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const m = e.target.closest('.smap-k'); if (!m) return;
+    e.preventDefault(); select(m === cur ? null : m);
+  });
+
+  // ---- 検索・ジャンルで隠れたスポットは、ピンも隠す ----
+  document.addEventListener('spotfilter', () => {
+    for (const m of marks) {
+      if (!m.dataset.id) continue;
+      const hide = !!liOf(m.dataset.id)?.hidden;
+      m.classList.toggle('off', hide);
+      if (hide && m === cur) select(null);
+    }
+  });
+}

@@ -1,0 +1,47 @@
+---
+// おすすめスポットの地図（みやざき情報のページ）。いまはテスト用サイトだけ
+// 外からは何も読み込まない（地図の絵は src/data/miyazaki-map.json の市町村の形を SVG で描く。出典：国土数値情報（行政区域データ）（国土交通省））
+// ピンを押すと地図の下に名前が出て、「くわしく見る」でリストのそのスポットを開く。指1本で動かす・2本で拡大縮小、＋・−・全体のボタンもある
+// 検索・ジャンルで絞ると、地図のピンも同じように絞られる（spots.astro の draw が 'spotfilter' を出す。src/scripts/spotmap.js）
+import MAP from '../data/miyazaki-map.json';
+import { STADIUM } from '../lib/util.js';
+interface Props { spots: { id: string; name: string; lat: string | number; lng: string | number }[] }
+const { spots } = Astro.props;
+const { lng0, lat0, kx, ky } = MAP.proj;
+const xy = (lat: number, lng: number) => [Math.round((lng - lng0) * kx * 10) / 10, Math.round((lat0 - lat) * ky * 10) / 10];
+const pins = spots.map(s => { const [x, y] = xy(+s.lat, +s.lng); return { id: s.id, name: s.name, x, y }; });
+const [sx, sy] = xy(STADIUM.lat, STADIUM.lng);
+// はじめに見せる範囲：スポットとスタジアムがすべて入る四角（少し余白をとる）
+const xs = [...pins.map(p => p.x), sx], ys = [...pins.map(p => p.y), sy];
+const fit = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+// ピン（先が地点。小さく描いて、拡大縮小しても画面の上で同じ大きさになるよう JS が倍率をかける）
+const PIN = '<path class="smap-pin-b" d="M0 0C-2.2-6.4-9.5-10.4-9.5-17a9.5 9.5 0 0119 0c0 6.6-7.3 10.6-9.5 17z"/><circle class="smap-pin-d" cx="0" cy="-17" r="3.6"/>';
+const STAD = '<circle class="smap-st-b" r="11"/><path class="smap-st-i" d="M-7 1c2.6-2.3 11.4-2.3 14 0v5H-7zM-7 4h14M0-7v4.6l3-1.1L0-4.6"/>';
+---
+<div class="smap" id="smap" data-fit={fit.join(' ')} data-w={MAP.w} data-h={MAP.h}>
+  <div class="smap-box">
+    <svg class="smap-svg" id="smapSvg" viewBox={`${fit[0] - 60} ${fit[1] - 60} ${fit[2] - fit[0] + 120} ${fit[3] - fit[1] + 120}`} role="group" aria-label="おすすめスポットの地図">
+      {/* となりの県（熊本・大分・鹿児島）は名前なしの薄い陸に。海と見分けがつくように */}
+      <path class="smap-near" d={MAP.near} />
+      <g class="smap-land">{MAP.areas.map(a => <path d={a.d} />)}</g>
+      <g class="smap-names" aria-hidden="true">{MAP.areas.map(a => <text x={a.x} y={a.y}>{a.name}</text>)}</g>
+      <g class="smap-st smap-k" data-x={sx} data-y={sy} transform={`translate(${sx} ${sy})`} role="button" tabindex="0" data-stadium aria-label={`${STADIUM.name}（ホーム）`} set:html={STAD} />
+      {pins.map(p => <g class="smap-pin smap-k" data-id={p.id} data-x={p.x} data-y={p.y} transform={`translate(${p.x} ${p.y})`} role="button" tabindex="0" aria-label={p.name} set:html={PIN} />)}
+    </svg>
+    <div class="smap-tools">
+      <button type="button" data-z="in" aria-label="拡大">＋</button>
+      <button type="button" data-z="out" aria-label="縮小">−</button>
+      <button type="button" data-z="all">全体</button>
+    </div>
+  </div>
+  <div class="smap-pick" id="smapPick" hidden aria-live="polite">
+    <p class="smap-pick-n" id="smapPickN"></p>
+    <p class="smap-pick-m" id="smapPickM"></p>
+    <div class="smap-pick-b"><button type="button" class="spot-btn smap-more" id="smapMore">くわしく見る</button><span class="smap-g" id="smapG"></span></div>
+  </div>
+  <p class="note smap-src">ピンを押すと名前が出ます。地図は国土数値情報（行政区域データ）をもとに作成</p>
+</div>
+<script>
+  import { initSpotMap } from '../scripts/spotmap.js';
+  initSpotMap();
+</script>
