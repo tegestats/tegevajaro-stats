@@ -172,10 +172,10 @@ const inMenu = !TABS.includes(current);
       </ul>
     </nav>
   )}
-  <dialog class="navsheet" id="navSheet" aria-labelledby="navSheetH"><div class="navsheet-in">
+  <dialog class="navsheet" id="navSheet" aria-labelledby="navSheetH">{/* 開いたときは中身の箱に注目を置く（最初のタイルに太い枠が出ないように） */}<div class="navsheet-in" tabindex="-1" autofocus>
     {/* 新しい見た目（ui2）：上は「つまみ」とページ名だけ。閉じるボタンは指の届く下に置き、下に引っぱっても閉じる（src/scripts/site.js） */}
     {ui2
-      ? <div class="navsheet-h"><span class="navsheet-grip" aria-hidden="true"></span><h2 id="navSheetH">メニュー</h2></div>
+      ? <div class="navsheet-h"><span class="navsheet-grip" aria-hidden="true"></span><h2 id="navSheetH" class="vh">メニュー</h2></div>
       : <div class="navsheet-h"><h2 id="navSheetH">メニュー</h2><button type="button" class="navsheet-x" id="navClose">閉じる</button></div>}
     {ui2 ? (
       <>

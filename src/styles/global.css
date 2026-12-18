@@ -2119,7 +2119,7 @@ html:has(main > .toc) { scroll-padding-top: 0; }
 .navtiles .nt-n { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; white-space: nowrap; font-size: .92rem; font-weight: 700; line-height: 1.3; }
 .navtiles .nt-d { font-size: .74rem; color: var(--muted); line-height: 1.4; word-break: auto-phrase; }
 .navtiles .nt-new { font-size: .62rem; font-weight: 700; color: #fff; background: var(--brand-deep); border-radius: 999px; padding: 0 6px; line-height: 1.6; }
-.navtiles .nt:has(> a[aria-current='page']) { background: var(--soft); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
+.navtiles .nt:has(> a[aria-current='page']) { background: var(--soft); }
 .navsheet .navtiles a.nt-a[aria-current='page'] { background: none; color: var(--fg); font-weight: 400; }
 .navtiles .nt:has(> a[aria-current='page']) .nt-chips a { background: #fff; }
 .navtiles .nt-a[aria-current='page'] .nt-n { color: var(--ink); }
@@ -2155,3 +2155,18 @@ html:has(main > .toc) { scroll-padding-top: 0; }
   padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--panel, #fff); border-top: 1px solid var(--line); }
 .navsheet .navsheet-xb { display: block; width: 100%; height: 46px; padding: 0; font-size: .95rem; font-weight: 700; color: var(--ink); background: var(--soft); border: 0; border-radius: 12px; }
 .navsheet .navsheet-xb:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* 「メニュー」の一覧をコンパクトに（ui2）：上の「メニュー」の文字はなし（つまみだけ）、余白を詰める */
+.navsheet-in:focus { outline: none; }
+.ui2 .navsheet-h { margin: -14px -16px 0; padding: 8px 16px 4px; gap: 0; }
+.ui2 .navsheet-h + .navsheet-g { margin-top: 2px; }
+.ui2 .navsheet-g { margin: 10px 0 5px; }
+.ui2 .navsheet .navtiles, .ui2 .navsheet .navtips { gap: 6px; }
+.navsheet .navtiles a.nt-a { padding: 7px 10px; }
+.navtiles .nt-d { line-height: 1.35; }
+.navtiles .nt-chips { gap: 5px; padding-bottom: 8px; }
+.navsheet .navtiles .nt-chips a { height: 26px; padding: 0 10px; }
+.navsheet .navtips .nt-tip { min-height: 58px; padding: 6px 2px; }
+.ui2 .navsheet-ask { margin: 10px 0 4px; }
+.navsheet-foot { margin-top: 8px; padding-top: 8px; }
+.navsheet .navsheet-xb { height: 42px; }
