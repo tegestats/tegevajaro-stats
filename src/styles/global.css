@@ -2145,3 +2145,13 @@ html:has(main > .toc) { scroll-padding-top: 0; }
   .ui2 .navfab:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
   .ui2 .close-all, .ui2 .to-top { bottom: calc(14px + 48px + 10px + env(safe-area-inset-bottom)); }
 }
+
+/* 「メニュー」の一覧：閉じるボタンは下（指が届くところ）に貼りつけ、上には下へ引っぱれることを示す「つまみ」（ui2・テスト用サイトだけ） */
+.navsheet { transition: transform .18s ease-out; }
+.navsheet.dragging { transition: none; }
+.ui2 .navsheet-h { flex-direction: column; align-items: flex-start; gap: 6px; }
+.navsheet-grip { display: block; align-self: center; width: 40px; height: 5px; border-radius: 999px; background: var(--line); }
+.navsheet-foot { position: sticky; bottom: calc(-14px - env(safe-area-inset-bottom)); z-index: 1; margin: 12px -16px calc(-14px - env(safe-area-inset-bottom));
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--panel, #fff); border-top: 1px solid var(--line); }
+.navsheet .navsheet-xb { display: block; width: 100%; height: 46px; padding: 0; font-size: .95rem; font-weight: 700; color: var(--ink); background: var(--soft); border: 0; border-radius: 12px; }
+.navsheet .navsheet-xb:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }

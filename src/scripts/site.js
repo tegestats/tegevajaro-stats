@@ -61,6 +61,34 @@ addEventListener('pageshow', () => { navClicked = false; });
     sheet.addEventListener('click', e => { if (e.target === sheet || (e.target).closest?.('a[href]')) sheet.close(); });
     sheet.addEventListener('close', () => open.setAttribute('aria-expanded', 'false'));
     addEventListener('pageshow', () => { if (sheet.open) sheet.close(); });
+    // 下に引っぱると閉じる（いちばん上まで戻っているときだけ。少しだけ引いて離したら元に戻る）
+    let y0 = null, dy = 0, t0 = 0;
+    const reset = () => { sheet.classList.remove('dragging'); sheet.style.transform = ''; };
+    sheet.addEventListener('touchstart', e => {
+      if (sheet.scrollTop > 0 || e.touches.length > 1) { y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
+    }, { passive: true });
+    sheet.addEventListener('touchmove', e => {
+      if (y0 === null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy <= 0) { if (sheet.classList.contains('dragging')) reset(); y0 = sheet.scrollTop > 0 ? null : y0; return; }
+      e.preventDefault();
+      sheet.classList.add('dragging');
+      sheet.style.transform = `translateY(${dy}px)`;
+    }, { passive: false });
+    const end = () => {
+      if (y0 === null) return;
+      y0 = null;
+      const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
+      sheet.classList.remove('dragging');
+      if (dy > 100 || fast) {
+        sheet.style.transform = 'translateY(100%)';
+        setTimeout(() => { sheet.close(); sheet.style.transform = ''; }, 180);
+      } else sheet.style.transform = '';
+    };
+    sheet.addEventListener('touchend', end);
+    sheet.addEventListener('touchcancel', end);
+    sheet.addEventListener('close', reset);
     // 「知ってると便利」の English：ヘッダーの EN ボタンと同じ切りかえをする
     sheet.querySelector('[data-navlang]')?.addEventListener('click', e => {
       sheet.close(); document.querySelector('.site-head .lang-btn')?.click();

@@ -173,7 +173,10 @@ const inMenu = !TABS.includes(current);
     </nav>
   )}
   <dialog class="navsheet" id="navSheet" aria-labelledby="navSheetH"><div class="navsheet-in">
-    <div class="navsheet-h"><h2 id="navSheetH">メニュー</h2><button type="button" class="navsheet-x" id="navClose">閉じる</button></div>
+    {/* 新しい見た目（ui2）：上は「つまみ」とページ名だけ。閉じるボタンは指の届く下に置き、下に引っぱっても閉じる（src/scripts/site.js） */}
+    {ui2
+      ? <div class="navsheet-h"><span class="navsheet-grip" aria-hidden="true"></span><h2 id="navSheetH">メニュー</h2></div>
+      : <div class="navsheet-h"><h2 id="navSheetH">メニュー</h2><button type="button" class="navsheet-x" id="navClose">閉じる</button></div>}
     {ui2 ? (
       <>
         <p class="navsheet-g">見る</p>
@@ -220,6 +223,7 @@ const inMenu = !TABS.includes(current);
       </>
     )}
     <p class="navsheet-ask"><a href={href('contact/')} aria-current={current === 'contact' ? 'page' : undefined}>テゲスタ！への連絡（ほしい機能・お問い合わせ）</a></p>
+    {ui2 && <div class="navsheet-foot"><button type="button" class="navsheet-x navsheet-xb" id="navClose">閉じる</button></div>}
   </div></dialog>
   {/* 新しい見た目（ui2・いまはテスト用サイトだけ）：トップでは「おたんじょうび」を main の先頭の「今日のテゲバ」の列に入れる */}
   {!(ui2 && isTop) && <div class="wrap">
