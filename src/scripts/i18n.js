@@ -144,6 +144,8 @@ export async function toEnglish() {
 // 切りかえボタン（ヘッダーの .lang-btn）。英語のときは「日本語」、日本語のときは「English」と出す
 function setupButtons() {
   const show = (b, en) => { b.textContent = en ? '日本語' : 'EN'; b.lang = en ? 'ja' : 'en'; b.setAttribute('aria-label', en ? '日本語で表示' : 'English'); };
+  // 「メニュー」の「知ってると便利」の切りかえ（押すとヘッダーのボタンを押したのと同じ。src/scripts/site.js）
+  for (const s of document.querySelectorAll('.nt-lang')) s.textContent = getLang() === 'en' ? '日本語' : 'English';
   for (const b of document.querySelectorAll('.lang-btn')) {
     show(b, getLang() === 'en');
     b.addEventListener('click', () => {

@@ -11,6 +11,7 @@ import { nextMatch } from '../lib/nextmatch.js';
 import { TEAM } from '../lib/seo.js';
 import { OG_PAGES } from '../lib/og.js';
 import { LANG_EARLY } from '../config/inline.js';
+import { NAV, TIPS, isNew, isWide, navSvg } from '../config/nav.js';
 
 interface Props { title?: string; h1?: string; description?: string; image?: string; path?: string; current?: string; ld?: object[]; noindex?: boolean }
 const { title, h1, description, image: imageProp, path = '', current = '', ld: extraLd = [], noindex = false } = Astro.props;
@@ -56,15 +57,14 @@ const plUrls = Object.fromEntries(d.players.map(p => [p.name, playerUrl(p.jl_url
 const bdToday = bdayState(bdays).today;
 // PC は上のメニュー、スマホは画面の下のメニュー（よく使う4つ＋「メニュー」で全ページの一覧）
 // 前半は「見る」ページ、後半（JOIN）は読者が参加する・教えてくれたものでできている「みんなでつくる」ページ
-const nav = [
-  ['', 'topics', 'トピック'], ['ranking/', 'ranking', 'ランキング'], ['players/', 'players', '選手'],
-  ['goals/', 'goals', 'ハイライト'], ['schedule/', 'schedule', '日程'], ['history/', 'history', '歴史'], ['chants/', 'chants', 'チャント'],
-  // スタグル（いまはテスト用サイトだけ。本番に出すときは SITE.test の条件をはずす）。「見る」の最後、チャントのとなり
-  ...(SITE.test ? [['stagru/', 'stagru', 'スタグル']] : []),
-  ['yosou/', 'yosou', '予想'], ['tegesuki/', 'tegesuki', 'てげ好き'], ['spots/', 'spots', 'みやざき'], ['links/', 'links', 'リンク'], ['oshiete/', 'oshiete', '教えて！'],
-];
-const JOIN = ['yosou', 'tegesuki', 'spots', 'links', 'oshiete'];
+// ページの一覧は src/config/nav.js（名前・アイコン・ひとこと・チップ）。ここでは [場所, id, 名前] にして使う
+const nav = NAV.map(n => [n.path, n.id, n.label]);
+const JOIN = NAV.filter(n => n.join).map(n => n.id);
 const navSee = nav.filter(([, id]) => !JOIN.includes(id)), navJoin = nav.filter(([, id]) => JOIN.includes(id));
+// 新しい見た目（テスト用サイトだけ）：「メニュー」の一覧を、アイコン＋名前＋ひとことのタイルにする。中身の多いページはチップでページの中へ直接飛べる
+// 横いっぱいのタイル（チップつきなど）を先に並べ、残りを2列に詰める（2列の穴をあけない）
+const wideFirst = (l: typeof NAV) => [...l.filter(isWide), ...l.filter(n => !isWide(n))];
+const tileSee = wideFirst(NAV.filter(n => !n.join)), tileJoin = NAV.filter(n => n.join);
 // スマホの下のメニュー：アイコン（線の絵）＋文字
 const TAB_IC = {
   topics: '<path d="M3.8 11.2L12 4l8.2 7.2"/><path d="M6 9.6V20h12V9.6"/><path d="M10 20v-5h4v5"/>',
@@ -169,13 +169,51 @@ const inMenu = !TABS.includes(current);
   </nav>
   <dialog class="navsheet" id="navSheet" aria-labelledby="navSheetH"><div class="navsheet-in">
     <div class="navsheet-h"><h2 id="navSheetH">メニュー</h2><button type="button" class="navsheet-x" id="navClose">閉じる</button></div>
-    <ul>
-      {navSee.map(([p, id, label]) => <li><a href={href(p)} aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
-    </ul>
-    <p class="navsheet-g">みんなでつくる</p>
-    <ul class="navsheet-join">
-      {navJoin.map(([p, id, label]) => <li><a href={href(p)} aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
-    </ul>
+    {ui2 ? (
+      <>
+        <p class="navsheet-g">見る</p>
+        <ul class="navtiles">
+          {tileSee.map(n => (
+            <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
+              <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
+                <Fragment set:html={navSvg(n.icon)} />
+                <span class="nt-n">{n.label}{isNew(n) && <span class="nt-new">NEW</span>}</span>
+                <span class="nt-d">{n.desc}</span>
+              </a>
+              {n.chips && <p class="nt-chips">{n.chips.map(([h, l]) => <a href={`${href(n.path)}#${h}`}>{l}</a>)}</p>}
+            </li>
+          ))}
+        </ul>
+        <p class="navsheet-g">みんなでつくる</p>
+        <ul class="navtiles">
+          {tileJoin.map(n => (
+            <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
+              <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
+                <Fragment set:html={navSvg(n.icon)} />
+                <span class="nt-n">{n.label}{isNew(n) && <span class="nt-new">NEW</span>}</span>
+                <span class="nt-d">{n.desc}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="navsheet-g">知ってると便利</p>
+        <ul class="navtips">
+          {TIPS.map(t => <li>{t.lang
+            ? <button type="button" class="nt-tip" data-navlang><Fragment set:html={navSvg(t.icon)} /><span class="nt-lang" data-noi18n>{t.label}</span></button>
+            : <a class="nt-tip" href={href(t.href)}><Fragment set:html={navSvg(t.icon)} /><span>{t.label}</span></a>}</li>)}
+        </ul>
+      </>
+    ) : (
+      <>
+      <ul>
+        {navSee.map(([p, id, label]) => <li><a href={href(p)} aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
+      </ul>
+      <p class="navsheet-g">みんなでつくる</p>
+      <ul class="navsheet-join">
+        {navJoin.map(([p, id, label]) => <li><a href={href(p)} aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
+      </ul>
+      </>
+    )}
     <p class="navsheet-ask"><a href={href('contact/')} aria-current={current === 'contact' ? 'page' : undefined}>テゲスタ！への連絡（ほしい機能・お問い合わせ）</a></p>
   </div></dialog>
   {/* 新しい見た目（ui2・いまはテスト用サイトだけ）：トップでは「おたんじょうび」を main の先頭の「今日のテゲバ」の列に入れる */}

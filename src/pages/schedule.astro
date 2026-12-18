@@ -85,7 +85,7 @@ const nextHome = fixtures.find(f => f.ha === 'H');
         ))}
       </>
     ) : <p class="note">発表されている日程は、すべて終わりました。次の日程が出たら載せます。</p>}
-    <div class="fx-cal">
+    <div class="fx-cal" id="cal">
       <a class="fx-cal-btn" href={`webcal://${new URL(SITE.url).host}/schedule.ics`}><Fragment set:html={icon('calendar')} />カレンダーに追加</a>
       <a class="fx-cal-file" href={href('schedule.ics')} download="tegesta-schedule.ics">ファイルで取り込む（.ics）</a>
       <p class="note">「カレンダーに追加」は iPhone・Mac で使えます。一度入れると、日程が変わったり増えたりしたときも自動で新しくなります。Android などは「ファイルで取り込む」を使ってください。その時点の日程が入ります。</p>

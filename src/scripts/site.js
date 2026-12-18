@@ -61,6 +61,12 @@ addEventListener('pageshow', () => { navClicked = false; });
     sheet.addEventListener('click', e => { if (e.target === sheet || (e.target).closest?.('a[href]')) sheet.close(); });
     sheet.addEventListener('close', () => open.setAttribute('aria-expanded', 'false'));
     addEventListener('pageshow', () => { if (sheet.open) sheet.close(); });
+    // 「知ってると便利」の English：ヘッダーの EN ボタンと同じ切りかえをする
+    sheet.querySelector('[data-navlang]')?.addEventListener('click', e => {
+      sheet.close(); document.querySelector('.site-head .lang-btn')?.click();
+      // 英語にしたら、次に開いたときは「日本語」と出す（日本語に戻すときはページを読み込み直すので、そのままでよい）
+      const l = e.currentTarget.querySelector('.nt-lang'); if (l) l.textContent = '日本語';
+    });
   }
 }
 

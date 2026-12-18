@@ -2105,3 +2105,30 @@ html:has(main > .toc) { scroll-padding-top: 0; }
 .site-nav .nav-more-pop ul { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 2px; overflow: visible; }
 .site-nav .nav-more-pop a { display: block; margin: 0; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--fg); text-decoration: none; font-weight: 700; white-space: nowrap; text-align: left; }
 .site-nav .nav-more-pop a:hover { background: var(--soft); color: var(--ink); }
+
+/* 「メニュー」の一覧をタイルにする（ui2・いまはテスト用サイトだけ。src/config/nav.js・Base.astro）
+   アイコン＋名前＋ひとことで「何ができるか」が見え、中身の多いページはチップでページの中へ直接飛べる */
+.ui2 .navsheet { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
+.ui2 .navsheet-h { position: sticky; top: -14px; z-index: 1; background: var(--panel, #fff); margin: -14px -16px 6px; padding: 14px 16px 8px; }
+.ui2 .navsheet .navtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.navtiles .nt { border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; }
+.navtiles .nt-wide { grid-column: 1 / -1; }
+.navsheet .navtiles a.nt-a { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; row-gap: 1px; align-items: center; justify-items: start;
+  height: auto; padding: 9px 10px; border: 0; border-radius: 12px; background: none; color: var(--fg); text-decoration: none; text-align: left; }
+.navtiles .nt-a svg { width: 24px; height: 24px; color: var(--brand); grid-row: 1 / 3; align-self: start; margin-top: 1px; }
+.navtiles .nt-n { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; white-space: nowrap; font-size: .92rem; font-weight: 700; line-height: 1.3; }
+.navtiles .nt-d { font-size: .74rem; color: var(--muted); line-height: 1.4; word-break: auto-phrase; }
+.navtiles .nt-new { font-size: .62rem; font-weight: 700; color: #fff; background: var(--brand-deep); border-radius: 999px; padding: 0 6px; line-height: 1.6; }
+.navtiles .nt:has(> a[aria-current='page']) { background: var(--soft); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
+.navsheet .navtiles a.nt-a[aria-current='page'] { background: none; color: var(--fg); font-weight: 400; }
+.navtiles .nt:has(> a[aria-current='page']) .nt-chips a { background: #fff; }
+.navtiles .nt-a[aria-current='page'] .nt-n { color: var(--ink); }
+.navtiles .nt-a:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.navtiles .nt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0 10px 10px 42px; }
+.navsheet .navtiles .nt-chips a { display: inline-flex; height: 28px; padding: 0 11px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: .78rem; font-weight: 700; }
+.ui2 .navsheet .navtips { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.navsheet .navtips .nt-tip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; height: auto; min-height: 66px; box-sizing: border-box;
+  padding: 8px 2px; border: 0; border-radius: 12px; background: var(--soft); color: var(--ink); font: inherit; font-size: .7rem; font-weight: 700; line-height: 1.3; text-align: center; cursor: pointer; text-decoration: none; word-break: auto-phrase; }
+.navtips .nt-tip svg { width: 22px; height: 22px; }
+.navtips .nt-tip:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+@media (max-width: 340px) { .navtiles .nt-d { font-size: .7rem; } .navsheet .navtiles .nt-chips a { padding: 0 9px; } }
