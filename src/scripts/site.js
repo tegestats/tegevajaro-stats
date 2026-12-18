@@ -98,6 +98,59 @@ addEventListener('pageshow', () => { navClicked = false; });
   }
 }
 
+// スマホの「メニュー」ボタン（ui2）：押したまま動かすと好きな位置へ。離すと左右の近いほうの端に寄り、その位置を端末に覚える
+// 軽く押したとき（ほとんど動かさなかったとき）は、ふつうにメニューを開く
+{
+  const fab = document.querySelector('.navfab');
+  if (fab) {
+    const KEY = 'tg:fab', M = 14;
+    const root = document.documentElement;
+    const put = p => {
+      const h = fab.offsetHeight || 48;
+      const b = Math.min(Math.max(M, p.b), innerHeight - h - 90);   // 上はヘッダーにかからない程度まで
+      fab.style.top = ''; fab.style.left = p.side === 'l' ? `${M}px` : ''; fab.style.right = p.side === 'l' ? 'auto' : `${M}px`;
+      fab.style.bottom = `calc(${b}px + env(safe-area-inset-bottom))`;
+      // 右下の決まった場所にいないときは、「すべて閉じる」などのボタンを右下の角に下ろす（重ならないように）
+      root.classList.toggle('fab-away', p.side === 'l' || b > 80);
+    };
+    let pos = null;
+    try { pos = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { /* 覚えていなくてもよい */ }
+    if (pos && (pos.side === 'l' || pos.side === 'r') && Number.isFinite(pos.b)) put(pos);
+    let st = null, dragged = false;
+    fab.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      const r = fab.getBoundingClientRect();
+      st = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      dragged = false;
+      fab.setPointerCapture?.(e.pointerId);
+    });
+    fab.addEventListener('pointermove', e => {
+      if (!st) return;
+      if (!dragged && Math.hypot(e.clientX - st.x, e.clientY - st.y) < 8) return;
+      dragged = true;
+      fab.classList.add('dragging');
+      fab.style.right = 'auto'; fab.style.bottom = 'auto';
+      fab.style.left = `${Math.min(Math.max(0, e.clientX - st.dx), innerWidth - fab.offsetWidth)}px`;
+      fab.style.top = `${Math.min(Math.max(0, e.clientY - st.dy), innerHeight - fab.offsetHeight)}px`;
+    });
+    const end = () => {
+      if (!st) return;
+      st = null;
+      fab.classList.remove('dragging');
+      if (!dragged) return;
+      const r = fab.getBoundingClientRect();
+      pos = { side: r.left + r.width / 2 < innerWidth / 2 ? 'l' : 'r', b: Math.round(innerHeight - r.bottom) };
+      put(pos);
+      try { localStorage.setItem(KEY, JSON.stringify(pos)); } catch { /* 覚えられなくても動かせる */ }
+    };
+    fab.addEventListener('pointerup', end);
+    fab.addEventListener('pointercancel', end);
+    // 動かしたあとの click ではメニューを開かない
+    addEventListener('click', e => { if (dragged && e.target.closest?.('.navfab')) { e.stopImmediatePropagation(); e.preventDefault(); dragged = false; } }, true);
+    addEventListener('resize', () => { if (pos) put(pos); });
+  }
+}
+
 // メニューの今いるページの項目が、横にはみ出して隠れないようにする
 {
   const ul = document.querySelector('.site-nav ul'), cur = ul?.querySelector('[aria-current="page"]');

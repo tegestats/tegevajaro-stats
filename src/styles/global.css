@@ -2203,4 +2203,11 @@ html:has(main > .toc) { scroll-padding-top: 0; }
 .smap-src { margin: 6px 0 0; }
 @keyframes smapflash { from { background: var(--soft); } to { background: #fff; } }
 .spot-list li.smap-flash { animation: smapflash 1.6s ease-out; }
+
+/* 「メニュー」ボタンは押したまま動かせる（src/scripts/site.js）。動かしているあいだはページをスクロールさせない */
+@media (max-width: 640px) {
+  .ui2 .navfab { touch-action: none; -webkit-user-select: none; user-select: none; transition: left .18s ease-out, right .18s ease-out, bottom .18s ease-out; }
+  .ui2 .navfab.dragging { transition: none; transform: scale(1.06); box-shadow: 0 8px 22px rgba(60, 20, 35, .28); }
+  .ui2.fab-away .close-all, .ui2.fab-away .to-top { bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
 .smap-more[hidden] { display: none; }
