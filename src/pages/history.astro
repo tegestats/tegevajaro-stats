@@ -70,6 +70,7 @@ const hsJson = JSON.stringify({ m: slim, p: playerUrls }).replace(/</g, '\\u003c
 const KINDS = [['all', 'すべて'], ['league', 'リーグ戦（J3・J2）'], ['other', 'リーグ戦以外']];
 const recUrl = `${SITE.url}/history/#records`;
 const firstHtml = renderRecords(pickKind(matches, 'all'), { playerUrl: playerUrls, url: recUrl, asOf: SITE.roundLabel });
+import Hint from '../components/Hint.astro';
 ---
 <Base current="history" title="歴史・全試合の記録" description={`テゲバジャーロ宮崎の歴史。Jリーグに入った2021年からの全試合の結果・得点者と、シーズンごとの最終順位表、相手ごとの対戦成績、通算得点ランキング（非公式）。${SITE.roundLabel}時点。`}>
   <Fragment slot="lead">Jリーグに入った2021年からの、テゲバの歩みと全試合の記録です。</Fragment>
@@ -108,7 +109,7 @@ const firstHtml = renderRecords(pickKind(matches, 'all'), { playerUrl: playerUrl
                   </tbody>
                 </table>
               </div>
-              {s.season === '2026特別' && <p class="note">百年構想リーグは分けがなく、90分で決まらないときはPK戦。勝点は90分の勝ち3・PK勝ち2・PK負け1です。</p>}
+              {s.season === '2026特別' && <Hint label="勝点のルール">百年構想リーグは分けがなく、90分で決まらないときはPK戦。勝点は90分の勝ち3・PK勝ち2・PK負け1です。</Hint>}
             </details>
           )}
           <ul class="hs-list">
@@ -142,7 +143,7 @@ const firstHtml = renderRecords(pickKind(matches, 'all'), { playerUrl: playerUrl
         {KINDS.map(([k, name], i) => <button type="button" data-kind={k} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
       </div>
     </div>
-    <p class="note hs-kindnote">通算の記録は、リーグ戦（J3・J2）だけでなく、リーグ戦以外の公式戦（J2昇格プレーオフ・百年構想リーグ・天皇杯・ルヴァンカップ）も含めて数えています。シーズンや種類を選ぶと、その試合だけで数えなおします。PK戦で決まった試合は分けで数えます。</p>
+    <Hint label="数え方" class="hs-kindnote">通算の記録は、リーグ戦（J3・J2）だけでなく、リーグ戦以外の公式戦（J2昇格プレーオフ・百年構想リーグ・天皇杯・ルヴァンカップ）も含めて数えています。シーズンや種類を選ぶと、その試合だけで数えなおします。PK戦で決まった試合は分けで数えます。</Hint>
     <div id="hsRec" class="hs-scopebox" aria-live="polite" set:html={firstHtml}></div>
     <script type="application/json" id="hsData" set:html={hsJson}></script>
   </Acc>
@@ -151,10 +152,10 @@ const firstHtml = renderRecords(pickKind(matches, 'all'), { playerUrl: playerUrl
     <ol class="hs-tl">
       {timeline.map(t => <li><span class="hs-y">{t.y}</span><span>{t.t}</span></li>)}
     </ol>
-    <p class="note">2021年より前（九州リーグ・JFL）の年ごとの順位は、出典を確かめてから載せます。</p>
+    <Hint label="2021年より前">2021年より前（九州リーグ・JFL）の年ごとの順位は、出典を確かめてから載せます。</Hint>
     <PostBox what="テゲバジャーロ宮崎の歩み" text={timelinePost} url={`${SITE.url}/history/`} asOf="" />
   </section>
-  <p class="note hs-src">試合の結果・得点者・観客数は<a href="https://www.jleague.jp/club/miyazaki/day/" target="_blank" rel="noopener noreferrer">Jリーグ公式サイト</a>、シーズンの最終順位表と対戦相手のいまのカテゴリは<a href="https://data.j-league.or.jp/SFRT01/" target="_blank" rel="noopener noreferrer">Jリーグ公式データサイト</a>から。天皇杯は、本大会に出た2023・2024・2026年の試合です。天皇杯の「ホーム／アウェイ」は、Jリーグ公式の表記に合わせています（宮崎で行った試合でも、相手のホーム扱いのことがあります）。</p>
+  <Hint label="出典" class="hs-src">試合の結果・得点者・観客数は<a href="https://www.jleague.jp/club/miyazaki/day/" target="_blank" rel="noopener noreferrer">Jリーグ公式サイト</a>、シーズンの最終順位表と対戦相手のいまのカテゴリは<a href="https://data.j-league.or.jp/SFRT01/" target="_blank" rel="noopener noreferrer">Jリーグ公式データサイト</a>から。天皇杯は、本大会に出た2023・2024・2026年の試合です。天皇杯の「ホーム／アウェイ」は、Jリーグ公式の表記に合わせています（宮崎で行った試合でも、相手のホーム扱いのことがあります）。</Hint>
 </Base>
 <script>
   // 通算の記録：シーズン × 種類で数えなおす（hsrecords.js をブラウザでも使う）

@@ -17,6 +17,7 @@ const items = [
 const rmApi = SITE.spots.api ? new URL('/api/removal', SITE.spots.api).href : '';
 const ctApi = SITE.spots.api ? new URL('/api/contact', SITE.spots.api).href : '';
 const ts = SITE.spots.turnstileSiteKey;
+import Hint from '../components/Hint.astro';
 ---
 <Base current="contact" title="テゲスタ！への連絡" description="テゲスタ！にほしい機能の要望、載っている内容の掲載をやめる依頼、お問い合わせの受付です（非公式サポーターサイト）。">
   <Fragment slot="lead">テゲスタ！の運営あてのご連絡は、ここにまとめています。送った内容はサイトには載らず、運営者だけが読みます。</Fragment>
@@ -107,7 +108,7 @@ const ts = SITE.spots.turnstileSiteKey;
     ) : (
       <p class="spot-wait">受付は準備中です。</p>
     )}
-    <p class="note">送った内容は公開されません。運営者だけが読みます。運営の方針は<a href={href('about/')}>このサイトについて</a>にまとめています。</p>
+    <Hint label="送った内容は公開されません">送った内容は公開されません。運営者だけが読みます。運営の方針は<a href={href('about/')}>このサイトについて</a>にまとめています。</Hint>
   </section>
 </Base>
 

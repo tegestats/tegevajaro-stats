@@ -38,6 +38,7 @@ const nextText = nx ? `次の試合は${jpDate(nx.date)}${nx.kickoff || ''}、${
 const lastXi = buildLineups({ lineups: readCsv('lineups'), matches: readCsv('matches'), players: readCsv('players') }).games[0];
 // 次のホーム戦の行に「宮崎のおすすめを教えて」
 const nextHome = fixtures.find(f => f.ha === 'H');
+import Hint from '../components/Hint.astro';
 ---
 <Base current="schedule" ld={fixtures.length ? [eventsLd(fixtures)] : []} title="試合日程・次の試合" description={`${nextText}テゲバジャーロ宮崎のこれからの試合日程（J2 2026/27）。節・日時・ホーム／アウェイ・会場と、前回の対戦結果・通算成績をまとめています。`}>
   <Fragment slot="lead">これからの試合の日程です。カレンダーに入れておけば、日程が変わっても自動で新しくなります。</Fragment>
@@ -88,9 +89,9 @@ const nextHome = fixtures.find(f => f.ha === 'H');
     <div class="fx-cal" id="cal">
       <a class="fx-cal-btn" href={`webcal://${new URL(SITE.url).host}/schedule.ics`}><Fragment set:html={icon('calendar')} />カレンダーに追加</a>
       <a class="fx-cal-file" href={href('schedule.ics')} download="tegesta-schedule.ics">ファイルで取り込む（.ics）</a>
-      <p class="note">「カレンダーに追加」は iPhone・Mac で使えます。一度入れると、日程が変わったり増えたりしたときも自動で新しくなります。Android などは「ファイルで取り込む」を使ってください。その時点の日程が入ります。</p>
+      <Hint label="カレンダーの使い方">「カレンダーに追加」は iPhone・Mac で使えます。一度入れると、日程が変わったり増えたりしたときも自動で新しくなります。Android などは「ファイルで取り込む」を使ってください。その時点の日程が入ります。</Hint>
     </div>
-    <p class="note fx-src">日程・会場はクラブ公式サイトの<a href="https://www.tegevajaro.com/matches?type=all&year=2026" target="_blank" rel="noopener noreferrer">試合日程</a>から。変更されることがあるので、お出かけ前に確かめてください。これまでの試合の結果は<a href={href('goals/')}>ハイライト</a>へ。</p>
+    <Hint label="出典" class="fx-src">日程・会場はクラブ公式サイトの<a href="https://www.tegevajaro.com/matches?type=all&year=2026" target="_blank" rel="noopener noreferrer">試合日程</a>から。変更されることがあるので、お出かけ前に確かめてください。これまでの試合の結果は<a href={href('goals/')}>ハイライト</a>へ。</Hint>
   </section>
 </Base>
 <script>

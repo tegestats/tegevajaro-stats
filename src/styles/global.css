@@ -2224,3 +2224,20 @@ html:has(main > .toc) { scroll-padding-top: 0; }
 .rec-src { margin: 0; font-size: .68rem; color: var(--muted); line-height: 1.4; }
 /* カード（話題・ポスト用の見た目）の回る光と丸い飾りは、新しい見た目では出さない（飾りを減らし、数字に目が行くように。グラデーションも使わないきまり） */
 .ui2 .shot::before, .ui2 .shot::after { content: none; }
+
+/* 説明を限りなく少なく（ui2・テスト用サイトだけ）
+   ・ページの説明は、見出しの横の「?」を押すと出る（ランキングのカードの「?」と同じ）
+   ・注・出典・見かたは、小さなチップ（src/components/Hint.astro）にたたみ、押すと開く */
+.crumbs .page-info { margin-left: 6px; align-self: center; }
+.page-pop p { margin: 0; }
+details.hint { margin: 8px 0 0; }
+details.hint > summary { display: inline-flex; align-items: center; gap: 5px; list-style: none; cursor: pointer; padding: 3px 10px 3px 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff;
+  font-size: .74rem; font-weight: 700; color: var(--muted); line-height: 1.4; -webkit-user-select: none; user-select: none; }
+details.hint > summary::-webkit-details-marker { display: none; }
+details.hint > summary::before { content: '?'; display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--soft); color: var(--ink); font-size: .7rem; }
+details.hint[open] > summary { color: var(--ink); border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); }
+details.hint > summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+details.hint > .note { margin: 6px 0 0; }
+.ui2 main > details.hint { margin-top: 0; }
+/* 見出しと同じことを言っている説明の文は、新しい見た目では出さない */
+.ui2 .climbs-hl, .ui2 .yh-lead { display: none; }

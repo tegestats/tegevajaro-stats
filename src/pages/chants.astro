@@ -34,6 +34,7 @@ if (likesApi) {
 const lk = (id: string) => likesApi && /^c\d+$/.test(id) ? { like: id, likes: Number(likeCount[id]) || 0 } : {};
 const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.name))
   .map(r => ({ url: siteUrl(r.url), label: (r.name.match(/（(.+)）/)?.[1] ?? r.name) }));
+import Hint from '../components/Hint.astro';
 ---
 <Base current="chants" ld={[chantsLd(rows)]} title="チャント" description="テゲバジャーロ宮崎の選手チャント・チームチャントの一覧。コール・原曲・音源（YouTube）をまとめています。チャントは宮崎ブーゲンビリーバーが作ったものです（非公式）。">
   <Fragment slot="lead">選手チャント・チームチャントのコールと原曲、音源へのリンクです。スタジアムで声を合わせる前に、ここで予習しておきましょう！</Fragment>
@@ -91,7 +92,7 @@ const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.
   </Acc>
   <Ask slot="ask" topic="site" q="チャントを紹介している動画やサイト、知っていますか？" />
 
-  <p class="note">コール・原曲・音源は、宮崎ブーゲンビリーバーの歌詞カード・紹介ポスト・YouTube をもとにまとめています。原曲がわからないチャントは、空けています。ひょっとこは歌詞カードにない昔からのチャントで、ブーゲンビリーバーの音源がないチャント（We are テゲバ・ひょっとこ）は TEGEmania channel の録音にリンクしています。テゲスタ！は宮崎ブーゲンビリーバーとは別の、非公式のサイトです。</p>
+  <Hint label="出典">コール・原曲・音源は、宮崎ブーゲンビリーバーの歌詞カード・紹介ポスト・YouTube をもとにまとめています。原曲がわからないチャントは、空けています。ひょっとこは歌詞カードにない昔からのチャントで、ブーゲンビリーバーの音源がないチャント（We are テゲバ・ひょっとこ）は TEGEmania channel の録音にリンクしています。テゲスタ！は宮崎ブーゲンビリーバーとは別の、非公式のサイトです。</Hint>
   <div hidden data-chant-likes={likesApi}></div>
 </Base>
 

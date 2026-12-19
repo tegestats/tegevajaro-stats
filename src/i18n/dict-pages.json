@@ -1616,5 +1616,18 @@
 "直近{0}試合": "Last {0}",
 "記録": "Records",
 "みんな": "Community",
-"J参入から": "Since J.League entry"
+"J参入から": "Since J.League entry",
+"次の相手{0}とは、J参入から通算{1}試合": "Against our next opponent {0}: {1} matches since J.League entry",
+"このページについて": "About this page",
+"送った内容は公開されません": "What you send is not published",
+"勝点のルール": "Points rules",
+"数え方": "How we count",
+"{0}年より前": "Before {0}",
+"リンクについて": "About these links",
+"見かた": "How to read",
+"↑↓の見かた": "What ↑↓ means",
+"カレンダーの使い方": "Using the calendar",
+"地図の出典": "Map source",
+"地図は国土数値情報（行政区域データ）をもとに作成": "Map based on National Land Numerical Information (administrative boundaries)",
+"載せかた": "How we publish"
 }

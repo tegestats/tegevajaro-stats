@@ -15,6 +15,7 @@ const likesApi = SITE.spots.api ? new URL('/api/likes', SITE.spots.api).href : '
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 const stamp = (d: string, t = '') => { const [y, m, dd] = d.split('-').map(Number); return `${y}/${String(m).padStart(2, '0')}/${String(dd).padStart(2, '0')}(${WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]})${t ? ' ' + t : ''}`; };
 const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags.slice(0, 4).map(t => `${t.tag} ${t.n}件`).join('・')}）` : ''}` : '';
+import Hint from '../components/Hint.astro';
 ---
 <Base current="tegesuki" ld={[sukiLd(rows, pageUrl)]} title="てげ好き テゲバの好きなところを語るスレ"
   description={`テゲバジャーロ宮崎の好きなところを、テゲサポのみんなで語るスレ「てげ好き」。${summary ? `${summary}。` : ''}選手・応援・スタジアム・宮崎のことまで、テゲバへの声を集めています（非公式サポーターサイト）。`}>
@@ -93,7 +94,7 @@ const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags
     </details>
     <script>import '../scripts/fold.js';</script>
   </section>
-  <p class="note suki-note">届いた声は、テゲスタ！で確認してから載せています。読みやすいように、一部の表現を整えていることがあります。ここに並ぶ声は、テゲバを応援してきたテゲサポの記録として、ずっと大切に残していきます。</p>
+  <Hint label="載せかた" class="suki-note">届いた声は、テゲスタ！で確認してから載せています。読みやすいように、一部の表現を整えていることがあります。ここに並ぶ声は、テゲバを応援してきたテゲサポの記録として、ずっと大切に残していきます。</Hint>
 </Base>
 
 <script>

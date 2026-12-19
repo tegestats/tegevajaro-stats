@@ -13,6 +13,7 @@ export function getStaticPaths() {
 }
 
 const { matches, games, shops } = stagruData(readCsv('stagru'), readCsv('stagru_shops'));
+import Hint from '../components/Hint.astro';
 ---
 <Base current="stagru" path="stagru/" title="スタグル" description="テゲバジャーロ宮崎のホームゲームに出店したスタジアムグルメのお店と、おすすめメニューのまとめ（非公式）。">
   <Fragment slot="lead">ホームゲームに出店したお店を、クラブ公式サイトの「スタジアムグルメ情報」から集めました。今日はどれにする？の参考にどうぞ！</Fragment>
@@ -46,7 +47,7 @@ const { matches, games, shops } = stagruData(readCsv('stagru'), readCsv('stagru_
     </section>
   </Acc>
 
-  <p class="note links-foot">クラブ公式サイトのお知らせ「スタジアムグルメ情報」（{matches}試合分）と「2025シーズンのスタジアムグルメ出店店舗」をもとにまとめています。出店やメニューは当日に変わることがあります。</p>
+  <Hint label="出典" class="links-foot">クラブ公式サイトのお知らせ「スタジアムグルメ情報」（{matches}試合分）と「2025シーズンのスタジアムグルメ出店店舗」をもとにまとめています。出店やメニューは当日に変わることがあります。</Hint>
 </Base>
 
 <script>

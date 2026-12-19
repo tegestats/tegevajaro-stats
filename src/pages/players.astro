@@ -30,6 +30,7 @@ for (const r of readCsv('interviews').filter(r => r.name && /^https:\/\//.test(r
   if (!cur || (([a1, a2], [b1, b2]) => a1 - b1 || a2 - b2)(rank(r), rank(cur)) < 0) interviewOf.set(r.name, r);
 }
 const players = [...d.profiles].sort((a, b) => Number(a.no) - Number(b.no));
+import Hint from '../components/Hint.astro';
 ---
 <Base current="players" ld={[playersLd(players, d.players)]} title="選手一覧・選手名鑑" description={`テゲバジャーロ宮崎の今季の選手${players.length}人の一覧。背番号・年齢・出身地・出身校、大学経由・アカデミー育ち・平均年齢などのチームデータ（非公式）。`}>
   <Fragment slot="lead">今季のテゲバの選手たちです。背番号・年齢・出身地から、チームのいろいろな顔が見えてきます。</Fragment>
@@ -38,7 +39,7 @@ const players = [...d.profiles].sort((a, b) => Number(a.no) - Number(b.no));
   <BdaySoon />
   <Acc id="titles" title="選手名鑑" icon="medal" count={players.length}>
   <section class="card">
-    <p class="note">背番号・年齢・出身地・出身校がひと目でわかる選手カード。名前を押すとJリーグ公式の選手ページ（写真・経歴）が開きます。「インタビューを読む」からは、クラブ公式のマッチデープログラムに載った選手インタビューが読めます。</p>
+    <Hint label="見かた">背番号・年齢・出身地・出身校がひと目でわかる選手カード。名前を押すとJリーグ公式の選手ページ（写真・経歴）が開きます。「インタビューを読む」からは、クラブ公式のマッチデープログラムに載った選手インタビューが読めます。</Hint>
     <div class="controls">
       <input id="pq" type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="選手名で検索（漢字・ひらがな・ローマ字）" />
       <div class="seg" id="posSeg" role="group" aria-label="ポジション">
@@ -78,7 +79,7 @@ const players = [...d.profiles].sort((a, b) => Number(a.no) - Number(b.no));
   </Acc>
   <Acc id="ages" title="年齢一覧" icon="cake" count={rows.length}>
   <section class="card">
-    <p class="note">今日時点の満年齢。左の数字が並び順で、上から順に読みます（2段のときは左の段の下から右の段へ続きます）。ピンクの枠は1か月以内に誕生日を迎える選手です。</p>
+    <Hint label="見かた">今日時点の満年齢。左の数字が並び順で、上から順に読みます（2段のときは左の段の下から右の段へ続きます）。ピンクの枠は1か月以内に誕生日を迎える選手です。</Hint>
     <div class="controls gap">
       <div class="seg" id="ageSeg" role="group" aria-label="並び順">
         {[['young', '若い順'], ['old', '年上順'], ['no', '背番号順'], ['bday', '誕生日が近い順']].map(([v, l], i) => <button type="button" data-ord={v} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}
@@ -100,7 +101,7 @@ const players = [...d.profiles].sort((a, b) => Number(a.no) - Number(b.no));
   </Acc>
   <Acc id="prefs" title="出身都道府県" icon="pin" count={d.prefs.length}>
     <section class="card prefs">
-      <p class="note">都道府県ごとの人数（ピンクは九州）。バーにカーソルを重ねる（スマホはタップ）と、その出身の選手が出ます。</p>
+      <Hint label="見かた">都道府県ごとの人数（ピンクは九州）。バーにカーソルを重ねる（スマホはタップ）と、その出身の選手が出ます。</Hint>
       {d.prefs.map(p => (
         <div class={`row pref-row ${kyushu.includes(p.pref) ? 'ky' : ''}`} tabindex="0" role="button" aria-label={`${p.pref}出身 ${p.n}人：${d.profiles.filter(x => x.birthplace === p.pref).map(x => x.name).join('・')}`}>
           <span>{p.pref}</span><span class={`bar2 w${Math.round(p.n / pmax * 100)}`}></span><span>{p.n}</span>
@@ -110,7 +111,7 @@ const players = [...d.profiles].sort((a, b) => Number(a.no) - Number(b.no));
   </Acc>
   <Acc id="links" title="同じ母校・ユース出身" icon="link" count={d.school_links.length}>
     <section class="card">
-      <p class="note">高校・ユース・大学が同じ選手。宮崎でまた同じピッチに。</p>
+      <Hint label="見かた">高校・ユース・大学が同じ選手。宮崎でまた同じピッチに。</Hint>
       <table class="simple school-links"><thead><tr><th>学校・ユース</th><th>選手</th></tr></thead>
         <tbody>{d.school_links.map(r => <tr><td>{r.school}</td><td>{r.members}</td></tr>)}</tbody></table>
     </section>

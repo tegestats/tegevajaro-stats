@@ -17,6 +17,7 @@ const fit = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
 // ピン（先が地点。小さく描いて、拡大縮小しても画面の上で同じ大きさになるよう JS が倍率をかける）
 const PIN = '<path class="smap-pin-b" d="M0 0C-2.2-6.4-9.5-10.4-9.5-17a9.5 9.5 0 0119 0c0 6.6-7.3 10.6-9.5 17z"/><circle class="smap-pin-d" cx="0" cy="-17" r="3.6"/>';
 const STAD = '<circle class="smap-st-b" r="11"/><path class="smap-st-i" d="M-7 1c2.6-2.3 11.4-2.3 14 0v5H-7zM-7 4h14M0-7v4.6l3-1.1L0-4.6"/>';
+import Hint from './Hint.astro';
 ---
 <div class="smap" id="smap" data-fit={fit.join(' ')} data-w={MAP.w} data-h={MAP.h}>
   <div class="smap-box">
@@ -39,7 +40,7 @@ const STAD = '<circle class="smap-st-b" r="11"/><path class="smap-st-i" d="M-7 1
     <p class="smap-pick-m" id="smapPickM"></p>
     <div class="smap-pick-b"><button type="button" class="spot-btn smap-more" id="smapMore">くわしく見る</button><span class="smap-g" id="smapG"></span></div>
   </div>
-  <p class="note smap-src">ピンを押すと名前が出ます。地図は国土数値情報（行政区域データ）をもとに作成</p>
+  <Hint label="地図の出典" class="smap-src">地図は国土数値情報（行政区域データ）をもとに作成</Hint>
 </div>
 <script>
   import { initSpotMap } from '../scripts/spotmap.js';

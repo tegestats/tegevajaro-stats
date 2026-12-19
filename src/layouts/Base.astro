@@ -38,6 +38,8 @@ const imageUrl = SITE.url + '/' + image;
 const isTop = !title;
 // 新しい見た目（横いっぱいに使う・ヘッダーを1段に）。まずテスト用サイトだけで試す（global.css の最後の「ui2」）
 const ui2 = SITE.test;
+// ページの説明（slot="lead"）。新しい見た目では「?」の中に入れるので、先に HTML にしておく
+const leadHtml = Astro.slots.has('lead') ? await Astro.slots.render('lead') : '';
 // トップ以外のページでは、ヘッダーの「今季の成績・次の試合」を1行にたたむ（押すと今の詳しい表示が開く）。いまはテスト用サイトだけ。
 // たたむときは details で包み、たたまないときは形のない div（display: contents）で包む（中身は同じものを1つだけ書く）
 const foldSeason = ui2 && !isTop;
@@ -236,9 +238,12 @@ const inMenu = !TABS.includes(current);
         <div class="top-today-cards"><slot name="today" /></div>
       </div>
     )}
-    {!isTop && <div class="crumbs"><a href={href('')}>{SITE.name}</a><span class="crumbs-sep" aria-hidden="true">／</span><h1 class="page-h1">{h1 || title}</h1></div>}
-    {/* ページの説明：どのページも、見出し（パンくず）のすぐ下に、枠なしの1〜2文で（slot="lead"） */}
-    {Astro.slots.has('lead') && <p class="page-intro"><slot name="lead" /></p>}
+    {!isTop && <div class="crumbs"><a href={href('')}>{SITE.name}</a><span class="crumbs-sep" aria-hidden="true">／</span><h1 class="page-h1">{h1 || title}</h1>{ui2 && leadHtml && <button class="info page-info" type="button" popovertarget="pageLead" aria-label="このページについて">?</button>}</div>}
+    {/* ページの説明：どのページも、見出し（パンくず）のすぐ下に、枠なしの1〜2文で（slot="lead"）
+        新しい見た目（テスト用サイト）では、見出しの横の「?」を押すと出る（説明を限りなく少なく。ランキングのカードの「?」と同じ形） */}
+    {leadHtml && (ui2 && !isTop
+      ? <div class="pop page-pop" id="pageLead" popover set:html={leadHtml} />
+      : <p class="page-intro" set:html={leadHtml} />)}
     <slot />
     {/* ページの下の「教えて」は1つだけ：ページが slot="ask" で問いかけを渡したらそれ、なければ「教えて！」への案内（同じ見た目の .ask） */}
     {Astro.slots.has('ask') ? <slot name="ask" /> : !['topics', 'oshiete', 'spots', 'links', 'tegesuki', 'contact', 'removal'].includes(current) && (

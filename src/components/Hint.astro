@@ -1,0 +1,11 @@
+---
+// 説明の文（注・出典・見かた）。新しい見た目（テスト用サイト）では、ふだんは小さなチップ1つにたたみ、押すと開く（説明を限りなく少なく）
+// label はチップの文字。それだけで中身の見当がつく短い言葉にする（「見かた」「出典」「数え方」など）
+// 本番（新しい見た目でないとき）は、今までどおり注の文（p.note）として出す
+import { SITE } from '../config/site.js';
+interface Props { label?: string; class?: string }
+const { label = 'くわしく', class: cls = '' } = Astro.props;
+---
+{SITE.test
+  ? <details class={`hint ${cls}`.trim()}><summary>{label}</summary><p class="note"><slot /></p></details>
+  : <p class={`note ${cls}`.trim()}><slot /></p>}

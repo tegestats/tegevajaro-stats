@@ -46,7 +46,7 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
 
     {spots.length > 0
       ? <>
-          <p class="note">気に入った場所は、ハートで応援！</p>
+          {!SITE.test && <p class="note">気に入った場所は、ハートで応援！</p>}
           <div class="controls spot-ctl">
             <input id="sq" type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="スポットの名前で検索（漢字・ひらがな・ローマ字）" />
             {genres.length > 1 && <div class="seg" id="genreSeg" role="group" aria-label="ジャンル">

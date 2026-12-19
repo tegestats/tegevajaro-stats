@@ -18,13 +18,15 @@ const lead = id => { const r = d.rankings.find(x => x.meta.id === id); const f =
 const leads = ['share', 'winner', 'iron'].map(lead).filter(Boolean);
 const leadText = leads.length ? `${leads.join('、')}。` : '';
 const nRank = d.rankings.filter(r => r.rows.length).length;
+import Hint from '../components/Hint.astro';
 ---
 <Base current="ranking" title="選手ランキング" description={`${leadText}テゲバジャーロ宮崎の選手ランキング${nRank}種。得点・アシスト・出場時間・決勝ゴールなど、今季の記録から独自に集計（非公式）。${SITE.roundLabel}時点。`}>
   <Fragment slot="lead">今季の記録から数えた、テゲバの選手ランキングです。気になるランキングは、そのまま X でポストできます。</Fragment>
   {/* 目次（いまはテスト用サイトだけ。本番に出すときは SITE.test の条件をはずす） */}
   {SITE.test && <Toc label="ランキングの種類" items={cats as [string, string][]} />}
   <LeagueRanks />
-  {d.prevRound > 0 && <p class="page-lead mv-lead"><span class="mv up" aria-hidden="true">↑2</span><span class="mv down" aria-hidden="true">↓1</span><span class="mv new" aria-hidden="true">NEW</span>は第{d.prevRound}節からの順位の動き（NEW は第{d.prevRound}節でランク外）</p>}
+  {d.prevRound > 0 && SITE.test && <Hint label="↑↓の見かた" class="mv-lead"><span class="mv up" aria-hidden="true">↑2</span><span class="mv down" aria-hidden="true">↓1</span><span class="mv new" aria-hidden="true">NEW</span>は第{d.prevRound}節からの順位の動き（NEW は第{d.prevRound}節でランク外）</Hint>}
+  {d.prevRound > 0 && !SITE.test && <p class="page-lead mv-lead"><span class="mv up" aria-hidden="true">↑2</span><span class="mv down" aria-hidden="true">↓1</span><span class="mv new" aria-hidden="true">NEW</span>は第{d.prevRound}節からの順位の動き（NEW は第{d.prevRound}節でランク外）</p>}
   <div id="recGrid">
     {cats.map(([c, l], i) => { const list = d.rankings.filter(r => r.rows.length && r.meta.cat === c); return (
       <Acc id={c} title={l} icon={CAT_ICON[c]} count={list.length}>

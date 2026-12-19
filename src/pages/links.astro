@@ -16,6 +16,7 @@ const GROUPS = [
 ];
 const rows = readCsv('links').map(r => ({ ...r, url: siteUrl(r.url), host: (() => { try { return new URL(r.url).host.replace(/^www\./, ''); } catch { return ''; } })() })).filter(r => r.name && r.url);
 // 情報提供の受付は、このページの下（src/components/LinkForm.astro）
+import Hint from '../components/Hint.astro';
 ---
 <Base current="links" ld={[linksLd(rows)]} title="リンク集" description="テゲバジャーロ宮崎を応援・発信している団体やYouTubeチャンネル、応援番組のリンク集（非公式）。">
   <Fragment slot="lead">テゲバを応援し、発信している人たちのリンク集です。気になるチャンネルをのぞいて、いっしょに盛り上がりましょう！</Fragment>
@@ -37,7 +38,7 @@ const rows = readCsv('links').map(r => ({ ...r, url: siteUrl(r.url), host: (() =
       </Acc>
     );
   })}
-  <p class="note links-foot">リンク先は、それぞれの運営者のページです。テゲスタ！とは関係ありません。</p>
+  <Hint label="リンクについて" class="links-foot">リンク先は、それぞれの運営者のページです。テゲスタ！とは関係ありません。</Hint>
   <section class="card spot-form-card osh-site" id="post">
     <h2 class="osh-h">ここにないチャンネルやサイトを教えて！</h2>
     <p class="spot-ask">テゲバの情報を発信しているチャンネルやホームページを知っていたら、教えてください。YouTube・ブログ・note・ポッドキャストなど、何でも大歓迎です。自分のチャンネルの紹介もうれしいです！載せたものは、このページに並びます。</p>
