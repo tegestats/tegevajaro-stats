@@ -1,7 +1,7 @@
 ---
 // おすすめスポットの地図（みやざき情報のページ）。いまはテスト用サイトだけ
 // 外からは何も読み込まない（地図の絵は src/data/miyazaki-map.json の市町村の形を SVG で描く。出典：国土数値情報（行政区域データ）（国土交通省））
-// ピンを押すと地図の下に名前が出て、「くわしく見る」でリストのそのスポットを開く。指1本で動かす・2本で拡大縮小、＋・−・全体のボタンもある
+// ピンを押すと地図の上（ピンのそば）に吹き出しで名前などが出て、「くわしく見る」でリストのそのスポットを開く。指1本で動かす・2本で拡大縮小、＋・−・全体のボタンもある
 // 検索・ジャンルで絞ると、地図のピンも同じように絞られる（spots.astro の draw が 'spotfilter' を出す。src/scripts/spotmap.js）
 import MAP from '../data/miyazaki-map.json';
 import { STADIUM } from '../lib/util.js';
@@ -34,11 +34,13 @@ import Hint from './Hint.astro';
       <button type="button" data-z="out" aria-label="縮小">−</button>
       <button type="button" data-z="all">全体</button>
     </div>
-  </div>
-  <div class="smap-pick" id="smapPick" hidden aria-live="polite">
-    <p class="smap-pick-n" id="smapPickN"></p>
-    <p class="smap-pick-m" id="smapPickM"></p>
-    <div class="smap-pick-b"><button type="button" class="spot-btn smap-more" id="smapMore">くわしく見る</button><span class="smap-g" id="smapG"></span></div>
+    {/* ピンを押すと、地図の上のピンのそばに吹き出しで場所の情報を出す（地図を動かすとついていく） */}
+    <div class="smap-pick" id="smapPick" hidden aria-live="polite">
+      <button type="button" class="smap-x" id="smapX" aria-label="閉じる">×</button>
+      <p class="smap-pick-n" id="smapPickN"></p>
+      <p class="smap-pick-m" id="smapPickM"></p>
+      <div class="smap-pick-b"><button type="button" class="spot-btn smap-more" id="smapMore">くわしく見る</button><span class="smap-g" id="smapG"></span></div>
+    </div>
   </div>
   <Hint label="地図の出典" class="smap-src">地図は国土数値情報（行政区域データ）をもとに作成</Hint>
 </div>

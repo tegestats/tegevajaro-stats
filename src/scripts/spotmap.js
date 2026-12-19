@@ -12,6 +12,7 @@ export function initSpotMap() {
   const fit = (root.dataset.fit || '').split(' ').map(Number);
   const marks = [...svg.querySelectorAll('.smap-k')];
   const names = svg.querySelector('.smap-names');
+  let cur = null;   // 押されているピン（吹き出しを出しているもの）
   // 見ている範囲：中心 (cx, cy) と、画面 1px あたりの地図の大きさ s（地図の 1 = 約100m）
   let cx = 0, cy = 0, s = 1, pw = 1, ph = 1;
   const sMin = 0.06;                                  // いちばん寄ったとき（1px ≒ 6m）
@@ -25,6 +26,7 @@ export function initSpotMap() {
     for (const m of marks) m.setAttribute('transform', `translate(${m.dataset.x} ${m.dataset.y}) scale(${s.toFixed(3)})`);
     names?.setAttribute('font-size', (11 * s).toFixed(2));
     names?.setAttribute('stroke-width', (3 * s).toFixed(2));
+    place();
   };
   const size = () => { const r = box.getBoundingClientRect(); pw = Math.max(1, r.width); ph = Math.max(1, r.height); };
   // 全体：スポットとスタジアムがすべて入るように。ピンは地点の上に伸びるので、上の余白を広めにとる（画面の px で）
@@ -91,6 +93,19 @@ export function initSpotMap() {
 
   // ---- ピンを押す ----
   const pick = document.getElementById('smapPick');
+  // 吹き出しをピンのそばに置く（ピンの上。上に入らないときはピンの下）。地図の箱からはみ出さないように
+  function place() {
+    const pick = document.getElementById('smapPick');
+    if (!cur || !pick || pick.hidden) return;
+    const b = box.getBoundingClientRect(), r = cur.getBoundingClientRect();
+    const px = r.left + r.width / 2 - b.left, top = r.top - b.top, bottom = r.bottom - b.top;
+    const w = pick.offsetWidth, h = pick.offsetHeight, M = 8;
+    const x = Math.min(Math.max(M, px - w / 2), b.width - w - M);
+    const above = top - h - 8;
+    const y = above >= M ? above : Math.min(bottom + 8, b.height - h - M);
+    pick.style.left = `${Math.round(x)}px`; pick.style.top = `${Math.round(Math.max(M, y))}px`;
+    pick.classList.toggle('below', above < M);
+  }
   const pn = document.getElementById('smapPickN'), pm = document.getElementById('smapPickM');
   const more = document.getElementById('smapMore'), gbox = document.getElementById('smapG');
   // 「くわしく見る」：リストのそのスポットを開いて、そこまで動かす（文字はページに書いておく。英語表示でも訳されるように）
@@ -100,7 +115,6 @@ export function initSpotMap() {
     li.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     li.classList.remove('smap-flash'); void li.offsetWidth; li.classList.add('smap-flash');
   });
-  let cur = null;
   const liOf = id => document.getElementById(`spot-${id}`);
   const select = m => {
     cur?.classList.remove('on');
@@ -125,7 +139,10 @@ export function initSpotMap() {
       if (g) gbox.appendChild(g.cloneNode(true));
     }
     pick.hidden = false;
+    place();
   };
+  document.getElementById('smapX')?.addEventListener('click', () => select(null));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && cur) select(null); });
   svg.addEventListener('click', e => {
     if (moved > 8) return;   // 動かしただけのときは選ばない
     // 押した場所はポインターを捕まえる前の要素で見る（捕まえると click は地図全体に届くため）

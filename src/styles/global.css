@@ -2193,7 +2193,10 @@ html:has(main > .toc) { scroll-padding-top: 0; }
 .smap-tools button { min-width: 38px; height: 38px; padding: 0 8px; font: inherit; font-size: .85rem; font-weight: 700; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
 .smap-tools button[data-z='in'], .smap-tools button[data-z='out'] { font-size: 1.15rem; line-height: 1; }
 .smap-tools button:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
-.smap-pick { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.smap-pick { position: absolute; z-index: 3; width: min(17rem, calc(100% - 16px)); box-sizing: border-box; padding: 10px 34px 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 6px 20px rgba(60, 20, 35, .18); }
+.smap-pick[hidden] { display: none; }
+.smap-x { all: unset; position: absolute; top: 4px; right: 6px; width: 26px; height: 26px; display: grid; place-items: center; font-size: 1.1rem; color: var(--muted); cursor: pointer; border-radius: 50%; }
+.smap-x:focus-visible { outline: 3px solid var(--brand); }
 .smap-pick-n { margin: 0; font-weight: 700; }
 .smap-pick-m { margin: 2px 0 0; font-size: .8rem; color: var(--muted); }
 .smap-pick-m:empty { display: none; }
@@ -2320,3 +2323,10 @@ details.hint > .note { margin: 6px 0 0; }
 .ui2 .res { position: relative; }
 .ui2 .res .res-x { position: absolute; top: 10px; right: 10px; }
 .ui2 .res .res-h { padding-right: 40px; }
+/* 地図の吹き出しは小さく：ボタンは1行に並べ、ほかのピンをなるべく隠さない */
+.smap-pick { width: min(15.5rem, calc(100% - 16px)); padding: 8px 30px 10px 12px; }
+.smap-pick-n { font-size: .95rem; line-height: 1.35; }
+.smap-pick-m { font-size: .74rem; }
+.smap-pick-b { flex-wrap: nowrap; gap: 6px; margin-top: 6px; }
+.smap-pick-b .smap-g { display: contents; }
+.smap-pick-b .spot-btn { min-height: 0; height: 30px; padding: 0 10px; font-size: .76rem; white-space: nowrap; display: inline-flex; align-items: center; }
