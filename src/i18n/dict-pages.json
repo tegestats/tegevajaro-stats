@@ -1645,5 +1645,7 @@
 "Jリーグ記録から集計（第{0}節まで）／Football LAB（©DataStadium Inc.）（第{1}節まで）／選手情報／Jリーグ公式／Ｊリーグ公式ランキングは、Ｊリーグ公式サイトの選手スタッツ（上位{2}人まで）。ランキングごとの数え方は、それぞれの「?」に書いています。": "Counted from J.League records (through round {0}) / Football LAB (©DataStadium Inc.) (through round {1}) / Player information / J.League official / The J.League official rankings come from the player stats on the J.League official website (top {2}). How each ranking is counted is under its own “?”.",
 "第{0}節〜第{1}節のハイライト動画を追加": "Added highlight videos for rounds {0}–{1}",
 "一覧にもどる": "Back to list",
-"一覧の開け閉め": "Show or hide the list"
+"一覧の開け閉め": "Show or hide the list",
+"Geolonia 住所データ（CC BY {0}。国土交通省 位置参照情報をもとに作成）を加工して作成（地図の町名）": "Created from Geolonia address data (CC BY {0}, based on the MLIT location reference information) (town names on the map)",
+"地図は国土数値情報（行政区域データ）をもとに作成。町名は Geolonia 住所データ（CC BY {0}・国土交通省 位置参照情報をもとに作成）": "Map based on National Land Numerical Information (administrative boundaries). Town names from Geolonia address data (CC BY {0}, based on the MLIT location reference information)"
 }

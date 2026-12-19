@@ -4,7 +4,7 @@
 // ピンを押すと地図の上（ピンのそば）に吹き出しで名前などが出て、「くわしく見る」でリストのそのスポットを開く。指1本で動かす・2本で拡大縮小、＋・−・全体のボタンもある
 // 検索・ジャンルで絞ると、地図のピンも同じように絞られる（spots.astro の draw が 'spotfilter' を出す。src/scripts/spotmap.js）
 import MAP from '../data/miyazaki-map.json';
-import { STADIUM } from '../lib/util.js';
+import { STADIUM, href } from '../lib/util.js';
 interface Props { spots: { id: string; name: string; lat: string | number; lng: string | number }[] }
 const { spots } = Astro.props;
 const { lng0, lat0, kx, ky } = MAP.proj;
@@ -19,12 +19,14 @@ const PIN = '<path class="smap-pin-b" d="M0 0C-2.2-6.4-9.5-10.4-9.5-17a9.5 9.5 0
 const STAD = '<circle class="smap-st-b" r="11"/><path class="smap-st-i" d="M-7 1c2.6-2.3 11.4-2.3 14 0v5H-7zM-7 4h14M0-7v4.6l3-1.1L0-4.6"/>';
 import Hint from './Hint.astro';
 ---
-<div class="smap" id="smap" data-fit={fit.join(' ')} data-w={MAP.w} data-h={MAP.h}>
+<div class="smap" id="smap" data-towns={href('map/miyazaki-towns.json')} data-fit={fit.join(' ')} data-w={MAP.w} data-h={MAP.h}>
   <div class="smap-box">
     <svg class="smap-svg" id="smapSvg" viewBox={`${fit[0] - 60} ${fit[1] - 60} ${fit[2] - fit[0] + 120} ${fit[3] - fit[1] + 120}`} role="group" aria-label="おすすめスポットの地図">
       {/* となりの県（熊本・大分・鹿児島）は名前なしの薄い陸に。海と見分けがつくように */}
       <path class="smap-near" d={MAP.near} />
       <g class="smap-land">{MAP.areas.map(a => <path d={a.d} />)}</g>
+      {/* 寄ったときだけ出す町名（大字・町。もっと寄ると「〇丁目」まで）。データは public/map/miyazaki-towns.json（Geolonia 住所データ）を、はじめて寄ったときに読む */}
+      <g class="smap-towns" aria-hidden="true"></g>
       <g class="smap-names" aria-hidden="true">{MAP.areas.map(a => <text x={a.x} y={a.y}>{a.name}</text>)}</g>
       <g class="smap-st smap-k" data-x={sx} data-y={sy} transform={`translate(${sx} ${sy})`} role="button" tabindex="0" data-stadium aria-label={`${STADIUM.name}（ホーム）`} set:html={STAD} />
       {pins.map(p => <g class="smap-pin smap-k" data-id={p.id} data-x={p.x} data-y={p.y} transform={`translate(${p.x} ${p.y})`} role="button" tabindex="0" aria-label={p.name} set:html={PIN} />)}
@@ -42,7 +44,7 @@ import Hint from './Hint.astro';
       <div class="smap-pick-b"><button type="button" class="spot-btn smap-more" id="smapMore">くわしく見る</button><span class="smap-g" id="smapG"></span></div>
     </div>
   </div>
-  <Hint label="地図の出典" class="smap-src">地図は国土数値情報（行政区域データ）をもとに作成</Hint>
+  <Hint label="地図の出典" class="smap-src">地図は国土数値情報（行政区域データ）をもとに作成。町名は Geolonia 住所データ（CC BY 4.0・国土交通省 位置参照情報をもとに作成）</Hint>
 </div>
 <script>
   import { initSpotMap } from '../scripts/spotmap.js';

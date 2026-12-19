@@ -12,6 +12,10 @@ export function initSpotMap() {
   const fit = (root.dataset.fit || '').split(' ').map(Number);
   const marks = [...svg.querySelectorAll('.smap-k')];
   const names = svg.querySelector('.smap-names');
+  // 寄ったときの町名（下の drawTowns）
+  const townsG = svg.querySelector('.smap-towns');
+  const TA = 1.1, TB = 0.32, FS = 10.5, MAXN = 140;
+  let towns = null, loading = false, tq = 0;
   let cur = null;   // 押されているピン（吹き出しを出しているもの）
   // 見ている範囲：中心 (cx, cy) と、画面 1px あたりの地図の大きさ s（地図の 1 = 約100m）
   let cx = 0, cy = 0, s = 1, pw = 1, ph = 1;
@@ -28,7 +32,48 @@ export function initSpotMap() {
     names?.setAttribute('font-size', (11 * s).toFixed(2));
     names?.setAttribute('stroke-width', (3 * s).toFixed(2));
     place();
+    queueTowns();
   };
+  // ---- 寄ったときの町名 ----
+  // s が TA より小さい（寄っている）と大字・町、TB より小さいと「〇丁目」まで出す。重なる名前は出さない（画面の真ん中に近いものから）
+  function queueTowns() { if (!tq) tq = requestAnimationFrame(() => { tq = 0; drawTowns(); }); }
+  function drawTowns() {
+    if (!townsG) return;
+    if (s > TA) { townsG.textContent = ''; return; }
+    if (!towns) {
+      if (!loading && root.dataset.towns) { loading = true; fetch(root.dataset.towns).then(r => r.json()).then(d => { towns = d; drawTowns(); }).catch(() => {}); }
+      return;
+    }
+    const vx = cx - pw * s / 2, vy = cy - ph * s / 2;
+    const toPx = (x, y) => [(x - vx) / s, (y - vy) / s];
+    const cand = (s < TB ? [...towns.b, ...towns.a] : towns.a)
+      .map(t => { const [px, py] = toPx(t[1], t[2]); return { t, px, py, d: (px - pw / 2) ** 2 + (py - ph / 2) ** 2 }; })
+      .filter(o => o.px > -20 && o.px < pw + 20 && o.py > -10 && o.py < ph + 10)
+      .sort((a, b) => a.d - b.d);
+    // 市町村名の場所は先にとっておく（重ねない）
+    const boxes = [];
+    for (const n of names?.querySelectorAll('text') || []) {
+      const [px, py] = toPx(Number(n.getAttribute('x')), Number(n.getAttribute('y')));
+      const w = (n.textContent || '').length * 11 + 6;
+      boxes.push([px - w / 2, py - 9, px + w / 2, py + 9]);
+    }
+    const hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const frag = document.createDocumentFragment();
+    let n = 0;
+    for (const o of cand) {
+      if (n >= MAXN) break;
+      const w = o.t[0].length * FS + 6, b = [o.px - w / 2, o.py - FS / 2 - 3, o.px + w / 2, o.py + FS / 2 + 3];
+      if (hit(b)) continue;
+      boxes.push(b);
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      el.setAttribute('x', o.t[1]); el.setAttribute('y', o.t[2]); el.textContent = o.t[0];
+      frag.appendChild(el); n++;
+    }
+    townsG.textContent = '';
+    townsG.setAttribute('font-size', (FS * s).toFixed(2));
+    townsG.setAttribute('stroke-width', (2.6 * s).toFixed(2));
+    townsG.appendChild(frag);
+  }
   const size = () => { const r = box.getBoundingClientRect(); pw = Math.max(1, r.width); ph = Math.max(1, r.height); };
   // 全体：スポットとスタジアムがすべて入るように。ピンは地点の上に伸びるので、上の余白を広めにとる（画面の px で）
   const showAll = () => {

@@ -270,6 +270,7 @@ const inMenu = !TABS.includes(current);
         {SITE.test && <li>クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー）</li>}
         <li>テゲサポのみなさん（おすすめスポットの情報）</li>
         {SITE.test && <li>国土数値情報（行政区域データ）（国土交通省）を加工して作成（みやざき情報のおすすめスポットの地図）</li>}
+        {SITE.test && <li>Geolonia 住所データ（CC BY 4.0。国土交通省 位置参照情報をもとに作成）を加工して作成（地図の町名）</li>}
       </ul>
       <p>データ時点：{SITE.roundLabel}（{SITE.asOf}）・<a href={href('updates/')}>更新履歴</a>・<a href={href('about/')}>このサイトについて</a>・<a href={href('contact/')}>テゲスタ！への連絡</a></p>
     </div>

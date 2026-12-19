@@ -2399,3 +2399,5 @@ details.hint > .note { margin: 6px 0 0; }
 .gm-back { height: 28px; font-size: .76rem; }
 @media (max-width: 760px) { .gm-detail { padding-top: 20px; } }
 @media (max-width: 760px) { .gmap.gm-on .gm-side { height: 48%; } }
+/* 寄ったときの町名（市町村名より小さく、細く） */
+.smap-towns text { fill: color-mix(in srgb, var(--fg) 62%, #fff); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--soft); font-weight: 400; pointer-events: none; }
