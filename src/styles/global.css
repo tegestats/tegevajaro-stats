@@ -2383,3 +2383,19 @@ details.hint > .note { margin: 6px 0 0; }
   .gmap .smap-src { top: 8px; bottom: auto; }
 }
 .gm-list .spot-ctl input[type='search'] { height: 40px; min-height: 0; flex: none; padding: 0 12px; }
+/* くわしい情報をコンパクトに：ハートは名前の左、ボタンと「教えてくれた人」は1つの流れに */
+.gm-detail { padding: 10px 14px 14px; }
+.gm-title { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.gm-hw:empty { display: none; }
+.gm-hw .gm-heart { position: static; transform: none; margin: 0; flex: none; }
+.gm-name { margin: 0; font-size: 1.15rem; }
+.gm-meta { margin: 2px 0 6px; }
+.gm-info { margin: 0 0 8px; line-height: 1.6; font-size: .9rem; }
+.gm-body { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.gm-body .gm-info { flex-basis: 100%; }
+.gm-body .spot-links { display: contents; }
+.gm-body .spot-by { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: .78rem; }
+.gm-body .spot-btn { height: 32px; padding: 0 12px; font-size: .8rem; display: inline-flex; align-items: center; }
+.gm-back { height: 28px; font-size: .76rem; }
+@media (max-width: 760px) { .gm-detail { padding-top: 20px; } }
+@media (max-width: 760px) { .gmap.gm-on .gm-side { height: 48%; } }

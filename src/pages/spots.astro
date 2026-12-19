@@ -93,7 +93,7 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
     {SITE.test && spots.length > 0 && (
       <section class="gm-detail" id="gmDetail" hidden aria-labelledby="gmName">
         <button type="button" class="gm-back" id="gmBack">一覧にもどる</button>
-        <h3 class="gm-name" id="gmName"></h3>
+        <div class="gm-title"><span class="gm-hw" id="gmHeart"></span><h3 class="gm-name" id="gmName"></h3></div>
         <p class="gm-meta" id="gmMeta"></p>
         <div class="gm-body" id="gmBody"></div>
       </section>
@@ -203,7 +203,8 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
         const info = li.querySelector('.spot-info'); if (info) { const p = document.createElement('p'); p.className = 'gm-info'; p.textContent = info.textContent; body.append(p); }
         // ハート：一覧の行のハートと同じものを押す
         const h = li.querySelector<HTMLButtonElement>('[data-heart]');
-        if (h) { const b = h.cloneNode(true) as HTMLButtonElement; b.removeAttribute('data-heart'); b.classList.add('gm-heart'); b.addEventListener('click', () => { h.click(); b.setAttribute('aria-pressed', h.getAttribute('aria-pressed') || 'false'); const n = b.querySelector('[data-hn]'), n0 = h.querySelector('[data-hn]'); if (n && n0) n.textContent = n0.textContent; }); body.append(b); }
+        const hw = document.getElementById('gmHeart'); if (hw) hw.textContent = '';
+        if (h && hw) { const b = h.cloneNode(true) as HTMLButtonElement; b.removeAttribute('data-heart'); b.classList.add('gm-heart'); b.addEventListener('click', () => { h.click(); b.setAttribute('aria-pressed', h.getAttribute('aria-pressed') || 'false'); const n = b.querySelector('[data-hn]'), n0 = h.querySelector('[data-hn]'); if (n && n0) n.textContent = n0.textContent; }); hw.append(b); }
         li.querySelectorAll('.spot-links, .spot-by').forEach(x => body.append(x.cloneNode(true)));
         det.hidden = false;
         requestAnimationFrame(() => gmap.classList.add('gm-on'));
