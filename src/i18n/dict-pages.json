@@ -1640,5 +1640,7 @@
 "Jリーグ公式データサイトの節ごとの順位表（{0}クラブ・全{1}節）。帯は{2}〜{3}位がJ{4}自動昇格圏、{5}〜{6}位がJ{7}昇格プレーオフ圏です。": "Standings after each round from the J.League official data site ({0} clubs, {1} rounds). Bands: {2}–{3} = automatic promotion to J{4}, {5}–{6} = J{7} promotion play-off places.",
 "「J{0}順位の推移」をXでポスト": "Post \"J{0} position by round\" on X",
 "第{0}節 {1}位": "Round {0}: No. {1}",
-"Football LAB のデータ（ゴール期待値・CBP・パス交換・シュート・ラストパス）を第{0}節までに更新": "Updated the Football LAB data (expected goals, CBP, passing combinations, shots and final passes) through round {0}"
+"Football LAB のデータ（ゴール期待値・CBP・パス交換・シュート・ラストパス）を第{0}節までに更新": "Updated the Football LAB data (expected goals, CBP, passing combinations, shots and final passes) through round {0}",
+"データ元": "Data sources",
+"Jリーグ記録から集計（第{0}節まで）／Football LAB（©DataStadium Inc.）（第{1}節まで）／選手情報／Jリーグ公式／Ｊリーグ公式ランキングは、Ｊリーグ公式サイトの選手スタッツ（上位{2}人まで）。ランキングごとの数え方は、それぞれの「?」に書いています。": "Counted from J.League records (through round {0}) / Football LAB (©DataStadium Inc.) (through round {1}) / Player information / J.League official / The J.League official rankings come from the player stats on the J.League official website (top {2}). How each ranking is counted is under its own “?”."
 }

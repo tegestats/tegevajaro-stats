@@ -2292,3 +2292,22 @@ details.hint > .note { margin: 6px 0 0; }
 }
 /* 「直近5試合」は、となりの順位のグラフより短いので、中身を上に詰める（間が空きすぎないように） */
 @media (min-width: 1100px) { .ui2 .top-pair .formcard { align-content: start; grid-template-rows: repeat(6, auto) 1fr; } .ui2 .top-pair .formcard > .post { align-self: end; } }
+
+/* X のボタンは、どのカードも右上の角に（新しい見た目・テスト用サイトだけ）
+   下に置くとボタンのための行や余白ができるので、右上に重ねて縦をおさえる。見出しの右はボタンの分だけ空ける */
+.ui2 .post:has(> .xbtn) { top: 12px; bottom: auto; }
+.ui2 .rank + .post:has(> .xbtn), .ui2 .more + .post:has(> .xbtn), .ui2 .hs-none + .post:has(> .xbtn) { position: absolute; margin: 0 !important; }
+.ui2 :has(+ .post > .xbtn):not(.shot):not(.rank):not(.more):not(.hs-list):not(.hs-none):not(.ms-block) { padding-right: 0; min-height: 0; }
+.ui2 .ms-block:has(+ .post > .xbtn) .ms-list li:last-child { margin-right: 0; }
+.ui2 :has(> .post > .xbtn) > :first-child:not(.post):not(.shot):not(.ms-block) { padding-right: 46px; min-height: 34px; box-sizing: border-box; }
+.ui2 .mscard > .ms-block:first-child > .ms-h { padding-right: 46px; min-height: 34px; }
+/* 話題のカード：右上の飾りの丸（アイコン）は出さず、そこに X ボタンを置く */
+.ui2 .share .shot .char { display: none; }
+.ui2 .share > .post:has(> .xbtn) { top: 14px; right: 14px; }
+.ui2 .share .shot .lb, .ui2 .share .shot .hl { padding-right: 48px; }
+.hint-row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: flex-start; }
+.hint-row > details.hint { margin: 0; }
+.hint-row > details.hint[open] { flex-basis: 100%; }
+/* 右上の X ボタンと重ならないように（更新履歴の最初の行・シーズンの見出し） */
+.ui2 .upd .upd-list li:first-child { padding-right: 44px; }
+.ui2 .hs-season > .hs-sum { padding-right: 56px !important; }

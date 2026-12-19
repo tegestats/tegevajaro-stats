@@ -37,6 +37,6 @@ import Hint from './Hint.astro';
       </li>
     ))}
   </ol>
-  <Hint label="出典" class="lr-src">順位・数字は<a href="https://www.jleague.jp/j2/stats/" target="_blank" rel="noopener noreferrer">Ｊリーグ公式サイトの選手スタッツ</a>より（上位50人まで）。見出しを押すと、それぞれのランキングが開きます。</Hint>
+  {!SITE.test &&   <Hint label="出典" class="lr-src">順位・数字は<a href="https://www.jleague.jp/j2/stats/" target="_blank" rel="noopener noreferrer">Ｊリーグ公式サイトの選手スタッツ</a>より（上位50人まで）。見出しを押すと、それぞれのランキングが開きます。</Hint>}
 </section>
 )}
