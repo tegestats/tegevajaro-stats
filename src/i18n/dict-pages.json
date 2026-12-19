@@ -1639,5 +1639,6 @@
 "節": "Round",
 "Jリーグ公式データサイトの節ごとの順位表（{0}クラブ・全{1}節）。帯は{2}〜{3}位がJ{4}自動昇格圏、{5}〜{6}位がJ{7}昇格プレーオフ圏です。": "Standings after each round from the J.League official data site ({0} clubs, {1} rounds). Bands: {2}–{3} = automatic promotion to J{4}, {5}–{6} = J{7} promotion play-off places.",
 "「J{0}順位の推移」をXでポスト": "Post \"J{0} position by round\" on X",
-"第{0}節 {1}位": "Round {0}: No. {1}"
+"第{0}節 {1}位": "Round {0}: No. {1}",
+"Football LAB のデータ（ゴール期待値・CBP・パス交換・シュート・ラストパス）を第{0}節までに更新": "Updated the Football LAB data (expected goals, CBP, passing combinations, shots and final passes) through round {0}"
 }
