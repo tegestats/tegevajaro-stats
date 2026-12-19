@@ -2211,3 +2211,14 @@ html:has(main > .toc) { scroll-padding-top: 0; }
   .ui2.fab-away .close-all, .ui2.fab-away .to-top { bottom: calc(14px + env(safe-area-inset-bottom)); }
 }
 .smap-more[hidden] { display: none; }
+
+/* わかりやすさの見直し（ui2・テスト用サイトだけ。ダッシュボード設計の原則：見出しの形をそろえる・余計な情報を減らす・まず要約） */
+/* トップの「今日のテゲバ」：カードが1枚だけの日は、横にずらす形にせず幅いっぱいに */
+@media (max-width: 760px) { .ui2 .top-today-cards:has(> :only-child) { grid-auto-columns: 100%; } }
+/* トップの「直近5試合」の見出しを、ほかのカード（スコア予想・記録まであと少し）と同じ形に */
+.ui2 .formcard .label { font-size: 1rem; font-weight: 700; color: var(--ink); gap: 6px; }
+.ui2 .formcard .label .ic { width: 1.2em; height: 1.2em; }
+/* ランキングのカード：データ元は下の X ボタンの左に小さく（見出しは題名だけにして読みやすく） */
+.rec-foot { display: flex; align-items: flex-end; gap: 10px; margin-top: auto; padding-top: 10px; }
+.rec-foot .post { margin: 0 0 0 auto; padding: 0; flex: none; align-items: flex-end; }
+.rec-src { margin: 0; font-size: .68rem; color: var(--muted); line-height: 1.4; }

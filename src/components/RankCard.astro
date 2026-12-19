@@ -36,7 +36,7 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
   <h2>
     <Fragment set:html={icon(ICON_OF_RECORD[meta.id] || 'star')} />
     <span class="ttl">{title.slice(0, -2)}<span class="nw">{title.slice(-2)}<button class="info" type="button" popovertarget={pid} aria-label={`${title}の数え方`}>?</button></span></span>
-    <span class="src">{meta.src}{meta.upto && `・第${meta.upto}節まで`}</span>
+    {!SITE.test && <span class="src">{meta.src}{meta.upto && `・第${meta.upto}節まで`}</span>}
   </h2>
   <div class="pop" id={pid} popover><b>{title}</b><br />{meta.note}</div>
   {cheer && <p class="cheer">{cheer}</p>}
@@ -64,5 +64,11 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
       </ol>
     </details>
   )}
-  {share && <PostBox what={share.label} text={share.text} card={cardUrl(share)} short={shortPost(share)} url={`${SITE.url}/ranking/#rank-${meta.id}`} asOf={meta.upto ? `第${meta.upto}節` : undefined} />}
+  {/* 新しい見た目（テスト用サイト）：データ元の札は見出しから外し、カードの下（X ボタンの左）に小さく。題名が狭くならないように */}
+  {SITE.test ? (
+    <div class="rec-foot">
+      <p class="rec-src">{meta.src}{meta.upto && `・第${meta.upto}節まで`}</p>
+      {share && <PostBox what={share.label} text={share.text} card={cardUrl(share)} short={shortPost(share)} url={`${SITE.url}/ranking/#rank-${meta.id}`} asOf={meta.upto ? `第${meta.upto}節` : undefined} />}
+    </div>
+  ) : share && <PostBox what={share.label} text={share.text} card={cardUrl(share)} short={shortPost(share)} url={`${SITE.url}/ranking/#rank-${meta.id}`} asOf={meta.upto ? `第${meta.upto}節` : undefined} />}
 </section>
