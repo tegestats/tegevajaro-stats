@@ -2291,7 +2291,7 @@ details.hint > .note { margin: 6px 0 0; }
   .ui2 .top-next > .share { display: flex; flex-direction: column; }
 }
 /* 「直近5試合」は、となりの順位のグラフより短いので、中身を上に詰める（間が空きすぎないように） */
-@media (min-width: 1100px) { .ui2 .top-pair .formcard { align-content: start; grid-template-rows: repeat(6, auto) 1fr; } .ui2 .top-pair .formcard > .post { align-self: end; } }
+@media (min-width: 1100px) { .ui2 .top-pair .formcard { align-content: start; } }
 
 /* X のボタンは、どのカードも右上の角に（新しい見た目・テスト用サイトだけ）
    下に置くとボタンのための行や余白ができるので、右上に重ねて縦をおさえる。見出しの右はボタンの分だけ空ける */
@@ -2311,3 +2311,12 @@ details.hint > .note { margin: 6px 0 0; }
 /* 右上の X ボタンと重ならないように（更新履歴の最初の行・シーズンの見出し） */
 .ui2 .upd .upd-list li:first-child { padding-right: 44px; }
 .ui2 .hs-season > .hs-sum { padding-right: 56px !important; }
+/* 「すべて表示」があるランキングのカードも、X ボタンは右上（閉じているときの右下の決まりを上書き） */
+.ui2 .more:not([open]) + .post:has(> .xbtn), .ui2 .more[open] + .post:has(> .xbtn) { position: absolute; top: 12px; bottom: auto; right: 12px; margin: 0 !important; }
+/* 直近5試合：X ボタンは grid の「post」の場所ではなく、カードの右上に */
+.ui2 .formcard > .post:has(> .xbtn) { grid-area: auto; top: 12px; right: 12px; }
+.ui2 .formcard > .label { padding-right: 46px; }
+/* てげ好き：それぞれの声の X ボタンは、声の右上（番号・名前の行の右） */
+.ui2 .res { position: relative; }
+.ui2 .res .res-x { position: absolute; top: 10px; right: 10px; }
+.ui2 .res .res-h { padding-right: 40px; }
