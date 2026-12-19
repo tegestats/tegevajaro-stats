@@ -14,7 +14,7 @@ export function initSpotMap() {
   const names = svg.querySelector('.smap-names');
   // 寄ったときの町名（下の drawTowns）
   const townsG = svg.querySelector('.smap-towns');
-  const TA = 1.1, TB = 0.32, FS = 10.5, MAXN = 140;
+  const TA = 1.1, FS = 10.5, MAXN = 140;
   let towns = null, loading = false, tq = 0;
   let cur = null;   // 押されているピン（吹き出しを出しているもの）
   // 見ている範囲：中心 (cx, cy) と、画面 1px あたりの地図の大きさ s（地図の 1 = 約100m）
@@ -35,7 +35,7 @@ export function initSpotMap() {
     queueTowns();
   };
   // ---- 寄ったときの町名 ----
-  // s が TA より小さい（寄っている）と大字・町、TB より小さいと「〇丁目」まで出す。重なる名前は出さない（画面の真ん中に近いものから）
+  // s が TA より小さい（寄っている）と大字・町の名前を出す（「〇丁目」は出さない）。重なる名前は出さない（画面の真ん中に近いものから）
   function queueTowns() { if (!tq) tq = requestAnimationFrame(() => { tq = 0; drawTowns(); }); }
   function drawTowns() {
     if (!townsG) return;
@@ -46,7 +46,7 @@ export function initSpotMap() {
     }
     const vx = cx - pw * s / 2, vy = cy - ph * s / 2;
     const toPx = (x, y) => [(x - vx) / s, (y - vy) / s];
-    const cand = (s < TB ? [...towns.b, ...towns.a] : towns.a)
+    const cand = towns.a
       .map(t => { const [px, py] = toPx(t[1], t[2]); return { t, px, py, d: (px - pw / 2) ** 2 + (py - ph / 2) ** 2 }; })
       .filter(o => o.px > -20 && o.px < pw + 20 && o.py > -10 && o.py < ph + 10)
       .sort((a, b) => a.d - b.d);
