@@ -1629,5 +1629,14 @@
 "カレンダーの使い方": "Using the calendar",
 "地図の出典": "Map source",
 "地図は国土数値情報（行政区域データ）をもとに作成": "Map based on National Land Numerical Information (administrative boundaries)",
-"載せかた": "How we publish"
+"載せかた": "How we publish",
+"<0>J{0}順位の推移<1>": "<0>J{0} position by round<1>",
+"第{0}節〜第{1}節": "Rounds {0}–{1}",
+"いま": "Now",
+"位": "pos.",
+"最高 {0}位（第{1}節）": "Best: {0} (round {1})",
+"J{0}順位の推移": "J{0} position by round",
+"節": "Round",
+"Jリーグ公式データサイトの節ごとの順位表（{0}クラブ・全{1}節）。帯は{2}〜{3}位がJ{4}自動昇格圏、{5}〜{6}位がJ{7}昇格プレーオフ圏です。": "Standings after each round from the J.League official data site ({0} clubs, {1} rounds). Bands: {2}–{3} = automatic promotion to J{4}, {5}–{6} = J{7} promotion play-off places.",
+"「J{0}順位の推移」をXでポスト": "Post \"J{0} position by round\" on X"
 }

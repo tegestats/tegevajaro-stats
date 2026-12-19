@@ -15,6 +15,7 @@ import { SITE } from '../config/site.js';
 import { readCsv } from '../lib/data.js';
 import { faqItems, faqLd } from '../lib/seo.js';
 import Toc from '../components/Toc.astro';
+import RankChart from '../components/RankChart.astro';
 const fs = formSummary(getData().matches);
 // 首位浮上はランキングのページの先頭に出す
 const items = getShareables().filter(s => s.kind === 't' && s.id !== 'climb' && s.group !== 'hist');
@@ -32,7 +33,7 @@ const faq = faqItems(getData(), readCsv('fixtures'));
 <Base current="topics" ld={[faqLd(faq)]}>
   {todayItems.map(item => <ShareCard item={item} slot="today" />)}
   {/* 目次（新しい見た目だけ）：長いトップの中のまとまりへすぐ飛べる。ランキング・選手のページと同じ形 */}
-  {ui2 && <Toc label="トップの目次" items={[['form', '直近5試合'], ['yosou', '予想'], ['milestones', '記録'], ['minna', 'みんな'], ['topics', '今季の話題'], ...(hist.length ? [['history-topics', 'J参入から']] : []), ['faq', 'よくある質問']] as [string, string][]} />}
+  {ui2 && <Toc label="トップの目次" items={[['form', '直近5試合'], ['yosou', '予想'], ['rank-chart', '順位'], ['milestones', '記録'], ['minna', 'みんな'], ['topics', '今季の話題'], ...(hist.length ? [['history-topics', 'J参入から']] : []), ['faq', 'よくある質問']] as [string, string][]} />}
   <Pair class={ui2 ? 'top-pair' : undefined}>
   <section class="card formcard reveal" id="form">
     <div class="label"><Fragment set:html={icon('chartup')} />直近5試合</div>
@@ -56,6 +57,8 @@ const faq = faqItems(getData(), readCsv('fixtures'));
   </section>
   <Yosou id="yosou" />
   </Pair>
+  {/* J2順位の推移（新しい見た目だけ） */}
+  {ui2 && <RankChart />}
   <BdaySoon />
   {!ui2 && <Acc id="minna" title="みんなでつくる" icon="hearts">
     <Minna />

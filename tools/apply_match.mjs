@@ -124,6 +124,8 @@ let site = fs.readFileSync(sitePath, 'utf8');
 site = site.replace(/asOf: '[^']*'/, `asOf: '${new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)}'`)
   .replace(/roundLabel: '[^']*'/, `roundLabel: '第${R}節'`).replace(/lastMatch: '[^']*'/, `lastMatch: '${mo}/${d} ${fx.opponent}戦'`);
 if (opt('rank')) site = site.replace(/rank: \d+/, `rank: ${Number(opt('rank'))}`);
+// 順位の推移（トップの「J2順位の推移」のグラフ）：この節の順位を team_ranks.csv に入れる（同じ節は入れかえる）
+if (opt('rank')) { const tr = read('team_ranks'); write('team_ranks', replaceRound(tr, [{ round: String(R), rank: String(Number(opt('rank'))) }])); }
 { const [until, worst] = (opt('pending') || '').split(':');
   site = site.replace(/rankPending: [^\n]*?,(\s*\n)/, `rankPending: ${until && worst ? `{ until: '${until}', worst: ${Number(worst)} }` : 'null'},$1`); }
 fs.writeFileSync(sitePath, site);

@@ -1,0 +1,65 @@
+---
+// J2順位の推移（トップ。いまはテスト用サイトだけ）。節ごとの順位を折れ線で（外の部品は使わず SVG で描く）
+// データ：src/data/team_ranks.csv（節・その節が終わったときの順位。Jリーグ公式データサイトの節ごとの順位表。
+//         試合後の更新で tools/apply_match.mjs --rank が入れる）
+// 縦は1位が上。1〜2位（J1自動昇格圏）・3〜6位（J1昇格プレーオフ圏）を淡い色の帯で。今の順位と、今季いちばん上の順位に札
+// 横はシーズンの全節（残りの節も見える）。ダッシュボード設計：題名に「何の・いつからいつまで」、比べる目安（昇格圏の帯）を添える
+import { readCsv } from '../lib/data.js';
+import PostBox from './PostBox.astro';
+import Hint from './Hint.astro';
+import { icon } from '../lib/util.js';
+import { SITE } from '../config/site.js';
+const TEAMS = 20;
+const rows = readCsv('team_ranks').map(r => ({ round: Number(r.round), rank: Number(r.rank) }))
+  .filter(r => r.round > 0 && r.rank > 0).sort((a, b) => a.round - b.round);
+const fx = readCsv('fixtures');
+const total = Math.max(38, ...fx.map(f => Number(f.round) || 0), ...rows.map(r => r.round));
+const res = Object.fromEntries(getMatches().map(m => [Number(m.round), m]));
+function getMatches() { return readCsv('matches'); }
+const last = rows[rows.length - 1];
+// 今季いちばん上の順位（同じ順位が何度もあるときは、いちばん新しい節）
+const best = rows.reduce((b, r) => (!b || r.rank < b.rank || (r.rank === b.rank && r.round > b.round)) ? r : b, null as null | { round: number; rank: number });
+// 描く範囲（viewBox の座標）
+const W = 400, H = 230, L = 30, R = 14, T = 14, B = 26;
+const X = (n: number) => L + (n - 1) * (W - L - R) / (total - 1);
+const Y = (k: number) => T + (k - 1) * (H - T - B) / (TEAMS - 1);
+const band = (a: number, b: number) => ({ y: Y(a) - (Y(2) - Y(1)) / 2, h: (Y(b) - Y(a)) + (Y(2) - Y(1)) });
+const auto = band(1, 2), po = band(3, 6);
+const path = rows.map((r, i) => `${i ? 'L' : 'M'}${X(r.round).toFixed(1)} ${Y(r.rank).toFixed(1)}`).join('');
+const yTicks = [1, 6, 10, 15, 20];
+const xTicks = [1, 10, 20, 30, total].filter((v, i, a) => a.indexOf(v) === i);
+const RES = { 勝: '勝ち', 分: '分け', 負: '負け' } as Record<string, string>;
+const tip = (r: { round: number; rank: number }) => { const m = res[r.round]; return `第${r.round}節 ${r.rank}位${m ? `（${m.opponent} ${m.gf}-${m.ga} ${RES[m.result] || m.result}）` : ''}`; };
+const first = rows[0];
+const postText = last && first ? `テゲバのJ2順位の推移：第${first.round}節${first.rank}位 → 第${last.round}節${last.rank}位${best && best.rank < last.rank ? `（最高${best.rank}位・第${best.round}節）` : ''}` : '';
+const summary = last ? `第${first.round}節から第${last.round}節までの順位の推移。今は${last.rank}位${best ? `、今季の最高は${best.rank}位（第${best.round}節）` : ''}。` : '';
+---
+{rows.length > 1 && (
+  <section class="card rankchart reveal" id="rank-chart">
+    <h2 class="rc-h"><Fragment set:html={icon('chartup')} />J2順位の推移<span class="rc-span">第{first.round}節〜第{last.round}節</span></h2>
+    <div class="rc-now">
+      <span class="rc-k">いま</span><b>{last.rank}</b><span class="rc-u">位</span>
+      {best && best.rank < last.rank && <span class="rc-best">最高 {best.rank}位（第{best.round}節）</span>}
+    </div>
+    <svg class="rc-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
+      <rect class="rc-auto" x={L} y={auto.y} width={W - L - R} height={auto.h} />
+      <rect class="rc-po" x={L} y={po.y} width={W - L - R} height={po.h} />
+      <text class="rc-band" x={W - R - 4} y={auto.y + auto.h / 2}>自動昇格圏</text>
+      <text class="rc-band" x={W - R - 4} y={po.y + po.h / 2}>プレーオフ圏</text>
+      {yTicks.map(k => <><line class="rc-grid" x1={L} x2={W - R} y1={Y(k)} y2={Y(k)} /><text class="rc-yl" x={L - 6} y={Y(k)}>{k}</text></>)}
+      {xTicks.map(n => <text class="rc-xl" x={X(n)} y={H - 8}>{n}</text>)}
+      <text class="rc-xl rc-xu" x={L} y={H - 8}>節</text>
+      <path class="rc-line" d={path} />
+      {rows.map(r => <circle class={`rc-pt${r === last ? ' now' : ''}${best && r === best && r !== last ? ' best' : ''}`} cx={X(r.round)} cy={Y(r.rank)} r={r === last ? 5 : 3}><title>{tip(r)}</title></circle>)}
+    </svg>
+    <table class="vh">
+      <caption>J2順位の推移</caption>
+      <tr><th>節</th><th>順位</th></tr>
+      {rows.map(r => <tr><td>第{r.round}節</td><td>{r.rank}位</td></tr>)}
+    </table>
+    <div class="rc-foot">
+      <Hint label="出典">Jリーグ公式データサイトの節ごとの順位表（{TEAMS}クラブ・全{total}節）。帯は1〜2位がJ1自動昇格圏、3〜6位がJ1昇格プレーオフ圏です。</Hint>
+      {postText && <PostBox what="J2順位の推移" text={postText} url={`${SITE.url}/#rank-chart`} />}
+    </div>
+  </section>
+)}
