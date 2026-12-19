@@ -23,7 +23,8 @@ export function initSpotMap() {
     cx = clamp(cx, 0, W); cy = clamp(cy, 0, H);
     const vw = pw * s, vh = ph * s;
     svg.setAttribute('viewBox', `${(cx - vw / 2).toFixed(1)} ${(cy - vh / 2).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
-    for (const m of marks) m.setAttribute('transform', `translate(${m.dataset.x} ${m.dataset.y}) scale(${s.toFixed(3)})`);
+    // 選ばれているピンは少し大きく
+    for (const m of marks) m.setAttribute('transform', `translate(${m.dataset.x} ${m.dataset.y}) scale(${(s * (m.classList.contains('on') ? 1.35 : 1)).toFixed(3)})`);
     names?.setAttribute('font-size', (11 * s).toFixed(2));
     names?.setAttribute('stroke-width', (3 * s).toFixed(2));
     place();
@@ -32,7 +33,11 @@ export function initSpotMap() {
   // 全体：スポットとスタジアムがすべて入るように。ピンは地点の上に伸びるので、上の余白を広めにとる（画面の px で）
   const showAll = () => {
     size();
-    const T = 44, B = 18, X = 30;
+    const T = 44, X = 30;
+    // スマホの Google マップふうの並びでは、下の一覧のシートに隠れない高さに収める
+    const sheet = root.closest('.gmap')?.querySelector('.gm-side');
+    const cover = sheet && getComputedStyle(sheet).position === 'absolute' ? Math.max(0, box.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top) : 0;
+    const B = 18 + cover;
     s = Math.max((fit[2] - fit[0]) / Math.max(1, pw - X * 2), (fit[3] - fit[1]) / Math.max(1, ph - T - B));
     cx = (fit[0] + fit[2]) / 2; cy = (fit[1] + fit[3]) / 2 - ((T - B) / 2) * s;
     draw();
@@ -109,19 +114,25 @@ export function initSpotMap() {
   const pn = document.getElementById('smapPickN'), pm = document.getElementById('smapPickM');
   const more = document.getElementById('smapMore'), gbox = document.getElementById('smapG');
   // 「くわしく見る」：リストのそのスポットを開いて、そこまで動かす（文字はページに書いておく。英語表示でも訳されるように）
+  // Google マップふうの並び（.gmap の中）では、横（スマホは下）からすべり出る「くわしい情報」を開く（spots.astro）
+  const inGmap = !!root.closest('.gmap');
   more.addEventListener('click', () => {
     const li = cur?.dataset.id ? liOf(cur.dataset.id) : null; if (!li) return;
+    if (inGmap) { document.dispatchEvent(new CustomEvent('spotdetail', { detail: { id: cur.dataset.id } })); return; }
     li.querySelector('details')?.setAttribute('open', '');
     li.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     li.classList.remove('smap-flash'); void li.offsetWidth; li.classList.add('smap-flash');
   });
   const liOf = id => document.getElementById(`spot-${id}`);
-  const select = m => {
+  // popup=false：吹き出しは出さず、ピンを目立たせるだけ（くわしい情報を横に出しているとき）
+  const select = (m, popup = true) => {
     cur?.classList.remove('on');
     cur = m;
-    if (!m) { pick.hidden = true; return; }
+    document.dispatchEvent(new CustomEvent('spotpick', { detail: { id: m?.dataset.id || '' } }));
+    if (!m) { pick.hidden = true; draw(); return; }
     m.classList.add('on');
     m.parentNode.appendChild(m);   // いちばん上に描く
+    draw();
     gbox.textContent = '';
     if (m.hasAttribute('data-stadium')) {
       pn.textContent = m.getAttribute('aria-label') || '';
@@ -138,9 +149,23 @@ export function initSpotMap() {
       const g = li?.querySelector('a.spot-btn[href^="https://www.google.com/maps/"]');
       if (g) gbox.appendChild(g.cloneNode(true));
     }
-    pick.hidden = false;
+    pick.hidden = !popup;
     place();
   };
+  // 一覧から選んだとき：そのピンが見えるように地図を動かし（遠いときは少し寄る）、目立たせる
+  document.addEventListener('spotfocus', e => {
+    const id = e.detail?.id;
+    if (!id) { select(null); return; }
+    const m = marks.find(x => x.dataset.id === id); if (!m) return;
+    size();
+    s = Math.min(s, 0.45);
+    cx = Number(m.dataset.x); cy = Number(m.dataset.y) - 6 * s;
+    // スマホの一覧が地図の下に重なっているときは、ピンを見えているところ（上の方）に
+    const sheet = root.closest('.gmap')?.querySelector('.gm-side');
+    if (sheet && getComputedStyle(sheet).position === 'absolute') { const cover = Math.max(0, box.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top); cy += (cover / 2) * s; }
+    draw();
+    select(m, e.detail.popup !== false);
+  });
   document.getElementById('smapX')?.addEventListener('click', () => select(null));
   addEventListener('keydown', e => { if (e.key === 'Escape' && cur) select(null); });
   svg.addEventListener('click', e => {

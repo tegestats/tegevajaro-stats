@@ -44,6 +44,12 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
   <Acc id="spotList" title="おすすめスポット" icon="pin" count={spots.length || ''}>
   <section class="card">
 
+    {/* 新しい見た目（テスト用サイト）：Google マップのように、左（スマホは下）に一覧、右に地図。
+        一覧の行やピンの「くわしく見る」を押すと、くわしい情報が横（スマホは下）からすべり出る（下の <script> と src/scripts/spotmap.js） */}
+    <div class={SITE.test ? 'gmap' : 'gmap-off'} id="gmap">
+    <div class={SITE.test ? 'gm-side' : 'gmap-off'}>
+    {SITE.test && spots.length > 0 && <button type="button" class="gm-handle" id="gmHandle" aria-expanded="true" aria-controls="gmList"><span class="vh">一覧の開け閉め</span></button>}
+    <div class={SITE.test ? 'gm-list' : 'gmap-off'} id="gmList">
     {spots.length > 0
       ? <>
           {!SITE.test && <p class="note">気に入った場所は、ハートで応援！</p>}
@@ -55,8 +61,6 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
             </div>}
           </div>
           <p class="note spot-none" id="spotNone" hidden>見つかりませんでした。ほかの言葉やジャンルで探してみてください。</p>
-          {/* 地図（いまはテスト用サイトだけ）。検索・ジャンルの絞りこみはピンにも効く */}
-          {SITE.test && <SpotMap spots={spots} />}
         </>
       : <div class="spot-empty"><p>まだありません。最初のおすすめを教えてください！</p><a class="btn-main" href="#post">おすすめを教える</a></div>}
     {spots.length > 0 && (
@@ -84,6 +88,20 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       </ul>
       <script is:inline set:html={SPOTS_EARLY}></script>
     )}
+    </div>
+    {/* くわしい情報（新しい見た目だけ）。中身は一覧のその行から写す */}
+    {SITE.test && spots.length > 0 && (
+      <section class="gm-detail" id="gmDetail" hidden aria-labelledby="gmName">
+        <button type="button" class="gm-back" id="gmBack">一覧にもどる</button>
+        <h3 class="gm-name" id="gmName"></h3>
+        <p class="gm-meta" id="gmMeta"></p>
+        <div class="gm-body" id="gmBody"></div>
+      </section>
+    )}
+    </div>
+    {/* 地図（いまはテスト用サイトだけ）。検索・ジャンルの絞りこみはピンにも効く */}
+    {SITE.test && spots.length > 0 && <SpotMap spots={spots} />}
+    </div>
   </section>
   </Acc>
 
@@ -164,6 +182,61 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       });
     }
   }
+  // ---- Google マップふうの並び（新しい見た目・テスト用サイト）：一覧 ⇄ 地図 ⇄ くわしい情報 ----
+  {
+    const gmap = document.querySelector<HTMLElement>('.gmap');
+    const ul = document.getElementById('spotUl');
+    const det = document.getElementById('gmDetail'), nm = document.getElementById('gmName'), meta = document.getElementById('gmMeta'), body = document.getElementById('gmBody');
+    if (gmap && ul && det && nm && meta && body) {
+      const liOf = (id: string) => document.getElementById(`spot-${id}`);
+      const mark = (id: string) => ul.querySelectorAll('li.on').forEach(x => x.classList.remove('on')) || (id && liOf(id)?.classList.add('on'));
+      let openId = '';
+      const open = (id: string) => {
+        const li = liOf(id); if (!li) return;
+        openId = id; mark(id);
+        nm.textContent = li.querySelector('.spot-name')?.textContent?.trim() || '';
+        const genre = li.querySelector('.spot-g')?.textContent?.trim() || '';
+        const km = li.querySelector('.spot-km')?.getAttribute('aria-label') || '';
+        meta.textContent = [genre, km].filter(Boolean).join('・');
+        // ひとこと・リンク・教えてくれた人は、一覧の行の中身（ふだんは隠している）を写す
+        body.textContent = '';
+        const info = li.querySelector('.spot-info'); if (info) { const p = document.createElement('p'); p.className = 'gm-info'; p.textContent = info.textContent; body.append(p); }
+        // ハート：一覧の行のハートと同じものを押す
+        const h = li.querySelector<HTMLButtonElement>('[data-heart]');
+        if (h) { const b = h.cloneNode(true) as HTMLButtonElement; b.removeAttribute('data-heart'); b.classList.add('gm-heart'); b.addEventListener('click', () => { h.click(); b.setAttribute('aria-pressed', h.getAttribute('aria-pressed') || 'false'); const n = b.querySelector('[data-hn]'), n0 = h.querySelector('[data-hn]'); if (n && n0) n.textContent = n0.textContent; }); body.append(b); }
+        li.querySelectorAll('.spot-links, .spot-by').forEach(x => body.append(x.cloneNode(true)));
+        det.hidden = false;
+        requestAnimationFrame(() => gmap.classList.add('gm-on'));
+        gmap.classList.remove('gm-min');
+      };
+      const close = () => { openId = ''; gmap.classList.remove('gm-on'); setTimeout(() => { if (!openId) det.hidden = true; }, 220); };
+      // 一覧の行を押す：くわしい情報を出し、地図はそのピンへ（行の開け閉めはしない）
+      ul.addEventListener('click', e => {
+        const sum = (e.target as HTMLElement).closest('summary.spot-sum'); if (!sum) return;
+        e.preventDefault();
+        const id = (sum.closest('li') as HTMLElement).dataset.id!;
+        open(id);
+        document.dispatchEvent(new CustomEvent('spotfocus', { detail: { id, popup: false } }));
+      });
+      // 地図の吹き出しの「くわしく見る」
+      document.addEventListener('spotdetail', e => { const id = (e as CustomEvent).detail.id; open(id); document.dispatchEvent(new CustomEvent('spotfocus', { detail: { id, popup: false } })); });
+      // 地図のピンを押したとき：一覧のその行を目立たせて見えるところへ。くわしい情報を出しているときは、そのピンのものに切りかえる
+      document.addEventListener('spotpick', e => {
+        const id = (e as CustomEvent).detail.id as string;
+        if (openId && id && id !== openId) { open(id); document.dispatchEvent(new CustomEvent('spotfocus', { detail: { id, popup: false } })); return; }
+        mark(id);
+        if (id && !openId) liOf(id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+      document.getElementById('gmBack')?.addEventListener('click', () => { close(); document.dispatchEvent(new CustomEvent('spotfocus', { detail: { id: '' } })); });
+      addEventListener('keydown', e => { if (e.key === 'Escape' && openId) close(); });
+      // スマホ：一覧のつまみで、一覧を小さくたたむ／広げる（地図を広く見たいとき）
+      const handle = document.getElementById('gmHandle');
+      handle?.addEventListener('click', () => { const min = gmap.classList.toggle('gm-min'); handle.setAttribute('aria-expanded', String(!min)); });
+      // #spot-〇〇 で来たら、そのスポットのくわしい情報を開く
+      const fromHash = () => { if (location.hash.startsWith('#spot-')) { const id = decodeURIComponent(location.hash.slice(6)); if (liOf(id)) { open(id); setTimeout(() => document.dispatchEvent(new CustomEvent('spotfocus', { detail: { id, popup: false } })), 0); } } };
+      fromHash(); addEventListener('hashchange', fromHash);
+    }
+  }
   // ---- ハート：押すと塗りつぶし（この端末に覚える）。受付があれば送って、みんなのハートが多い順に並べかえる ----
   {
     const ul = document.getElementById('spotUl');
@@ -173,7 +246,7 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       const get = (id: string) => { try { return localStorage.getItem(KEY(id)) === '1'; } catch { return false; } };
       const put = (id: string, on: boolean) => { try { on ? localStorage.setItem(KEY(id), '1') : localStorage.removeItem(KEY(id)); } catch { /* 覚えられなくても押せる */ } };
       // #spot-〇〇 へのリンクで来たら、そのスポットを開いておく
-      const hashOpen = () => { const li = location.hash.startsWith('#spot-') ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; li?.querySelector('details')?.setAttribute('open', ''); };
+      const hashOpen = () => { if (document.querySelector('.gmap')) return; const li = location.hash.startsWith('#spot-') ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; li?.querySelector('details')?.setAttribute('open', ''); };
       hashOpen(); addEventListener('hashchange', hashOpen);
       const btns = [...ul.querySelectorAll<HTMLButtonElement>('[data-heart]')];
       for (const b of btns) b.setAttribute('aria-pressed', String(get(b.dataset.heart!)));

@@ -1643,5 +1643,7 @@
 "Football LAB のデータ（ゴール期待値・CBP・パス交換・シュート・ラストパス）を第{0}節までに更新": "Updated the Football LAB data (expected goals, CBP, passing combinations, shots and final passes) through round {0}",
 "データ元": "Data sources",
 "Jリーグ記録から集計（第{0}節まで）／Football LAB（©DataStadium Inc.）（第{1}節まで）／選手情報／Jリーグ公式／Ｊリーグ公式ランキングは、Ｊリーグ公式サイトの選手スタッツ（上位{2}人まで）。ランキングごとの数え方は、それぞれの「?」に書いています。": "Counted from J.League records (through round {0}) / Football LAB (©DataStadium Inc.) (through round {1}) / Player information / J.League official / The J.League official rankings come from the player stats on the J.League official website (top {2}). How each ranking is counted is under its own “?”.",
-"第{0}節〜第{1}節のハイライト動画を追加": "Added highlight videos for rounds {0}–{1}"
+"第{0}節〜第{1}節のハイライト動画を追加": "Added highlight videos for rounds {0}–{1}",
+"一覧にもどる": "Back to list",
+"一覧の開け閉め": "Show or hide the list"
 }
