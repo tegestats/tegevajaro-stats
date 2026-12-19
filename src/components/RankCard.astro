@@ -40,9 +40,10 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
   </h2>
   <div class="pop" id={pid} popover><b>{title}</b><br />{meta.note}</div>
   {cheer && <p class="cheer">{cheer}</p>}
-  <div class="champ">
+  {/* 新しい見た目（テスト用サイト）：1位の名前はすぐ下の表の1行目と同じなので、首位浮上のときだけ大きく出す（同じ情報を2回出さない） */}
+  {(!SITE.test || climbed) && <div class="champ">
     <span class="nm">{climbed && <span class="climb">首位浮上！</span>}{champs.map((r, i) => <>{i > 0 && '・'}<Name name={r.name} /></>)}</span>
-  </div>
+  </div>}
   <ol class="rank">
     {top.map(r => (
       <li class={r.cls} tabindex={r.det ? 0 : undefined} role={r.det ? 'button' : undefined} aria-expanded={r.det ? 'false' : undefined}>

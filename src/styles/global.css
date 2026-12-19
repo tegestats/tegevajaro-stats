@@ -2219,6 +2219,8 @@ html:has(main > .toc) { scroll-padding-top: 0; }
 .ui2 .formcard .label { font-size: 1rem; font-weight: 700; color: var(--ink); gap: 6px; }
 .ui2 .formcard .label .ic { width: 1.2em; height: 1.2em; }
 /* ランキングのカード：データ元は下の X ボタンの左に小さく（見出しは題名だけにして読みやすく） */
-.rec-foot { display: flex; align-items: flex-end; gap: 10px; margin-top: auto; padding-top: 10px; }
-.rec-foot .post { margin: 0 0 0 auto; padding: 0; flex: none; align-items: flex-end; }
+.rec-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 10px; }
+.rec-foot > .post, .rec-foot > .post:has(> .xbtn) { position: static; margin: 0 0 0 auto !important; padding: 0 !important; flex: none; }
 .rec-src { margin: 0; font-size: .68rem; color: var(--muted); line-height: 1.4; }
+/* カード（話題・ポスト用の見た目）の回る光と丸い飾りは、新しい見た目では出さない（飾りを減らし、数字に目が行くように。グラデーションも使わないきまり） */
+.ui2 .shot::before, .ui2 .shot::after { content: none; }
