@@ -2261,7 +2261,11 @@ details.hint > .note { margin: 6px 0 0; }
 .rc-plot { position: relative; margin-top: 4px; }
 .rc-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .rc-wide { display: none; }
-@media (min-width: 760px) { .rc-tall { display: none; } .rc-wide { display: block; } }
+/* グラフはカードの幅で出し分ける（左右に並んで半分の幅のときは縦長ぎみのほう） */
+.rankchart { container-type: inline-size; }
+.rc-mid { display: none; }
+@container (min-width: 480px) { .rc-tall { display: none; } .rc-mid { display: block; } }
+@container (min-width: 720px) { .rc-mid { display: none; } .rc-wide { display: block; } }
 .rc-auto { fill: color-mix(in srgb, var(--brand) 16%, #fff); }
 .rc-po { fill: color-mix(in srgb, var(--brand) 7%, #fff); }
 .rc-band { font-size: 10px; font-weight: 700; fill: var(--ink); text-anchor: end; dominant-baseline: middle; opacity: .85; }
@@ -2280,3 +2284,11 @@ details.hint > .note { margin: 6px 0 0; }
 .rc-tip b { font-size: .85rem; }
 .rc-tip span { font-size: .7rem; opacity: .85; }
 .rc-tip[hidden], .rc-tip span[hidden] { display: none; }
+
+/* トップの「次の試合」のまとまり：次の相手との通算成績（この日のテゲバ）とスコア予想を左右に（3枚のときは3列） */
+@media (min-width: 1100px) {
+  .ui2 .top-next { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+  .ui2 .top-next > .share { display: flex; flex-direction: column; }
+}
+/* 「直近5試合」は、となりの順位のグラフより短いので、中身を上に詰める（間が空きすぎないように） */
+@media (min-width: 1100px) { .ui2 .top-pair .formcard { align-content: start; grid-template-rows: repeat(6, auto) 1fr; } .ui2 .top-pair .formcard > .post { align-self: end; } }

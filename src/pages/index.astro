@@ -31,9 +31,11 @@ const hist = histAll.filter(s => !todayItems.includes(s));
 const faq = faqItems(getData(), readCsv('fixtures'));
 ---
 <Base current="topics" ld={[faqLd(faq)]}>
-  {todayItems.map(item => <ShareCard item={item} slot="today" />)}
   {/* 目次（新しい見た目だけ）：長いトップの中のまとまりへすぐ飛べる。ランキング・選手のページと同じ形 */}
-  {ui2 && <Toc label="トップの目次" items={[['form', '直近5試合'], ['yosou', '予想'], ['rank-chart', '順位'], ['milestones', '記録'], ['minna', 'みんな'], ['topics', '今季の話題'], ...(hist.length ? [['history-topics', 'J参入から']] : []), ['faq', 'よくある質問']] as [string, string][]} />}
+  {ui2 && <Toc label="トップの目次" items={[['yosou', '予想'], ['form', '直近5試合'], ['rank-chart', '順位'], ['milestones', '記録'], ['minna', 'みんな'], ['topics', '今季の話題'], ...(hist.length ? [['history-topics', 'J参入から']] : []), ['faq', 'よくある質問']] as [string, string][]} />}
+  {/* 新しい見た目：パソコンでは「次の試合」のまとまり（次の相手との通算成績・この日のテゲバ＋スコア予想）と、
+      「今の調子」のまとまり（直近5試合＋J2順位の推移）を、それぞれ左右に並べる（横に長い余白を作らない） */}
+  {ui2 && <div class="top-pair top-next">{todayItems.map(item => <ShareCard item={item} />)}<Yosou id="yosou" /></div>}
   <Pair class={ui2 ? 'top-pair' : undefined}>
   <section class="card formcard reveal" id="form">
     <div class="label"><Fragment set:html={icon('chartup')} />直近5試合</div>
@@ -55,10 +57,8 @@ const faq = faqItems(getData(), readCsv('fixtures'));
     <p class="cheer">{fs.cheer}</p>
     <PostBox what="直近5試合" text={fs.text} url={`${SITE.url}/`} />
   </section>
-  <Yosou id="yosou" />
+  {ui2 ? <RankChart /> : <Yosou id="yosou" />}
   </Pair>
-  {/* J2順位の推移（新しい見た目だけ） */}
-  {ui2 && <RankChart />}
   <BdaySoon />
   {!ui2 && <Acc id="minna" title="みんなでつくる" icon="hearts">
     <Minna />

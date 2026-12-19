@@ -4,7 +4,7 @@
 //         試合後の更新で tools/apply_match.mjs --rank が入れる）
 // 縦は1位が上。1〜2位（J1自動昇格圏）・3〜6位（J1昇格プレーオフ圏）を淡い色の帯で。横はシーズンの全節（残りの節も見える）
 // ・点にマウスを重ねる（スマホは押す）と「第〇節 〇位」と、その節の相手・結果が吹き出しで出る（下の <script>）
-// ・グラフは横長（パソコン）と縦長ぎみ（スマホ）の2つを描き、画面の幅で出し分ける（横に余白が出ないように）
+// ・グラフは縦長ぎみ（スマホ）・半分の幅・横長の3つを描き、カードの幅で出し分ける（余白が出ないように）
 // ・X のボタンは右上、出典は「今の順位」の行の右に小さく
 import { readCsv } from '../lib/data.js';
 import PostBox from './PostBox.astro';
@@ -22,19 +22,20 @@ const best = rows.reduce((b, r) => (!b || r.rank < b.rank || (r.rank === b.rank 
 const RES = { 勝: '勝ち', 分: '分け', 負: '負け' } as Record<string, string>;
 const sub = (r: { round: number }) => { const m = res[r.round]; return m ? `${m.ha === 'H' ? 'ホーム' : 'アウェイ'} ${m.opponent} ${m.gf}-${m.ga} ${RES[m.result] || m.result}` : ''; };
 // グラフ1つぶん（W×H の座標で描く）。wide はパソコン用の横長
-const chart = (W: number, H: number, wide: boolean) => {
+const chart = (W: number, H: number, wide: boolean, cls: string) => {
   const L = 26, R = wide ? 86 : 12, T = 12, B = 24;
   const X = (n: number) => L + (n - 1) * (W - L - R) / (total - 1);
   const Y = (k: number) => T + (k - 1) * (H - T - B) / (TEAMS - 1);
   const half = (Y(2) - Y(1)) / 2;
   const band = (a: number, b: number) => ({ y: Y(a) - half, h: Y(b) - Y(a) + half * 2 });
   return {
-    W, H, L, R, T, B, wide, X, Y, auto: band(1, 2), po: band(3, 6), step: (W - L - R) / (total - 1),
+    W, H, L, R, T, B, wide, cls, X, Y, auto: band(1, 2), po: band(3, 6), step: (W - L - R) / (total - 1),
     path: rows.map((r, i) => `${i ? 'L' : 'M'}${X(r.round).toFixed(1)} ${Y(r.rank).toFixed(1)}`).join(''),
     xTicks: [1, 10, 20, 30, total].filter((v, i, a) => a.indexOf(v) === i),
   };
 };
-const charts = [chart(400, 220, false), chart(960, 230, true)];
+// スマホ（縦長ぎみ）・半分の幅（パソコンで左右に並ぶとき）・横いっぱい の3つ。カードの幅で1つだけ見せる
+const charts = [chart(400, 200, false, 'rc-tall'), chart(560, 200, false, 'rc-mid'), chart(960, 230, true, 'rc-wide')];
 const yTicks = [1, 6, 10, 15, 20];
 const postText = last && first ? `テゲバのJ2順位の推移：第${first.round}節${first.rank}位 → 第${last.round}節${last.rank}位${best && best.rank < last.rank ? `（最高${best.rank}位・第${best.round}節）` : ''}` : '';
 const summary = last ? `第${first.round}節から第${last.round}節までの順位の推移。今は${last.rank}位${best ? `、今季の最高は${best.rank}位（第${best.round}節）` : ''}。` : '';
@@ -53,7 +54,7 @@ const summary = last ? `第${first.round}節から第${last.round}節までの�
     <div class="pop" id="rcSrc" popover>Jリーグ公式データサイトの節ごとの順位表（{TEAMS}クラブ・全{total}節）。帯は1〜2位がJ1自動昇格圏、3〜6位がJ1昇格プレーオフ圏です。</div>
     <div class="rc-plot">
       {charts.map(c => (
-        <svg class={`rc-svg ${c.wide ? 'rc-wide' : 'rc-tall'}`} viewBox={`0 0 ${c.W} ${c.H}`} role="img" aria-label={summary}>
+        <svg class={`rc-svg ${c.cls}`} viewBox={`0 0 ${c.W} ${c.H}`} role="img" aria-label={summary}>
           <rect class="rc-auto" x={c.L} y={c.auto.y} width={c.W - c.L - c.R} height={c.auto.h} />
           <rect class="rc-po" x={c.L} y={c.po.y} width={c.W - c.L - c.R} height={c.po.h} />
           {c.wide
