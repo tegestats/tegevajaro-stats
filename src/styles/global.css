@@ -562,6 +562,8 @@ p, .sub, .sb, .note, .lead, .page-lead { text-wrap: pretty; }
 /* 英語を選んだ端末では、訳し終わるまで隠す（訳せなくても3秒で必ず出す） */
 html.i18n-wait body { visibility: hidden; animation: i18n-show 0s 3s forwards; }
 @keyframes i18n-show { to { visibility: visible; } }
+/* メニューで移ったときは、位置を合わせ終わるまで隠す（src/config/inline.js の NAV_EARLY。0.6秒で必ず出す） */
+html.nav-wait body { visibility: hidden; animation: i18n-show 0s .6s forwards; }
 /* ヘッダーの右上の小さなボタン */
 .site-head .wrap { position: relative; }
 /* 「テゲバのスタッツ」の行より上に出す（スマホで文字と重ならないように） */

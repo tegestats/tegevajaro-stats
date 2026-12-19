@@ -49,6 +49,8 @@ addEventListener('pageshow', () => { navClicked = false; });
     addEventListener('load', () => { if (!moved) go(); }, { once: true });
   }
   ss.set('tg:navjump', null); ss.set('tg:navfrom', null);
+  // 位置を合わせ終わったら見せる（上の go のあとに動く）
+  requestAnimationFrame(() => document.documentElement.classList.remove('nav-wait'));
 }
 
 // スマホの下のメニュー：「メニュー」で全ページの一覧を開く（外側を押す・閉じる・Esc で閉じる）
