@@ -10,7 +10,7 @@ import { readCsv } from '../lib/data.js';
 import { nextMatch } from '../lib/nextmatch.js';
 import { TEAM } from '../lib/seo.js';
 import { OG_PAGES } from '../lib/og.js';
-import { LANG_EARLY, NAV_EARLY } from '../config/inline.js';
+import { LANG_EARLY, NAV_EARLY, NAV_END } from '../config/inline.js';
 import { NAV, TIPS, isNew, isWide, navSvg } from '../config/nav.js';
 
 interface Props { title?: string; h1?: string; description?: string; image?: string; path?: string; current?: string; ld?: object[]; noindex?: boolean }
@@ -86,7 +86,7 @@ const inMenu = !TABS.includes(current);
   <meta charset="utf-8" />
   {/* 英語表示を選んでいる端末では、訳し終わるまで隠す（src/scripts/i18n.js） */}
   <script is:inline set:html={LANG_EARLY}></script>
-  {/* メニューで移ったときは、位置を合わせ終わるまで隠す（src/scripts/site.js） */}
+  {/* メニューで移ったときは、位置を合わせ終わるまで最初の表示を待たせる（下の NAV_END。src/config/inline.js） */}
   <script is:inline set:html={NAV_EARLY}></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{fullTitle}</title>
@@ -277,6 +277,9 @@ const inMenu = !TABS.includes(current);
       <p>データ時点：{SITE.roundLabel}（{SITE.asOf}）・<a href={href('updates/')}>更新履歴</a>・<a href={href('about/')}>このサイトについて</a>・<a href={href('contact/')}>テゲスタ！への連絡</a></p>
     </div>
   </footer>
+  {/* メニューで移ったとき：表示の前に位置を合わせる（上の NAV_EARLY が、ここまで最初の表示を待たせる） */}
+  <script is:inline set:html={NAV_END}></script>
+  <span id="navend" aria-hidden="true"></span>
   <script type="application/json" id="bday-data" is:inline set:html={JSON.stringify(bdays).replace(/</g, '\\u003c')}></script>
   <script>
     import '../scripts/site.js';
