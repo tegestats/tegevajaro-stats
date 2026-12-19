@@ -2,11 +2,12 @@
 // J2順位の推移（トップ。いまはテスト用サイトだけ）。節ごとの順位を折れ線で（外の部品は使わず SVG で描く）
 // データ：src/data/team_ranks.csv（節・その節が終わったときの順位。Jリーグ公式データサイトの節ごとの順位表。
 //         試合後の更新で tools/apply_match.mjs --rank が入れる）
-// 縦は1位が上。1〜2位（J1自動昇格圏）・3〜6位（J1昇格プレーオフ圏）を淡い色の帯で。今の順位と、今季いちばん上の順位に札
-// 横はシーズンの全節（残りの節も見える）。ダッシュボード設計：題名に「何の・いつからいつまで」、比べる目安（昇格圏の帯）を添える
+// 縦は1位が上。1〜2位（J1自動昇格圏）・3〜6位（J1昇格プレーオフ圏）を淡い色の帯で。横はシーズンの全節（残りの節も見える）
+// ・点にマウスを重ねる（スマホは押す）と「第〇節 〇位」と、その節の相手・結果が吹き出しで出る（下の <script>）
+// ・グラフは横長（パソコン）と縦長ぎみ（スマホ）の2つを描き、画面の幅で出し分ける（横に余白が出ないように）
+// ・X のボタンは右上、出典は「今の順位」の行の右に小さく
 import { readCsv } from '../lib/data.js';
 import PostBox from './PostBox.astro';
-import Hint from './Hint.astro';
 import { icon } from '../lib/util.js';
 import { SITE } from '../config/site.js';
 const TEAMS = 20;
@@ -14,52 +15,99 @@ const rows = readCsv('team_ranks').map(r => ({ round: Number(r.round), rank: Num
   .filter(r => r.round > 0 && r.rank > 0).sort((a, b) => a.round - b.round);
 const fx = readCsv('fixtures');
 const total = Math.max(38, ...fx.map(f => Number(f.round) || 0), ...rows.map(r => r.round));
-const res = Object.fromEntries(getMatches().map(m => [Number(m.round), m]));
-function getMatches() { return readCsv('matches'); }
-const last = rows[rows.length - 1];
+const res = Object.fromEntries(readCsv('matches').map(m => [Number(m.round), m]));
+const first = rows[0], last = rows[rows.length - 1];
 // 今季いちばん上の順位（同じ順位が何度もあるときは、いちばん新しい節）
 const best = rows.reduce((b, r) => (!b || r.rank < b.rank || (r.rank === b.rank && r.round > b.round)) ? r : b, null as null | { round: number; rank: number });
-// 描く範囲（viewBox の座標）
-const W = 400, H = 230, L = 30, R = 14, T = 14, B = 26;
-const X = (n: number) => L + (n - 1) * (W - L - R) / (total - 1);
-const Y = (k: number) => T + (k - 1) * (H - T - B) / (TEAMS - 1);
-const band = (a: number, b: number) => ({ y: Y(a) - (Y(2) - Y(1)) / 2, h: (Y(b) - Y(a)) + (Y(2) - Y(1)) });
-const auto = band(1, 2), po = band(3, 6);
-const path = rows.map((r, i) => `${i ? 'L' : 'M'}${X(r.round).toFixed(1)} ${Y(r.rank).toFixed(1)}`).join('');
-const yTicks = [1, 6, 10, 15, 20];
-const xTicks = [1, 10, 20, 30, total].filter((v, i, a) => a.indexOf(v) === i);
 const RES = { 勝: '勝ち', 分: '分け', 負: '負け' } as Record<string, string>;
-const tip = (r: { round: number; rank: number }) => { const m = res[r.round]; return `第${r.round}節 ${r.rank}位${m ? `（${m.opponent} ${m.gf}-${m.ga} ${RES[m.result] || m.result}）` : ''}`; };
-const first = rows[0];
+const sub = (r: { round: number }) => { const m = res[r.round]; return m ? `${m.ha === 'H' ? 'ホーム' : 'アウェイ'} ${m.opponent} ${m.gf}-${m.ga} ${RES[m.result] || m.result}` : ''; };
+// グラフ1つぶん（W×H の座標で描く）。wide はパソコン用の横長
+const chart = (W: number, H: number, wide: boolean) => {
+  const L = 26, R = wide ? 86 : 12, T = 12, B = 24;
+  const X = (n: number) => L + (n - 1) * (W - L - R) / (total - 1);
+  const Y = (k: number) => T + (k - 1) * (H - T - B) / (TEAMS - 1);
+  const half = (Y(2) - Y(1)) / 2;
+  const band = (a: number, b: number) => ({ y: Y(a) - half, h: Y(b) - Y(a) + half * 2 });
+  return {
+    W, H, L, R, T, B, wide, X, Y, auto: band(1, 2), po: band(3, 6), step: (W - L - R) / (total - 1),
+    path: rows.map((r, i) => `${i ? 'L' : 'M'}${X(r.round).toFixed(1)} ${Y(r.rank).toFixed(1)}`).join(''),
+    xTicks: [1, 10, 20, 30, total].filter((v, i, a) => a.indexOf(v) === i),
+  };
+};
+const charts = [chart(400, 220, false), chart(960, 230, true)];
+const yTicks = [1, 6, 10, 15, 20];
 const postText = last && first ? `テゲバのJ2順位の推移：第${first.round}節${first.rank}位 → 第${last.round}節${last.rank}位${best && best.rank < last.rank ? `（最高${best.rank}位・第${best.round}節）` : ''}` : '';
 const summary = last ? `第${first.round}節から第${last.round}節までの順位の推移。今は${last.rank}位${best ? `、今季の最高は${best.rank}位（第${best.round}節）` : ''}。` : '';
 ---
 {rows.length > 1 && (
   <section class="card rankchart reveal" id="rank-chart">
-    <h2 class="rc-h"><Fragment set:html={icon('chartup')} />J2順位の推移<span class="rc-span">第{first.round}節〜第{last.round}節</span></h2>
+    <div class="rc-top">
+      <h2 class="rc-h"><Fragment set:html={icon('chartup')} />J2順位の推移<span class="rc-span">第{first.round}節〜第{last.round}節</span></h2>
+      {postText && <PostBox what="J2順位の推移" text={postText} url={`${SITE.url}/#rank-chart`} />}
+    </div>
     <div class="rc-now">
       <span class="rc-k">いま</span><b>{last.rank}</b><span class="rc-u">位</span>
       {best && best.rank < last.rank && <span class="rc-best">最高 {best.rank}位（第{best.round}節）</span>}
+      <button class="rc-src" type="button" popovertarget="rcSrc">出典</button>
     </div>
-    <svg class="rc-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
-      <rect class="rc-auto" x={L} y={auto.y} width={W - L - R} height={auto.h} />
-      <rect class="rc-po" x={L} y={po.y} width={W - L - R} height={po.h} />
-      <text class="rc-band" x={W - R - 4} y={auto.y + auto.h / 2}>自動昇格圏</text>
-      <text class="rc-band" x={W - R - 4} y={po.y + po.h / 2}>プレーオフ圏</text>
-      {yTicks.map(k => <><line class="rc-grid" x1={L} x2={W - R} y1={Y(k)} y2={Y(k)} /><text class="rc-yl" x={L - 6} y={Y(k)}>{k}</text></>)}
-      {xTicks.map(n => <text class="rc-xl" x={X(n)} y={H - 8}>{n}</text>)}
-      <text class="rc-xl rc-xu" x={L} y={H - 8}>節</text>
-      <path class="rc-line" d={path} />
-      {rows.map(r => <circle class={`rc-pt${r === last ? ' now' : ''}${best && r === best && r !== last ? ' best' : ''}`} cx={X(r.round)} cy={Y(r.rank)} r={r === last ? 5 : 3}><title>{tip(r)}</title></circle>)}
-    </svg>
+    <div class="pop" id="rcSrc" popover>Jリーグ公式データサイトの節ごとの順位表（{TEAMS}クラブ・全{total}節）。帯は1〜2位がJ1自動昇格圏、3〜6位がJ1昇格プレーオフ圏です。</div>
+    <div class="rc-plot">
+      {charts.map(c => (
+        <svg class={`rc-svg ${c.wide ? 'rc-wide' : 'rc-tall'}`} viewBox={`0 0 ${c.W} ${c.H}`} role="img" aria-label={summary}>
+          <rect class="rc-auto" x={c.L} y={c.auto.y} width={c.W - c.L - c.R} height={c.auto.h} />
+          <rect class="rc-po" x={c.L} y={c.po.y} width={c.W - c.L - c.R} height={c.po.h} />
+          {c.wide
+            ? <><text class="rc-band rc-band-out" x={c.W - c.R + 8} y={c.auto.y + c.auto.h / 2}>自動昇格圏</text><text class="rc-band rc-band-out" x={c.W - c.R + 8} y={c.po.y + c.po.h / 2}>プレーオフ圏</text></>
+            : <><text class="rc-band" x={c.W - c.R - 4} y={c.auto.y + c.auto.h / 2}>自動昇格圏</text><text class="rc-band" x={c.W - c.R - 4} y={c.po.y + c.po.h / 2}>プレーオフ圏</text></>}
+          {yTicks.map(k => <><line class="rc-grid" x1={c.L} x2={c.W - c.R} y1={c.Y(k)} y2={c.Y(k)} /><text class="rc-yl" x={c.L - 6} y={c.Y(k)}>{k}</text></>)}
+          {c.xTicks.map(n => <text class="rc-xl" x={c.X(n)} y={c.H - 7}>{n}</text>)}
+          <text class="rc-xl rc-xu" x={c.L - 6} y={c.H - 7}>節</text>
+          <path class="rc-line" d={c.path} />
+          {rows.map(r => <circle class={`rc-pt${r === last ? ' now' : ''}${best && r === best && r !== last ? ' best' : ''}`} data-r={r.round} cx={c.X(r.round)} cy={c.Y(r.rank)} r={r === last ? 5 : 3.4} />)}
+          {/* 重ねる・押す場所は、節ごとの縦の帯（点の近くをねらわなくても、その節が出る） */}
+          {rows.map(r => <rect class="rc-hit" x={c.X(r.round) - c.step / 2} y={c.T - 6} width={c.step} height={c.H - c.T - c.B + 12} data-r={r.round} data-t={`第${r.round}節 ${r.rank}位`} data-s={sub(r)} />)}
+        </svg>
+      ))}
+      <div class="rc-tip" id="rcTip" hidden><b id="rcTipT"></b><span id="rcTipS"></span></div>
+    </div>
     <table class="vh">
       <caption>J2順位の推移</caption>
       <tr><th>節</th><th>順位</th></tr>
       {rows.map(r => <tr><td>第{r.round}節</td><td>{r.rank}位</td></tr>)}
     </table>
-    <div class="rc-foot">
-      <Hint label="出典">Jリーグ公式データサイトの節ごとの順位表（{TEAMS}クラブ・全{total}節）。帯は1〜2位がJ1自動昇格圏、3〜6位がJ1昇格プレーオフ圏です。</Hint>
-      {postText && <PostBox what="J2順位の推移" text={postText} url={`${SITE.url}/#rank-chart`} />}
-    </div>
   </section>
 )}
+<script>
+  // 点にマウスを重ねる・押すと、吹き出しで「第〇節 〇位」と相手・結果を出す
+  {
+    const plot = document.querySelector<HTMLElement>('#rank-chart .rc-plot');
+    const tip = document.getElementById('rcTip'), tt = document.getElementById('rcTipT'), ts = document.getElementById('rcTipS');
+    if (plot && tip && tt && ts) {
+      let cur: Element | null = null;
+      const show = (c: Element) => {
+        cur = c;
+        tt.textContent = c.getAttribute('data-t') || '';
+        ts.textContent = c.getAttribute('data-s') || '';
+        ts.hidden = !ts.textContent;
+        tip.hidden = false;
+        // 吹き出しは、その節の点（見えている丸）の上に
+        const pt = c.ownerSVGElement?.querySelector(`.rc-pt[data-r="${c.getAttribute('data-r')}"]`) || c;
+        const p = plot.getBoundingClientRect(), r = pt.getBoundingClientRect();
+        const x = r.left + r.width / 2 - p.left, y = r.top + r.height / 2 - p.top;
+        const w = tip.offsetWidth;
+        tip.style.left = `${Math.min(Math.max(0, x - w / 2), p.width - w)}px`;
+        // 点の上に出す。上に場所がないとき（1〜2位あたり）は下に
+        const above = y - tip.offsetHeight - 12;
+        tip.style.top = `${above >= 0 ? above : y + 14}px`;
+        plot.querySelectorAll('.rc-pt.on').forEach(x => x.classList.remove('on'));
+        pt.classList.add('on');
+      };
+      const hide = () => { cur = null; tip.hidden = true; plot.querySelectorAll('.rc-pt.on').forEach(x => x.classList.remove('on')); };
+      plot.addEventListener('pointerover', e => { const c = (e.target as Element).closest('.rc-hit'); if (c && e.pointerType === 'mouse') show(c); });
+      plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+      // 押したとき：スマホはもう一度押すと消える。マウスは重ねた時点で出ているので、押しても消さない
+      plot.addEventListener('click', e => { const c = (e.target as Element).closest('.rc-hit'); if (!c) return hide(); if (c === cur && (e as PointerEvent).pointerType !== 'mouse') hide(); else show(c); });
+      document.addEventListener('click', e => { if (cur && !plot.contains(e.target as Node)) hide(); });
+    }
+  }
+</script>

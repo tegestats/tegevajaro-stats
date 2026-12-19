@@ -2242,37 +2242,41 @@ details.hint > .note { margin: 6px 0 0; }
 /* 見出しと同じことを言っている説明の文は、新しい見た目では出さない */
 .ui2 .climbs-hl, .ui2 .yh-lead { display: none; }
 
-/* J2順位の推移（トップ・src/components/RankChart.astro。いまはテスト用サイトだけ） */
-.rankchart { display: flex; flex-direction: column; gap: 6px; }
-.rc-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); }
+
+/* J2順位の推移（トップ・src/components/RankChart.astro。いまはテスト用サイトだけ）
+   上の行：題名（左）と X ボタン（右上）。次の行：今の順位・最高・出典（右）。グラフはスマホは縦長ぎみ、パソコンは横長に描き分ける */
+.rankchart { display: flex; flex-direction: column; gap: 4px; }
+.rc-top { display: flex; align-items: center; gap: 10px; }
+.rc-top > .post, .rc-top > .post:has(> .xbtn) { position: static; margin: 0 0 0 auto !important; padding: 0 !important; flex: none; }
+.rc-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); }
 .rc-h .ic { width: 1.2em; height: 1.2em; align-self: center; }
 .rc-span { font-size: .75rem; font-weight: 400; color: var(--muted); }
-.rc-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 4px; color: var(--ink); }
-.rc-now .rc-k { font-size: .8rem; font-weight: 700; margin-right: 4px; }
+.rc-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; color: var(--ink); }
+.rc-now .rc-k { font-size: .8rem; font-weight: 700; margin-right: 2px; }
 .rc-now b { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .rc-now .rc-u { font-weight: 700; }
-.rc-best { margin-left: 10px; font-size: .78rem; font-weight: 700; color: var(--fg); background: var(--soft); border-radius: 999px; padding: 2px 10px; }
-.rc-svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 2px auto 0; overflow: visible; }
+.rc-best { margin-left: 8px; align-self: center; font-size: .78rem; font-weight: 700; color: var(--fg); background: var(--soft); border-radius: 999px; padding: 2px 10px; }
+.rc-src { all: unset; margin-left: auto; align-self: center; cursor: pointer; font-size: .72rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.rc-src:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.rc-plot { position: relative; margin-top: 4px; }
+.rc-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rc-wide { display: none; }
+@media (min-width: 760px) { .rc-tall { display: none; } .rc-wide { display: block; } }
 .rc-auto { fill: color-mix(in srgb, var(--brand) 16%, #fff); }
 .rc-po { fill: color-mix(in srgb, var(--brand) 7%, #fff); }
 .rc-band { font-size: 10px; font-weight: 700; fill: var(--ink); text-anchor: end; dominant-baseline: middle; opacity: .85; }
+.rc-band-out { text-anchor: start; font-size: 11px; }
 .rc-grid { stroke: var(--line); stroke-width: .8; stroke-dasharray: 2 3; }
 .rc-yl { font-size: 11px; fill: var(--muted); text-anchor: end; dominant-baseline: middle; }
 .rc-xl { font-size: 11px; fill: var(--muted); text-anchor: middle; }
-.rc-xu { text-anchor: end; transform: translateX(-8px); }
+.rc-xu { text-anchor: end; }
 .rc-line { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.rc-pt { fill: #fff; stroke: var(--brand); stroke-width: 2; }
+.rc-pt { fill: #fff; stroke: var(--brand); stroke-width: 2; transition: r .12s; }
 .rc-pt.best { fill: var(--gold); stroke: var(--brand-deep); }
 .rc-pt.now { fill: var(--brand-deep); stroke: #fff; stroke-width: 2; }
-.rc-foot { display: flex; align-items: center; gap: 10px; }
-.rc-foot details.hint { margin: 0; }
-.rc-foot > .post, .rc-foot > .post:has(> .xbtn) { position: static; margin: 0 0 0 auto !important; padding: 0 !important; flex: none; }
-@media (min-width: 900px) {
-  .rankchart { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 24px; }
-  .rankchart > .rc-h, .rankchart > .rc-now, .rankchart > .rc-foot { grid-column: 1; }
-  .rankchart > .rc-now::after { content: ""; flex-basis: 100%; order: 1; }
-  .rankchart > .rc-now .rc-best { order: 2; margin: 6px 0 0; }
-  .rankchart > .rc-now b { font-size: 2.6rem; }
-  .rankchart > .rc-svg { grid-column: 2; grid-row: 1 / -1; max-width: 600px; margin: 0 auto; }
-  .rankchart > .rc-foot { grid-row: 4; align-self: end; }
-}
+.rc-pt.on { r: 6px; stroke-width: 2.5; }
+.rc-hit { fill: transparent; cursor: pointer; }
+.rc-tip { position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 10px; border-radius: 10px; background: var(--fg); color: #fff; white-space: nowrap; box-shadow: 0 4px 14px rgba(60, 20, 35, .2); }
+.rc-tip b { font-size: .85rem; }
+.rc-tip span { font-size: .7rem; opacity: .85; }
+.rc-tip[hidden], .rc-tip span[hidden] { display: none; }
