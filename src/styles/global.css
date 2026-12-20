@@ -11,7 +11,7 @@
   --fg: light-dark(#231A20, #F4ECEF);
   --muted: light-dark(#6E6068, #B5A6AE);
   --line: light-dark(#E9D3DE, #3A2E3E);
-  --ink: light-dark(#E62E8B, #FF9BB1);          /* 本文上のピンク文字 */
+  --ink: light-dark(#E62E8B, #FF9BCE);          /* 本文上のピンク文字 */
   --tint: color-mix(in srgb, var(--brand) 9%, transparent);
   --ok: light-dark(#1F7A4A, #6BD69A);
   --bad: light-dark(#B3261E, #FF8A80);
@@ -100,7 +100,7 @@ input[type=search] { flex: 1 1 10rem; }
 .postbtn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--brand); }
 .postbtn:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 .postbtn .xm { width: 1.05em; height: 1.05em; flex: none; }
-.postbtn b { color: #FFC2CF; }
+.postbtn b { color: #FFC2E1; }
 .postprev { font-size: .78rem; color: var(--muted); }
 .postprev summary { cursor: pointer; text-align: center; }
 .postprev p { white-space: pre-wrap; margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--tint); color: var(--fg); line-height: 1.6; }
@@ -1794,7 +1794,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 
 /* トップの「みんなでつくる」（src/components/Minna.astro） */
 .minna { padding: 14px 16px; display: grid; gap: 12px; }
-.minna-odai { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 12px 14px; border-radius: 12px; background: var(--brand-soft, #FDEBF0); }
+.minna-odai { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 12px 14px; border-radius: 12px; background: var(--brand-soft, #FDEBF4); }
 .minna-odai.minna-spot { background: var(--apri-soft); }
 .minna-lead { margin: 0; grid-column: 1; font-size: .78rem; font-weight: 700; color: var(--brand-deep); }
 .minna-spot .minna-lead { color: var(--apri-ink); }
@@ -1813,7 +1813,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .minna-n, .minna-ask { display: grid; gap: 6px; }
 .minna-nl { margin: 0; font-size: .78rem; font-weight: 700; color: var(--muted); }
 .minna-n ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.minna-n li { display: inline-flex; align-items: baseline; gap: 3px; padding: 3px 10px; border-radius: 999px; background: var(--bg, #FFF7F9); border: 1px solid var(--line); font-size: .8rem; color: var(--fg); white-space: nowrap; }
+.minna-n li { display: inline-flex; align-items: baseline; gap: 3px; padding: 3px 10px; border-radius: 999px; background: var(--bg, #FFF7FB); border: 1px solid var(--line); font-size: .8rem; color: var(--fg); white-space: nowrap; }
 .minna-n li b { font-size: 1rem; color: var(--brand-deep); }
 .minna-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .minna-btns .ask-btn { min-height: 40px; padding: 0 6px; font-size: .85rem; }

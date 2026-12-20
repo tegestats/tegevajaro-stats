@@ -77,7 +77,7 @@ const wrapEl = (text, size, color, weight = 700, center = false) => h('div', { d
   ...chunks(text).map(p => h('div', { display: 'flex' }, p)));
 
 /* ---------- デザイン：背景はユニフォームの布の画像。数字は白ふちの黒で大きく ---------- */
-const P = { base: '#EFA9B8', panel: '#F8D0D8', deep: '#D2405F', dark: '#2E2629', patch: '#D9536F', stitch: '#FFF4F6', yellow: '#F2C14E' };
+const P = { base: '#EFA9CC', panel: '#F8D0E4', deep: '#E62E8B', dark: '#2E2629', patch: '#E62E8B', stitch: '#FFF4FA', yellow: '#F2C14E' };
 // 背景：もらった布の画像（1080×1440。襟・丸いワッペン・筆の帯・網点・当て布・縫い目が描いてある）
 let bg;
 const bgUri = () => bg ||= 'data:image/jpeg;base64,' + fs.readFileSync(path.resolve(process.cwd(), 'src/assets/share/bg.jpg')).toString('base64');
@@ -176,8 +176,8 @@ function rankBody(item) {
       ...rest.map((r, i) => {
         const vSize = 46;
         const vW = r.display ? Math.ceil(numWidth(r.display) * vSize) + 10 : 0;
-        return h('div', { display: 'flex', alignItems: 'center', gap: 18, height: rowH, borderTop: i ? '2px dotted #E7A9B7' : 'none' },
-          h('div', { display: 'flex', width: 46, height: 46, borderRadius: 46, flex: 'none', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FBE0E7', fontFamily: 'Num', fontSize: 34, fontWeight: 900, color: P.dark, paddingTop: 2 }, String(r.rank)),
+        return h('div', { display: 'flex', alignItems: 'center', gap: 18, height: rowH, borderTop: i ? '2px dotted #E7A9C8' : 'none' },
+          h('div', { display: 'flex', width: 46, height: 46, borderRadius: 46, flex: 'none', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FBE0EE', fontFamily: 'Num', fontSize: 34, fontWeight: 900, color: P.dark, paddingTop: 2 }, String(r.rank)),
           h('div', { display: 'flex', flex: 1, minWidth: 0 }, nameEl(r.name, fit(r.name, W - PAD * 2 - 130 - vW, 40, 26), P.dark)),
           r.display && h('div', { display: 'flex', flex: 'none' }, numEl(r.display, vSize, P.dark, '#8A6B74')));
       })));
@@ -261,7 +261,7 @@ function cardRankBody(item) {
     ...rest.map((r, i) => {
       const vSize = 36, vW = r.display ? Math.ceil(numWidth(r.display) * vSize) + 8 : 0;
       return h('div', { display: 'flex', alignItems: 'center', gap: 12, height: 52, borderTop: i ? `2px dotted ${K.line}` : 'none' },
-        h('div', { display: 'flex', width: 38, height: 38, borderRadius: 38, flex: 'none', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FBE0E7', fontFamily: 'Num', fontSize: 28, fontWeight: 900, color: P.dark, paddingTop: 2 }, String(r.rank)),
+        h('div', { display: 'flex', width: 38, height: 38, borderRadius: 38, flex: 'none', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FBE0EE', fontFamily: 'Num', fontSize: 28, fontWeight: 900, color: P.dark, paddingTop: 2 }, String(r.rank)),
         h('div', { display: 'flex', flex: 1, minWidth: 0 }, nameEl(r.name, fit(r.name, CW - CP * 2 - leftW - 24 - 100 - vW, 32, 20), P.dark)),
         r.display && h('div', { display: 'flex', flex: 'none' }, numEl(r.display, vSize, P.dark, '#8A6B74')));
     }));
