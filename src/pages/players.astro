@@ -141,6 +141,15 @@ import Hint from '../components/Hint.astro';
   .legend-gap { margin-top: 10px; }
   a.chip { color: inherit; text-decoration: none; }
   a.chip:hover { border-color: var(--brand); color: var(--ink); }
+
+  /* PC は選手を1人1行のリストに（左に名前と情報、右に学校・インタビュー） */
+  @media (min-width: 761px) {
+    #pGrid { grid-template-columns: 1fr; gap: 8px; }
+    #pGrid .pcard { flex-direction: row; align-items: stretch; position: relative; }
+    #pGrid .pband { flex: 0 0 25rem; position: static; border-bottom: 0; padding-right: 12px; }
+    #pGrid .pbody { flex: 1; justify-content: center; padding: 8px 7.5rem 8px 14px; }
+    #pGrid :global(.bchip) { top: 50%; transform: translateY(-50%); right: 14px; }
+  }
 </style>
 <script>
   import { nameKeys, matchName } from '../lib/namesearch.js';
