@@ -1649,5 +1649,14 @@
 "一覧にもどる": "Back to list",
 "一覧の開け閉め": "Show or hide the list",
 "Geolonia 住所データ（CC BY {0}。国土交通省 位置参照情報をもとに作成）を加工して作成（地図の町名）": "Created from Geolonia address data (CC BY {0}, based on the MLIT location reference information) (town names on the map)",
-"地図は国土数値情報（行政区域データ）をもとに作成。町名は Geolonia 住所データ（CC BY {0}・国土交通省 位置参照情報をもとに作成）": "Map based on National Land Numerical Information (administrative boundaries). Town names from Geolonia address data (CC BY {0}, based on the MLIT location reference information)"
+"地図は国土数値情報（行政区域データ）をもとに作成。町名は Geolonia 住所データ（CC BY {0}・国土交通省 位置参照情報をもとに作成）": "Map based on National Land Numerical Information (administrative boundaries). Town names from Geolonia address data (CC BY {0}, based on the MLIT location reference information)",
+"{0}-{1}位決定戦": "{0}–{1} place play-off",
+"第{0}戦": "Leg {0}",
+"J{0}昇格プレーオフ": "J{0} promotion play-off",
+"決勝": "final",
+"準決勝": "semi-final",
+"天皇杯": "Emperor's Cup",
+"{0}回戦": "Round {0}",
+"ルヴァンカップ": "Levain Cup",
+"百年構想リーグ": "Hyakunen Koso League"
 }

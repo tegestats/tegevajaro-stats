@@ -2331,11 +2331,22 @@ details.hint > .note { margin: 6px 0 0; }
 @media (min-width: 721px) {
   .ui2 .hs-row { grid-template-columns: 3.2em 16em 4.6em minmax(0, 1fr) auto auto; }
   .ui2 .hs-row > .hs-c { display: contents; }
-  .ui2 .hs-row .hs-cl { grid-column: 2; color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  .ui2 .hs-row .hs-cl { grid-column: 2; color: var(--muted); font-size: .8rem; }
+  .ui2 .hs-row .hs-cw { white-space: nowrap; } /* 日本語は1行に収まる幅。英語で長いときは区切りで折り返す */
   .ui2 .hs-row .hs-gw { grid-column: 3; margin-left: 0; justify-self: start; }
   .ui2 .hs-row > .hs-o { grid-column: 4; }
   .ui2 .hs-row > .hs-res { grid-column: 5; }
   .ui2 .hs-row > .hs-x { grid-column: 6; }
+}
+/* 全試合の行（スマホ・狭い画面）：「得点者」は大会名の右端にそろえる（長い大会名は左で折り返し、ボタンは下に落ちない） */
+@media (max-width: 720px) {
+  .ui2 .hs-row > .hs-c { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px 8px; }
+  .ui2 .hs-row .hs-gw { margin-left: 0; }
+  .ui2 .hs-row .hs-cw { white-space: nowrap; } /* 「百年構想リーグ／3-4位決定戦／第2戦」の区切り（空白）でだけ折り返す */
+}
+@media (max-width: 480px) {
+  /* 結果のチップの幅（延長・PK）で位置がずれないよう、大会名の欄は X ボタンの手前まで広げる */
+  .ui2 .hs-row > .hs-c { grid-column: 2 / 4; padding-right: 40px; }
 }
 .ui2 .hs-none + .post:has(> .xbtn) { padding: 0 !important; } /* 右上に重ねるので、下に置くときの余白はいらない（あると見出しの「〇敗」にかぶる） */
 /* 「すべて表示」があるランキングのカードも、X ボタンは右上（閉じているときの右下の決まりを上書き） */
