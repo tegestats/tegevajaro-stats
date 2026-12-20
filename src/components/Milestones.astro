@@ -4,13 +4,18 @@ import Acc from './Acc.astro';
 import PostBox from './PostBox.astro';
 import { getData } from '../lib/data.js';
 import { milestonePost } from '../lib/milestones.js';
-import { icon, xLength, flatPost } from '../lib/util.js';
+import { icon, xLength, flatPost, xIntent, X_MARK } from '../lib/util.js';
 import { SITE } from '../config/site.js';
 // 記録まであと少し：ポスト文は X に収まるだけ載せる
 const ms = getData().milestones;
 const msUrl = `${SITE.url}/`;
 const msText = milestonePost(ms, t => xLength(flatPost(`${t}\n${SITE.hashtags}`, SITE.roundLabel), msUrl) <= 280) + `\n${SITE.hashtags}`;
 const msNear = ms.near.slice(0, 6);
+// 1つずつのポスト（「チーム」はクラブ名にする）
+const whoName = x => x.who === 'チーム' ? 'テゲバジャーロ宮崎' : x.who;
+const itemText = (x, done) => done
+  ? `第${ms.round}節で達成！\n${whoName(x)} ${x.text}\nおめでとう！\n${SITE.hashtags}`
+  : `次の試合で記録がかかる！\n${whoName(x)}：${x.text}\n記録の瞬間を見逃すな！\n${SITE.hashtags}`;
 ---
 {(ms.near.length > 0 || ms.done.length > 0) && (
   <Acc id="milestones" title="記録まであと少し" icon="flag" count={ms.done.length + msNear.length}>
@@ -19,7 +24,7 @@ const msNear = ms.near.slice(0, 6);
       <div class="ms-block">
         <h2 class="ms-h done"><Fragment set:html={icon('party')} />第{ms.round}節で達成！</h2>
         <ul class="ms-list">
-          {ms.done.map(x => <li class="done"><Fragment set:html={icon(x.icon)} /><span><b class="who">{x.who}</b><span class="tx">{x.text}</span></span></li>)}
+          {ms.done.map(x => <li class="done"><Fragment set:html={icon(x.icon)} /><span><b class="who">{x.who}</b><span class="tx">{x.text}</span></span><a class="ms-x xbtn sm" href={xIntent(itemText(x, true), msUrl)} target="_blank" rel="noopener noreferrer" aria-label={`「${x.who} ${x.text}」をXでポスト`} title={`「${x.who} ${x.text}」をXでポスト`} set:html={X_MARK} /></li>)}
         </ul>
       </div>
     )}
@@ -27,7 +32,7 @@ const msNear = ms.near.slice(0, 6);
       <div class="ms-block">
         <h2 class="ms-h"><Fragment set:html={icon('target')} />次の試合で記録がかかる</h2>
         <ul class="ms-list">
-          {msNear.map(x => <li><Fragment set:html={icon(x.icon)} /><span><b class="who">{x.who}</b><span class="tx">{x.text}</span></span></li>)}
+          {msNear.map(x => <li><Fragment set:html={icon(x.icon)} /><span><b class="who">{x.who}</b><span class="tx">{x.text}</span></span><a class="ms-x xbtn sm" href={xIntent(itemText(x, false), msUrl)} target="_blank" rel="noopener noreferrer" aria-label={`「${x.who} ${x.text}」をXでポスト`} title={`「${x.who} ${x.text}」をXでポスト`} set:html={X_MARK} /></li>)}
         </ul>
       </div>
     )}
