@@ -63,14 +63,15 @@ import Hint from '../components/Hint.astro';
           <div class="pband">
             <img class="jersey jersey-lg on-color" src={href(`chars/numbers-s/${p.no}.png`)} alt={`背番号${p.no}`} width="72" height="72" loading="lazy" decoding="async" />
             <div>
-              <div class="pname">{u ? <a href={u} target="_blank" rel="noopener noreferrer">{p.name}</a> : p.name}{iv && <a class="chip plink iv-pc" href={iv.url} target="_blank" rel="noopener noreferrer" title={iv.title}>インタビューを読む</a>}</div>
+              <div class="pname">{u ? <a href={u} target="_blank" rel="noopener noreferrer">{p.name}</a> : p.name}</div>
               <div class="pmeta">{p.pos}{age !== '' && age != null && <>・<span id={`age-${p.no}`}>{age}</span>歳</>}{p.birth && <>（<button class="bdbtn" type="button" data-bday-open={p.birth}>{Number(p.birth.slice(0, 4))}年{Number(p.birth.slice(5, 7))}月{Number(p.birth.slice(8))}日生</button>）</>}{p.birthplace && `・${p.birthplace}出身`}</div>
+              {iv && <a class="chip plink iv-pc" href={iv.url} target="_blank" rel="noopener noreferrer" title={iv.title}>インタビュー</a>}
             </div>
             <span data-bslot="bchip"></span>
           </div>
           <div class="pbody">
             {/* 名前はJリーグ公式の選手ページへ。インタビュー（クラブ公式のマッチデープログラム）がある選手は、ここから読める。出身校と同じ行に */}
-            {(iv || p.hs_or_youth || p.university) && <div class="chips">{iv && <a class="chip plink iv-sp" href={iv.url} target="_blank" rel="noopener noreferrer" title={iv.title}>インタビューを読む</a>}{[p.hs_or_youth, p.university].filter(Boolean).map(s => <span class="chip prof"><Fragment set:html={icon('cap')} />{s}</span>)}</div>}
+            {(iv || p.hs_or_youth || p.university) && <div class="chips">{iv && <a class="chip plink iv-sp" href={iv.url} target="_blank" rel="noopener noreferrer" title={iv.title}>インタビュー</a>}{[p.hs_or_youth, p.university].filter(Boolean).map(s => <span class="chip prof"><Fragment set:html={icon('cap')} />{s}</span>)}</div>}
           </div>
         </section>
       );
@@ -146,7 +147,9 @@ import Hint from '../components/Hint.astro';
   /* PC は選手を1人1行のリストに（左に名前と情報、右に学校・インタビュー） */
   @media (min-width: 761px) {
     #pGrid { grid-template-columns: 1fr; gap: 8px; }
-    #pGrid .iv-pc { display: inline-flex; margin-left: 10px; vertical-align: 2px; font-weight: 700; }
+    #pGrid .pband > div { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+    #pGrid .pmeta { grid-column: 1 / -1; }
+    #pGrid .iv-pc { display: inline-flex; grid-row: 1; grid-column: 2; justify-self: start; }
     #pGrid .iv-sp { display: none; }
     #pGrid .pcard { flex-direction: row; align-items: stretch; position: relative; }
     #pGrid .pband { flex: 0 0 25rem; position: static; border-bottom: 0; padding-right: 12px; }
@@ -155,11 +158,14 @@ import Hint from '../components/Hint.astro';
   }
   /* 広い画面は名前・情報・学校を1行に（縦の幅を小さく） */
   @media (min-width: 1100px) {
-    #pGrid .pband { flex: 0 0 39rem; padding-block: 6px; }
+    /* 列をそろえる：名前・年齢などの情報・インタビューの幅を決めておく（インタビューがない人はその分あける） */
+    #pGrid .pband { flex: 0 0 41rem; min-width: 0; padding-block: 6px; }
     #pGrid .pband .jersey-lg { width: 2.2rem; height: 2.2rem; }
-    #pGrid .pband > div { flex: 1; display: flex; align-items: baseline; gap: 12px; }
-    #pGrid .pname { flex: 0 0 15rem; white-space: nowrap; }
-    #pGrid .pmeta { flex: 1; white-space: nowrap; }
+    #pGrid .pband > div { flex: 1; display: flex; align-items: center; gap: 12px; }
+    #pGrid .pname { flex: 0 0 11rem; white-space: nowrap; }
+    #pGrid .pmeta { flex: 1; min-width: 0; white-space: nowrap; }
+    #pGrid .iv-pc { flex: none; }
+    #pGrid .pband > [data-bslot] { display: contents; }   /* 誕生日チップの入れ物が隙間を作らないように */
     #pGrid .pbody { padding-block: 6px; }
   }
 </style>
