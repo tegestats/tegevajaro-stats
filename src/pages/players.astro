@@ -153,6 +153,15 @@ import Hint from '../components/Hint.astro';
     #pGrid .pbody { flex: 1; justify-content: center; padding: 8px 7.5rem 8px 14px; }
     #pGrid :global(.bchip) { top: 50%; transform: translateY(-50%); right: 14px; }
   }
+  /* 広い画面は名前・情報・学校を1行に（縦の幅を小さく） */
+  @media (min-width: 1100px) {
+    #pGrid .pband { flex: 0 0 39rem; padding-block: 6px; }
+    #pGrid .pband .jersey-lg { width: 2.2rem; height: 2.2rem; }
+    #pGrid .pband > div { flex: 1; display: flex; align-items: baseline; gap: 12px; }
+    #pGrid .pname { flex: 0 0 15rem; white-space: nowrap; }
+    #pGrid .pmeta { flex: 1; white-space: nowrap; }
+    #pGrid .pbody { padding-block: 6px; }
+  }
 </style>
 <script>
   import { nameKeys, matchName } from '../lib/namesearch.js';
