@@ -2327,6 +2327,16 @@ details.hint > .note { margin: 6px 0 0; }
 /* 右上の X ボタンと重ならないように（更新履歴の最初の行・シーズンの見出し） */
 .ui2 .upd .upd-list li:first-child { padding-right: 44px; }
 .ui2 .hs-season > .hs-sum { padding-right: 60px !important; }
+/* 全試合の行（PC）：節・大会名と「得点者」を別の列に。ルヴァンカップなど長い名前でも「得点者」が下の行に落ちず、縦にそろう */
+@media (min-width: 721px) {
+  .ui2 .hs-row { grid-template-columns: 3.2em 16em 4.6em minmax(0, 1fr) auto auto; }
+  .ui2 .hs-row > .hs-c { display: contents; }
+  .ui2 .hs-row .hs-cl { grid-column: 2; color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  .ui2 .hs-row .hs-gw { grid-column: 3; margin-left: 0; justify-self: start; }
+  .ui2 .hs-row > .hs-o { grid-column: 4; }
+  .ui2 .hs-row > .hs-res { grid-column: 5; }
+  .ui2 .hs-row > .hs-x { grid-column: 6; }
+}
 .ui2 .hs-none + .post:has(> .xbtn) { padding: 0 !important; } /* 右上に重ねるので、下に置くときの余白はいらない（あると見出しの「〇敗」にかぶる） */
 /* 「すべて表示」があるランキングのカードも、X ボタンは右上（閉じているときの右下の決まりを上書き） */
 .ui2 .more:not([open]) + .post:has(> .xbtn), .ui2 .more[open] + .post:has(> .xbtn) { position: absolute; top: 12px; bottom: auto; right: 12px; margin: 0 !important; }

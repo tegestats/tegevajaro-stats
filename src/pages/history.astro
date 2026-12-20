@@ -116,7 +116,7 @@ import Hint from '../components/Hint.astro';
             {s.ms.map((m, mi) => (
               <li class="hs-row" data-lg={m.league ? '1' : '0'}>
                 <span class="hs-d">{md(m.date)}</span>
-                <span class="hs-c">{label(m)}{m.goals.length > 0 && (
+                <span class="hs-c"><span class="hs-cl">{label(m)}</span>{m.goals.length > 0 && (
                   <span class="hs-gw"><button type="button" class="hs-gb" aria-expanded="false" aria-controls={`g-${seasonId(s)}-${mi}`}>得点者</button><span class="hs-gp" id={`g-${seasonId(s)}-${mi}`} role="tooltip" hidden>{goalText(m)}</span></span>
                 )}</span>
                 <span class="hs-o"><a class="club-link" href={m.oppUrl} target="_blank" rel="noopener noreferrer">{m.oppFull}</a><small>（{haWord(m.ha)}）</small></span>
