@@ -2326,7 +2326,8 @@ details.hint > .note { margin: 6px 0 0; }
 .hint-row > details.hint[open] { flex-basis: 100%; }
 /* 右上の X ボタンと重ならないように（更新履歴の最初の行・シーズンの見出し） */
 .ui2 .upd .upd-list li:first-child { padding-right: 44px; }
-.ui2 .hs-season > .hs-sum { padding-right: 56px !important; }
+.ui2 .hs-season > .hs-sum { padding-right: 60px !important; }
+.ui2 .hs-none + .post:has(> .xbtn) { padding: 0 !important; } /* 右上に重ねるので、下に置くときの余白はいらない（あると見出しの「〇敗」にかぶる） */
 /* 「すべて表示」があるランキングのカードも、X ボタンは右上（閉じているときの右下の決まりを上書き） */
 .ui2 .more:not([open]) + .post:has(> .xbtn), .ui2 .more[open] + .post:has(> .xbtn) { position: absolute; top: 12px; bottom: auto; right: 12px; margin: 0 !important; }
 /* 直近5試合：X ボタンは grid の「post」の場所ではなく、カードの右上に */
