@@ -1722,6 +1722,16 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xbtn.sm { width: 30px; height: 30px; box-shadow: none !important; }
 .xbtn.sm .xm { width: 14px !important; height: 14px !important; }
 .xbtn[aria-disabled='true'] { opacity: .35; }
+/* X のボタン（新しい見た目・テスト用サイトだけ）：黒い丸は目立ちすぎるので、白い丸＋細い枠＋黒い X にする。
+   X のガイドライン：ロゴは黒か白だけ（白地に黒）・まわりにロゴの幅以上の空き → 丸の直径の約1/3の大きさにする。
+   ロゴを灰色・ピンク・半透明にしない（押せないときも X は黒のまま、枠を点線にして知らせる） */
+.ui2 .xbtn { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #DCCFD4 !important; box-shadow: none !important; }
+.ui2 .xbtn .xm { width: 14px !important; height: 14px !important; }
+.ui2 .post > .xbtn:not(.sm) .xm { width: 13px !important; height: 13px !important; }
+.ui2 .xbtn.sm .xm { width: 11px !important; height: 11px !important; }
+.ui2 .xbtn:hover { background: #F7F2F4 !important; border-color: #C9B8BF !important; }
+.ui2 .xbtn[aria-disabled='true'] { opacity: 1; border-style: dashed !important; cursor: not-allowed; }
+.ui2 .xbtn[aria-disabled='true']:hover { background: #FFFFFF !important; transform: none; }
 /* カードの下のボタンは右寄せ */
 .post:has(> .xbtn) { align-items: flex-end; }
 /* カードの「Xでポスト」は、カードの右下の角に重ねて置く（ボタンだけのために下の余白を作らない）。
