@@ -39,7 +39,7 @@ export function pageTree(label) {
   const size = [...label].length > 12 ? 64 : 80;
   return h('div', { width: 1200, height: 630, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 90px', backgroundColor: '#FFFFFF', fontFamily: 'NotoSansJP' },
     { type: 'img', props: { src: logoSrc(), width: 520, height: 117 } },
-    h('div', { display: 'flex', marginTop: 46, fontSize: size, fontWeight: 700, color: '#B42A55', lineHeight: 1.2 }, label),
+    h('div', { display: 'flex', marginTop: 46, fontSize: size, fontWeight: 700, color: '#E62E8B', lineHeight: 1.2 }, label),
     h('div', { display: 'flex', marginTop: 26, fontSize: 30, fontWeight: 700, color: '#7A6E73', letterSpacing: 2 }, `${SITE.team}の非公式サポーターサイト`));
 }
 export async function renderPagePng(label) {

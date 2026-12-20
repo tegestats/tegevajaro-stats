@@ -231,7 +231,7 @@ export function initMyXi() {
     const g = cv.getContext('2d');
     const FONT = getComputedStyle(document.body).fontFamily;
     const font = (w, px) => `${w} ${px}px ${FONT}`;
-    const FG = '#231A20', MUTED = '#6E6068', BRAND = '#F16682', DEEP = '#C8375F', INK = '#B42A55';
+    const FG = '#231A20', MUTED = '#6E6068', BRAND = '#E62E8B', DEEP = '#E62E8B', INK = '#E62E8B';
     const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     // 見出し
@@ -323,7 +323,7 @@ export function initMyXi() {
       g.fillStyle = INK; g.font = font(800, 26); g.fillText('サブ', 58, by + 29);
       chips.forEach(({ n, x, line: ln, w }) => {
         const p = byName.get(n), label = short.get(n), y = by + ln * 50;
-        g.fillStyle = '#fff'; g.strokeStyle = '#E9D3DB'; g.lineWidth = 2; rr(x, y, w, 40, 20); g.fill(); g.stroke();
+        g.fillStyle = '#fff'; g.strokeStyle = '#E9D3DE'; g.lineWidth = 2; rr(x, y, w, 40, 20); g.fill(); g.stroke();
         g.fillStyle = POS_COLOR[p.pos]; g.beginPath(); g.arc(x + 20, y + 20, 15, 0, 2 * Math.PI); g.fill();
         g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 16); g.fillText(p.no, x + 20, y + 21);
         g.fillStyle = FG; g.textAlign = 'left'; g.font = font(700, 22); g.fillText(label, x + 42, y + 21);

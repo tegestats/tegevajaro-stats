@@ -255,7 +255,7 @@ if (hbd && today.length && !reduced && !sessionStorageGet('confetti')) {
   // 紙吹雪の部品は、誕生日の当日だけ読み込む（ふだんのページを軽くするため）。1回のタブで1度だけ
   import('canvas-confetti').then(({ default: lib }) => {
     const confetti = lib.create(null, { resize: true, useWorker: false });   // Worker は CSP で止まるので使わない
-    const colors = ['#F16682', '#F5C84A', '#FFFFFF', '#C8375F', '#F2A93B'];
+    const colors = ['#E62E8B', '#F5C84A', '#FFFFFF', '#E62E8B', '#F2A93B'];
     confetti({ particleCount: 120, spread: 80, origin: { y: 0.25 }, colors, disableForReducedMotion: true });
     setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 60, origin: { x: 0, y: 0.5 }, colors, disableForReducedMotion: true }), 400);
     setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 60, origin: { x: 1, y: 0.5 }, colors, disableForReducedMotion: true }), 700);

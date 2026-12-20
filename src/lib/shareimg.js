@@ -13,7 +13,7 @@ import { ICONS } from './meta.js';
 import { LAB_CREDIT } from './util.js';
 
 const W = 1080, H = 1440, PAD = 72;
-const C = { bg: '#FFF1F4', ink: '#C23F63', fg: '#3A3236', muted: '#7A6E73', line: '#F3D3DC', brand: '#F16682', gold: '#F5C451' };
+const C = { bg: '#FFF1F8', ink: '#E62E8B', fg: '#3A3236', muted: '#7A6E73', line: '#F3D3E3', brand: '#E62E8B', gold: '#F5C451' };
 const FONT_DIR = path.resolve(process.cwd(), 'src/assets/fonts');
 let fonts;
 // 字体（画像だけで使う。どれも SIL Open Font License）
@@ -218,7 +218,7 @@ export function shareTree(item, asOf = SITE.roundLabel) {
 // ポストの文は短くし、内容はこの画像で伝える。白地にロゴ（ページごとのサムネイル og/p-〇〇.png と同じ雰囲気）。
 // 布の背景は使わない（ファイルが軽くなり、X がカードを早く出せる）
 const CW = 1200, CH = 630, CP = 54;
-const K = { line: '#F9C3D1', soft: '#FFF1F4', deep: '#B42A55' };   // 下線・ぱっ／2位からの欄の地／ラベルの色
+const K = { line: '#F9C3DE', soft: '#FFF1F8', deep: '#E62E8B' };   // 下線・ぱっ／2位からの欄の地／ラベルの色
 // 区切り（chunks）ごとに詰めて並べたときの行数と、maxLines 行に収まるいちばん大きい字
 const lines = (text, size, width) => { let n = text ? 1 : 0, x = 0; for (const c of chunks(text)) { const w = len(c) * size; if (x && x + w > width * .96) { n++; x = 0; } x += w; } return n; };
 const packSize = (text, width, maxLines, max, min) => { for (let z = max; z > min; z--) if (lines(text, z, width) <= maxLines) return z; return min; };
