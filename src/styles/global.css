@@ -2524,6 +2524,22 @@ details.hint > .note { margin: 6px 0 0; }
 .race-stage.last .race-f { width: auto; margin-left: 8px; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .race-top { display: none; } }
 
+/* 称号カードめくり（src/components/RankCard.astro の flip・src/config/inline.js の FLIP_EARLY）：1位の行の上に、同じ大きさの伏せたカードを重ねる */
+.flip-btn { display: none; }
+.flip .rank li.r1, .flip .champ .nm { visibility: hidden; }
+.flip .champ .climb { visibility: visible; }
+.flip .rank li.r1 .bar { animation: none; }
+.flip-btn, .flip-btn:hover { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--w, 1) * 100% + (var(--w, 1) - 1) * 3px); padding: 0; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.flip .flip-btn { display: block; visibility: visible; }
+.flip .flip-btn:hover { filter: brightness(1.04); }
+.flip-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .flipped .flip-btn { display: block; pointer-events: none; animation: flip-out .24s ease-in both; }
+  .flipped .rank li.r1 > :not(.flip-btn), .flipped .champ .nm { animation: flip-in .42s .22s var(--ease) both; }
+}
+@keyframes flip-out { from { transform: perspective(700px) rotateX(0); } 99% { opacity: 1; } to { transform: perspective(700px) rotateX(-90deg); opacity: 0; visibility: hidden; } }
+@keyframes flip-in { from { opacity: 0; transform: perspective(700px) rotateX(80deg); } to { opacity: 1; transform: none; } }
+
 /* 順位の山登り（src/components/RankChart.astro）：線が描かれ、丸い印が先頭を進む。最高順位で印がはねる */
 .rankchart .race-top { margin: 4px 0 0; }
 .rankchart:not(.live) .race-rd { visibility: hidden; } /* 今の順位は上の行にあるので、動いている間だけ */

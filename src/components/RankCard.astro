@@ -8,8 +8,9 @@ import { ICON_OF_RECORD, plainTitle } from '../lib/meta.js';
 import { cheerOf } from '../lib/cheers.js';
 import { SITE } from '../config/site.js';
 import Race from './Race.astro';
-interface Props { meta: any; rows: any[]; share?: any; race?: any }
-const { meta, rows, share, race } = Astro.props;
+import { FLIP_EARLY } from '../config/inline.js';
+interface Props { meta: any; rows: any[]; share?: any; race?: any; flip?: string }
+const { meta, rows, share, race, flip } = Astro.props;
 const Wrap: any = race ? Race : Fragment;
 const champs = rows.filter(r => r._rank === 1);
 // 首位浮上：前の節で1位でなかった人が1位
@@ -29,12 +30,15 @@ const row = r => {
 };
 const top = rows.filter(r => r._rank <= 5).slice(0, 5).map(row);
 const rest = rows.slice(top.length).map(row);
+// flip（節の名前）：1位を伏せて「1位は誰？」でめくるカード。同じ順位の1位は、まとめて伏せて一緒に発表する
+const nTop = top.filter(r => r._rank === 1).length;
 const pid = `info-${meta.id}`;
 const title = plainTitle(meta.title);
 // 応援のひとことは日ごとに切りかえる（src/lib/cheers.js）
 const cheer = cheerOf('r', meta.id, meta.cheer || '');
 ---
-<section class="card rec reveal" id={`rank-${meta.id}`} data-cat={meta.cat}>
+<section class="card rec reveal" id={`rank-${meta.id}`} data-cat={meta.cat} data-flip={flip}>
+  {flip && <script is:inline set:html={FLIP_EARLY}></script>}
   <h2>
     <Fragment set:html={icon(ICON_OF_RECORD[meta.id] || 'star')} />
     <span class="ttl">{title.slice(0, -2)}<span class="nw">{title.slice(-2)}<button class="info" type="button" popovertarget={pid} aria-label={`${title}の数え方`}>?</button></span></span>
@@ -49,10 +53,11 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
   {/* race：第1節からの早送り（src/components/Race.astro）。渡されたカードだけ、上位5人の表をレースの部品で包む */}
   <Wrap {...race ? { data: race } : {}}>
   <ol class="rank">
-    {top.map(r => (
+    {top.map((r, i) => (
       <li class={r.cls} tabindex={r.det ? 0 : undefined} role={r.det ? 'button' : undefined} aria-expanded={r.det ? 'false' : undefined}>
         <span class={`bar w${r.w}`}></span><span class="rk">{r._rank}</span><span class="nm"><Name name={r.name} />{r.mv && <span class={r.mv.cls} title={r.mv.lb}><span class="vh">{r.mv.lb}</span><span aria-hidden="true">{r.mv.txt}</span></span>}</span><span class="dv">{r.main}</span>
         {r.det && <span class="det" hidden>{r.det}</span>}
+        {flip && i === 0 && <button type="button" class={`flip-btn w${nTop}`}>1位は誰？</button>}
       </li>
     ))}
   </ol>
