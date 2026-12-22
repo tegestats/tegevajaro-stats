@@ -3,14 +3,14 @@ import PostBox from './PostBox.astro';
 import { shortPost } from '../lib/shareimg.js';
 import { cardUrl } from '../lib/cards.js';
 import Name from './Name.astro';
-import { icon, splitDisp } from '../lib/util.js';
+import { icon, splitDisp, href } from '../lib/util.js';
 import { ICON_OF_RECORD, plainTitle } from '../lib/meta.js';
 import { cheerOf } from '../lib/cheers.js';
 import { SITE } from '../config/site.js';
 import Race from './Race.astro';
 import { FLIP_EARLY } from '../config/inline.js';
-interface Props { meta: any; rows: any[]; share?: any; race?: any; flip?: string }
-const { meta, rows, share, race, flip } = Astro.props;
+interface Props { meta: any; rows: any[]; share?: any; race?: any; flip?: string; nos?: Map<string, string> }
+const { meta, rows, share, race, flip, nos } = Astro.props;
 const Wrap: any = race ? Race : Fragment;
 const champs = rows.filter(r => r._rank === 1);
 // 首位浮上：前の節で1位でなかった人が1位
@@ -19,6 +19,8 @@ const vals = rows.map(r => r.value), lo = Math.min(...vals), hi = Math.max(...va
 const width = v => Math.round(meta.asc ? (hi === lo ? 100 : 25 + 75 * (hi - v) / (hi - lo)) : (hi > 0 ? Math.max(4, v / hi * 100) : 4));
 // 「1つ」「9つ」のように数える（10からは「つ」を付けない：「10下がった」）
 const steps = n => n < 10 ? `${n}つ` : `${n}`;
+// nos（名前 → 背番号）：背番号を押すと、選手ページの同じ背番号へつながって移る（src/config/inline.js の PNO_EARLY）。2人組や、今の名鑑にいない選手には出さない
+const hasNo = !!nos && rows.some(r => nos.has(r.name));
 // 1行ぶん：メインの数字だけ見せ、内訳はタップで開く（ranking.astro のスクリプト）
 const row = r => {
   const [main, det] = meta.hideValue ? ['', ''] : splitDisp(r.display);
@@ -55,7 +57,7 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
   <ol class="rank">
     {top.map((r, i) => (
       <li class={r.cls} tabindex={r.det ? 0 : undefined} role={r.det ? 'button' : undefined} aria-expanded={r.det ? 'false' : undefined}>
-        <span class={`bar w${r.w}`}></span><span class="rk">{r._rank}</span><span class="nm"><Name name={r.name} />{r.mv && <span class={r.mv.cls} title={r.mv.lb}><span class="vh">{r.mv.lb}</span><span aria-hidden="true">{r.mv.txt}</span></span>}</span><span class="dv">{r.main}</span>
+        <span class={`bar w${r.w}`}></span><span class="rk">{r._rank}</span><span class="nm"><Name name={r.name} />{r.mv && <span class={r.mv.cls} title={r.mv.lb}><span class="vh">{r.mv.lb}</span><span aria-hidden="true">{r.mv.txt}</span></span>}</span>{hasNo && (nos!.has(r.name) ? <a class="pno" href={href(`players/#no-${nos!.get(r.name)}`)}><img src={href(`chars/numbers-s/${nos!.get(r.name)}.png`)} alt={`背番号${nos!.get(r.name)}`} width="26" height="26" loading="lazy" decoding="async" /></a> : <span class="pno" />)}<span class="dv">{r.main}</span>
         {r.det && <span class="det" hidden>{r.det}</span>}
         {flip && i === 0 && <button type="button" class={`flip-btn w${nTop}`}>1位は誰？</button>}
       </li>
@@ -68,7 +70,7 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
       <ol class="rank" start={top.length + 1}>
         {rest.map(r => (
           <li class={r.cls} tabindex={r.det ? 0 : undefined} role={r.det ? 'button' : undefined} aria-expanded={r.det ? 'false' : undefined}>
-            <span class={`bar w${r.w}`}></span><span class="rk">{r._rank}</span><span class="nm"><Name name={r.name} />{r.mv && <span class={r.mv.cls} title={r.mv.lb}><span class="vh">{r.mv.lb}</span><span aria-hidden="true">{r.mv.txt}</span></span>}</span><span class="dv">{r.main}</span>
+            <span class={`bar w${r.w}`}></span><span class="rk">{r._rank}</span><span class="nm"><Name name={r.name} />{r.mv && <span class={r.mv.cls} title={r.mv.lb}><span class="vh">{r.mv.lb}</span><span aria-hidden="true">{r.mv.txt}</span></span>}</span>{hasNo && (nos!.has(r.name) ? <a class="pno" href={href(`players/#no-${nos!.get(r.name)}`)}><img src={href(`chars/numbers-s/${nos!.get(r.name)}.png`)} alt={`背番号${nos!.get(r.name)}`} width="26" height="26" loading="lazy" decoding="async" /></a> : <span class="pno" />)}<span class="dv">{r.main}</span>
             {r.det && <span class="det" hidden>{r.det}</span>}
           </li>
         ))}

@@ -13,6 +13,12 @@ export function setup(el) {
   const rows = data.names.map((name, i) => {
     const fill = mk('race-fill'), rk = mk('rk'), num = mk('race-v'), fin = mk('race-f', data.fin[i]), li = document.createElement('li');
     li.append(mk('race-track', fill), rk, mk('nm', name), mk('dv', num, fin));
+    // 背番号：今のランキングの行と同じ場所に同じ大きさで（最後にぴったり重なるように）
+    if (data.nos) {
+      const s = mk('pno');
+      if (data.nos[i]) { const im = document.createElement('img'); im.src = `/chars/numbers-s/${data.nos[i]}.png`; im.width = im.height = 26; im.alt = ''; s.append(im); }
+      li.insertBefore(s, li.lastChild);
+    }
     stage.append(li);
     return { li, fill, rk, num, slot: data.top };
   });

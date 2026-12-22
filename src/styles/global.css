@@ -2524,6 +2524,20 @@ details.hint > .note { margin: 6px 0 0; }
 .race-stage.last .race-f { width: auto; margin-left: 8px; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .race-top { display: none; } }
 
+/* つながるページ移動（ランキングの背番号 → 選手ページの同じ背番号。src/config/inline.js の PNO_EARLY）
+   名前は .vt-pno が付いた1つだけ。順位・背番号・名前の順に見せる */
+.rank li > .rk { order: -2; }
+.rank li > .pno { order: -1; flex: 0 0 26px; height: 26px; margin: -4px -5px -4px -4px; border-radius: 6px; }
+.pno img { display: block; width: 26px; height: 26px; }
+@container (max-width: 310px) { .rank li:has(> .pno) { column-gap: 4px; } .rank li > .pno { margin-right: -2px; } } /* 4列に並ぶ幅では、名前が切れないように間を詰める */
+a.pno:hover { background: #fff; }
+a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.pcard[id] { scroll-margin-top: 30vh; }
+@media (prefers-reduced-motion: no-preference) {
+  .vt-pno { view-transition-name: pno; }
+  ::view-transition-group(pno) { animation-duration: .5s; animation-timing-function: var(--ease); z-index: 20; }
+}
+
 /* 称号カードめくり（src/components/RankCard.astro の flip・src/config/inline.js の FLIP_EARLY）：1位の行の上に、同じ大きさの伏せたカードを重ねる */
 .flip-btn { display: none; }
 .flip .rank li.r1, .flip .champ .nm { visibility: hidden; }

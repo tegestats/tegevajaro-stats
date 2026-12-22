@@ -55,3 +55,4 @@
   - 声の打ち上げ：`src/components/Koe.astro`（トップの「みんなでつくる」・てげ好き）＋`src/lib/koe.js`（掲載済みの声だけを短くする）＋`src/scripts/moves-koe.js`。声は `/koe.json`（`src/pages/[koe].json.ts`）に分け、近づいたときだけ読む。くわしくは `docs/suki.md`
   - 順位の山登り：`src/components/RankChart.astro`（トップの「J2順位の推移」の「道のりを見る」）＋`src/lib/climb.js`（最高順位・進み方）＋`src/scripts/moves-climb.js`。約5秒で線を描き、今季の最高順位に着いたら約1秒止まって「最高〇位！」。線を描くところだけ `stroke-dashoffset` を使う
   - 称号カードめくり：ランキングの各ジャンルの最初の1枚だけ、1位を伏せて「1位は誰？」でめくる（`RankCard` の `flip`。値は節の名前）。表示の前に伏せるので、プログラムは `src/config/inline.js` の `FLIP_EARLY`（ページに直接書く）。めくったカードは localStorage の `tg:flip` に節ごとに覚え、次の節でまた伏せる。`#` つきで来たときは伏せない。HTML には1位の名前が残る
+  - つながるページ移動：ランキングの行の背番号（`RankCard` の `nos`）を押すと、選手ページの同じ背番号（カードの `#no-〇〇`）へ飛んでいくように移る。プログラムは `src/config/inline.js` の `PNO_EARLY`（ランキングと選手の `<head>`）。`view-transition-name` は押した1つにだけ付け、終わったら外す（同じ名前が2つあると動かない）。メニューで移ったときの位置合わせ（`NAV_EARLY`）とは別のしくみ
