@@ -48,3 +48,6 @@
 - `src/components/Minna.astro` … トップの「みんなでつくる」。いまのお題（試合の日と次の日は試合のお題、ホームゲームの1週間前からは宮崎のおすすめ、ほかは週ごとにてげ好きのお題）・新しく載った声とおすすめ（14日以内は「新着」）・これまでの数・教える入口。お題のボタンは `tegesuki/?odai=お題の名前#write` で、てげ好きのフォームにそのお題の書き出しが入る（`src/scripts/sukiform.js`）。メニューは後半の 予想・てげ好き・みやざき・リンク を「みんなでつくる」としてまとめる（PC は区切り線、スマホのメニューは見出し）
 
 - 英語表示：ヘッダーの「EN／日本語」ボタン（`.lang-btn`）→ `src/scripts/i18n.js` がページの文を辞書（`/i18n/en.json` ← `src/i18n/*.json`・`src/lib/i18n-data.js`）で英語にする。型の作り方は `src/lib/i18n.js`、辞書にない文の一覧は `npm run i18n:check`（`tools/i18n_missing.mjs`）、確かめは `tests/i18n.test.js`。くわしくは `docs/i18n.md`
+
+- ワクワクする動き（いまはテスト用サイトだけ。`SITE.test`）：入口は `src/scripts/moves.js`（`data-move="名前"` の場所が画面に近づいたら、その動きのプログラムだけを読み込む。始めるボタンは `data-move-go`）。時間で進む動きのボタン（始める→スキップ→もう一度・連打よけ・「動きを減らす」設定）は `src/scripts/play.js`。動かすのは transform と opacity だけ
+  - ゴール・リプレイ：`src/components/Replay.astro`（トップ）＋`src/lib/replay.js`（試合の選び方・約7秒の割りふり）＋`src/scripts/moves-replay.js`・`paper.js`（紙吹雪）。直近で勝った試合を `matches.csv`・`goals_all.csv` から自動で選ぶ。得点の記録がスコアと合わない試合は使わない。相手の得点は点と小さな印だけ

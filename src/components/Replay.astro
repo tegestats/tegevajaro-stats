@@ -1,0 +1,46 @@
+---
+// ゴール・リプレイ（トップ。いまはテスト用サイトだけ）：直近で勝った試合を、90分→約7秒で再現する
+// 試合は matches.csv・goals_all.csv から自動で選ぶ（src/lib/replay.js）。動きは src/scripts/moves-replay.js（画面に近づいてから読み込む）
+// 「動きを減らす」設定の人には、はじめから結果（スコア・ボール・得点者）を見せ、ボタンは出さない（global.css の .replay）
+import { readCsv } from '../lib/data.js';
+import { replayMatch, winCall } from '../lib/replay.js';
+import { clubFull, nameParts } from '../config/clubs.js';
+import { jpDay } from '../lib/yosou.js';
+import { icon } from '../lib/util.js';
+const r = replayMatch({ matches: readCsv('matches'), goals: readCsv('goals_all') });
+const m = r?.match, goals = r?.goals || [];
+const opp = m ? clubFull(m.opponent) : '';
+---
+{m && (
+  <section class="card replay" id="replay" data-move="replay">
+    <script type="application/json" data-goals is:inline set:html={JSON.stringify(goals).replace(/</g, '\\u003c')}></script>
+    <div class="rp-head">
+      <h2 class="rp-h"><Fragment set:html={icon('ball')} />ゴール・リプレイ</h2>
+      <p class="rp-match">第{m.round}節 <b>{opp}</b>戦 <span>{jpDay(m.date)}・{m.ha === 'H' ? 'ホーム' : 'アウェイ'}</span></p>
+    </div>
+    <div class="rp-board">
+      <span class="rp-team">テゲバ</span>
+      <span class="rp-n rp-us"><span class="rp-live" data-gf>0</span><span class="rp-fin">{m.gf}</span></span>
+      <span class="rp-dash" aria-hidden="true">-</span>
+      <span class="rp-n"><span class="rp-live" data-ga>0</span><span class="rp-fin">{m.ga}</span></span>
+      <span class="rp-team">{nameParts(opp).map((p, k) => <Fragment>{k > 0 && <wbr />}{p}</Fragment>)}</span>
+    </div>
+    <div class="rp-play">
+      <p class="rp-cap" aria-live="polite"><span class="rp-live" data-cap>90分を、約7秒で</span><span class="rp-fin">{winCall(m.gf, m.ga)}</span></p>
+      <div class="rp-line" aria-hidden="true">
+        <span class="rp-min rp-live" data-min>0分</span>
+        <div class="rp-track">
+          <span class="rp-run" data-line></span>
+          <span class="rp-ht"></span>
+          {goals.map(g => <span class={`rp-at w${Math.round(g.min / 90 * 100)}`}><span class={g.us ? 'rp-ball' : 'rp-dot'} data-ball set:html={g.us ? icon('ball') : ''} /></span>)}
+        </div>
+      </div>
+      <ul class="rp-goals">
+        {goals.map((g, i) => g.us && <li data-row={i}><span class="rp-t">{g.time}</span><span class="rp-who">{g.og ? 'オウンゴール' : g.scorer}</span></li>)}
+      </ul>
+    </div>
+    <button type="button" class="play-btn rp-go" data-move-go>キックオフ</button>
+    <div class="rp-fx" data-fx aria-hidden="true"></div>
+  </section>
+)}
+<script>import '../scripts/moves.js';</script>

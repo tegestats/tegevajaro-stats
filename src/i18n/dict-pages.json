@@ -1389,6 +1389,7 @@
 "第{0}〜{1}節": "MD{0}–{1}",
 "第{0}節": "MD{0}",
 "第{0}節 <0>戦<1>": "MD{0} vs <0><1>",
+"第{0}節 <0>戦 <1>": "MD{0} vs <0> <1>",
 "第{0}節 {1}/{2}{3}": "MD{0} {1}/{2}{3}",
 "第{0}節、{1}月{2}日{3}{4}:{5}キックオフ、ホームの{6}戦です。会場は{7}。": "MD{0}, {1|mon} {2}{3}, {4}:{5} kickoff, at home vs {6}. Venue: {7}.",
 "第{0}節〜第{1}節は{2}勝{3}分{4}敗（{5}得点・{6}失点）": "MD{0}–MD{1}: {2}W {3}D {4}L ({5} scored, {6} conceded)",
@@ -1667,5 +1668,17 @@
 "リンク集にYouTube「ハゲボーゴリラ」を追加": "Added the YouTube channel \"Hagebo Gorilla\" to Links",
 "スタジアムで必ず食べるのは、空の駅 竜馬さんの焼きそばです": "The one thing I always eat at the stadium is the yakisoba from Sora no Eki Ryoma",
 "スタジアムで必ず食べるのは、空の駅竜馬さんの焼きそばです": "The one thing I always eat at the stadium is the yakisoba from Sora no Eki Ryoma",
-"いちばん忘れられないゴールは、土信田悠生選手の百年構想リーグの{0}位決定戦のゴールです。土信田選手推しだったのもあると思いますが、涙が出てきました": "The goal I'll never forget is Yusei Toshida's in the Hyakunen Koso League {0|ord}-place play-off. Toshida being my favorite player probably had something to do with it, but it brought me to tears"
+"いちばん忘れられないゴールは、土信田悠生選手の百年構想リーグの{0}位決定戦のゴールです。土信田選手推しだったのもあると思いますが、涙が出てきました": "The goal I'll never forget is Yusei Toshida's in the Hyakunen Koso League {0|ord}-place play-off. Toshida being my favorite player probably had something to do with it, but it brought me to tears",
+"<0>ゴール・リプレイ": "<0>Goal replay",
+"{0}/{1}{2}・ホーム": "{0}/{1}{2} · Home",
+"{0}/{1}{2}・アウェイ": "{0}/{1}{2} · Away",
+"リプレイ": "Replay",
+"キックオフ": "Kick off",
+"キックオフ！": "Kick-off!",
+"スキップ": "Skip",
+"もう一度": "Again",
+"{0}分を、約{1}秒で": "{0} minutes in ~{1} seconds",
+"{0} ゴール！": "{0} scores!",
+"{0}で得点！": "{0}! Tegeva score!",
+"{0}-{1} で勝利！": "{0}-{1}. We win!"
 }

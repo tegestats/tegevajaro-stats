@@ -2436,3 +2436,71 @@ details.hint > .note { margin: 6px 0 0; }
 @media (max-width: 760px) { .gmap.gm-on .gm-side { height: 48%; } }
 /* 寄ったときの町名（市町村名より小さく、細く） */
 .smap-towns text { fill: color-mix(in srgb, var(--fg) 62%, #fff); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--soft); font-weight: 400; pointer-events: none; }
+
+/* ===== ワクワクする動き（いまはテスト用サイトだけ）=====
+   ボタンを押したら動く。動かすのは transform と opacity だけ。プログラムは画面に近づいてから読む（src/scripts/moves.js） */
+.play-btn { min-width: 8.5em; min-height: 40px; padding: 6px 18px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font: inherit; font-size: .92rem; font-weight: 800; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.play-btn:hover { filter: brightness(1.04); }
+.play-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* ゴール・リプレイ（src/components/Replay.astro） */
+.replay { position: relative; display: grid; gap: 8px; justify-items: center; overflow: hidden; }
+.rp-head { justify-self: stretch; }
+.rp-h { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; font-weight: 800; color: var(--ink); }
+.rp-h .ic { width: 1.1em; height: 1.1em; }
+.rp-match { margin: 2px 0 0; font-size: .95rem; line-height: 1.5; }
+.rp-match span { display: inline-block; font-size: .78rem; color: var(--muted); }
+.rp-board { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; }
+.rp-team { font-size: .85rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.rp-team:first-child { text-align: right; }
+.rp-n { min-width: 1.1em; text-align: center; font-size: 2.6rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--muted); }
+.rp-us { color: var(--brand); }
+.rp-dash { font-size: 1.6rem; color: var(--muted); }
+.rp-play { width: 100%; min-width: 0; }
+.rp-cap { min-height: 1.6em; margin: 0; text-align: center; font-size: 1.15rem; font-weight: 800; line-height: 1.6; color: var(--ink); }
+.rp-line { display: grid; grid-template-columns: 3em minmax(0, 1fr); align-items: center; gap: 10px; padding: 26px 14px 6px 0; }
+.rp-min { text-align: right; font-size: .85rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rp-track { grid-column: 2; position: relative; height: 6px; border-radius: 3px; background: var(--soft2); }
+.rp-run { position: absolute; inset: 0; border-radius: 3px; background: var(--brand); transform: scaleX(0); transform-origin: left; }
+.rp-ht { position: absolute; left: 50%; top: -4px; width: 2px; height: 14px; margin-left: -1px; background: var(--line); }
+.rp-at { position: absolute; left: calc(var(--w, 0) * 1%); top: 50%; }
+.rp-ball, .rp-dot { position: absolute; display: grid; place-items: center; border-radius: 50%; }
+.rp-ball { left: -13px; top: -13px; width: 26px; height: 26px; background: #fff; color: var(--brand); }
+.rp-ball .ic { width: 26px; height: 26px; }
+.rp-dot { left: -5px; top: -5px; width: 10px; height: 10px; background: var(--muted); border: 2px solid #fff; box-sizing: border-box; }
+.rp-goals { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; font-size: .88rem; line-height: 1.6; }
+.rp-t { margin-right: 6px; font-size: .78rem; color: var(--muted); }
+.rp-who { font-weight: 700; }
+.rp-fin { display: none; }
+.rp-fx { position: absolute; inset: 0; place-self: stretch; overflow: hidden; pointer-events: none; }
+.replay > :not(.rp-fx) { position: relative; z-index: 1; } /* 紙吹雪は、スコアと文字のうしろに */
+.pp { position: absolute; left: 0; top: 0; width: 7px; height: 11px; border-radius: 2px; background: var(--brand); }
+.pp-1 { background: var(--soft2); }
+.pp-2 { width: 8px; height: 8px; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .replay:not(.done) :is(.rp-ball, .rp-dot):not(.on) { opacity: 0; }
+  .replay:not(.done) .rp-goals li:not(.on) { visibility: hidden; }
+  .replay.live .rp-ball.on { animation: rp-pop .8s both; }
+  .replay.live .rp-goals li.on { animation: rp-in .3s both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-live, .rp-go { display: none; }
+  .rp-fin { display: inline; }
+  .rp-run { transform: none; }
+  .rp-line { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
+  .rp-track { grid-column: 1; }
+}
+@keyframes rp-pop {
+  0% { opacity: 0; transform: scale(.3); animation-timing-function: ease-out; }
+  30% { opacity: 1; transform: translateY(-24px) scale(1.15); animation-timing-function: ease-in; }
+  58% { transform: none; animation-timing-function: ease-out; }
+  76% { transform: translateY(-9px); animation-timing-function: ease-in; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes rp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (min-width: 900px) {
+  .replay { grid-template-columns: minmax(0, 15rem) auto minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; }
+  .rp-board { width: auto; grid-template-columns: auto auto auto auto auto; }
+  .rp-n { font-size: 3rem; }
+  .rp-match span { display: block; }
+}
