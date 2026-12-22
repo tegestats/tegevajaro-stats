@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { readCsv } from '../src/lib/data.js';
+import { koeList } from '../src/lib/koe.js';
 import { i18nData } from '../src/lib/i18n-data.js';
 import { JP, makeNamer, makeKey, makePatterns, lookup, render } from '../src/lib/i18n.js';
 
@@ -57,6 +58,10 @@ test('おすすめスポット（spots.csv）の名前・ひとことに英語�
 
 test('リンク集（links.csv）の名前に英語がある', () => {
   for (const l of readCsv('links')) assert.ok(has(l.name), `リンク「${l.name}」の英語がない`);
+});
+
+test('声の打ち上げ：短くした声にも英語がある', () => {
+  for (const k of koeList()) assert.ok(has(k.t), `短くした声「${k.t}」の英語がない（型：${keyOf(k.t)}）`);
 });
 
 test('てげ好き（suki.json）の声に英語がある', () => {

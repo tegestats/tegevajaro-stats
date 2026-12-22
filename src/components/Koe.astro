@@ -1,0 +1,22 @@
+---
+// 声の打ち上げ（トップの「みんなでつくる」・てげ好き。いまはテスト用サイトだけ）
+// 「声を上げる」を押すたびに、掲載済みの声が3つずつ吹き出しで上がる。声は /koe.json（src/lib/koe.js）、動きは src/scripts/moves-koe.js
+// ふだんはボタンだけ。「動きを減らす」設定の人には、はじめから3つの声を並べておき、押すと動かさずに入れかえる
+import { koeList } from '../lib/koe.js';
+import { href } from '../lib/util.js';
+// トップには「新しく載った声」がすぐ上に出ているので、いちばん新しい声は外して次の3つ
+const first = koeList().slice(1, 4);
+---
+{first.length > 0 && (
+  <div class="koe" data-move="koe" data-src={href('koe.json')}>
+    <button type="button" class="play-btn" data-move-go>声を上げる</button>
+    <div class="koe-box" data-box aria-live="polite">
+      <div class="koe-set">
+        {first.map(k => (
+          <a class="koe-b" href={href(`tegesuki/#r${k.n}`)}><span class="koe-t">{k.t}</span><span class="koe-by"><span class="koe-nm">{k.by}</span><span class="koe-m" hidden={!k.m}>続きを読む</span></span></a>
+        ))}
+      </div>
+    </div>
+  </div>
+)}
+<script>import '../scripts/moves.js';</script>

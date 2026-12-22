@@ -2523,3 +2523,34 @@ details.hint > .note { margin: 6px 0 0; }
 .race-f { display: inline-block; width: 0; margin-left: 0; opacity: 0; font-weight: 500; }
 .race-stage.last .race-f { width: auto; margin-left: 8px; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .race-top { display: none; } }
+
+/* 声の打ち上げ（src/components/Koe.astro）：下から上がってきた吹き出しが、ボタンの下に並ぶ */
+.koe { container-type: inline-size; text-align: center; }
+.koe .play-btn { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.koe-box { display: grid; margin-top: 12px; text-align: left; }
+.koe-set { grid-area: 1 / 1; display: grid; gap: 14px; align-content: start; }
+.koe-b { position: relative; justify-self: start; box-sizing: border-box; width: 90%; min-height: 4.6rem; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding: 10px 14px; border-radius: 16px; background: var(--soft); color: var(--fg); text-decoration: none; }
+.koe-b:nth-child(2) { justify-self: end; background: var(--soft2); }
+.koe-b::after { content: ''; position: absolute; left: 24px; bottom: -6px; width: 14px; height: 14px; border-radius: 0 0 4px; background: inherit; transform: rotate(45deg); }
+.koe-b:nth-child(2)::after { left: auto; right: 24px; }
+.koe-b:hover { filter: brightness(.98); }
+.koe-b:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.koe-t { font-size: .92rem; font-weight: 700; line-height: 1.6; }
+.koe-by { display: flex; justify-content: space-between; gap: 10px; font-size: .76rem; color: var(--muted); }
+.koe-m { flex: none; color: var(--ink); font-weight: 700; }
+.koe-m[hidden] { display: none; }
+@container (min-width: 640px) {
+  .koe-set { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+  .koe-b, .koe-b:nth-child(2) { justify-self: stretch; width: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .koe:not(.open) .koe-box { display: none; }
+  .koe-set.up .koe-b { animation: koe-up .7s var(--ease) both; }
+  .koe-set.out .koe-b { animation: koe-out .26s ease-in both; }
+  .koe-set.up .koe-b { animation-delay: .16s; }
+  .koe-set.up .koe-b:nth-child(2) { animation-delay: .28s; }
+  .koe-set.up .koe-b:nth-child(3) { animation-delay: .4s; }
+}
+@keyframes koe-up { from { opacity: 0; transform: translateY(70px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes koe-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-60px); } }
+.bbs .koe { margin-bottom: 16px; }

@@ -3,6 +3,7 @@
 const LOAD = {
   replay: () => import('./moves-replay.js'),
   race: () => import('./moves-race.js'),
+  koe: () => import('./moves-koe.js'),
 };
 
 for (const el of document.querySelectorAll('[data-move]')) {
