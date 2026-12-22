@@ -2524,6 +2524,22 @@ details.hint > .note { margin: 6px 0 0; }
 .race-stage.last .race-f { width: auto; margin-left: 8px; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .race-top { display: none; } }
 
+/* 順位の山登り（src/components/RankChart.astro）：線が描かれ、丸い印が先頭を進む。最高順位で印がはねる */
+.rankchart .race-top { margin: 4px 0 0; }
+.rankchart:not(.live) .race-rd { visibility: hidden; } /* 今の順位は上の行にあるので、動いている間だけ */
+.rc-dot { display: none; pointer-events: none; }
+.rc-dot circle { fill: var(--brand); stroke: #fff; stroke-width: 2.5; }
+.rankchart.live .rc-dot { display: block; will-change: transform; }
+.rankchart.live .rc-pt:not(.in) { opacity: 0; }
+.rc-dot.hop circle { animation: rc-hop .9s both; }
+.rc-peak { position: absolute; z-index: 1; padding: 3px 12px; border-radius: 999px; background: var(--brand); color: #fff; font-size: .95rem; font-weight: 800; line-height: 1.5; white-space: nowrap; pointer-events: none; animation: rp-in .25s both; }
+.rc-peak[hidden] { display: none; }
+@keyframes rc-hop {
+  0%, 60%, 100% { transform: none; animation-timing-function: ease-out; }
+  28% { transform: translateY(-20px) scale(1.2); animation-timing-function: ease-in; }
+  78% { transform: translateY(-8px); animation-timing-function: ease-in; }
+}
+
 /* 声の打ち上げ（src/components/Koe.astro）：下から上がってきた吹き出しが、ボタンの下に並ぶ */
 .koe { container-type: inline-size; text-align: center; }
 .koe .play-btn { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--brand); }

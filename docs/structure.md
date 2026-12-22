@@ -53,3 +53,4 @@
   - ゴール・リプレイ：`src/components/Replay.astro`（トップ）＋`src/lib/replay.js`（試合の選び方・約7秒の割りふり）＋`src/scripts/moves-replay.js`・`paper.js`（紙吹雪）。直近で勝った試合を `matches.csv`・`goals_all.csv` から自動で選ぶ。得点の記録がスコアと合わない試合は使わない。相手の得点は点と小さな印だけ
   - 得点レース：`src/components/Race.astro`＋`src/lib/race.js`（節ごとの順位）＋`src/scripts/moves-race.js`。ランキングの「エース度」（得点の数で並ぶカード）で、第1節から今の節まで約10秒で早送りし、最後は今のランキングにぴったり重なって戻る。ほかのランキングに付けるときは、`raceData({ events: 節と名前の一覧, rounds, rows: 今のランキング, unit: '点' })` を作って `RankCard` の `race` に渡す（アシストは節ごとの記録がまだないので、記録ができてから）
   - 声の打ち上げ：`src/components/Koe.astro`（トップの「みんなでつくる」・てげ好き）＋`src/lib/koe.js`（掲載済みの声だけを短くする）＋`src/scripts/moves-koe.js`。声は `/koe.json`（`src/pages/[koe].json.ts`）に分け、近づいたときだけ読む。くわしくは `docs/suki.md`
+  - 順位の山登り：`src/components/RankChart.astro`（トップの「J2順位の推移」の「道のりを見る」）＋`src/lib/climb.js`（最高順位・進み方）＋`src/scripts/moves-climb.js`。約5秒で線を描き、今季の最高順位に着いたら約1秒止まって「最高〇位！」。線を描くところだけ `stroke-dashoffset` を使う
