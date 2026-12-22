@@ -7,8 +7,10 @@ import { icon, splitDisp } from '../lib/util.js';
 import { ICON_OF_RECORD, plainTitle } from '../lib/meta.js';
 import { cheerOf } from '../lib/cheers.js';
 import { SITE } from '../config/site.js';
-interface Props { meta: any; rows: any[]; share?: any }
-const { meta, rows, share } = Astro.props;
+import Race from './Race.astro';
+interface Props { meta: any; rows: any[]; share?: any; race?: any }
+const { meta, rows, share, race } = Astro.props;
+const Wrap: any = race ? Race : Fragment;
 const champs = rows.filter(r => r._rank === 1);
 // 首位浮上：前の節で1位でなかった人が1位
 const climbed = champs.some(r => r._new || r._move > 0);
@@ -44,6 +46,8 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
   {(!SITE.test || climbed) && <div class="champ">
     <span class="nm">{climbed && <span class="climb">首位浮上！</span>}{champs.map((r, i) => <>{i > 0 && '・'}<Name name={r.name} /></>)}</span>
   </div>}
+  {/* race：第1節からの早送り（src/components/Race.astro）。渡されたカードだけ、上位5人の表をレースの部品で包む */}
+  <Wrap {...race ? { data: race } : {}}>
   <ol class="rank">
     {top.map(r => (
       <li class={r.cls} tabindex={r.det ? 0 : undefined} role={r.det ? 'button' : undefined} aria-expanded={r.det ? 'false' : undefined}>
@@ -52,6 +56,7 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
       </li>
     ))}
   </ol>
+  </Wrap>
   {rest.length > 0 && (
     <details class="more">
       <summary>すべて表示（{rows.length}{meta.pair ? '組' : '人'}）</summary>

@@ -2,6 +2,7 @@
 // 使い方：動かす場所に data-move="名前"、始めるボタンに data-move-go。中身は LOAD のファイルが setup(el) で { press } を返す
 const LOAD = {
   replay: () => import('./moves-replay.js'),
+  race: () => import('./moves-race.js'),
 };
 
 for (const el of document.querySelectorAll('[data-move]')) {

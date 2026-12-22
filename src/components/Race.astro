@@ -1,0 +1,14 @@
+---
+// 早送りレース（いまはテスト用サイトだけ）：ランキングの上位の棒が、第1節から節ごとに伸びて順位が入れ替わる
+// 中に入れた今のランキング（ol.rank）の上に重ねて動かし、終わったら元のランキングに戻す（場所も高さも変わらない）
+// データは src/lib/race.js の raceData()。動きは src/scripts/moves-race.js（画面に近づいてから読み込む）
+// 「動きを減らす」設定の人には、ボタンを出さず今のランキングだけを見せる
+interface Props { data: any }
+const { data } = Astro.props;
+---
+<div class="race" data-move="race">
+  <script type="application/json" data-race is:inline set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
+  <div class="race-top"><button type="button" class="play-btn race-go" data-move-go>第{data.rounds[0]}節から早送り</button><span class="race-rd" data-rd aria-hidden="true">第{data.rounds.at(-1)}節</span></div>
+  <div class="race-box"><slot /><ol class="rank race-stage" data-stage aria-hidden="true" hidden></ol></div>
+</div>
+<script>import '../scripts/moves.js';</script>

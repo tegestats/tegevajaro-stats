@@ -51,3 +51,4 @@
 
 - ワクワクする動き（いまはテスト用サイトだけ。`SITE.test`）：入口は `src/scripts/moves.js`（`data-move="名前"` の場所が画面に近づいたら、その動きのプログラムだけを読み込む。始めるボタンは `data-move-go`）。時間で進む動きのボタン（始める→スキップ→もう一度・連打よけ・「動きを減らす」設定）は `src/scripts/play.js`。動かすのは transform と opacity だけ
   - ゴール・リプレイ：`src/components/Replay.astro`（トップ）＋`src/lib/replay.js`（試合の選び方・約7秒の割りふり）＋`src/scripts/moves-replay.js`・`paper.js`（紙吹雪）。直近で勝った試合を `matches.csv`・`goals_all.csv` から自動で選ぶ。得点の記録がスコアと合わない試合は使わない。相手の得点は点と小さな印だけ
+  - 得点レース：`src/components/Race.astro`＋`src/lib/race.js`（節ごとの順位）＋`src/scripts/moves-race.js`。ランキングの「エース度」（得点の数で並ぶカード）で、第1節から今の節まで約10秒で早送りし、最後は今のランキングにぴったり重なって戻る。ほかのランキングに付けるときは、`raceData({ events: 節と名前の一覧, rounds, rows: 今のランキング, unit: '点' })` を作って `RankCard` の `race` に渡す（アシストは節ごとの記録がまだないので、記録ができてから）

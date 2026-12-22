@@ -2504,3 +2504,22 @@ details.hint > .note { margin: 6px 0 0; }
   .rp-n { font-size: 3rem; }
   .rp-match span { display: block; }
 }
+
+/* 得点レース（src/components/Race.astro）：今のランキングの上に重ねて動かす */
+.race-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 8px; }
+.race-go { min-height: 34px; padding: 4px 14px; font-size: .82rem; }
+.race-rd { font-size: 1.05rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.race-box { position: relative; }
+.rank.is-off { visibility: hidden; }
+.race-stage { position: absolute; inset: 0; overflow: hidden; }
+.race-stage li { position: absolute; left: 0; right: 0; top: 0; box-sizing: border-box; background: var(--panel); opacity: 0; }
+.race-stage li.in { opacity: 1; }
+.race-stage.go li { transition: transform .36s var(--ease), opacity .25s; }
+.race-track { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: 8px; }
+.race-fill { position: absolute; inset: 0; border-radius: 8px; background: var(--soft2); transform: translateX(-100%); }
+.race-stage.go .race-fill { transition: transform .36s var(--ease); }
+.race-stage li.r1 .race-fill { background: var(--gold-soft); }
+.race-stage li > .dv, .race-stage li.r1 > .dv { color: var(--fg); font-weight: 700; }
+.race-f { display: inline-block; width: 0; margin-left: 0; opacity: 0; font-weight: 500; }
+.race-stage.last .race-f { width: auto; margin-left: 8px; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .race-top { display: none; } }
