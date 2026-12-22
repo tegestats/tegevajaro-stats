@@ -2524,6 +2524,24 @@ details.hint > .note { margin: 6px 0 0; }
 .race-stage.last .race-f { width: auto; margin-left: 8px; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .race-top { display: none; } }
 
+/* 試合日モード（src/components/Matchday.astro）：前日・当日・試合中・勝った翌日までだけ出る、トップの帯 */
+.matchday { position: relative; display: grid; gap: 10px; justify-items: center; padding: 18px 16px; border-radius: var(--radius); background: var(--soft); text-align: center; overflow: hidden; }
+.matchday[hidden], .md-c[hidden] { display: none; }
+.matchday > :not(.rp-fx) { position: relative; z-index: 1; }
+.md-h { margin: 0; font-size: clamp(1.7rem, 8vw, 2.6rem); font-weight: 800; line-height: 1.25; color: var(--ink); }
+.md-m { margin: 4px 0 0; font-weight: 700; line-height: 1.5; }
+.md-m b { margin-left: 8px; font-size: 1.5rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.md-w { margin: 0; font-size: .85rem; color: var(--muted); }
+.md-c { display: grid; gap: 6px; justify-items: center; }
+.md-k { font-size: .85rem; font-weight: 700; }
+.matchday .fl { font-size: clamp(24px, 7.6vw, 46px); }
+.md-before, .md-day, .md-live, .md-win { display: none; }
+.matchday[data-mode='before'] .md-before, .matchday[data-mode='day'] .md-day, .matchday[data-mode='live'] .md-live, .matchday[data-mode='win'] .md-win { display: inline-block; }
+.matchday a.play-btn { box-sizing: border-box; line-height: 28px; text-decoration: none; }
+@media (min-width: 900px) {
+  .matchday { display: flex; align-items: center; justify-content: center; gap: 20px 56px; padding: 20px 24px; }
+}
+
 /* つながるページ移動（ランキングの背番号 → 選手ページの同じ背番号。src/config/inline.js の PNO_EARLY）
    名前は .vt-pno が付いた1つだけ。順位・背番号・名前の順に見せる */
 .rank li > .rk { order: -2; }

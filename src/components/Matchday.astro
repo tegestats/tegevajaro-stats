@@ -1,0 +1,29 @@
+---
+// 試合日モード（トップ。いまはテスト用サイトだけ）：前日・当日・試合中・勝った翌日までだけ出る帯。ほかの日は何も出さない
+// いつ何を出すかは src/lib/matchday.js の時間割。表示の前に MATCHDAY_EARLY が今の場面を選ぶ（あとから出て画面がずれないように）
+// 秒読みと、勝った日の紙吹雪（1日1回）は src/scripts/moves-matchday.js。?mode=before・day・live・win は、テスト用の見本（demo）があるページでだけ効く
+import { readCsv } from '../lib/data.js';
+import { matchdayWindows, demoWindows } from '../lib/matchday.js';
+import { clubFull } from '../config/clubs.js';
+import { MATCHDAY_EARLY } from '../config/inline.js';
+import { SITE } from '../config/site.js';
+import { href } from '../lib/util.js';
+const src = { fixtures: readCsv('fixtures'), matches: readCsv('matches'), clubFull };
+const data = { list: matchdayWindows({ ...src, ahead: 5 }), ...(SITE.test ? { demo: demoWindows(src) } : {}) };
+---
+<section class="matchday" id="matchday" data-move="matchday" aria-labelledby="mdH" hidden>
+  <script type="application/json" is:inline set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
+  <div class="md-t">
+    <h2 class="md-h" id="mdH"><span class="md-before">いよいよ明日！</span><span class="md-day">今日は試合！</span><span class="md-live">いま、声を届けよう！</span><span class="md-win">勝利！</span></h2>
+    <p class="md-m"><span data-a></span><b class="md-win" data-s></b></p>
+    <p class="md-w" data-w></p>
+  </div>
+  <div class="md-c" data-c hidden>
+    <span class="md-k">キックオフまで</span>
+    <div class="fb fb-wait" role="timer">{['日', '時間', '分', '秒'].map(u => <div class="fb-g"><div class="fb-ds">{[0, 1].map(() => <span class="fl" data-v="0"><span class="fl-t">0</span><span class="fl-b">0</span><span class="fl-ft">0</span><span class="fl-fb">0</span></span>)}</div><span class="fb-u">{u}</span></div>)}</div>
+  </div>
+  <a class="play-btn md-live" href={href('tegesuki/#write')}>てげ好きに書く</a>
+  <div class="rp-fx" data-fx aria-hidden="true"></div>
+  <script is:inline set:html={MATCHDAY_EARLY}></script>
+</section>
+<script>import '../scripts/moves.js';</script>

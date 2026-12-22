@@ -4,6 +4,7 @@ const LOAD = {
   replay: () => import('./moves-replay.js'),
   race: () => import('./moves-race.js'),
   climb: () => import('./moves-climb.js'),
+  matchday: () => import('./moves-matchday.js'),
   koe: () => import('./moves-koe.js'),
 };
 

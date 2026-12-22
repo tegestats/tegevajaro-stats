@@ -16,6 +16,7 @@ import { readCsv } from '../lib/data.js';
 import { faqItems, faqLd } from '../lib/seo.js';
 import Toc from '../components/Toc.astro';
 import RankChart from '../components/RankChart.astro';
+import Matchday from '../components/Matchday.astro';
 import Replay from '../components/Replay.astro';
 import { replayMatch } from '../lib/replay.js';
 const fs = formSummary(getData().matches);
@@ -37,6 +38,7 @@ const faq = faqItems(getData(), readCsv('fixtures'));
 <Base current="topics" ld={[faqLd(faq)]}>
   {/* 目次（新しい見た目だけ）：長いトップの中のまとまりへすぐ飛べる。ランキング・選手のページと同じ形 */}
   {ui2 && <Toc label="トップの目次" items={[['yosou', '予想'], ...(replay ? [['replay', 'リプレイ']] : []), ['form', '直近5試合'], ['rank-chart', '順位'], ['milestones', '記録'], ['minna', 'みんな'], ['topics', '今季の話題'], ...(hist.length ? [['history-topics', 'J参入から']] : []), ['faq', 'よくある質問']] as [string, string][]} />}
+  {ui2 && <Matchday />}
   {/* 新しい見た目：パソコンでは「次の試合」のまとまり（次の相手との通算成績・この日のテゲバ＋スコア予想）と、
       「今の調子」のまとまり（直近5試合＋J2順位の推移）を、それぞれ左右に並べる（横に長い余白を作らない） */}
   {ui2 && <div class="top-pair top-next">{todayItems.map(item => <ShareCard item={item} />)}<Yosou id="yosou" /></div>}
