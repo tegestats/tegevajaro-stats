@@ -3,7 +3,6 @@ import BdaySoon from '../components/BdaySoon.astro';
 import Acc from '../components/Acc.astro';
 import Toc from '../components/Toc.astro';
 import Meikan from '../components/Meikan.astro';
-import MeikanOld from '../components/MeikanOld.astro';
 import Base from '../layouts/Base.astro';
 import PostBox from '../components/PostBox.astro';
 import { getData, getShareables, readCsv } from '../lib/data.js';
@@ -29,13 +28,10 @@ import Hint from '../components/Hint.astro';
 ---
 <Base current="players" ld={[playersLd(players, d.players)]} title="選手一覧・選手名鑑" description={`テゲバジャーロ宮崎の今季の選手${players.length}人の一覧。背番号・年齢・出身地・出身校、大学経由・アカデミー育ち・平均年齢などのチームデータ（非公式）。`}>
   <Fragment slot="lead">今季のテゲバの選手たちです。背番号・年齢・出身地から、チームのいろいろな顔が見えてきます。</Fragment>
-  {/* 目次（いまはテスト用サイトだけ。本番に出すときは SITE.test の条件をはずす） */}
-  {SITE.test && <Toc label="目次" items={[['titles', '名鑑'], ['links', '母校'], ['roots', 'チーム']]} />}
+  <Toc label="目次" items={[['titles', '名鑑'], ['links', '母校'], ['roots', 'チーム']]} />
   <BdaySoon />
-  {/* 選手名鑑・年齢・出身地を1つにまとめた画面（いまはテスト用サイトだけ。本番に出すときは MeikanOld を消す） */}
-  {SITE.test
-    ? <Meikan d={d} players={players} ageOf={ageOf} urlOf={urlOf} interviewOf={interviewOf} />
-    : <MeikanOld d={d} players={players} ageOf={ageOf} urlOf={urlOf} interviewOf={interviewOf} />}
+  {/* 選手名鑑・年齢・出身地を1つにまとめた画面 */}
+  <Meikan d={d} players={players} ageOf={ageOf} urlOf={urlOf} interviewOf={interviewOf} />
   <Acc id="links" title="同じ母校・ユース出身" icon="link" count={d.school_links.length}>
     <section class="card">
       <Hint label="見かた">高校・ユース・大学が同じ選手。宮崎でまた同じピッチに。</Hint>

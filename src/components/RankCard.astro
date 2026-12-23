@@ -38,13 +38,12 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
   <h2>
     <Fragment set:html={icon(ICON_OF_RECORD[meta.id] || 'star')} />
     <span class="ttl">{title.slice(0, -2)}<span class="nw">{title.slice(-2)}<button class="info" type="button" popovertarget={pid} aria-label={`${title}の数え方`}>?</button></span></span>
-    {!SITE.test && <span class="src">{meta.src}{meta.upto && `・第${meta.upto}節まで`}</span>}
   </h2>
   <div class="pop" id={pid} popover><b>{title}</b><br />{meta.note}</div>
   {cheer && <p class="cheer">{cheer}</p>}
-  {/* 新しい見た目（テスト用サイト）：1位の名前はすぐ下の表の1行目と同じなので、首位浮上のときだけ大きく出す（同じ情報を2回出さない） */}
-  {(!SITE.test || climbed) && <div class="champ">
-    <span class="nm">{climbed && <span class="climb">首位浮上！</span>}{champs.map((r, i) => <>{i > 0 && '・'}<Name name={r.name} /></>)}</span>
+  {/* 1位の名前はすぐ下の表の1行目と同じなので、首位浮上のときだけ大きく出す（同じ情報を2回出さない） */}
+  {climbed && <div class="champ">
+    <span class="nm"><span class="climb">首位浮上！</span>{champs.map((r, i) => <>{i > 0 && '・'}<Name name={r.name} /></>)}</span>
   </div>}
   <ol class="rank">
     {top.map(r => (
@@ -67,7 +66,6 @@ const cheer = cheerOf('r', meta.id, meta.cheer || '');
       </ol>
     </details>
   )}
-  {/* 新しい見た目（テスト用サイト）：データ元の札は見出しから外し、カードの下（X ボタンの左）に小さく。題名が狭くならないように */}
-  {/* 新しい見た目（テスト用サイト）：データ元はカードには書かず、ページの上の「データ元」にまとめる。X ボタンはカードの右上 */}
+  {/* データ元はカードには書かず、ページの上の「データ元」にまとめる。X ボタンはカードの右上 */}
   {share && <PostBox what={share.label} text={share.text} card={cardUrl(share)} short={shortPost(share)} url={`${SITE.url}/ranking/#rank-${meta.id}`} asOf={meta.upto ? `第${meta.upto}節` : undefined} />}
 </section>

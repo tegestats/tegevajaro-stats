@@ -9,11 +9,11 @@ const ch = CHARS[char];
 const Tag = tag;
 const kicker = item.kind === 'r' ? `ランキング｜${item.label}` : item.label;
 const headline0 = item.kind === 'r' ? `${item.label} 1位` : item.headline;
-// 新しい見た目（テスト用サイト）：見出しの終わりが下の大きな数字と同じなら、見出しからはずす（同じ情報を2回出さない）
+// 見出しの終わりが下の大きな数字と同じなら、見出しからはずす（同じ情報を2回出さない）
 // 例：「…通算1試合1勝0分0敗」＋大きく「1勝0分0敗」→ 見出しは「…通算1試合」。ポストの文はそのまま
 const dedupe = (h: string, big: string) => {
   const b = String(big || '').trim();
-  if (!SITE.test || !b || !h.endsWith(b) || h.length - b.length < 6) return h;
+  if (!b || !h.endsWith(b) || h.length - b.length < 6) return h;
   return h.slice(0, -b.length).replace(/[、,：:は]$/, '');
 };
 const headline = dedupe(headline0, item.big);

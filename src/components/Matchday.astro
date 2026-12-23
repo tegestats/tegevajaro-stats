@@ -1,5 +1,5 @@
 ---
-// 試合日モード（トップ。いまはテスト用サイトだけ）：前日・当日・試合中・勝った翌日までだけ出る帯。ほかの日は何も出さない
+// 試合日モード（トップ）：前日・当日・試合中・勝った翌日までだけ出る帯。ほかの日は何も出さない
 // いつ何を出すかは src/lib/matchday.js の時間割。表示の前に MATCHDAY_EARLY が今の場面を選ぶ（あとから出て画面がずれないように）
 // 秒読みと、勝った日の紙吹雪（1日1回）は src/scripts/moves-matchday.js。?mode=before・day・live・win は、テスト用の見本（demo）があるページでだけ効く
 import { readCsv } from '../lib/data.js';

@@ -32,7 +32,7 @@ export async function renderLogoPng() {
 // ページごとのサムネイル（og/p-<key>.png）。リンクを貼ったときに、どのページかが分かるように。名前はページの見出しと同じ
 export const OG_PAGES = {
   ranking: '選手ランキング', players: '選手一覧・選手名鑑', goals: 'スタメン・試合ハイライト', schedule: '試合日程・次の試合',
-  history: '歴史・全試合の記録', chants: 'チャント', links: 'リンク集', spots: 'みやざき情報・アウェイ観戦ガイド', oshiete: '教えて！',
+  history: '歴史・全試合の記録', chants: 'チャント', stagru: 'スタグル', links: 'リンク集', spots: 'みやざき情報・アウェイ観戦ガイド', oshiete: '教えて！',
   yosou: 'みんなの予想', tegesuki: 'てげ好き', updates: '更新履歴', about: 'このサイトについて', contact: 'テゲスタ！への連絡',
 };
 export function pageTree(label) {

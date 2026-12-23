@@ -1,16 +1,10 @@
 ---
 // スタグル（スタジアムグルメ）：ホームゲームに出店したお店。データは src/data/stagru.csv・stagru_shops.csv（docs/stagru.md）
-// いまはテスト用サイトだけで出す（本番では作らない）。本番に出すときは src/pages/stagru.astro に移して getStaticPaths を消す
 // 公式の記事の内容を集めて並べるだけ（ランキングにしない）。お店へのリンク・金額は載せない（データの price は持っておくだけ）
 import Base from '../layouts/Base.astro';
 import Acc from '../components/Acc.astro';
 import { readCsv } from '../lib/data.js';
-import { SITE } from '../config/site.js';
 import { stagruData } from '../lib/stagru.js';
-
-export function getStaticPaths() {
-  return SITE.test ? [{ params: { stagru: 'stagru' } }] : [];
-}
 
 const { matches, games, shops } = stagruData(readCsv('stagru'), readCsv('stagru_shops'));
 import Hint from '../components/Hint.astro';

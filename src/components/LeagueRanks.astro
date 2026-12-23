@@ -11,7 +11,6 @@ const cats = lr.cats.filter(c => c.players?.length).map(c => ({ ...c, players: [
 const [, m, d] = lr.updated.split('-').map(Number);
 // Xでポスト：ランキングごとに、テゲバの選手の順位と数をまとめて1つの文に（ランキングのページのそのカードへのリンクつき）
 const post = c => `Ｊリーグ公式のJ2${c.title}ランキング（第${lr.upto}節まで）のテゲバの選手\n${c.players.map(p => `${p.rank}位 ${p.name}（${p.value}${c.unit}）`).join('／')}\n${SITE.hashtags}`;
-import Hint from './Hint.astro';
 ---
 {cats.length > 0 && (
 <section class="card climbs reveal" id="t-league">
@@ -37,6 +36,5 @@ import Hint from './Hint.astro';
       </li>
     ))}
   </ol>
-  {!SITE.test &&   <Hint label="出典" class="lr-src">順位・数字は<a href="https://www.jleague.jp/j2/stats/" target="_blank" rel="noopener noreferrer">Ｊリーグ公式サイトの選手スタッツ</a>より（上位50人まで）。見出しを押すと、それぞれのランキングが開きます。</Hint>}
 </section>
 )}

@@ -9,7 +9,6 @@ import { href } from '../lib/util.js';
 import { todayJst } from '../lib/bday.js';
 import { readSuki, nickOf, SUKI_THEMES, matchTheme } from '../lib/suki.js';
 import { clubFull } from '../config/clubs.js';
-import { SITE } from '../config/site.js';
 import Koe from './Koe.astro';
 
 const today = todayJst().toISOString().slice(0, 10);
@@ -72,7 +71,7 @@ const links = readCsv('links').filter(l => l.url && l.group !== 'official');
       </li>
     ))}
   </ul>
-  {SITE.test && <Koe />}
+  <Koe />
   <div class="minna-n">
     <p class="minna-nl">これまでに集まった声</p>
     <ul>

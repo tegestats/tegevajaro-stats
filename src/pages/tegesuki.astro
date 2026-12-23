@@ -29,7 +29,7 @@ import Hint from '../components/Hint.astro';
       <p>テゲバの好きなところを、みんなで語ろう。選手のこと、ゴール裏の熱さ、スタジアムの空気、宮崎のこと、忘れられない試合。ひとことでもOK。いいなと思ったレスには「いいね！」を。届いた声は確認してから載せます。載った声は、テゲサポの記録としてずっと残ります。</p>
     </details>
     <div class="bbs-sub"><p><b data-suki-n>{rows.length}</b> レス</p><a class="ask-btn ask-site" href="#write">声を書き込む</a></div>
-    {SITE.test && <Koe />}
+    <Koe />
 
     {rows.length > 0 && (
       <div class="bbs-tools">

@@ -44,15 +44,14 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
   <Acc id="spotList" title="おすすめスポット" icon="pin" count={spots.length || ''}>
   <section class="card">
 
-    {/* 新しい見た目（テスト用サイト）：Google マップのように、左（スマホは下）に一覧、右に地図。
+    {/* Google マップのように、左（スマホは下）に一覧、右に地図。
         一覧の行やピンの「くわしく見る」を押すと、くわしい情報が横（スマホは下）からすべり出る（下の <script> と src/scripts/spotmap.js） */}
-    <div class={SITE.test ? 'gmap' : 'gmap-off'} id="gmap">
-    <div class={SITE.test ? 'gm-side' : 'gmap-off'}>
-    {SITE.test && spots.length > 0 && <button type="button" class="gm-handle" id="gmHandle" aria-expanded="true" aria-controls="gmList"><span class="vh">一覧の開け閉め</span></button>}
-    <div class={SITE.test ? 'gm-list' : 'gmap-off'} id="gmList">
+    <div class="gmap" id="gmap">
+    <div class="gm-side">
+    {spots.length > 0 && <button type="button" class="gm-handle" id="gmHandle" aria-expanded="true" aria-controls="gmList"><span class="vh">一覧の開け閉め</span></button>}
+    <div class="gm-list" id="gmList">
     {spots.length > 0
       ? <>
-          {!SITE.test && <p class="note">気に入った場所は、ハートで応援！</p>}
           <div class="controls spot-ctl">
             <input id="sq" type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="スポットの名前で検索（漢字・ひらがな・ローマ字）" />
             {genres.length > 1 && <div class="seg" id="genreSeg" role="group" aria-label="ジャンル">
@@ -89,8 +88,8 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       <script is:inline set:html={SPOTS_EARLY}></script>
     )}
     </div>
-    {/* くわしい情報（新しい見た目だけ）。中身は一覧のその行から写す */}
-    {SITE.test && spots.length > 0 && (
+    {/* くわしい情報。中身は一覧のその行から写す */}
+    {spots.length > 0 && (
       <section class="gm-detail" id="gmDetail" hidden aria-labelledby="gmName">
         <button type="button" class="gm-back" id="gmBack">一覧にもどる</button>
         <div class="gm-title"><span class="gm-hw" id="gmHeart"></span><h3 class="gm-name" id="gmName"></h3></div>
@@ -99,8 +98,8 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       </section>
     )}
     </div>
-    {/* 地図（いまはテスト用サイトだけ）。検索・ジャンルの絞りこみはピンにも効く */}
-    {SITE.test && spots.length > 0 && <SpotMap spots={spots} />}
+    {/* 地図。検索・ジャンルの絞りこみはピンにも効く */}
+    {spots.length > 0 && <SpotMap spots={spots} />}
     </div>
   </section>
   </Acc>
@@ -131,11 +130,8 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       <li>
         <span class="ag-ic"><Fragment set:html={icon('food')} /></span>
         <b>スタグル</b>
-        {SITE.test
-          ? <><p>これまでに出店したお店とおすすめメニューは、テゲスタ！のスタグルのページにまとめています。その日の出店情報は、クラブ公式サイトのお知らせで確認できます。</p>
-              <span class="ag-btns"><a class="ag-btn" href={href('stagru/')}>スタグルのページ</a><a class="ag-btn" href="https://www.tegevajaro.com/" target="_blank" rel="noopener noreferrer">クラブ公式サイト</a></span></>
-          : <><p>スタジアムグルメ（スタグル）の出店情報は、クラブ公式サイトのお知らせで確認できます。</p>
-              <a class="ag-btn" href="https://www.tegevajaro.com/" target="_blank" rel="noopener noreferrer">クラブ公式サイト</a></>}
+        <p>これまでに出店したお店とおすすめメニューは、テゲスタ！のスタグルのページにまとめています。その日の出店情報は、クラブ公式サイトのお知らせで確認できます。</p>
+        <span class="ag-btns"><a class="ag-btn" href={href('stagru/')}>スタグルのページ</a><a class="ag-btn" href="https://www.tegevajaro.com/" target="_blank" rel="noopener noreferrer">クラブ公式サイト</a></span>
       </li>
       <li>
         <span class="ag-ic"><Fragment set:html={icon('flag')} /></span>
@@ -182,7 +178,7 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       });
     }
   }
-  // ---- Google マップふうの並び（新しい見た目・テスト用サイト）：一覧 ⇄ 地図 ⇄ くわしい情報 ----
+  // ---- Google マップふうの並び：一覧 ⇄ 地図 ⇄ くわしい情報 ----
   {
     const gmap = document.querySelector<HTMLElement>('.gmap');
     const ul = document.getElementById('spotUl');

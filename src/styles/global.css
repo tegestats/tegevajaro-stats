@@ -665,20 +665,11 @@ html[lang="en"] body { word-break: normal; overflow-wrap: break-word; }
 .site-nav a.nav-miya, .site-nav a.nav-miya:hover { color: var(--apri-ink); }
 .site-nav a.nav-miya[aria-current='page'] { color: var(--apri-ink); border-bottom-color: var(--apri); }
 .spot-form .req { background: var(--brand); }
-/* スマホのメニュー：上のメニューはやめて、画面の下に固定（親指で押しやすい）。よく使う4つ＋「メニュー」で全ページの一覧 */
-.tabbar, .navsheet { display: none; }
+/* スマホのメニュー：上のメニューはやめて、右下の「メニュー」ボタン（.navfab）で全ページの一覧を開く */
+.navsheet { display: none; }
 @media (max-width: 640px) {
   .site-nav { display: none; }
   body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
-  .tabbar { display: block; position: fixed; inset: auto 0 0 0; z-index: 30; view-transition-name: tabbar;
-    background: color-mix(in srgb, #fff 94%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-  .tabbar ul { list-style: none; margin: 0; padding: 0 4px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 58px; width: 100%;
-    padding: 0; border: 0; background: none; font: inherit; font-size: 11px; line-height: 1.2; letter-spacing: -.02em; color: var(--muted); text-decoration: none; cursor: pointer; }
-  .tabbar svg { width: 24px; height: 24px; }
-  .tabbar a[aria-current='page'], .tabbar button.on { color: var(--brand-deep); font-weight: 700; }
-  .tabbar a[aria-current='page'] svg, .tabbar button.on svg { stroke-width: 2.3; }
-  .tabbar a:focus-visible, .tabbar button:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; border-radius: 10px; }
   /* 全ページの一覧（下からのシート）。今のページは塗り、みやざきはオレンジ */
   .navsheet[open] { display: block; }
   .navsheet { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; box-sizing: border-box; border: 0; border-radius: 18px 18px 0 0;
@@ -1723,7 +1714,7 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .xbtn.sm { width: 30px; height: 30px; box-shadow: none !important; }
 .xbtn.sm .xm { width: 14px !important; height: 14px !important; }
 .xbtn[aria-disabled='true'] { opacity: .35; }
-/* X のボタン（新しい見た目・テスト用サイトだけ）：黒い丸は目立ちすぎるので、白い丸＋細い枠＋黒い X にする。
+/* X のボタン：黒い丸は目立ちすぎるので、白い丸＋細い枠＋黒い X にする。
    X のガイドライン：ロゴは黒か白だけ（白地に黒）・まわりにロゴの幅以上の空き → 丸の直径の約1/3の大きさにする。
    ロゴを灰色・ピンク・半透明にしない（押せないときも X は黒のまま、枠を点線にして知らせる） */
 .ui2 .xbtn { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #DCCFD4 !important; box-shadow: none !important; }
@@ -1960,7 +1951,7 @@ main > .osh-seg { margin-top: 14px; }
 @media (max-width: 374px) { .sn-count { flex-wrap: wrap; } }
 
 /* ===== 新しい見た目（ui2）：横いっぱいに使う・ヘッダーを1段に・トップは左右に並べる =====
-   いまはテスト用サイトだけ（Base.astro が SITE.test のとき <html class="ui2">）。本番に出すときは .ui2 を外してまとめる */
+   全ページに付く（Base.astro の <html class="ui2">）。前の見た目の上に重ねて書いているので、.ui2 は外さない */
 .ui2 .wrap, .ui2 .site-nav ul { max-width: 1480px; padding-inline: clamp(16px, 2.4vw, 32px); }
 .ui2 main > .top-today { margin-top: 0; }
 .ui2 .top-today { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: stretch; }
@@ -1979,6 +1970,7 @@ main > .osh-seg { margin-top: 14px; }
   .ui2 .site-head .logo { height: 52px; }
   .ui2 .season { flex: 1; min-width: 0; margin: 0; padding: 0 0 0 28px; background: none; border-radius: 0; border-left: 1px solid var(--line); grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; }
   .ui2 .season > .season-next { padding-left: 28px; }
+  .ui2 .sn-ha { white-space: nowrap; flex: none; }
   .ui2 .season-k { background: var(--soft); }
   .ui2 .season-rec .rank { background: var(--soft); }
   .ui2 .season-rec { gap: 2px 16px; }
@@ -2031,7 +2023,7 @@ main > .osh-seg { margin-top: 14px; }
 .ui2 div.wrap > .hbd { margin-top: 16px; }
 @media (min-width: 1024px) { .ui2 div.wrap > .hbd { margin-top: 18px; } }
 
-/* スタグル（src/pages/[stagru].astro。いまはテスト用サイトだけ） */
+/* スタグル（src/pages/stagru.astro） */
 .stg-games { display: grid; gap: 8px; }
 .stg-game { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .stg-gsum { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; cursor: pointer; list-style: none; }
@@ -2047,9 +2039,9 @@ main > .osh-seg { margin-top: 14px; }
 .stg-flat { padding: 0; }
 .stg-flat li[hidden] { display: none; }
 #stgUl { margin-top: 10px; }
-/* みやざきの「スタグル」の案内：ボタン2つ（テゲスタ！のスタグルのページ・クラブ公式サイト。いまはテスト用サイトだけ） */
+/* みやざきの「スタグル」の案内：ボタン2つ（テゲスタ！のスタグルのページ・クラブ公式サイト） */
 .ag-tiles li .ag-btns { grid-column: 1 / -1; align-self: end; display: grid; gap: 6px; }
-/* 長いページの目次（src/components/Toc.astro・いまはランキングだけ）：1列のチップ。上のメニューのすぐ下に貼りつき、読んでいるまとまりが光る */
+/* 長いページの目次（src/components/Toc.astro・トップ・ランキング・選手）：1列のチップ。上のメニューのすぐ下に貼りつき、読んでいるまとまりが光る */
 .toc { position: sticky; top: var(--navh, 0px); z-index: 9; margin-inline: -4px; padding: 6px 4px; background: color-mix(in srgb, #fff 92%, transparent); backdrop-filter: blur(10px); }
 .toc ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .toc ul::-webkit-scrollbar { display: none; }
@@ -2066,7 +2058,12 @@ html:has(main > .toc) { scroll-padding-top: 0; }
 /* アコーディオンではないカード（トップの予想・リプレイ・直近5試合・順位）も、目次の下に隠れないように */
 main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: calc(var(--stick, 56px) + 8px); }
 
-/* ===== トップ以外のページのヘッダー：今季の成績・次の試合を1行にたたむ（Base.astro の season-fold。いまはテスト用サイトだけ） ===== */
+/* トップのヘッダー（1段の幅で、横が足りないとき）：成績のほうを折り返し、「次の試合」のカウントダウンが画面からはみ出さないように */
+@media (min-width: 1280px) and (max-width: 1479px) {
+  .ui2 .season-wrap > .season { grid-template-columns: minmax(0, 1fr) minmax(252px, 52%); }
+}
+
+/* ===== トップ以外のページのヘッダー：今季の成績・次の試合を1行にたたむ（Base.astro の season-fold） ===== */
 .season-wrap { display: contents; }
 .season-fold { margin-top: 10px; }
 .season-fold > summary { list-style: none; }
@@ -2106,7 +2103,7 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
   .ui2 .season > .season-next { grid-column: 1; grid-row: auto; margin-top: 6px; padding: 6px 0 0; border-left: 0; border-top: 1px solid var(--line); }
 }
 
-/* ===== PC の上のメニュー：見る・みんなでつくるのあいだを少しあけ、文字と余白を少し詰める。入らない幅は「その他」に（いまはテスト用サイトだけ） ===== */
+/* ===== PC の上のメニュー：見る・みんなでつくるのあいだを少しあけ、文字と余白を少し詰める。入らない幅は「その他」に ===== */
 .site-nav ul > li[hidden] { display: none; }
 .ui2 .site-nav li.nav-join { margin-left: 12px; }
 .ui2 .site-nav a { padding-inline: 10px; }
@@ -2121,7 +2118,7 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
 .site-nav .nav-more-pop a { display: block; margin: 0; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--fg); text-decoration: none; font-weight: 700; white-space: nowrap; text-align: left; }
 .site-nav .nav-more-pop a:hover { background: var(--soft); color: var(--ink); }
 
-/* 「メニュー」の一覧をタイルにする（ui2・いまはテスト用サイトだけ。src/config/nav.js・Base.astro）
+/* 「メニュー」の一覧をタイルにする（ui2・src/config/nav.js・Base.astro）
    アイコン＋名前＋ひとことで「何ができるか」が見え、中身の多いページはチップでページの中へ直接飛べる */
 .ui2 .navsheet { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
 .ui2 .navsheet-h { position: sticky; top: -14px; z-index: 1; background: var(--panel, #fff); margin: -14px -16px 6px; padding: 14px 16px 8px; }
@@ -2148,7 +2145,7 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
 .navtips .nt-tip:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 @media (max-width: 340px) { .navtiles .nt-d { font-size: .7rem; } .navsheet .navtiles .nt-chips a { padding: 0 9px; } }
 
-/* スマホの下のメニューの帯をなくし、右下の「メニュー」ボタン1つにする（ui2・テスト用サイトだけ。押すと「メニュー」の一覧が開く）
+/* スマホの下のメニューの帯をなくし、右下の「メニュー」ボタン1つにする（ui2。押すと「メニュー」の一覧が開く）
    帯がないぶん、画面の下まで中身が見える。ページのいちばん下だけ、ボタンに隠れないよう余白をとる */
 .navfab { display: none; }
 @media (max-width: 640px) {
@@ -2161,7 +2158,7 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
   .ui2 .close-all, .ui2 .to-top { bottom: calc(14px + 48px + 10px + env(safe-area-inset-bottom)); }
 }
 
-/* 「メニュー」の一覧：閉じるボタンは下（指が届くところ）に貼りつけ、上には下へ引っぱれることを示す「つまみ」（ui2・テスト用サイトだけ） */
+/* 「メニュー」の一覧：閉じるボタンは下（指が届くところ）に貼りつけ、上には下へ引っぱれることを示す「つまみ」（ui2） */
 .navsheet { transition: transform .18s ease-out; }
 .navsheet.dragging { transition: none; }
 .ui2 .navsheet-h { flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -2186,7 +2183,7 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
 .navsheet-foot { margin-top: 8px; padding-top: 8px; }
 .navsheet .navsheet-xb { height: 42px; }
 
-/* おすすめスポットの地図（src/components/SpotMap.astro・src/scripts/spotmap.js。いまはテスト用サイトだけ）
+/* おすすめスポットの地図（src/components/SpotMap.astro・src/scripts/spotmap.js）
    海は白、陸は淡いピンク、ピンはロゴのピンク（ジャンルで色を分けない）。スタジアムは濃いピンクの丸 */
 .smap { margin: 12px 0 14px; }
 .smap-box { position: relative; aspect-ratio: 1 / 1; max-height: 62vh; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #fff; }
@@ -2230,7 +2227,7 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
 }
 .smap-more[hidden] { display: none; }
 
-/* わかりやすさの見直し（ui2・テスト用サイトだけ。ダッシュボード設計の原則：見出しの形をそろえる・余計な情報を減らす・まず要約） */
+/* わかりやすさの見直し（ui2。ダッシュボード設計の原則：見出しの形をそろえる・余計な情報を減らす・まず要約） */
 /* トップの「今日のテゲバ」：カードが1枚だけの日は、横にずらす形にせず幅いっぱいに */
 @media (max-width: 760px) { .ui2 .top-today-cards:has(> :only-child) { grid-auto-columns: 100%; } }
 /* トップの「直近5試合」の見出しを、ほかのカード（スコア予想・記録まであと少し）と同じ形に */
@@ -2243,7 +2240,7 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
 /* カード（話題・ポスト用の見た目）の回る光と丸い飾りは、新しい見た目では出さない（飾りを減らし、数字に目が行くように。グラデーションも使わないきまり） */
 .ui2 .shot::before, .ui2 .shot::after { content: none; }
 
-/* 説明を限りなく少なく（ui2・テスト用サイトだけ）
+/* 説明を限りなく少なく（ui2）
    ・ページの説明は、見出しの横の「?」を押すと出る（ランキングのカードの「?」と同じ）
    ・注・出典・見かたは、小さなチップ（src/components/Hint.astro）にたたみ、押すと開く */
 .crumbs .page-info { margin-left: 6px; align-self: center; }
@@ -2261,7 +2258,7 @@ details.hint > .note { margin: 6px 0 0; }
 .ui2 .climbs-hl, .ui2 .yh-lead { display: none; }
 
 
-/* J2順位の推移（トップ・src/components/RankChart.astro。いまはテスト用サイトだけ）
+/* J2順位の推移（トップ・src/components/RankChart.astro）
    上の行：題名（左）と X ボタン（右上）。出典はその左。次の行：今の順位・最高。グラフはスマホは縦長ぎみ、パソコンは横長に描き分ける */
 .rankchart { display: flex; flex-direction: column; gap: 4px; }
 .rc-top { display: flex; align-items: center; gap: 10px; }
@@ -2313,7 +2310,7 @@ details.hint > .note { margin: 6px 0 0; }
 /* 「直近5試合」は、となりの順位のグラフより短いので、中身を上に詰める（間が空きすぎないように） */
 @media (min-width: 1100px) { .ui2 .top-pair .formcard { align-content: start; } }
 
-/* X のボタンは、どのカードも右上の角に（新しい見た目・テスト用サイトだけ）
+/* X のボタンは、どのカードも右上の角に
    下に置くとボタンのための行や余白ができるので、右上に重ねて縦をおさえる。見出しの右はボタンの分だけ空ける */
 .ui2 .post:has(> .xbtn) { top: 12px; bottom: auto; }
 .ui2 .rank + .post:has(> .xbtn), .ui2 .more + .post:has(> .xbtn), .ui2 .hs-none + .post:has(> .xbtn) { position: absolute; margin: 0 !important; }
@@ -2370,10 +2367,9 @@ details.hint > .note { margin: 6px 0 0; }
 .smap-pick-b .smap-g { display: contents; }
 .smap-pick-b .spot-btn { min-height: 0; height: 30px; padding: 0 10px; font-size: .76rem; white-space: nowrap; display: inline-flex; align-items: center; }
 
-/* ===== おすすめスポット：Google マップふうの並び（新しい見た目・テスト用サイトだけ。spots.astro・SpotMap・spotmap.js）=====
+/* ===== おすすめスポット：Google マップふうの並び（spots.astro・SpotMap・spotmap.js）=====
    パソコン：左に一覧（検索・ジャンル・行）、右に地図。行やピンの「くわしく見る」で、くわしい情報が左からすべり出て一覧の上に重なる
    スマホ：地図を大きく、一覧は下から重なるシート（つまみでたたむ）。くわしい情報はシートの上にすべり出る */
-.gmap-off { display: contents; }
 .gmap { position: relative; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); height: clamp(520px, 74vh, 780px); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #fff; }
 .gm-side { position: relative; min-height: 0; overflow: hidden; border-right: 1px solid var(--line); background: #fff; z-index: 2; }
 .gm-list { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
@@ -2441,7 +2437,7 @@ details.hint > .note { margin: 6px 0 0; }
 /* 寄ったときの町名（市町村名より小さく、細く） */
 .smap-towns text { fill: color-mix(in srgb, var(--fg) 62%, #fff); text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: var(--soft); font-weight: 400; pointer-events: none; }
 
-/* ===== ワクワクする動き（いまはテスト用サイトだけ）=====
+/* ===== ワクワクする動き =====
    ボタンを押したら動く。動かすのは transform と opacity だけ。プログラムは画面に近づいてから読む（src/scripts/moves.js） */
 .play-btn { min-width: 8.5em; min-height: 40px; padding: 6px 18px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font: inherit; font-size: .92rem; font-weight: 800; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
 .play-btn:hover { filter: brightness(1.04); }

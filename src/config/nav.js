@@ -1,4 +1,4 @@
-// サイトのメニュー（ページの一覧）。上のメニュー・スマホの下のメニュー・「メニュー」の一覧は、すべてここから作る。
+// サイトのメニュー（ページの一覧）。上のメニュー・「メニュー」の一覧は、すべてここから作る。
 // ページを足すときは、ここに1行足すだけでよい（名前・アイコン・ひとこと・ページの中へ飛ぶチップ）。
 //   path: ページの場所 / id: Base の current と同じ値 / label: メニューの名前
 //   join: 読者が参加する・教えてくれたものでできている「みんなでつくる」ページ
@@ -6,7 +6,7 @@
 //   chips: ページの中のまとまりへ直接飛ぶチップ [アンカー, 名前]（アコーディオンの id。たたまれていたら開く）
 //   wide: 「メニュー」のタイルを横いっぱいにする（チップがあるページは自動で横いっぱい）
 //   since: 公開した日（サイトを組み立てた日から見て NEW_DAYS 日のあいだ、タイルに NEW を付ける）
-//   test: テスト用サイトだけに出す
+//   test: true にすると、テスト用サイトだけに出す（本番に出す前のページ）
 // 英語表示：label・desc・チップの名前を変えたら src/i18n/dict-pages.json にも足す（npm run i18n:check）
 import { SITE } from './site.js';
 
@@ -17,12 +17,12 @@ const ALL = [
   { path: 'ranking/', id: 'ranking', label: 'ランキング', icon: 'trophy', desc: '選手の称号になるランキング',
     chips: [['goal', 'ゴール'], ['time', '出場'], ['team', '貢献'], ['play', 'プレー'], ['trivia', 'トリビア'], ['history', '歴代']] },
   { path: 'players/', id: 'players', label: '選手', icon: 'user', desc: '選手名鑑と、年齢・出身・母校',
-    chips: [['titles', '名鑑'], ...(SITE.test ? [] : [['ages', '年齢'], ['prefs', '出身']]), ['links', '母校'], ['roots', 'チーム']] },
+    chips: [['titles', '名鑑'], ['links', '母校'], ['roots', 'チーム']] },
   { path: 'goals/', id: 'goals', label: 'ハイライト', icon: 'play', desc: '試合ごとのスタメンとゴール' },
   { path: 'schedule/', id: 'schedule', label: '日程', icon: 'calendar', desc: '次の試合とこれからの日程' },
   { path: 'history/', id: 'history', label: '歴史', icon: 'flag', desc: '2021年からの全試合の記録' },
   { path: 'chants/', id: 'chants', label: 'チャント', icon: 'music', desc: '選手・チームのチャントを予習' },
-  { path: 'stagru/', id: 'stagru', label: 'スタグル', icon: 'food', desc: 'ホームゲームに出店したお店', test: true, since: '2026-12-17' },
+  { path: 'stagru/', id: 'stagru', label: 'スタグル', icon: 'food', desc: 'ホームゲームに出店したお店', since: '2026-12-23' },
   { path: 'yosou/', id: 'yosou', label: '予想', icon: 'target', desc: '次の試合のスタメンとスコア', join: true },
   { path: 'tegesuki/', id: 'tegesuki', label: 'てげ好き', icon: 'hearts', desc: 'テゲバの好きなところを語る', join: true },
   { path: 'spots/', id: 'spots', label: 'みやざき', icon: 'pin', desc: 'おすすめとアウェイ観戦', join: true },

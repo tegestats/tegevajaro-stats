@@ -38,13 +38,11 @@ const image = imageProp || (OG_PAGES[pageKey] ? `og/p-${pageKey}.png` : 'og/site
 const imageUrl = SITE.url + '/' + image;
 // 見出し（h1）：トップはサイト名（ロゴ）、ほかのページはページの名前（上のパンくずの中）。どのページも h1 は1つ
 const isTop = !title;
-// 新しい見た目（横いっぱいに使う・ヘッダーを1段に）。まずテスト用サイトだけで試す（global.css の最後の「ui2」）
-const ui2 = SITE.test;
-// ページの説明（slot="lead"）。新しい見た目では「?」の中に入れるので、先に HTML にしておく
+// ページの説明（slot="lead"）。トップ以外では「?」の中に入れるので、先に HTML にしておく
 const leadHtml = Astro.slots.has('lead') ? await Astro.slots.render('lead') : '';
-// トップ以外のページでは、ヘッダーの「今季の成績・次の試合」を1行にたたむ（押すと今の詳しい表示が開く）。いまはテスト用サイトだけ。
+// トップ以外のページでは、ヘッダーの「今季の成績・次の試合」を1行にたたむ（押すと今の詳しい表示が開く）。
 // たたむときは details で包み、たたまないときは形のない div（display: contents）で包む（中身は同じものを1つだけ書く）
-const foldSeason = ui2 && !isTop;
+const foldSeason = !isTop;
 const SeasonWrap = foldSeason ? 'details' : 'div';
 const HeadTag = isTop ? 'h1' : 'p';
 const d = getData();
@@ -59,42 +57,29 @@ const bdays = bdayPeople(d.profiles);
 // 今日の誕生日は、ビルドの日（日本時間）で先に HTML にしておく（ブラウザで日付が違うときだけ site.js が作り直す）
 const plUrls = Object.fromEntries(d.players.map(p => [p.name, playerUrl(p.jl_url)]).filter(([, u]) => u));
 const bdToday = bdayState(bdays).today;
-// PC は上のメニュー、スマホは画面の下のメニュー（よく使う4つ＋「メニュー」で全ページの一覧）
+// PC は上のメニュー、スマホは右下の「メニュー」ボタン（押すと全ページの一覧）
 // 前半は「見る」ページ、後半（JOIN）は読者が参加する・教えてくれたものでできている「みんなでつくる」ページ
 // ページの一覧は src/config/nav.js（名前・アイコン・ひとこと・チップ）。ここでは [場所, id, 名前] にして使う
 const nav = NAV.map(n => [n.path, n.id, n.label]);
 const JOIN = NAV.filter(n => n.join).map(n => n.id);
-const navSee = nav.filter(([, id]) => !JOIN.includes(id)), navJoin = nav.filter(([, id]) => JOIN.includes(id));
-// 新しい見た目（テスト用サイトだけ）：「メニュー」の一覧を、アイコン＋名前＋ひとことのタイルにする。中身の多いページはチップでページの中へ直接飛べる
+// 「メニュー」の一覧を、アイコン＋名前＋ひとことのタイルにする。中身の多いページはチップでページの中へ直接飛べる
 // 横いっぱいのタイル（チップつきなど）を先に並べ、残りを2列に詰める（2列の穴をあけない）
 const wideFirst = (l: typeof NAV) => [...l.filter(isWide), ...l.filter(n => !isWide(n))];
 const tileSee = wideFirst(NAV.filter(n => !n.join)), tileJoin = NAV.filter(n => n.join);
-// スマホの下のメニュー：アイコン（線の絵）＋文字
-const TAB_IC = {
-  topics: '<path d="M3.8 11.2L12 4l8.2 7.2"/><path d="M6 9.6V20h12V9.6"/><path d="M10 20v-5h4v5"/>',
-  ranking: '<path d="M8 4h8v5.2a4 4 0 01-8 0z"/><path d="M8 6H5c0 3 1.5 4.2 3 4.2M16 6h3c0 3-1.5 4.2-3 4.2"/><path d="M12 13.2V17M9 20.5h6M10 17h4"/>',
-  players: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/>',
-  schedule: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.8h16M8.2 3v4M15.8 3v4"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-};
-const tabSvg = (k: keyof typeof TAB_IC) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_IC[k]}</svg>`;
-const TABS = ['topics', 'ranking', 'players', 'schedule'];
-const tabs = nav.filter(([, id]) => TABS.includes(id));
-const inMenu = !TABS.includes(current);
 ---
 <!doctype html>
-<html lang="ja" class={SITE.test ? 'ui2' : undefined}>
+<html lang="ja" class="ui2">
 <head>
   <meta charset="utf-8" />
   {/* 英語表示を選んでいる端末では、訳し終わるまで隠す（src/scripts/i18n.js） */}
   <script is:inline set:html={LANG_EARLY}></script>
   {/* メニューで移ったときは、位置を合わせ終わるまで最初の表示を待たせる（下の NAV_END。src/config/inline.js） */}
   <script is:inline set:html={NAV_EARLY}></script>
-  {/* ランキングの背番号から選手ページの背番号へ、つながって移る（いまはテスト用サイトだけ） */}
-  {ui2 && ['ranking', 'players'].includes(current) && <script is:inline set:html={PNO_EARLY}></script>}
-  {/* ページの切りかえの宣言と向き（いまはテスト用サイトだけ） */}
-  {ui2 && <style is:inline set:html={VT_STYLE}></style>}
-  {ui2 && <script is:inline set:html={SWEEP_EARLY}></script>}
+  {/* ランキングの背番号から選手ページの背番号へ、つながって移る */}
+  {['ranking', 'players'].includes(current) && <script is:inline set:html={PNO_EARLY}></script>}
+  {/* ページの切りかえの宣言と向き */}
+  <style is:inline set:html={VT_STYLE}></style>
+  <script is:inline set:html={SWEEP_EARLY}></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{fullTitle}</title>
   <meta name="description" content={desc} />
@@ -167,92 +152,67 @@ const inMenu = !TABS.includes(current);
   <nav class="site-nav" aria-label="ページ">
     <ul>
       {nav.map(([p, id, label]) => <li class={id === JOIN[0] ? 'nav-join' : undefined}><a class="nw" href={href(p)} data-astro-prefetch="viewport" aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
-      {/* 入りきらない幅では、うしろの項目をここにまとめる（src/scripts/site.js の「メニューのその他」。いまはテスト用サイトだけ） */}
-      {ui2 && <li class="nav-more" hidden><button type="button" class="nav-more-btn" popovertarget="navMore" aria-haspopup="true">その他</button></li>}
+      {/* 入りきらない幅では、うしろの項目をここにまとめる（src/scripts/site.js の「メニューのその他」） */}
+      <li class="nav-more" hidden><button type="button" class="nav-more-btn" popovertarget="navMore" aria-haspopup="true">その他</button></li>
     </ul>
-    {ui2 && <div class="nav-more-pop" id="navMore" popover><ul></ul></div>}
+    <div class="nav-more-pop" id="navMore" popover><ul></ul></div>
   </nav>
-  {/* 流れる帯：いろいろなランキングの1位（いまはテスト用サイトだけ） */}
-  {ui2 && <Ticker />}
-  {/* スマホのメニュー。新しい見た目（ui2・テスト用サイトだけ）は下のメニューの帯をなくし、右下の「メニュー」ボタン1つにする（画面を広く使う） */}
-  {ui2 ? (
-    <button type="button" class="navfab" id="navOpen" aria-haspopup="dialog" aria-controls="navSheet"><Fragment set:html={tabSvg('menu')} /><span>メニュー</span></button>
-  ) : (
-    <nav class="tabbar" aria-label="ページ（スマホ）">
-      <ul>
-        {tabs.map(([p, id, label]) => <li><a href={href(p)} data-astro-prefetch="viewport" aria-current={current === id ? 'page' : undefined}><Fragment set:html={tabSvg(id as keyof typeof TAB_IC)} /><span>{label}</span></a></li>)}
-        <li><button type="button" class={inMenu && current ? 'on' : undefined} id="navOpen" aria-haspopup="dialog" aria-controls="navSheet"><Fragment set:html={tabSvg('menu')} /><span>メニュー</span></button></li>
-      </ul>
-    </nav>
-  )}
+  {/* 流れる帯：いろいろなランキングの1位 */}
+  <Ticker />
+  {/* スマホのメニュー：右下の「メニュー」ボタン1つ（画面を広く使う） */}
+  <button type="button" class="navfab" id="navOpen" aria-haspopup="dialog" aria-controls="navSheet"><Fragment set:html={navSvg('menu')} /><span>メニュー</span></button>
   <dialog class="navsheet" id="navSheet" aria-labelledby="navSheetH">{/* 開いたときは中身の箱に注目を置く（最初のタイルに太い枠が出ないように） */}<div class="navsheet-in" tabindex="-1" autofocus>
-    {/* 新しい見た目（ui2）：上は「つまみ」とページ名だけ。閉じるボタンは指の届く下に置き、下に引っぱっても閉じる（src/scripts/site.js） */}
-    {ui2
-      ? <div class="navsheet-h"><span class="navsheet-grip" aria-hidden="true"></span><h2 id="navSheetH" class="vh">メニュー</h2></div>
-      : <div class="navsheet-h"><h2 id="navSheetH">メニュー</h2><button type="button" class="navsheet-x" id="navClose">閉じる</button></div>}
-    {ui2 ? (
-      <>
-        <p class="navsheet-g">見る</p>
-        <ul class="navtiles">
-          {tileSee.map(n => (
-            <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
-              <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
-                <Fragment set:html={navSvg(n.icon)} />
-                <span class="nt-n">{n.label}{isNew(n) && <span class="nt-new">NEW</span>}</span>
-                <span class="nt-d">{n.desc}</span>
-              </a>
-              {n.chips && <p class="nt-chips">{n.chips.map(([h, l]) => <a href={`${href(n.path)}#${h}`}>{l}</a>)}</p>}
-            </li>
-          ))}
-        </ul>
-        <p class="navsheet-g">みんなでつくる</p>
-        <ul class="navtiles">
-          {tileJoin.map(n => (
-            <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
-              <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
-                <Fragment set:html={navSvg(n.icon)} />
-                <span class="nt-n">{n.label}{isNew(n) && <span class="nt-new">NEW</span>}</span>
-                <span class="nt-d">{n.desc}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p class="navsheet-g">知ってると便利</p>
-        <ul class="navtips">
-          {TIPS.map(t => <li>{t.lang
-            ? <button type="button" class="nt-tip" data-navlang><Fragment set:html={navSvg(t.icon)} /><span class="nt-lang" data-noi18n>{t.label}</span></button>
-            : <a class="nt-tip" href={href(t.href)}><Fragment set:html={navSvg(t.icon)} /><span>{t.label}</span></a>}</li>)}
-        </ul>
-      </>
-    ) : (
-      <>
-      <ul>
-        {navSee.map(([p, id, label]) => <li><a href={href(p)} aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
-      </ul>
-      <p class="navsheet-g">みんなでつくる</p>
-      <ul class="navsheet-join">
-        {navJoin.map(([p, id, label]) => <li><a href={href(p)} aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
-      </ul>
-      </>
-    )}
+    {/* 上は「つまみ」とページ名だけ。閉じるボタンは指の届く下に置き、下に引っぱっても閉じる（src/scripts/site.js） */}
+    <div class="navsheet-h"><span class="navsheet-grip" aria-hidden="true"></span><h2 id="navSheetH" class="vh">メニュー</h2></div>
+    <p class="navsheet-g">見る</p>
+    <ul class="navtiles">
+      {tileSee.map(n => (
+        <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
+          <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
+            <Fragment set:html={navSvg(n.icon)} />
+            <span class="nt-n">{n.label}{isNew(n) && <span class="nt-new">NEW</span>}</span>
+            <span class="nt-d">{n.desc}</span>
+          </a>
+          {n.chips && <p class="nt-chips">{n.chips.map(([h, l]) => <a href={`${href(n.path)}#${h}`}>{l}</a>)}</p>}
+        </li>
+      ))}
+    </ul>
+    <p class="navsheet-g">みんなでつくる</p>
+    <ul class="navtiles">
+      {tileJoin.map(n => (
+        <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
+          <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
+            <Fragment set:html={navSvg(n.icon)} />
+            <span class="nt-n">{n.label}{isNew(n) && <span class="nt-new">NEW</span>}</span>
+            <span class="nt-d">{n.desc}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="navsheet-g">知ってると便利</p>
+    <ul class="navtips">
+      {TIPS.map(t => <li>{t.lang
+        ? <button type="button" class="nt-tip" data-navlang><Fragment set:html={navSvg(t.icon)} /><span class="nt-lang" data-noi18n>{t.label}</span></button>
+        : <a class="nt-tip" href={href(t.href)}><Fragment set:html={navSvg(t.icon)} /><span>{t.label}</span></a>}</li>)}
+    </ul>
     <p class="navsheet-ask"><a href={href('contact/')} aria-current={current === 'contact' ? 'page' : undefined}>テゲスタ！への連絡（ほしい機能・お問い合わせ）</a></p>
-    {ui2 && <div class="navsheet-foot"><button type="button" class="navsheet-x navsheet-xb" id="navClose">閉じる</button></div>}
+    <div class="navsheet-foot"><button type="button" class="navsheet-x navsheet-xb" id="navClose">閉じる</button></div>
   </div></dialog>
-  {/* 新しい見た目（ui2・いまはテスト用サイトだけ）：トップでは「おたんじょうび」を main の先頭の「今日のテゲバ」の列に入れる */}
-  {!(ui2 && isTop) && <div class="wrap">
+  {/* トップでは「おたんじょうび」を main の先頭の「今日のテゲバ」の列に入れる */}
+  {!isTop && <div class="wrap">
     <section class="hbd" id="hbd" hidden={!bdToday.length} aria-live="polite" data-key={bdayKey(bdToday)} set:html={hbdHtml(bdToday, plUrls)}></section>
   </div>}
   <main class="wrap">
-    {ui2 && isTop && (
+    {isTop && (
       <div class="top-today">
         <section class="hbd" id="hbd" hidden={!bdToday.length} aria-live="polite" data-key={bdayKey(bdToday)} set:html={hbdHtml(bdToday, plUrls)}></section>
         <div class="top-today-cards"><slot name="today" /></div>
       </div>
     )}
-    {!isTop && <div class="crumbs"><a href={href('')}>{SITE.name}</a><span class="crumbs-sep" aria-hidden="true">／</span><h1 class="page-h1">{h1 || title}</h1>{ui2 && leadHtml && <button class="info page-info" type="button" popovertarget="pageLead" aria-label="このページについて">?</button>}</div>}
+    {!isTop && <div class="crumbs"><a href={href('')}>{SITE.name}</a><span class="crumbs-sep" aria-hidden="true">／</span><h1 class="page-h1">{h1 || title}</h1>{leadHtml && <button class="info page-info" type="button" popovertarget="pageLead" aria-label="このページについて">?</button>}</div>}
     {/* ページの説明：どのページも、見出し（パンくず）のすぐ下に、枠なしの1〜2文で（slot="lead"）
-        新しい見た目（テスト用サイト）では、見出しの横の「?」を押すと出る（説明を限りなく少なく。ランキングのカードの「?」と同じ形） */}
-    {leadHtml && (ui2 && !isTop
+        トップ以外では、見出しの横の「?」を押すと出る（説明を限りなく少なく。ランキングのカードの「?」と同じ形） */}
+    {leadHtml && (!isTop
       ? <div class="pop page-pop" id="pageLead" popover set:html={leadHtml} />
       : <p class="page-intro" set:html={leadHtml} />)}
     <slot />
@@ -278,10 +238,10 @@ const inMenu = !TABS.includes(current);
         <li>試合ハイライト：DAZN Japan の YouTube チャンネルの動画へのリンク（埋め込み・転載はしていません）</li>
         {SITE.footballLab && <li><a href="https://www.football-lab.jp/" rel="noopener noreferrer" target="_blank">Football LAB</a> ©DataStadium Inc.（シュート・ラストパス・ゴール期待値・プレー指標・パス交換）</li>}
         <li>各メディア・クラブ公式サイト（得点時間・経歴の補足、スポーツナビの選手名のよみ、観戦ガイド・アクセス、試合日程）</li>
-        {SITE.test && <li>クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー）</li>}
+        <li>クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー）</li>
         <li>テゲサポのみなさん（おすすめスポットの情報）</li>
-        {SITE.test && <li>国土数値情報（行政区域データ）（国土交通省）を加工して作成（みやざき情報のおすすめスポットの地図）</li>}
-        {SITE.test && <li>Geolonia 住所データ（CC BY 4.0。国土交通省 位置参照情報をもとに作成）を加工して作成（地図の町名）</li>}
+        <li>国土数値情報（行政区域データ）（国土交通省）を加工して作成（みやざき情報のおすすめスポットの地図）</li>
+        <li>Geolonia 住所データ（CC BY 4.0。国土交通省 位置参照情報をもとに作成）を加工して作成（地図の町名）</li>
       </ul>
       <p>データ時点：{SITE.roundLabel}（{SITE.asOf}）・<a href={href('updates/')}>更新履歴</a>・<a href={href('about/')}>このサイトについて</a>・<a href={href('contact/')}>テゲスタ！への連絡</a></p>
     </div>
@@ -294,7 +254,7 @@ const inMenu = !TABS.includes(current);
     import '../scripts/site.js';
     import { initI18n } from '../scripts/i18n.js';
     initI18n();
-    if (document.documentElement.classList.contains('ui2')) import('../scripts/lively.js');   // サイト全体の動き（いまはテスト用サイトだけ）
+    import('../scripts/lively.js');   // サイト全体の動き
   </script>
 </body>
 </html>
