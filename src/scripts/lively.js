@@ -1,6 +1,6 @@
-// サイト全体の「動き」：舞う花びら・流れる帯・押したときの手ごたえ（いまはテスト用サイトだけ。見た目は src/styles/lively.css）
+// サイト全体の「動き」：流れる帯・押したときの手ごたえ（いまはテスト用サイトだけ。見た目は src/styles/lively.css）
 // ・動かすのは transform・scale・opacity だけ。「動きを減らす」設定の端末では、どれも動かさない
-// ・花びらと帯は、時計から「いまの位置」を決める。だからページを移っても、続きから動いて見える
+// ・帯は、時計から「いまの位置」を決める。だからページを移っても、続きから動いて見える
 // ・ページの切りかえ（横にスクロール）は CSS と src/config/inline.js の SWEEP_EARLY
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9,29 +9,6 @@ const now = () => Date.now() / 1000;
 const store = { get: () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } }, set: v => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* 覚えられなくても止まる */ } } };
 
 const PETAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C19 6 21 14 12 23 3 14 5 6 12 1Z"/><path class="pt-v" d="M12 5v15M12 11l3-2.6M12 11L9 8.4M12 16l3.4-3M12 16l-3.4-3"/></svg>';
-
-/* ---- 背景に舞うブーゲンビリアの花びら（カードのうしろ。数字や文字にはかぶらない） ---- */
-function petals() {
-  const box = document.createElement('div');
-  box.className = 'petals';
-  box.setAttribute('aria-hidden', 'true');
-  const n = innerWidth < 700 ? 12 : 18, t = now();
-  for (let i = 0; i < n; i++) {
-    // 決まった計算でばらつかせる（ページを移っても同じ花びらになるように、乱数は使わない）
-    const r = k => { const v = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
-    const p = document.createElement('i'), fall = 16 + r(1) * 14, sway = 3 + r(2) * 3, spin = 6 + r(3) * 8;
-    const set = (k, v) => p.style.setProperty(k, v);
-    set('--x', `${((i + r(4)) / n * 100).toFixed(1)}%`);
-    set('--s', `${(14 + r(5) * 16).toFixed(0)}px`);
-    set('--o', (0.22 + r(6) * 0.3).toFixed(2));
-    set('--fall', `${fall.toFixed(2)}s`); set('--fall-at', `${(-((t + r(7) * fall) % fall)).toFixed(2)}s`);
-    set('--sway', `${sway.toFixed(2)}s`); set('--sway-at', `${(-(t % (sway * 2))).toFixed(2)}s`);
-    set('--spin', `${spin.toFixed(2)}s`); set('--spin-at', `${(-(t % spin)).toFixed(2)}s`);
-    p.innerHTML = `<b><u>${PETAL}</u></b>`;
-    box.append(p);
-  }
-  document.body.prepend(box);
-}
 
 /* ---- 流れる帯：中身をもう1つ並べ、半分だけ動かしてくり返す ---- */
 function ticker(tk) {
@@ -123,6 +100,5 @@ function touchFeel() {
 if (!still) {
   const tk = document.querySelector('.tk');
   if (tk) ticker(tk);
-  petals();
   touchFeel();
 }

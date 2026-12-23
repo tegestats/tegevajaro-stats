@@ -1,5 +1,5 @@
 /* ===== サイト全体の「動き」（いまはテスト用サイトだけ。<html class="ui2">） =====
-   ページの切りかえ・舞う花びら・流れる帯・開いたときの動き。プログラムは src/scripts/lively.js
+   ページの切りかえ・流れる帯・開いたときの動き。プログラムは src/scripts/lively.js
    動かすのは transform・scale・opacity だけ。ピンクは #E62E8B の1色（薄いところは透明度で） */
 
 /* ---- ページの切りかえ：ページが横にスクロールするように、前のページが出ていき、次のページが続いて入ってくる ----
@@ -24,21 +24,11 @@
 @keyframes page-out-b { to { transform: translateX(100%); } }
 @keyframes page-in-b { from { transform: translateX(-100%); } }
 
-/* ---- 舞う花びら：外側＝落ちる、b＝左右にゆれる、u＝ひらひら回る ---- */
-.petals { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
-.petals i, .petals b, .petals u { position: absolute; display: block; text-decoration: none; }
-.petals i { left: var(--x); top: 0; width: var(--s); height: var(--s); opacity: var(--o); animation: pt-fall var(--fall) var(--fall-at) linear infinite; }
-.petals b { inset: 0; animation: pt-sway var(--sway) var(--sway-at) ease-in-out infinite alternate; }
-.petals u { inset: 0; animation: pt-spin var(--spin) var(--spin-at) linear infinite; }
-.petals svg, .petal-fx svg { display: block; width: 100%; height: 100%; fill: var(--brand); }
-.pt-v { fill: none; stroke: #fff; stroke-width: .9; stroke-linecap: round; opacity: .7; }
-@keyframes pt-fall { from { transform: translateY(-8vh); } to { transform: translateY(108vh); } }
-@keyframes pt-sway { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
-@keyframes pt-spin { from { transform: rotate3d(.4, 1, .5, 0deg); } to { transform: rotate3d(.4, 1, .5, 360deg); } }
-
-/* 押したときにはじける花びら */
+/* ---- 押したときにはじける花びら ---- */
 .petal-fx { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; }
 .petal-fx i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; }
+.petal-fx svg { display: block; width: 100%; height: 100%; fill: var(--brand); }
+.pt-v { fill: none; stroke: #fff; stroke-width: .9; stroke-linecap: round; opacity: .7; }
 .petal-fx .gold svg { fill: var(--gold); }
 
 /* ---- 流れる帯 ---- */
@@ -61,10 +51,10 @@
 .tk-stop:focus-visible { outline: 3px solid #fff; outline-offset: -4px; border-radius: 8px; }
 .tk-play, .still .tk-pause { display: none; }
 .still .tk-play { display: inline; }
-/* 止めたとき：帯は指で横に動かせる1行に、花びらは消す */
+/* 止めたとき：帯は指で横に動かせる1行に */
 .still .tk.go .tk-run { animation: none; }
 .still .tk.go .tk-view { overflow-x: auto; }
-.still .tk-set + .tk-set, .still .petals { display: none; }
+.still .tk-set + .tk-set { display: none; }
 
 /* ---- ランキングの行：マウスを乗せた行だけ、白い札になって少し浮き出る ----
    スマホは押したあとも「乗っている」見た目が残るので、マウスのある端末だけ。早送り中の行（.race-stage）は自分で動くので外す */
