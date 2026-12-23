@@ -6,8 +6,7 @@ import LeagueRanks from '../components/LeagueRanks.astro';
 import Acc from '../components/Acc.astro';
 import Ask from '../components/Ask.astro';
 import Toc from '../components/Toc.astro';
-import { getData, getShareables, readCsv } from '../lib/data.js';
-import { splitDisp } from '../lib/util.js';
+import { getData, getShareables } from '../lib/data.js';
 const d = getData();
 const share = new Map(getShareables().filter(s => s.kind === 'r').map(s => [s.id, s]));
 // 大項目（アコーディオン）：ランキングの種類ごと
@@ -22,13 +21,8 @@ const nRank = d.rankings.filter(r => r.rows.length).length;
 // データ元（新しい見た目）：カードごとには書かず、ページの上の「データ元」に1か所でまとめる（同じ元は、いちばん新しい節だけ）
 const srcs = (() => { const m = new Map<string, number>(); for (const r of d.rankings) { if (!r.rows.length || !r.meta.src) continue; const u = Number(r.meta.upto) || 0; m.set(r.meta.src, Math.max(m.get(r.meta.src) ?? 0, u)); } return [...m].map(([s, u]) => `${s === 'Football LAB' ? 'Football LAB（©DataStadium Inc.）' : s}${u ? `（第${u}節まで）` : s === 'Jリーグ記録から集計' ? `（${SITE.roundLabel}まで）` : ''}`); })();
 import Hint from '../components/Hint.astro';
-import { raceData } from '../lib/race.js';
 // 背番号 → 選手ページの同じ背番号へ（いまはテスト用サイトだけ）
 const nos = SITE.test ? new Map<string, string>(d.profiles.filter(p => p.no).map(p => [p.name, String(p.no)])) : undefined;
-// 得点レース（いまはテスト用サイトだけ）：得点の数で並ぶ「エース度」のカードに、第1節からの早送りを付ける（オウンゴールは数えない）
-const aceRows = d.rankings.find(r => r.meta.id === 'share')?.rows || [];
-const goalRace = SITE.test && aceRows.length ? raceData({ unit: '点', rounds: d.matches.map(m => m.round), rows: aceRows.map(r => ({ name: r.name, display: splitDisp(r.display)[0] })), nos,
-  events: readCsv('goals').filter(g => g.scorer !== 'オウンゴール').map(g => ({ round: g.round, name: g.scorer })) }) : null;
 ---
 <Base current="ranking" title="選手ランキング" description={`${leadText}テゲバジャーロ宮崎の選手ランキング${nRank}種。得点・アシスト・出場時間・決勝ゴールなど、今季の記録から独自に集計（非公式）。${SITE.roundLabel}時点。`}>
   <Fragment slot="lead">今季の記録から数えた、テゲバの選手ランキングです。気になるランキングは、そのまま X でポストできます。</Fragment>
@@ -44,7 +38,7 @@ const goalRace = SITE.test && aceRows.length ? raceData({ unit: '点', rounds: d
     {cats.map(([c, l], i) => { const list = d.rankings.filter(r => r.rows.length && r.meta.cat === c); return (
       <Acc id={c} title={l} icon={CAT_ICON[c]} count={list.length}>
         <div class="grid">
-          {list.map(({ meta, rows }) => <RankCard meta={meta} rows={rows} share={share.get(meta.id)} race={meta.id === 'share' ? goalRace : undefined} nos={nos} />)}
+          {list.map(({ meta, rows }) => <RankCard meta={meta} rows={rows} share={share.get(meta.id)} nos={nos} />)}
         </div>
       </Acc>); })}
   </div>

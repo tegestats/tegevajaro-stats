@@ -5,14 +5,12 @@
 // 縦は1位が上。1〜2位（J1自動昇格圏）・3〜6位（J1昇格プレーオフ圏）を淡い色の帯で。横はシーズンの全節（残りの節も見える）
 // ・点にマウスを重ねる（スマホは押す）と「第〇節 〇位」と、その節の相手・結果が吹き出しで出る（下の <script>）
 // ・グラフは縦長ぎみ（スマホ）・半分の幅・横長の3つを描き、カードの幅で出し分ける（余白が出ないように）
-// ・「道のりを見る」で、第1節から今の節まで線が約5秒で描かれる（src/scripts/moves-climb.js・進み方は src/lib/climb.js）。
-//   「動きを減らす」設定の人にはボタンを出さず、できあがったグラフだけを見せる
-// ・X のボタンは右上、出典はその左に小さく。「道のりを見る」は「今の順位」の行の右（ボタンだけの行を作らない）
+// ・X のボタンは右上、出典はその左に小さく
 import { readCsv } from '../lib/data.js';
 import PostBox from './PostBox.astro';
 import { icon } from '../lib/util.js';
 import { SITE } from '../config/site.js';
-import { bestRank } from '../lib/climb.js';
+import { bestRank } from '../lib/bestrank.js';
 const TEAMS = 20;
 const rows = readCsv('team_ranks').map(r => ({ round: Number(r.round), rank: Number(r.rank) }))
   .filter(r => r.round > 0 && r.rank > 0).sort((a, b) => a.round - b.round);
@@ -44,7 +42,7 @@ const postText = last && first ? `テゲバのJ2順位の推移：第${first.rou
 const summary = last ? `第${first.round}節から第${last.round}節までの順位の推移。今は${last.rank}位${best ? `、今季の最高は${best.rank}位（第${best.round}節）` : ''}。` : '';
 ---
 {rows.length > 1 && (
-  <section class="card rankchart reveal" id="rank-chart" data-move="climb" data-best={rows.indexOf(best!)}>
+  <section class="card rankchart reveal" id="rank-chart">
     <div class="rc-top">
       <h2 class="rc-h"><Fragment set:html={icon('chartup')} />J2順位の推移<span class="rc-span">第{first.round}節〜第{last.round}節</span></h2>
       <span class="rc-srcw"><button class="rc-src" type="button" popovertarget="rcSrc">出典</button></span>
@@ -53,8 +51,6 @@ const summary = last ? `第${first.round}節から第${last.round}節までの�
     <div class="rc-now">
       <span class="rc-k">いま</span><b>{last.rank}</b><span class="rc-u">位</span>
       {best && best.rank < last.rank && <span class="rc-best">最高 {best.rank}位（第{best.round}節）</span>}
-      <span class="race-rd" data-rd aria-hidden="true"></span>
-      <button type="button" class="play-btn race-go" data-move-go>道のりを見る</button>
     </div>
     <div class="pop" id="rcSrc" popover>Jリーグ公式データサイトの節ごとの順位表（{TEAMS}クラブ・全{total}節）。帯は1〜2位がJ1自動昇格圏、3〜6位がJ1昇格プレーオフ圏です。</div>
     <div class="rc-plot">
@@ -70,12 +66,10 @@ const summary = last ? `第${first.round}節から第${last.round}節までの�
           <text class="rc-xl rc-xu" x={c.L - 6} y={c.H - 7}>節</text>
           <path class="rc-line" d={c.path} />
           {rows.map(r => <circle class={`rc-pt${r === last ? ' now' : ''}${best && r === best && r !== last ? ' best' : ''}`} data-r={r.round} cx={c.X(r.round)} cy={c.Y(r.rank)} r={r === last ? 5 : 3.4} />)}
-          <g class="rc-dot"><circle r="7" /></g>
           {/* 重ねる・押す場所は、節ごとの縦の帯（点の近くをねらわなくても、その節が出る） */}
           {rows.map(r => <rect class="rc-hit" x={c.X(r.round) - c.step / 2} y={c.T - 6} width={c.step} height={c.H - c.T - c.B + 12} data-r={r.round} data-t={`第${r.round}節 ${r.rank}位`} data-s={sub(r)} />)}
         </svg>
       ))}
-      <span class="rc-peak" data-peak hidden>最高{best!.rank}位！</span>
       <div class="rc-tip" id="rcTip" hidden><b id="rcTipT"></b><span id="rcTipS"></span></div>
     </div>
     <table class="vh">
@@ -86,7 +80,6 @@ const summary = last ? `第${first.round}節から第${last.round}節までの�
   </section>
 )}
 <script>
-  import '../scripts/moves.js';
   // 点にマウスを重ねる・押すと、吹き出しで「第〇節 〇位」と相手・結果を出す
   {
     const plot = document.querySelector<HTMLElement>('#rank-chart .rc-plot');

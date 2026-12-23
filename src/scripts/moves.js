@@ -2,8 +2,6 @@
 // 使い方：動かす場所に data-move="名前"、始めるボタンに data-move-go。中身は LOAD のファイルが setup(el) で { press } を返す
 const LOAD = {
   replay: () => import('./moves-replay.js'),
-  race: () => import('./moves-race.js'),
-  climb: () => import('./moves-climb.js'),
   matchday: () => import('./moves-matchday.js'),
   koe: () => import('./moves-koe.js'),
 };
