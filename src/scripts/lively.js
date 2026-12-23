@@ -36,10 +36,15 @@ const pressable = t => {
   const el = t instanceof Element && t.closest('a, button, summary, [role="button"]');
   return el && !el.disabled && getComputedStyle(el).display !== 'inline' ? el : null;
 };
-let held = null;
-const letGo = () => {
+// 上のメニューは、指を離しても次のページが出るまで沈めたままにし、戻る動きは次のページの丸が続きをする（lively.css の nav-press）
+const NAV = '.site-nav > ul > li > a:not([aria-current="page"])';
+let held = null, wait = 0;
+const letGo = e => {
+  clearTimeout(wait);
   if (!held) return;
+  if (e?.type === 'pointerup' && held.el.matches(NAV)) { wait = setTimeout(letGo, 500); return; }
   const { el, to, a } = held; held = null;
+  el.classList.remove('pressed');
   a.cancel();
   el.animate({ scale: [to, 1 + (1 - to) * 0.8, 1 - (1 - to) * 0.25, 1] }, { duration: 380, easing: 'ease-out' });
 };
@@ -75,9 +80,10 @@ function touchFeel() {
     if (!el) return;
     letGo();
     const to = 1 - Math.min(0.08, 10 / Math.max(el.offsetWidth, 1));   // 大きいものほど、少しだけ沈む
+    if (el.matches(NAV)) el.classList.add('pressed');
     held = { el, to, a: el.animate({ scale: [1, to] }, { duration: 90, fill: 'forwards', easing: 'ease-out' }) };
   }, { passive: true });
-  for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, letGo, { passive: true });
+  for (const t of ['pointerup', 'pointercancel', 'blur', 'pagehide']) addEventListener(t, letGo, { passive: true });
   addEventListener('click', e => {
     const el = pressable(e.target);
     if (!el) return;

@@ -10,19 +10,26 @@
   .ui2::view-transition-new(root) { animation-name: page-in; }
   .ui2:active-view-transition-type(back)::view-transition-old(root) { animation-name: page-out-b; }
   .ui2:active-view-transition-type(back)::view-transition-new(root) { animation-name: page-in-b; }
-  /* いつも画面にあるものは、いっしょに流れずその場に残る。上のメニューの「いまのページ」の丸は、次の項目へすべっていく */
+  /* いつも画面にあるものは、いっしょに流れずその場に残る。上のメニューの「いまのページ」の丸は、横からすべらせず、押した場所でぷにっと戻る */
   .ui2 .tk { view-transition-name: ticker; }
   .ui2 .navfab { view-transition-name: navfab; }
   .ui2 .site-nav > ul > li > a[aria-current='page'] { view-transition-name: navnow; }
   /* 残るものは、入れかわりの途中でうすく光らないように、すぐ次のページのものを見せる */
   .ui2::view-transition-old(site-head), .ui2::view-transition-old(site-nav), .ui2::view-transition-old(ticker), .ui2::view-transition-old(navfab) { animation: none; opacity: 0; }
   .ui2::view-transition-new(site-head), .ui2::view-transition-new(site-nav), .ui2::view-transition-new(ticker), .ui2::view-transition-new(navfab) { animation: none; }
-  .ui2::view-transition-group(navnow) { animation-duration: .36s; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  .ui2::view-transition-group(navnow) { animation: none; }
+  .ui2::view-transition-old(navnow) { animation: none; opacity: 0; }
+  .ui2::view-transition-new(navnow) { mix-blend-mode: normal; animation: nav-press .36s ease-out both; }
 }
+/* 沈んだところ（lively.js の touchFeel が沈めた大きさ）から、ふわっとふくらんで落ち着く */
+@keyframes nav-press { from { transform: scale(.92); } 45% { transform: scale(1.05); } 75% { transform: scale(.985); } to { transform: none; } }
 @keyframes page-out { to { transform: translateX(-100%); } }
 @keyframes page-in { from { transform: translateX(100%); } }
 @keyframes page-out-b { to { transform: translateX(100%); } }
 @keyframes page-in-b { from { transform: translateX(-100%); } }
+
+/* 上のメニューを押しているあいだ：白い丸が、くぼんで見える（次のページで nav-press が戻す） */
+.ui2 .site-nav > ul > li > a.pressed { background: #fff; color: var(--ink); box-shadow: inset 0 2px 5px rgba(58, 50, 54, .2); }
 
 /* ---- 押したときにはじける花びら ---- */
 .petal-fx { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; }
