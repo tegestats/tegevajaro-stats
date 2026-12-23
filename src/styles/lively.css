@@ -64,12 +64,12 @@
 /* ---- ランキングのカード：マウスを乗せたカードが、枠ごと少し浮き出る（選手の行は1つずつ動かさない） ----
    スマホは押したあとも「乗っている」見た目が残るので、マウスのある端末だけ */
 @media (hover: hover) {
-  .ui2 .card.rec { transition: translate .18s ease-out, box-shadow .18s ease-out; }
-  .ui2 .card.rec:hover { z-index: 1; translate: 0 -3px; box-shadow: 0 0 0 1.5px var(--brand), 0 8px 18px rgba(58, 50, 54, .18); }
+  .ui2 .card.rec, .ui2 #t-league .climbs-list > li { transition: translate .18s ease-out, box-shadow .18s ease-out; }
+  .ui2 .card.rec:hover, .ui2 #t-league .climbs-list > li:hover { z-index: 1; translate: 0 -3px; box-shadow: 0 0 0 1.5px var(--brand), 0 8px 18px rgba(58, 50, 54, .18); }
 }
 @media (hover: hover) and (prefers-reduced-motion: reduce) {
-  .ui2 .card.rec { transition: none; }
-  .ui2 .card.rec:hover { translate: none; }
+  .ui2 .card.rec, .ui2 #t-league .climbs-list > li { transition: none; }
+  .ui2 .card.rec:hover, .ui2 #t-league .climbs-list > li:hover { translate: none; }
 }
 
 /* ---- 選んだランキング：流れる帯などから飛んだ先のカードを、太いピンクの枠と淡いピンクの面で見分ける ----
