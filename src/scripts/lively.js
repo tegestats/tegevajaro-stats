@@ -8,7 +8,7 @@ const KEY = 'tg:still';
 const now = () => Date.now() / 1000;
 const store = { get: () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } }, set: v => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* 覚えられなくても止まる */ } } };
 
-const PETAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C19 6 21 14 12 23 3 14 5 6 12 1Z"/><path class="pt-v" d="M12 5v15M12 11l3-2.6M12 11L9 8.4M12 16l3.4-3M12 16l-3.4-3"/></svg>';
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.4 2 12 2 8.1 2 5 4.4 2.8 7.2 2.8c2 0 3.8 1.1 4.8 2.9 1-1.8 2.8-2.9 4.8-2.9C19.6 2.8 22 5 22 8.1c0 3.9-3 7.3-10 12.9Z"/></svg>';
 
 /* ---- 流れる帯：中身をもう1つ並べ、半分だけ動かしてくり返す ---- */
 function ticker(tk) {
@@ -30,7 +30,7 @@ function ticker(tk) {
   btn.addEventListener('click', () => { const v = !root.classList.contains('still'); store.set(v); show(v); });
 }
 
-/* ---- 押したときの手ごたえ：ぷにっと沈んで、花びらがはじける ---- */
+/* ---- 押したときの手ごたえ：ぷにっと沈んで、ハートがはじける ---- */
 // ボタンの形をしたものだけ（文の中のリンクは動かさない）
 const pressable = t => {
   const el = t instanceof Element && t.closest('a, button, summary, [role="button"]');
@@ -53,7 +53,7 @@ function burst(x, y) {
   if (alive > 40) return;
   if (!fx) {
     fx = document.createElement('div');
-    fx.className = 'petal-fx';
+    fx.className = 'heart-fx';
     fx.setAttribute('aria-hidden', 'true');
     fx.popover = 'manual';   // メニューや「?」の吹き出しが開いていても、いちばん上に出す
     document.body.append(fx);
@@ -63,9 +63,9 @@ function burst(x, y) {
   for (let i = 0; i < n; i++) {
     const p = document.createElement('i'), a = (turn + i * 360 / n + Math.random() * 24) * Math.PI / 180, d = 34 + Math.random() * 44;
     if (i % 3 === 2) p.className = 'gold';
-    p.innerHTML = PETAL;
+    p.innerHTML = HEART;
     fx.append(p); alive++;
-    const dx = Math.cos(a) * d, dy = Math.sin(a) * d, r = (Math.random() - 0.5) * 540;
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d, r = (Math.random() - 0.5) * 70;   // 回しすぎるとハートに見えないので、少し傾けるだけ
     const at = (mx, my, rr, s) => `translate(${(x + mx).toFixed(1)}px, ${(y + my).toFixed(1)}px) rotate(${rr.toFixed(0)}deg) scale(${s})`;
     p.animate([
       { transform: at(0, 0, 0, 0.3), opacity: 1, easing: 'cubic-bezier(.1, .8, .3, 1)' },
