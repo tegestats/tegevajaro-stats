@@ -2063,6 +2063,8 @@ main > .osh-seg { margin-top: 14px; }
 main:has(> .toc) .acc[open] > .acc-h { position: static; }
 /* 目次があるページで飛んだ先は、目次のすぐ下に（ページ全体の scroll-padding-top: 64px は足さない。--stick に目次の高さが入っている） */
 html:has(main > .toc) { scroll-padding-top: 0; }
+/* アコーディオンではないカード（トップの予想・リプレイ・直近5試合・順位）も、目次の下に隠れないように */
+main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: calc(var(--stick, 56px) + 8px); }
 
 /* ===== トップ以外のページのヘッダー：今季の成績・次の試合を1行にたたむ（Base.astro の season-fold。いまはテスト用サイトだけ） ===== */
 .season-wrap { display: contents; }

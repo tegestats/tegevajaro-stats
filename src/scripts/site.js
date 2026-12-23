@@ -376,6 +376,31 @@ document.addEventListener('click', e => {
   const setStick = () => { const s = document.documentElement.style; s.setProperty('--navh', `${Math.round(h(nav))}px`); s.setProperty('--stick', `${Math.round(stickH())}px`); };
   setStick();
   if ('ResizeObserver' in window) { const ro = new ResizeObserver(setStick); if (nav) ro.observe(nav); if (toc) ro.observe(toc); }
+  // 画面をすべらせて t へ移る。途中でカードの高さが決まって行き先が動いても、毎回測り直すので着地はずれない。
+  // 途中で自分で動かしたら（指・ホイール・キー）すぐ止める。done(着いたか) は終わったときに1回呼ぶ
+  let stopGlide = null;
+  const glide = (t, done = () => {}) => {
+    stopGlide?.();
+    const land = () => t.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (reduced) { land(); done(true); return; }
+    const root = document.documentElement, px = v => parseFloat(v) || 0;
+    const goal = () => Math.max(0, Math.min(root.scrollHeight - innerHeight,
+      t.getBoundingClientRect().top + scrollY - px(getComputedStyle(t).scrollMarginTop) - px(getComputedStyle(root).scrollPaddingTop)));
+    const from = scrollY, ms = Math.min(1000, 450 + Math.abs(goal() - from) * .12);
+    const ac = new AbortController();
+    let raf = 0, t0 = 0;
+    const end = ok => { cancelAnimationFrame(raf); ac.abort(); stopGlide = null; done(ok); };
+    stopGlide = () => end(false);
+    for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(ev, () => end(false), { passive: true, signal: ac.signal });
+    const step = now => {
+      t0 ||= now;
+      const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+      if (k === 1) { land(); end(true); return; }
+      scrollTo({ top: from + (goal() - from) * e, behavior: 'instant' });
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
   // 目次：いま読んでいるまとまりの名前を光らせる（スクロールスパイ）。光った名前が目次の外に隠れないよう横にずらす
   if (toc) {
     const links = [...toc.querySelectorAll('a[href^="#"]')];
@@ -404,25 +429,27 @@ document.addEventListener('click', e => {
     };
     addEventListener('scroll', () => { if (!rqT) rqT = requestAnimationFrame(spy); }, { passive: true });
     addEventListener('resize', spy); document.addEventListener('toggle', () => { if (!rqT) rqT = requestAnimationFrame(spy); }, true);
-    // 押したら、すべらせずにそこへ飛ぶ（長いページをすべると、途中でカードの高さが決まって着地がずれるため）。
-    // 画面の外のカードの高さが決まりきったあと（下の reveal の 1.5 秒後）に、もう一度見出しを画面の上に合わせる。
-    // 合わせなおすのは、いちばん最後に押したものだけ・飛んだあと自分で動かしていないときだけ（続けて押すと前のところへ戻ってしまうため）
+    // 押したら、そこまで画面をすべらせる（すべっているあいだは、押した名前を光らせたまま）。
+    // 着いたあと、画面の外のカードの高さが決まりきったころ（下の reveal の 1.5 秒後）に、もう一度見出しを画面の上に合わせる。
+    // 合わせなおすのは、いちばん最後に押したものだけ・着いたあと自分で動かしていないときだけ（続けて押すと前のところへ戻ってしまうため）
     let fix = 0, seq = 0;
     links.forEach((a, j) => a.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
       const hash = a.getAttribute('href'), t = secs[j];
       clearTimeout(fix); const n = ++seq;
       history.replaceState(null, '', hash);
-      lock = Date.now() + 400; mark(j);
-      reveal(hash, false);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      lock = Infinity; mark(j);
+      if (!t) { lock = 0; return; }
+      reveal(hash, true, ok => {
         if (n !== seq) return;   // そのあいだに別の名前が押された
+        lock = 0;
+        if (!ok) { spy(); return; }
         const y0 = scrollY; pin = { i: j, y: y0 };
         fix = setTimeout(() => {
-          if (t && Math.abs(scrollY - y0) < 4) { t.scrollIntoView({ block: 'start' }); pin = { i: j, y: scrollY }; }
+          if (Math.abs(scrollY - y0) < 4) { t.scrollIntoView({ block: 'start' }); pin = { i: j, y: scrollY }; }
           spy();
         }, 1600);
-      }));
+      });
     }));
     spy();
   }
@@ -474,7 +501,7 @@ document.addEventListener('click', e => {
     });
   }
   // リンク先（#rank-〇〇 など）がたたまれた中にあれば、まわりを開いてからそこへ
-  const reveal = (hash, smooth) => {
+  const reveal = (hash, smooth, done) => {
     if (!hash || hash === '#') return;
     let t = null;
     try { t = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { t = null; }
@@ -488,7 +515,7 @@ document.addEventListener('click', e => {
     const root = document.documentElement;
     root.classList.add('cv-all');
     setTimeout(() => root.classList.remove('cv-all'), 1500);
-    requestAnimationFrame(() => t.scrollIntoView({ block: 'start', behavior: smooth && !reduced ? 'smooth' : 'auto' }));
+    requestAnimationFrame(() => { if (smooth) glide(t, done); else t.scrollIntoView({ block: 'start', behavior: 'auto' }); });
     // ほかのページから来たとき：あとから上の中身の高さが変わると、見出しがメニューの下に隠れる。読む人がまだ動かしていなければ、位置を合わせ直す
     if (!smooth) {
       const stop = new AbortController();
@@ -500,6 +527,32 @@ document.addEventListener('click', e => {
   };
   reveal(location.hash, false);
   addEventListener('hashchange', () => reveal(location.hash, true));
+  // 「メニュー」の一覧から、ページの途中（ランキングの「出場」・日程のカレンダーなど）へ飛ぶとき：いきなり途中を出さず、画面をすべらせて行く
+  //   同じページ：いまの位置から。ほかのページ：# を外して開き（ブラウザが先に飛ばないように）、ページの頭からすべる。行き先は sessionStorage の tg:glide で渡す
+  const goHash = (hash, push) => {
+    history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + location.search + hash);
+    dispatchEvent(new HashChangeEvent('hashchange'));   // 上の reveal と、ほかの部品（投稿フォームを開く・名鑑の並べかえなど）に知らせる
+  };
+  document.getElementById('navSheet')?.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="#"]');
+    if (!a || a.hash.length < 2 || a.origin !== location.origin || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.pathname === location.pathname) { e.preventDefault(); e.stopPropagation(); goHash(a.hash, a.hash !== location.hash); return; }
+    const to = a.pathname + a.search;
+    ss.set('tg:glide', JSON.stringify({ to, hash: a.hash }));
+    if (ss.get('tg:glide') === null) return;   // 保存できない端末では、ふつうのリンクのまま
+    e.preventDefault(); location.assign(to);
+  });
+  {
+    let g = null;
+    try { g = JSON.parse(ss.get('tg:glide')); } catch { g = null; }
+    ss.set('tg:glide', null);
+    if (g && !location.hash && g.to === location.pathname + location.search) {
+      // ページの切りかえの動きが終わってから。待っているあいだに自分で動かしていたら、すべらせない
+      const ac = new AbortController();
+      const timer = setTimeout(() => { ac.abort(); goHash(g.hash, false); }, reduced ? 0 : 450);
+      for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(ev, () => { clearTimeout(timer); ac.abort(); }, { passive: true, signal: ac.signal });
+    }
+  }
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (a && a.getAttribute('href').length > 1) { e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); reveal(a.getAttribute('href'), true); return; }
