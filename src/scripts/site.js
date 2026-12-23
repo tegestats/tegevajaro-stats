@@ -479,6 +479,9 @@ document.addEventListener('click', e => {
     let t = null;
     try { t = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { t = null; }
     if (!t) return;
+    // 飛んだ先がランキングのカードなら「いま選んだもの」の印を付ける（見た目は lively.css の .picked。次に別のところへ飛ぶまで残す）
+    for (const c of document.querySelectorAll('.picked')) c.classList.remove('picked');
+    if (t.matches('.card.rec')) { void t.offsetWidth; t.classList.add('picked'); }
     for (let p = t; p; p = p.parentElement) if (p instanceof HTMLDetailsElement && !p.open) p.open = true;
     // 画面の外のカードは高さを仮に置いている（CSS の content-visibility）ので、いったん全部を配置してからそこへ。
     // 一度配置した高さは覚えておかれるので、少したって元に戻してもずれない
@@ -486,12 +489,23 @@ document.addEventListener('click', e => {
     root.classList.add('cv-all');
     setTimeout(() => root.classList.remove('cv-all'), 1500);
     requestAnimationFrame(() => t.scrollIntoView({ block: 'start', behavior: smooth && !reduced ? 'smooth' : 'auto' }));
+    // ほかのページから来たとき：あとから上の中身の高さが変わると、見出しがメニューの下に隠れる。読む人がまだ動かしていなければ、位置を合わせ直す
+    if (!smooth) {
+      const stop = new AbortController();
+      for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(ev, () => stop.abort(), { passive: true, once: true, signal: stop.signal });
+      const again = () => { if (!stop.signal.aborted) t.scrollIntoView({ block: 'start', behavior: 'auto' }); };
+      addEventListener('load', again, { once: true, signal: stop.signal });
+      setTimeout(() => { again(); stop.abort(); }, 1600);
+    }
   };
   reveal(location.hash, false);
   addEventListener('hashchange', () => reveal(location.hash, true));
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
-    if (a && a.getAttribute('href').length > 1) { e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); reveal(a.getAttribute('href'), true); }
+    if (a && a.getAttribute('href').length > 1) { e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); reveal(a.getAttribute('href'), true); return; }
+    // 流れる帯などから、いまと同じ行き先をもう一度押したとき（hashchange が起きない）も、そこへ戻る
+    const b = e.target.closest('a[href*="#"]');
+    if (b && b.hash.length > 1 && b.href === location.href && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) { e.preventDefault(); reveal(b.hash, true); }
   });
 }
 

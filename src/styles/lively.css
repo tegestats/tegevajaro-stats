@@ -72,6 +72,14 @@
   .ui2 .card.rec:hover { translate: none; }
 }
 
+/* ---- 選んだランキング：流れる帯などから飛んだ先のカードを、太いピンクの枠と淡いピンクの面で見分ける ----
+   印（.picked）は src/scripts/site.js の reveal が付ける。着いたときに1回だけふくらむ */
+.ui2 .card.rec.picked, .ui2 .card.rec.picked:hover { z-index: 1; background: var(--soft); box-shadow: 0 0 0 4px var(--brand), 0 8px 18px rgba(58, 50, 54, .18); }
+@media (prefers-reduced-motion: no-preference) {
+  .ui2 .card.rec.picked { animation: rec-picked .6s .4s ease-out; }   /* .4s：ページの切りかえが終わってから */
+}
+@keyframes rec-picked { 40% { scale: 1.035; } 70% { scale: .99; } }
+
 /* ---- 開いたとき・見出しのアイコン ---- */
 @media (prefers-reduced-motion: no-preference) {
   /* 「メニュー」：タイルが下から順番にぽんぽん出る */
