@@ -1,7 +1,7 @@
 // サイト全体の「動き」：舞う花びら・流れる帯・押したときの手ごたえ（いまはテスト用サイトだけ。見た目は src/styles/lively.css）
 // ・動かすのは transform・scale・opacity だけ。「動きを減らす」設定の端末では、どれも動かさない
 // ・花びらと帯は、時計から「いまの位置」を決める。だからページを移っても、続きから動いて見える
-// ・ページの切りかえ（ピンクの帯）は CSS と src/config/inline.js の SWEEP_EARLY
+// ・ページの切りかえ（横にスクロール）は CSS と src/config/inline.js の SWEEP_EARLY
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY = 'tg:still';

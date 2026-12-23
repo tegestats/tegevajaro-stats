@@ -1,26 +1,28 @@
 /* ===== サイト全体の「動き」（いまはテスト用サイトだけ。<html class="ui2">） =====
    ページの切りかえ・舞う花びら・流れる帯・開いたときの動き。プログラムは src/scripts/lively.js
-   動かすのは transform・scale・opacity と、ページ切りかえの clip-path だけ。ピンクは #E62E8B の1色（薄いところは透明度で） */
+   動かすのは transform・scale・opacity だけ。ピンクは #E62E8B の1色（薄いところは透明度で） */
 
-/* ---- ページの切りかえ：斜めのピンクの帯が通りぬけて、次のページが現れる ----
-   前のページを切り取る線と、次のページを出す線を少しずらし、そのすき間にうしろのピンクを見せる。
-   メニューの右のページへは右から、左のページ・「戻る」は左から（向きは src/config/inline.js の SWEEP_EARLY が付ける） */
+/* ---- ページの切りかえ：ページが横にスクロールするように、前のページが出ていき、次のページが続いて入ってくる ----
+   うしろは白のまま（ピンクは出さない）。メニューの右のページへは左へ、左のページ・「戻る」は右へ流れる（向きは src/config/inline.js の SWEEP_EARLY が付ける） */
 @media (prefers-reduced-motion: no-preference) {
-  .ui2::view-transition { background: var(--brand); }
-  .ui2::view-transition-old(root), .ui2::view-transition-new(root) { mix-blend-mode: normal; animation: sweep-out .46s cubic-bezier(.6, 0, .3, 1) both; }
-  .ui2::view-transition-new(root) { animation-name: sweep-in; animation-delay: .1s; }
-  .ui2:active-view-transition-type(back)::view-transition-old(root) { animation-name: sweep-out-b; }
-  .ui2:active-view-transition-type(back)::view-transition-new(root) { animation-name: sweep-in-b; }
-  /* いつも画面にあるものは、帯に切られずにその場に残る。上のメニューの「いまのページ」の丸は、次の項目へすべっていく */
+  .ui2::view-transition { background: var(--bg); }
+  .ui2::view-transition-old(root), .ui2::view-transition-new(root) { mix-blend-mode: normal; animation: page-out .36s cubic-bezier(.3, 0, .2, 1) both; }
+  .ui2::view-transition-new(root) { animation-name: page-in; }
+  .ui2:active-view-transition-type(back)::view-transition-old(root) { animation-name: page-out-b; }
+  .ui2:active-view-transition-type(back)::view-transition-new(root) { animation-name: page-in-b; }
+  /* いつも画面にあるものは、いっしょに流れずその場に残る。上のメニューの「いまのページ」の丸は、次の項目へすべっていく */
   .ui2 .tk { view-transition-name: ticker; }
   .ui2 .navfab { view-transition-name: navfab; }
   .ui2 .site-nav > ul > li > a[aria-current='page'] { view-transition-name: navnow; }
-  .ui2::view-transition-group(navnow) { animation-duration: .46s; animation-timing-function: cubic-bezier(.3, 1.4, .5, 1); }
+  /* 残るものは、入れかわりの途中でうすく光らないように、すぐ次のページのものを見せる */
+  .ui2::view-transition-old(site-head), .ui2::view-transition-old(site-nav), .ui2::view-transition-old(ticker), .ui2::view-transition-old(navfab) { animation: none; opacity: 0; }
+  .ui2::view-transition-new(site-head), .ui2::view-transition-new(site-nav), .ui2::view-transition-new(ticker), .ui2::view-transition-new(navfab) { animation: none; }
+  .ui2::view-transition-group(navnow) { animation-duration: .36s; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
 }
-@keyframes sweep-out { from { clip-path: polygon(-40% 0, 140% 0, 100% 100%, -40% 100%); } to { clip-path: polygon(-40% 0, 0% 0, -40% 100%, -40% 100%); } }
-@keyframes sweep-in { from { clip-path: polygon(140% 0, 140% 0, 140% 100%, 100% 100%); } to { clip-path: polygon(0% 0, 140% 0, 140% 100%, -40% 100%); } }
-@keyframes sweep-out-b { from { clip-path: polygon(0% 0, 140% 0, 140% 100%, -40% 100%); } to { clip-path: polygon(140% 0, 140% 0, 140% 100%, 100% 100%); } }
-@keyframes sweep-in-b { from { clip-path: polygon(-40% 0, 0% 0, -40% 100%, -40% 100%); } to { clip-path: polygon(-40% 0, 140% 0, 100% 100%, -40% 100%); } }
+@keyframes page-out { to { transform: translateX(-100%); } }
+@keyframes page-in { from { transform: translateX(100%); } }
+@keyframes page-out-b { to { transform: translateX(100%); } }
+@keyframes page-in-b { from { transform: translateX(-100%); } }
 
 /* ---- 舞う花びら：外側＝落ちる、b＝左右にゆれる、u＝ひらひら回る ---- */
 .petals { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
