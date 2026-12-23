@@ -1,0 +1,196 @@
+---
+// 本番の選手ページの上3つ（選手名鑑・年齢一覧・出身都道府県）。テスト用サイトでは、1つにまとめた Meikan.astro を使う。
+// Meikan を本番に出したら、このファイルは消してよい（global.css の .ages・.prefs、site.js の「年齢一覧」も）
+import Acc from './Acc.astro';
+import Hint from './Hint.astro';
+import { icon, playerUrl, href } from '../lib/util.js';
+const { d, players, ageOf, urlOf, interviewOf } = Astro.props;
+const ages = d.profiles.map(p => ageOf.get(p.name)).filter(a => a !== '' && a != null).map(Number);
+const lo = Math.min(...ages), hi = Math.max(...ages);
+const rows = [...d.profiles].sort((a, b) => (b.birth || '0').localeCompare(a.birth || '0'));
+const kyushu = ['福岡', '佐賀', '長崎', '熊本', '大分', '宮崎', '鹿児島'];
+const pmax = Math.max(...d.prefs.map(p => p.n));
+const posCls = p => `pos-${['GK', 'DF', 'MF', 'FW'].includes(p) ? p : 'x'}`;
+---
+  <Acc id="titles" title="選手名鑑" icon="medal" count={players.length}>
+  <section class="card">
+    <Hint label="見かた">背番号・年齢・出身地・出身校がひと目でわかる選手カード。名前を押すとJリーグ公式の選手ページ（写真・経歴）が開きます。「インタビューを読む」からは、クラブ公式のマッチデープログラムに載った選手インタビューが読めます。</Hint>
+    <div class="controls">
+      <input id="pq" type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="選手名で検索（漢字・ひらがな・ローマ字）" />
+      <div class="seg" id="posSeg" role="group" aria-label="ポジション">
+        {['', 'GK', 'DF', 'MF', 'FW'].map((p, i) => <button type="button" data-pos={p} aria-pressed={i === 0 ? 'true' : 'false'}>{p || '全員'}</button>)}
+      </div>
+      <select id="pOrder" aria-label="並び順"><option value="no">背番号順</option><option value="age">若い順</option><option value="kana">名前順</option></select>
+    </div>
+    <div class="legend legend-gap">
+      {['GK', 'DF', 'MF', 'FW'].map(p => <span class={`pos-${p}`}><i></i>{p}</span>)}
+      <span>大きな数字は背番号</span>
+    </div>
+  </section>
+  <div class="grid" id="pGrid">
+    {players.map(p => {
+      const iv = interviewOf.get(p.name);
+      const jl = playerUrl(urlOf.get(p.name));
+      const u = jl;
+      const age = ageOf.get(p.name);
+      return (
+        <section id={`no-${p.no}`} class={`card pcard reveal pos-${['GK','DF','MF','FW'].includes(p.pos) ? p.pos : 'x'}`} data-name={p.name} data-kana={p.kana || undefined} data-roma={p.romaji || undefined} data-pos={p.pos} data-no={p.no} data-birth={p.birth || undefined} data-age-out={p.birth ? `age-${p.no}` : undefined}>
+          <div class="pband">
+            <img class="jersey jersey-lg on-color" src={href(`chars/numbers-s/${p.no}.png`)} alt={`背番号${p.no}`} width="72" height="72" loading="lazy" decoding="async" />
+            <div>
+              <div class="pname">{u ? <a href={u} target="_blank" rel="noopener noreferrer">{p.name}</a> : p.name}</div>
+              <div class="pmeta">{p.pos}{age !== '' && age != null && <>・<span id={`age-${p.no}`}>{age}</span>歳</>}{p.birth && <>（<button class="bdbtn" type="button" data-bday-open={p.birth}>{Number(p.birth.slice(0, 4))}年{Number(p.birth.slice(5, 7))}月{Number(p.birth.slice(8))}日生</button>）</>}{p.birthplace && `・${p.birthplace}出身`}</div>
+              {iv && <a class="chip plink iv-pc" href={iv.url} target="_blank" rel="noopener noreferrer" title={iv.title}>インタビュー</a>}
+            </div>
+            <span data-bslot="bchip"></span>
+          </div>
+          <div class="pbody">
+            {/* 名前はJリーグ公式の選手ページへ。インタビュー（クラブ公式のマッチデープログラム）がある選手は、ここから読める。出身校と同じ行に */}
+            {(iv || p.hs_or_youth || p.university) && <div class="chips">{iv && <a class="chip plink iv-sp" href={iv.url} target="_blank" rel="noopener noreferrer" title={iv.title}>インタビュー</a>}{[p.hs_or_youth, p.university].filter(Boolean).map(s => <span class="chip prof"><Fragment set:html={icon('cap')} />{s}</span>)}</div>}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+  </Acc>
+  <Acc id="ages" title="年齢一覧" icon="cake" count={rows.length}>
+  <section class="card">
+    <Hint label="見かた">今日時点の満年齢。左の数字が並び順で、上から順に読みます（2段のときは左の段の下から右の段へ続きます）。ピンクの枠は1か月以内に誕生日を迎える選手です。</Hint>
+    <div class="controls gap">
+      <div class="seg" id="ageSeg" role="group" aria-label="並び順">
+        {[['young', '若い順'], ['old', '年上順'], ['no', '背番号順'], ['bday', '誕生日が近い順']].map(([v, l], i) => <button type="button" data-ord={v} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}
+      </div>
+      <div class="seg" id="agePos" role="group" aria-label="ポジション">
+        {['', 'GK', 'DF', 'MF', 'FW'].map((p, i) => <button type="button" data-pos={p} aria-pressed={i === 0 ? 'true' : 'false'}>{p || '全員'}</button>)}
+      </div>
+    </div>
+    <ol class="ages" id="ageList">
+      {rows.map(p => { const a = ageOf.get(p.name); const has = a !== '' && a != null; const [y, m, dd] = (p.birth || '').split('-'); return (
+        <li class={posCls(p.pos)} data-no={p.no} data-pos={p.pos} data-birth={p.birth || undefined} data-age-out={p.birth ? `ag-${p.no}` : undefined}>
+          <span class={`bar w${has && hi > lo ? Math.round(20 + 80 * (Number(a) - lo) / (hi - lo)) : 0}`}></span>
+          <img class="jersey jersey-sm" src={href(`chars/numbers-s/${p.no}.png`)} alt={`背番号${p.no}`} width="44" height="44" loading="lazy" decoding="async" />
+          <span class="nm">{p.name}<span data-bslot="soon"></span><small>{p.pos}{p.birth && <>・<button class="bdbtn" type="button" data-bday-open={p.birth}><Fragment set:html={icon('cake')} />{Number(y)}年{Number(m)}月{Number(dd)}日生まれ</button></>}</small></span>
+          <span class="ag">{has ? <><span id={`ag-${p.no}`}>{a}</span><small>歳</small></> : '—'}</span>
+        </li>); })}
+    </ol>
+  </section>
+  </Acc>
+  <Acc id="prefs" title="出身都道府県" icon="pin" count={d.prefs.length}>
+    <section class="card prefs">
+      <Hint label="見かた">都道府県ごとの人数（ピンクは九州）。バーにカーソルを重ねる（スマホはタップ）と、その出身の選手が出ます。</Hint>
+      {d.prefs.map(p => (
+        <div class={`row pref-row ${kyushu.includes(p.pref) ? 'ky' : ''}`} tabindex="0" role="button" aria-label={`${p.pref}出身 ${p.n}人：${d.profiles.filter(x => x.birthplace === p.pref).map(x => x.name).join('・')}`}>
+          <span>{p.pref}</span><span class={`bar2 w${Math.round(p.n / pmax * 100)}`}></span><span>{p.n}</span>
+          <span class="pref-tip" aria-hidden="true"><b>{p.pref}出身</b>{d.profiles.filter(x => x.birthplace === p.pref).map(x => <span class="nm">{x.name}</span>)}</span>
+        </div>))}
+    </section>
+  </Acc>
+<style>
+  .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 4px; }
+  .sec-h h2 { margin: 0; font-size: 1.15rem; }
+  .sec-h a { font-size: .85rem; white-space: nowrap; }
+  .two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .gap { margin-bottom: 10px; }
+
+  .legend-gap { margin-top: 10px; }
+  a.chip { color: inherit; text-decoration: none; }
+  a.chip:hover { border-color: var(--brand); color: var(--ink); }
+
+  .iv-pc { display: none; }   /* インタビューは PC だけ名前の横に（スマホは出身校と同じ行） */
+  /* PC は選手を1人1行のリストに（左に名前と情報、右に学校・インタビュー） */
+  @media (min-width: 761px) {
+    #pGrid { grid-template-columns: 1fr; gap: 8px; }
+    #pGrid .pband > div { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+    #pGrid .pmeta { grid-column: 1 / -1; }
+    #pGrid .iv-pc { display: inline-flex; grid-row: 1; grid-column: 2; justify-self: start; }
+    #pGrid .iv-sp { display: none; }
+    #pGrid .pcard { flex-direction: row; align-items: stretch; position: relative; }
+    #pGrid .pband { flex: 0 0 25rem; position: static; border-bottom: 0; padding-right: 12px; }
+    #pGrid .pbody { flex: 1; justify-content: center; padding: 8px 7.5rem 8px 14px; }
+    #pGrid :global(.bchip) { top: 50%; transform: translateY(-50%); right: 14px; }
+  }
+  /* 広い画面は名前・情報・学校を1行に（縦の幅を小さく） */
+  @media (min-width: 1100px) {
+    /* 列をそろえる：名前・年齢などの情報・インタビューの幅を決めておく（インタビューがない人はその分あける） */
+    #pGrid .pband { flex: 0 0 41rem; min-width: 0; padding-block: 6px; }
+    #pGrid .pband .jersey-lg { width: 2.2rem; height: 2.2rem; }
+    #pGrid .pband > div { flex: 1; display: flex; align-items: center; gap: 12px; }
+    #pGrid .pname { flex: 0 0 11rem; white-space: nowrap; }
+    #pGrid .pmeta { flex: 1; min-width: 0; white-space: nowrap; }
+    #pGrid .iv-pc { flex: none; }
+    #pGrid .pband > [data-bslot] { display: contents; }   /* 誕生日チップの入れ物が隙間を作らないように */
+    #pGrid .pbody { padding-block: 6px; }
+  }
+</style>
+<script>
+  import { nameKeys, matchName } from '../lib/namesearch.js';
+  // ---- 年齢一覧 ----
+  {
+  const list = document.getElementById('ageList')!;
+  const items = [...list.querySelectorAll<HTMLElement>('li')];
+  let ord = 'young', pos = '';
+  const daysTo = (b?: string) => {
+    if (!b) return 999;
+    const [, m, d] = b.split('-').map(Number);
+    const t = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date()) + 'T00:00:00Z');
+    let n = Date.UTC(t.getUTCFullYear(), m - 1, d); if (n < +t) n = Date.UTC(t.getUTCFullYear() + 1, m - 1, d);
+    return Math.round((n - +t) / 86400000);
+  };
+  const draw = () => {
+    [...items].sort((a, b) => {
+      if (ord === 'no') return Number(a.dataset.no) - Number(b.dataset.no);
+      if (ord === 'bday') return daysTo(a.dataset.birth) - daysTo(b.dataset.birth);
+      const x = a.dataset.birth || '', y = b.dataset.birth || '';
+      if (!x || !y) return x ? -1 : y ? 1 : 0;
+      return ord === 'young' ? y.localeCompare(x) : x.localeCompare(y);
+    }).forEach(e => { e.hidden = !!pos && e.dataset.pos !== pos; list.append(e); });
+  };
+  const bind = (id: string, key: string, fn: (v: string) => void) => {
+    const s = document.getElementById(id)!;
+    s.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+      fn(b.dataset[key] || '');
+      s.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      draw();
+    });
+  };
+  bind('ageSeg', 'ord', v => { ord = v; });
+  bind('agePos', 'pos', v => { pos = v; });
+  }
+  // ---- 選手名鑑（検索・並び替え） ----
+  {
+  const grid = document.getElementById('pGrid')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.pcard')];
+  const keys = new Map(cards.map(c => [c, nameKeys({ name: c.dataset.name, kana: c.dataset.kana, romaji: c.dataset.roma })]));
+  const q = document.getElementById('pq') as HTMLInputElement;
+  const ord = document.getElementById('pOrder') as HTMLSelectElement;
+  const seg = document.getElementById('posSeg')!;
+  let pos = '';
+  const drawCards = () => {
+    const s = q.value.trim();
+    const sorted = [...cards].sort((a, b) => {
+      if (ord.value === 'age') return (a.dataset.birth ? -1 : 1) - (b.dataset.birth ? -1 : 1) || String(b.dataset.birth).localeCompare(String(a.dataset.birth)) || Number(a.dataset.no) - Number(b.dataset.no);
+      if (ord.value === 'kana') return String(a.dataset.kana || a.dataset.name).localeCompare(String(b.dataset.kana || b.dataset.name), 'ja');
+      return Number(a.dataset.no) - Number(b.dataset.no);
+    });
+    sorted.forEach((c, i) => { c.style.order = String(i); c.hidden = (!!s && !matchName(keys.get(c)!, s)) || (!!pos && c.dataset.pos !== pos); });
+  };
+  q.addEventListener('input', drawCards); ord.addEventListener('change', drawCards);
+  seg.addEventListener('click', e => {
+    const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+    pos = b.dataset.pos || '';
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    drawCards();
+  });
+  }
+  // 出身地：スマホ（カーソルのない端末）はタップで吹き出しを開く。ほかを押すと閉じる（PC はカーソルを重ねると CSS で出る）
+  {
+    const rows = [...document.querySelectorAll<HTMLElement>('.pref-row')];
+    const close = (except?: HTMLElement) => rows.forEach(r => { if (r !== except) r.classList.remove('is-open'); });
+    rows.forEach(r => {
+      r.addEventListener('click', e => { if ((e.target as HTMLElement).closest('a')) return; if (matchMedia('(hover: hover)').matches) return; e.stopPropagation(); const on = !r.classList.contains('is-open'); close(r); r.classList.toggle('is-open', on); });
+      r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const on = !r.classList.contains('is-open'); close(r); r.classList.toggle('is-open', on); } if (e.key === 'Escape') close(); });
+    });
+    document.addEventListener('click', () => close());
+  }
+</script>

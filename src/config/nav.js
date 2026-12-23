@@ -17,7 +17,7 @@ const ALL = [
   { path: 'ranking/', id: 'ranking', label: 'ランキング', icon: 'trophy', desc: '選手の称号になるランキング',
     chips: [['goal', 'ゴール'], ['time', '出場'], ['team', '貢献'], ['play', 'プレー'], ['trivia', 'トリビア'], ['history', '歴代']] },
   { path: 'players/', id: 'players', label: '選手', icon: 'user', desc: '選手名鑑と、年齢・出身・母校',
-    chips: [['titles', '名鑑'], ['ages', '年齢'], ['prefs', '出身'], ['links', '母校'], ['roots', 'チーム']] },
+    chips: [['titles', '名鑑'], ...(SITE.test ? [] : [['ages', '年齢'], ['prefs', '出身']]), ['links', '母校'], ['roots', 'チーム']] },
   { path: 'goals/', id: 'goals', label: 'ハイライト', icon: 'play', desc: '試合ごとのスタメンとゴール' },
   { path: 'schedule/', id: 'schedule', label: '日程', icon: 'calendar', desc: '次の試合とこれからの日程' },
   { path: 'history/', id: 'history', label: '歴史', icon: 'flag', desc: '2021年からの全試合の記録' },
