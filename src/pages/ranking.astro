@@ -44,7 +44,7 @@ const goalRace = SITE.test && aceRows.length ? raceData({ unit: '点', rounds: d
     {cats.map(([c, l], i) => { const list = d.rankings.filter(r => r.rows.length && r.meta.cat === c); return (
       <Acc id={c} title={l} icon={CAT_ICON[c]} count={list.length}>
         <div class="grid">
-          {list.map(({ meta, rows }, k) => <RankCard meta={meta} rows={rows} share={share.get(meta.id)} race={meta.id === 'share' ? goalRace : undefined} flip={SITE.test && k === 0 && !(goalRace && meta.id === 'share') ? SITE.roundLabel : undefined} nos={nos} />)}
+          {list.map(({ meta, rows }) => <RankCard meta={meta} rows={rows} share={share.get(meta.id)} race={meta.id === 'share' ? goalRace : undefined} nos={nos} />)}
         </div>
       </Acc>); })}
   </div>
