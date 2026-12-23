@@ -35,7 +35,6 @@
 .heart-fx { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; }
 .heart-fx i { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; }
 .heart-fx svg { display: block; width: 100%; height: 100%; fill: var(--brand); }
-.heart-fx .gold svg { fill: var(--gold); }
 
 /* ---- 流れる帯 ---- */
 .tk { position: relative; display: flex; align-items: center; background: var(--brand); color: #fff; font-size: .82rem; line-height: 1.3; }
@@ -62,16 +61,15 @@
 .still .tk.go .tk-view { overflow-x: auto; }
 .still .tk-set + .tk-set { display: none; }
 
-/* ---- ランキングの行：マウスを乗せた行だけ、白い札になって少し浮き出る ----
-   スマホは押したあとも「乗っている」見た目が残るので、マウスのある端末だけ。早送り中の行（.race-stage）は自分で動くので外す */
+/* ---- ランキングのカード：マウスを乗せたカードが、枠ごと少し浮き出る（選手の行は1つずつ動かさない） ----
+   スマホは押したあとも「乗っている」見た目が残るので、マウスのある端末だけ */
 @media (hover: hover) {
-  .ui2 .rank:not(.race-stage) > li { transition: translate .16s ease-out, box-shadow .16s ease-out; }
-  .ui2 .rank:not(.race-stage) > li:hover { z-index: 1; translate: 0 -2px; background: var(--panel); box-shadow: 0 0 0 1.5px var(--brand), 0 6px 14px rgba(58, 50, 54, .18); }
-  .ui2 .rank:not(.race-stage) > li:hover > .dv { color: var(--ink); }
+  .ui2 .card.rec { transition: translate .18s ease-out, box-shadow .18s ease-out; }
+  .ui2 .card.rec:hover { z-index: 1; translate: 0 -3px; box-shadow: 0 0 0 1.5px var(--brand), 0 8px 18px rgba(58, 50, 54, .18); }
 }
 @media (hover: hover) and (prefers-reduced-motion: reduce) {
-  .ui2 .rank:not(.race-stage) > li { transition: none; }
-  .ui2 .rank:not(.race-stage) > li:hover { translate: none; }
+  .ui2 .card.rec { transition: none; }
+  .ui2 .card.rec:hover { translate: none; }
 }
 
 /* ---- 開いたとき・見出しのアイコン ---- */

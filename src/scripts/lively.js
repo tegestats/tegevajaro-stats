@@ -62,7 +62,6 @@ function burst(x, y) {
   const n = 9, turn = Math.random() * 360;
   for (let i = 0; i < n; i++) {
     const p = document.createElement('i'), a = (turn + i * 360 / n + Math.random() * 24) * Math.PI / 180, d = 34 + Math.random() * 44;
-    if (i % 3 === 2) p.className = 'gold';
     p.innerHTML = HEART;
     fx.append(p); alive++;
     const dx = Math.cos(a) * d, dy = Math.sin(a) * d, r = (Math.random() - 0.5) * 70;   // 回しすぎるとハートに見えないので、少し傾けるだけ
