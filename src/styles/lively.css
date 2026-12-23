@@ -64,6 +64,18 @@
 .still .tk.go .tk-view { overflow-x: auto; }
 .still .tk-set + .tk-set, .still .petals { display: none; }
 
+/* ---- ランキングの行：マウスを乗せた行だけ、白い札になって少し浮き出る ----
+   スマホは押したあとも「乗っている」見た目が残るので、マウスのある端末だけ。早送り中の行（.race-stage）は自分で動くので外す */
+@media (hover: hover) {
+  .ui2 .rank:not(.race-stage) > li { transition: translate .16s ease-out, box-shadow .16s ease-out; }
+  .ui2 .rank:not(.race-stage) > li:hover { z-index: 1; translate: 0 -2px; background: var(--panel); box-shadow: 0 0 0 1.5px var(--brand), 0 6px 14px rgba(58, 50, 54, .18); }
+  .ui2 .rank:not(.race-stage) > li:hover > .dv { color: var(--ink); }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .ui2 .rank:not(.race-stage) > li { transition: none; }
+  .ui2 .rank:not(.race-stage) > li:hover { translate: none; }
+}
+
 /* ---- 開いたとき・見出しのアイコン ---- */
 @media (prefers-reduced-motion: no-preference) {
   /* 「メニュー」：タイルが下から順番にぽんぽん出る */
