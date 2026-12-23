@@ -1,6 +1,8 @@
 ---
 import { bdayPeople, bdayState, bdayKey, hbdHtml } from '../lib/bday.js';
 import '../styles/global.css';
+import '../styles/lively.css';
+import Ticker from '../components/Ticker.astro';
 import { clubUrl } from '../config/clubs.js';
 import { SITE } from '../config/site.js';
 import { getData } from '../lib/data.js';
@@ -10,7 +12,7 @@ import { readCsv } from '../lib/data.js';
 import { nextMatch } from '../lib/nextmatch.js';
 import { TEAM } from '../lib/seo.js';
 import { OG_PAGES } from '../lib/og.js';
-import { LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY } from '../config/inline.js';
+import { LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, SWEEP_EARLY, VT_STYLE } from '../config/inline.js';
 import { NAV, TIPS, isNew, isWide, navSvg } from '../config/nav.js';
 
 interface Props { title?: string; h1?: string; description?: string; image?: string; path?: string; current?: string; ld?: object[]; noindex?: boolean }
@@ -90,6 +92,9 @@ const inMenu = !TABS.includes(current);
   <script is:inline set:html={NAV_EARLY}></script>
   {/* ランキングの背番号から選手ページの背番号へ、つながって移る（いまはテスト用サイトだけ） */}
   {ui2 && ['ranking', 'players'].includes(current) && <script is:inline set:html={PNO_EARLY}></script>}
+  {/* ページの切りかえの宣言と向き（いまはテスト用サイトだけ） */}
+  {ui2 && <style is:inline set:html={VT_STYLE}></style>}
+  {ui2 && <script is:inline set:html={SWEEP_EARLY}></script>}
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{fullTitle}</title>
   <meta name="description" content={desc} />
@@ -167,6 +172,8 @@ const inMenu = !TABS.includes(current);
     </ul>
     {ui2 && <div class="nav-more-pop" id="navMore" popover><ul></ul></div>}
   </nav>
+  {/* 流れる帯：いろいろなランキングの1位（いまはテスト用サイトだけ） */}
+  {ui2 && <Ticker />}
   {/* スマホのメニュー。新しい見た目（ui2・テスト用サイトだけ）は下のメニューの帯をなくし、右下の「メニュー」ボタン1つにする（画面を広く使う） */}
   {ui2 ? (
     <button type="button" class="navfab" id="navOpen" aria-haspopup="dialog" aria-controls="navSheet"><Fragment set:html={tabSvg('menu')} /><span>メニュー</span></button>
@@ -287,6 +294,7 @@ const inMenu = !TABS.includes(current);
     import '../scripts/site.js';
     import { initI18n } from '../scripts/i18n.js';
     initI18n();
+    if (document.documentElement.classList.contains('ui2')) import('../scripts/lively.js');   // サイト全体の動き（いまはテスト用サイトだけ）
   </script>
 </body>
 </html>

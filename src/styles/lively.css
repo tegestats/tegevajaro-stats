@@ -1,0 +1,86 @@
+/* ===== サイト全体の「動き」（いまはテスト用サイトだけ。<html class="ui2">） =====
+   ページの切りかえ・舞う花びら・流れる帯・開いたときの動き。プログラムは src/scripts/lively.js
+   動かすのは transform・scale・opacity と、ページ切りかえの clip-path だけ。ピンクは #E62E8B の1色（薄いところは透明度で） */
+
+/* ---- ページの切りかえ：斜めのピンクの帯が通りぬけて、次のページが現れる ----
+   前のページを切り取る線と、次のページを出す線を少しずらし、そのすき間にうしろのピンクを見せる。
+   メニューの右のページへは右から、左のページ・「戻る」は左から（向きは src/config/inline.js の SWEEP_EARLY が付ける） */
+@media (prefers-reduced-motion: no-preference) {
+  .ui2::view-transition { background: var(--brand); }
+  .ui2::view-transition-old(root), .ui2::view-transition-new(root) { mix-blend-mode: normal; animation: sweep-out .46s cubic-bezier(.6, 0, .3, 1) both; }
+  .ui2::view-transition-new(root) { animation-name: sweep-in; animation-delay: .1s; }
+  .ui2:active-view-transition-type(back)::view-transition-old(root) { animation-name: sweep-out-b; }
+  .ui2:active-view-transition-type(back)::view-transition-new(root) { animation-name: sweep-in-b; }
+  /* いつも画面にあるものは、帯に切られずにその場に残る。上のメニューの「いまのページ」の丸は、次の項目へすべっていく */
+  .ui2 .tk { view-transition-name: ticker; }
+  .ui2 .navfab { view-transition-name: navfab; }
+  .ui2 .site-nav > ul > li > a[aria-current='page'] { view-transition-name: navnow; }
+  .ui2::view-transition-group(navnow) { animation-duration: .46s; animation-timing-function: cubic-bezier(.3, 1.4, .5, 1); }
+}
+@keyframes sweep-out { from { clip-path: polygon(-40% 0, 140% 0, 100% 100%, -40% 100%); } to { clip-path: polygon(-40% 0, 0% 0, -40% 100%, -40% 100%); } }
+@keyframes sweep-in { from { clip-path: polygon(140% 0, 140% 0, 140% 100%, 100% 100%); } to { clip-path: polygon(0% 0, 140% 0, 140% 100%, -40% 100%); } }
+@keyframes sweep-out-b { from { clip-path: polygon(0% 0, 140% 0, 140% 100%, -40% 100%); } to { clip-path: polygon(140% 0, 140% 0, 140% 100%, 100% 100%); } }
+@keyframes sweep-in-b { from { clip-path: polygon(-40% 0, 0% 0, -40% 100%, -40% 100%); } to { clip-path: polygon(-40% 0, 140% 0, 100% 100%, -40% 100%); } }
+
+/* ---- 舞う花びら：外側＝落ちる、b＝左右にゆれる、u＝ひらひら回る ---- */
+.petals { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+.petals i, .petals b, .petals u { position: absolute; display: block; text-decoration: none; }
+.petals i { left: var(--x); top: 0; width: var(--s); height: var(--s); opacity: var(--o); animation: pt-fall var(--fall) var(--fall-at) linear infinite; }
+.petals b { inset: 0; animation: pt-sway var(--sway) var(--sway-at) ease-in-out infinite alternate; }
+.petals u { inset: 0; animation: pt-spin var(--spin) var(--spin-at) linear infinite; }
+.petals svg, .petal-fx svg { display: block; width: 100%; height: 100%; fill: var(--brand); }
+.pt-v { fill: none; stroke: #fff; stroke-width: .9; stroke-linecap: round; opacity: .7; }
+@keyframes pt-fall { from { transform: translateY(-8vh); } to { transform: translateY(108vh); } }
+@keyframes pt-sway { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
+@keyframes pt-spin { from { transform: rotate3d(.4, 1, .5, 0deg); } to { transform: rotate3d(.4, 1, .5, 360deg); } }
+
+/* 押したときにはじける花びら */
+.petal-fx { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; }
+.petal-fx i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; }
+.petal-fx .gold svg { fill: var(--gold); }
+
+/* ---- 流れる帯 ---- */
+.tk { position: relative; display: flex; align-items: center; background: var(--brand); color: #fff; font-size: .82rem; line-height: 1.3; }
+.tk-view { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tk-view::-webkit-scrollbar { display: none; }
+.tk-run { display: flex; width: max-content; }
+.tk-set { list-style: none; display: flex; flex: none; margin: 0; padding: 0; }
+.tk a { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 16px; color: #fff; text-decoration: none; white-space: nowrap; }
+.tk a b { font-size: .95rem; }
+.tk a .ic { width: 16px; height: 16px; }
+.tk a:focus-visible { outline: 3px solid #fff; outline-offset: -4px; border-radius: 8px; }
+@media (hover: hover) { .tk a:hover b { text-decoration: underline; text-underline-offset: 3px; } }
+.tk.go .tk-view { overflow: hidden; }
+.tk.go .tk-run { animation: tk-run var(--tk) var(--tk-at) linear infinite; }
+.tk.go .tk-view:hover .tk-run, .tk.go .tk-view:focus-within .tk-run { animation-play-state: paused; }
+@keyframes tk-run { to { transform: translateX(-50%); } }
+.tk-stop { flex: none; display: grid; place-items: center; width: 40px; height: 34px; padding: 0; border: 0; background: var(--brand); color: #fff; cursor: pointer; }
+.tk-stop svg { width: 18px; height: 18px; }
+.tk-stop:focus-visible { outline: 3px solid #fff; outline-offset: -4px; border-radius: 8px; }
+.tk-play, .still .tk-pause { display: none; }
+.still .tk-play { display: inline; }
+/* 止めたとき：帯は指で横に動かせる1行に、花びらは消す */
+.still .tk.go .tk-run { animation: none; }
+.still .tk.go .tk-view { overflow-x: auto; }
+.still .tk-set + .tk-set, .still .petals { display: none; }
+
+/* ---- 開いたとき・見出しのアイコン ---- */
+@media (prefers-reduced-motion: no-preference) {
+  /* 「メニュー」：タイルが下から順番にぽんぽん出る */
+  .ui2 .navsheet[open] .navtiles .nt { animation: lv-pop .38s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+  .ui2 .navsheet[open] .navtiles .nt:nth-child(2) { animation-delay: .04s; }
+  .ui2 .navsheet[open] .navtiles .nt:nth-child(3) { animation-delay: .08s; }
+  .ui2 .navsheet[open] .navtiles .nt:nth-child(4) { animation-delay: .12s; }
+  .ui2 .navsheet[open] .navtiles .nt:nth-child(5) { animation-delay: .16s; }
+  .ui2 .navsheet[open] .navtiles .nt:nth-child(n + 6) { animation-delay: .2s; }
+  /* 「?」などの吹き出し */
+  .ui2 [popover].pop:popover-open { animation: lv-pop .3s cubic-bezier(.2, 1.5, .4, 1); }
+  /* まとまりの見出しのアイコン：ときどき、ぴょこっとはねる */
+  .ui2:not(.still) .acc-t > .ic { animation: lv-hop 5s ease-in-out infinite; transform-origin: 50% 90%; }
+  /* スクロールしても動きが残るように：ランキングの1位のコインがくるっと回り、「メニュー」のアイコンがはねる */
+  .ui2:not(.still) .rank li.r1 .rk { animation: lv-coin 6s ease-in-out infinite; }
+  .ui2:not(.still) .navfab svg { animation: lv-hop 5s 2s ease-in-out infinite; }
+}
+@keyframes lv-pop { from { opacity: 0; transform: translateY(16px) scale(.92); } }
+@keyframes lv-hop { 0%, 78%, 100% { transform: none; } 83% { transform: translateY(-5px) rotate(-10deg); } 88% { transform: translateY(0) rotate(8deg); } 93% { transform: translateY(-2px) rotate(-3deg); } }
+@keyframes lv-coin { 0%, 82%, 100% { transform: rotateY(0); } 99.9% { transform: rotateY(360deg); } }
