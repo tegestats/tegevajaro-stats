@@ -7,7 +7,7 @@
 // ・グラフは縦長ぎみ（スマホ）・半分の幅・横長の3つを描き、カードの幅で出し分ける（余白が出ないように）
 // ・「道のりを見る」で、第1節から今の節まで線が約5秒で描かれる（src/scripts/moves-climb.js・進み方は src/lib/climb.js）。
 //   「動きを減らす」設定の人にはボタンを出さず、できあがったグラフだけを見せる
-// ・X のボタンは右上、出典は「今の順位」の行の右に小さく
+// ・X のボタンは右上、出典はその左に小さく。「道のりを見る」は「今の順位」の行の右（ボタンだけの行を作らない）
 import { readCsv } from '../lib/data.js';
 import PostBox from './PostBox.astro';
 import { icon } from '../lib/util.js';
@@ -47,15 +47,16 @@ const summary = last ? `第${first.round}節から第${last.round}節までの�
   <section class="card rankchart reveal" id="rank-chart" data-move="climb" data-best={rows.indexOf(best!)}>
     <div class="rc-top">
       <h2 class="rc-h"><Fragment set:html={icon('chartup')} />J2順位の推移<span class="rc-span">第{first.round}節〜第{last.round}節</span></h2>
+      <span class="rc-srcw"><button class="rc-src" type="button" popovertarget="rcSrc">出典</button></span>
       {postText && <PostBox what="J2順位の推移" text={postText} url={`${SITE.url}/#rank-chart`} />}
     </div>
     <div class="rc-now">
       <span class="rc-k">いま</span><b>{last.rank}</b><span class="rc-u">位</span>
       {best && best.rank < last.rank && <span class="rc-best">最高 {best.rank}位（第{best.round}節）</span>}
-      <button class="rc-src" type="button" popovertarget="rcSrc">出典</button>
+      <span class="race-rd" data-rd aria-hidden="true"></span>
+      <button type="button" class="play-btn race-go" data-move-go>道のりを見る</button>
     </div>
     <div class="pop" id="rcSrc" popover>Jリーグ公式データサイトの節ごとの順位表（{TEAMS}クラブ・全{total}節）。帯は1〜2位がJ1自動昇格圏、3〜6位がJ1昇格プレーオフ圏です。</div>
-    <div class="race-top"><button type="button" class="play-btn race-go" data-move-go>道のりを見る</button><span class="race-rd" data-rd aria-hidden="true"></span></div>
     <div class="rc-plot">
       {charts.map(c => (
         <svg class={`rc-svg ${c.cls}`} viewBox={`0 0 ${c.W} ${c.H}`} role="img" aria-label={summary}>

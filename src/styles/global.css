@@ -2260,19 +2260,21 @@ details.hint > .note { margin: 6px 0 0; }
 
 
 /* J2順位の推移（トップ・src/components/RankChart.astro。いまはテスト用サイトだけ）
-   上の行：題名（左）と X ボタン（右上）。次の行：今の順位・最高・出典（右）。グラフはスマホは縦長ぎみ、パソコンは横長に描き分ける */
+   上の行：題名（左）と X ボタン（右上）。出典はその左。次の行：今の順位・最高・「道のりを見る」（右）。グラフはスマホは縦長ぎみ、パソコンは横長に描き分ける */
 .rankchart { display: flex; flex-direction: column; gap: 4px; }
 .rc-top { display: flex; align-items: center; gap: 10px; }
-.rc-top > .post, .rc-top > .post:has(> .xbtn) { position: static; margin: 0 0 0 auto !important; padding: 0 !important; flex: none; }
-.rc-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); }
+.rc-top > .post, .rc-top > .post:has(> .xbtn) { position: static; margin: 0 !important; padding: 0 !important; flex: none; }
+.rc-h { padding-right: 0 !important; min-height: 0 !important; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink); }
 .rc-h .ic { width: 1.2em; height: 1.2em; align-self: center; }
+@container (max-width: 400px) { html[lang="en"] .rc-h .ic { display: none; } } /* 英語は題名が長いので、スマホではアイコンを出さずに縦幅をおさえる */
 .rc-span { font-size: .75rem; font-weight: 400; color: var(--muted); }
 .rc-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; color: var(--ink); }
 .rc-now .rc-k { font-size: .8rem; font-weight: 700; margin-right: 2px; }
 .rc-now b { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .rc-now .rc-u { font-weight: 700; }
 .rc-best { margin-left: 8px; align-self: center; font-size: .78rem; font-weight: 700; color: var(--fg); background: var(--soft); border-radius: 999px; padding: 2px 10px; }
-.rc-src { all: unset; margin-left: auto; align-self: center; cursor: pointer; font-size: .72rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.rc-srcw { flex: none; margin-left: auto; }
+.rc-src { all: unset; white-space: nowrap; cursor: pointer; font-size: .72rem; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
 .rc-src:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .rc-plot { position: relative; margin-top: 4px; }
 .rc-svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -2557,8 +2559,11 @@ a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 }
 
 /* 順位の山登り（src/components/RankChart.astro）：線が描かれ、丸い印が先頭を進む。最高順位で印がはねる */
-.rankchart .race-top { margin: 4px 0 0; }
-.rankchart:not(.live) .race-rd { visibility: hidden; } /* 今の順位は上の行にあるので、動いている間だけ */
+.rankchart .race-go { min-width: 0; margin-left: auto; align-self: center; }
+/* 動いている間だけ、「最高〇位」の場所に今の節と順位を出す（行を増やさない） */
+.rankchart .race-rd { margin-left: 8px; white-space: nowrap; }
+.rankchart:not(.live) .race-rd, .rankchart.live .rc-best { display: none; }
+@media (prefers-reduced-motion: reduce) { .rankchart .race-go { display: none; } }
 .rc-dot { display: none; pointer-events: none; }
 .rc-dot circle { fill: var(--brand); stroke: #fff; stroke-width: 2.5; }
 .rankchart.live .rc-dot { display: block; will-change: transform; }
