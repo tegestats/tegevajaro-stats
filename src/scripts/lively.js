@@ -8,8 +8,6 @@ const KEY = 'tg:still';
 const now = () => Date.now() / 1000;
 const store = { get: () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } }, set: v => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* 覚えられなくても止まる */ } } };
 
-const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.4 2 12 2 8.1 2 5 4.4 2.8 7.2 2.8c2 0 3.8 1.1 4.8 2.9 1-1.8 2.8-2.9 4.8-2.9C19.6 2.8 22 5 22 8.1c0 3.9-3 7.3-10 12.9Z"/></svg>';
-
 /* ---- 流れる帯：中身をもう1つ並べ、半分だけ動かしてくり返す ---- */
 function ticker(tk) {
   const run = tk.querySelector('.tk-run'), set = run.firstElementChild, btn = tk.querySelector('.tk-stop');
@@ -30,7 +28,7 @@ function ticker(tk) {
   btn.addEventListener('click', () => { const v = !root.classList.contains('still'); store.set(v); show(v); });
 }
 
-/* ---- 押したときの手ごたえ：ぷにっと沈んで、ハートがはじける ---- */
+/* ---- 押したときの手ごたえ：ぷにっと沈んで、ハートが舞い上がる ---- */
 // ボタンの形をしたものだけ（文の中のリンクは動かさない）
 const pressable = t => {
   const el = t instanceof Element && t.closest('a, button, summary, [role="button"]');
@@ -48,30 +46,17 @@ const letGo = e => {
   a.cancel();
   el.animate({ scale: [to, 1 + (1 - to) * 0.8, 1 - (1 - to) * 0.25, 1] }, { duration: 380, easing: 'ease-out' });
 };
-let fx = null, alive = 0;
+// ハートは押した場所ではじけて、その場でふわっと舞い上がる。動かすのは src/config/inline.js の HEARTS_EARLY（ページを移っても、次のページで続きが舞う）
 function burst(x, y) {
-  if (alive > 40) return;
-  if (!fx) {
-    fx = document.createElement('div');
-    fx.className = 'heart-fx';
-    fx.setAttribute('aria-hidden', 'true');
-    fx.popover = 'manual';   // メニューや「?」の吹き出しが開いていても、いちばん上に出す
-    document.body.append(fx);
-  }
-  if (!alive) { if (fx.matches(':popover-open')) fx.hidePopover(); fx.showPopover(); }
-  const n = 9, turn = Math.random() * 360;
-  for (let i = 0; i < n; i++) {
-    const p = document.createElement('i'), a = (turn + i * 360 / n + Math.random() * 24) * Math.PI / 180, d = 34 + Math.random() * 44;
-    p.innerHTML = HEART;
-    fx.append(p); alive++;
-    const dx = Math.cos(a) * d, dy = Math.sin(a) * d, r = (Math.random() - 0.5) * 70;   // 回しすぎるとハートに見えないので、少し傾けるだけ
-    const at = (mx, my, rr, s) => `translate(${(x + mx).toFixed(1)}px, ${(y + my).toFixed(1)}px) rotate(${rr.toFixed(0)}deg) scale(${s})`;
-    p.animate([
-      { transform: at(0, 0, 0, 0.3), opacity: 1, easing: 'cubic-bezier(.1, .8, .3, 1)' },
-      { transform: at(dx, dy, r * 0.6, 1), opacity: 1, offset: 0.45, easing: 'ease-in' },
-      { transform: at(dx * 1.15, dy + 46, r, 0.7), opacity: 0 },
-    ], { duration: 620 + Math.random() * 240, fill: 'both' }).finished.catch(() => {}).then(() => { p.remove(); if (!--alive && fx.matches(':popover-open')) fx.hidePopover(); });
-  }
+  if (!window.tgHearts || tgHearts([]) > 32) return;
+  const n = 9, turn = Math.random() * 360, rnd = (a, b) => a + Math.random() * (b - a);
+  const low = Math.max(0, 130 - y) * 0.6;   // 画面の上のほう（メニューなど）で押したときは、少し下にはじけさせて、舞い上がる場所をつくる
+  tgHearts(Array.from({ length: n }, (_, i) => {
+    const a = (turn + i * 360 / n + rnd(0, 24)) * Math.PI / 180, d = rnd(22, 58);
+    const dx = Math.cos(a) * d, dy = Math.sin(a) * d * 0.7 + low;
+    const up = Math.max(24, Math.min(rnd(90, 160), y + dy - 12));   // 画面の外へは出ていかない
+    return [x, y, dx, dy, up, rnd(-16, 16), rnd(-22, 22), rnd(1100, 1600), 0].map(Math.round);   // 回しすぎるとハートに見えないので、少し傾けるだけ
+  }));
 }
 function touchFeel() {
   addEventListener('pointerdown', e => {

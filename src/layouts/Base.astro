@@ -12,7 +12,7 @@ import { readCsv } from '../lib/data.js';
 import { nextMatch } from '../lib/nextmatch.js';
 import { TEAM } from '../lib/seo.js';
 import { OG_PAGES } from '../lib/og.js';
-import { LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, SWEEP_EARLY, VT_STYLE } from '../config/inline.js';
+import { LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, SWEEP_EARLY, HEARTS_EARLY, VT_STYLE } from '../config/inline.js';
 import { NAV, TIPS, isNew, isWide, navSvg } from '../config/nav.js';
 
 interface Props { title?: string; h1?: string; description?: string; image?: string; path?: string; current?: string; ld?: object[]; noindex?: boolean }
@@ -80,6 +80,8 @@ const tileSee = wideFirst(NAV.filter(n => !n.join)), tileJoin = NAV.filter(n => 
   {/* ページの切りかえの宣言と向き */}
   <style is:inline set:html={VT_STYLE}></style>
   <script is:inline set:html={SWEEP_EARLY}></script>
+  {/* 押したときのハートの続きを、次のページでも舞わせる */}
+  <script is:inline set:html={HEARTS_EARLY}></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{fullTitle}</title>
   <meta name="description" content={desc} />

@@ -17,6 +17,11 @@
   /* 残るものは、入れかわりの途中でうすく光らないように、すぐ次のページのものを見せる */
   .ui2::view-transition-old(site-head), .ui2::view-transition-old(site-nav), .ui2::view-transition-old(ticker), .ui2::view-transition-old(navfab) { animation: none; opacity: 0; }
   .ui2::view-transition-new(site-head), .ui2::view-transition-new(site-nav), .ui2::view-transition-new(ticker), .ui2::view-transition-new(navfab) { animation: none; }
+  /* 押したときのハートも流さず、押した場所で舞い上がり続ける（次のページの続きを見せる。src/config/inline.js の HEARTS_EARLY） */
+  .ui2 .heart-fx { view-transition-name: hearts; }
+  .ui2::view-transition-group(hearts) { animation: none; z-index: 30; }
+  .ui2::view-transition-old(hearts) { animation: none; opacity: 0; }
+  .ui2::view-transition-new(hearts) { animation: none; }
   .ui2::view-transition-group(navnow) { animation: none; }
   .ui2::view-transition-old(navnow) { animation: none; opacity: 0; }
   .ui2::view-transition-new(navnow) { mix-blend-mode: normal; animation: nav-press .36s ease-out both; }
@@ -31,7 +36,7 @@
 /* 上のメニューを押しているあいだ：白い丸が、くぼんで見える（次のページで nav-press が戻す） */
 .ui2 .site-nav > ul > li > a.pressed { background: #fff; color: var(--ink); box-shadow: inset 0 2px 5px rgba(58, 50, 54, .2); }
 
-/* ---- 押したときにはじけるハート ---- */
+/* ---- 押したときに舞い上がるハート ---- */
 .heart-fx { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; }
 .heart-fx i { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; }
 .heart-fx svg { display: block; width: 100%; height: 100%; fill: var(--brand); }

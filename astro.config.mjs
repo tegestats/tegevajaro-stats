@@ -4,7 +4,7 @@ import phraseBreak from './integrations/phrase-break.mjs';
 import stableNames from './integrations/stable-names.mjs';
 import { createHash } from 'node:crypto';
 import { SITE } from './src/config/site.js';
-import { YOSOU_EARLY, SPOTS_EARLY, LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, MATCHDAY_EARLY, SWEEP_EARLY, VT_STYLE } from './src/config/inline.js';
+import { YOSOU_EARLY, SPOTS_EARLY, LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, MATCHDAY_EARLY, SWEEP_EARLY, HEARTS_EARLY, VT_STYLE } from './src/config/inline.js';
 
 // おすすめスポット：投稿の送り先（Cloudflare Workers）とボット対策（Turnstile）だけ外部を許可する
 const spotsApiOrigin = SITE.spots.api ? new URL(SITE.spots.api).origin : '';
@@ -44,7 +44,7 @@ export default defineConfig({
       scriptDirective: {
         resources: ["'self'", TURNSTILE, ...(SITE.cfBeacon ? [CF_BEACON] : [])],
         // ページに直接書く小さなスクリプト（src/config/inline.js）は、中身のハッシュで1つずつ許可する
-        hashes: [YOSOU_EARLY, SPOTS_EARLY, LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, MATCHDAY_EARLY, SWEEP_EARLY].map(s => `sha256-${createHash('sha256').update(s).digest('base64')}`),
+        hashes: [YOSOU_EARLY, SPOTS_EARLY, LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, MATCHDAY_EARLY, SWEEP_EARLY, HEARTS_EARLY].map(s => `sha256-${createHash('sha256').update(s).digest('base64')}`),
       },
     },
   },
