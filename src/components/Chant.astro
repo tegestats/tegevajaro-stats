@@ -4,19 +4,18 @@
 // rec：ブーゲンビリーバー以外の録音のときだけ、その出どころを小さく書く
 import { siteUrl, icon, href } from '../lib/util.js';
 // row：選手名鑑と同じ、1人1行の形（ポジションの淡い色の面・白い台の背番号）。pos・no は選手だけ。背番号のない人は、台に mark（アイコンの名前）か tag（監督）を出す
-// team：チームチャントの行。背番号の台・ポジション・コールがなく、曲名と原曲の2列。面はチームカラーの淡いピンク
 // like：チャントの id（c〇）。あれば「いいね！」（ハートと数）を出す。likes はページを作る時点の数
-interface Props { label?: string; name?: string; link?: string; tag?: string; row?: boolean; team?: boolean; pos?: string; no?: string; mark?: string; call?: string; song?: string; artist?: string; youtube?: string; rec?: string; like?: string; likes?: number }
-const { label, name, link, tag, row, team, pos = '', no, mark, call, song, artist, youtube, rec, like, likes = 0 } = Astro.props;
+interface Props { label?: string; name?: string; link?: string; tag?: string; row?: boolean; pos?: string; no?: string; mark?: string; call?: string; song?: string; artist?: string; youtube?: string; rec?: string; like?: string; likes?: number }
+const { label, name, link, tag, row, pos = '', no, mark, call, song, artist, youtube, rec, like, likes = 0 } = Astro.props;
 const posCls = `pos-${['GK', 'DF', 'MF', 'FW'].includes(pos) ? pos : 'x'}`;
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 12.3A4.88 4.88 0 0 1 11.2 5.4L12 6.2l.8-.8a4.88 4.88 0 0 1 6.9 6.9z"/></svg>';
 // 原曲の曲名がわからずアーティストだけわかるときは、アーティストだけ出す
 const orig = song ? (artist ? `${song}（${artist}）` : song) : (artist ?? '');
 const url = youtube ? siteUrl(youtube) : '';
 ---
-<li class:list={['chant', row && ['chant-row', team ? 'chant-team' : posCls]]}>
+<li class:list={['chant', row && ['chant-row', posCls]]}>
   {like && <button type="button" class="chant-like" data-like={like} aria-pressed="false" aria-label={`${label ?? name ?? ''}のチャントにいいね！`}><Fragment set:html={HEART} /><span class="n" data-n>{likes > 0 ? likes : ''}</span></button>}
-  {row && !team && (
+  {row && (
     <span class="chant-num">
       {no ? <img class="jersey" src={href(`chars/numbers-s/${no}.png`)} alt={`背番号${no}`} width="44" height="44" loading="lazy" decoding="async" />
         : mark ? <Fragment set:html={icon(mark)} /> : tag}

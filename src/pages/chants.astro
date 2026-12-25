@@ -67,8 +67,8 @@ import Hint from '../components/Hint.astro';
   </Acc>
 
   <Acc id="chants-team" title="チームチャント" icon="flag" count={team.length}>
-    <ul class="chant-list chant-rows">
-      {team.map(r => <Chant row team name={r.name} call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} rec={r.rec} {...lk(r.id)} />)}
+    <ul class="chant-list">
+      {team.map(r => <Chant name={r.name} call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} rec={r.rec} {...lk(r.id)} />)}
     </ul>
   </Acc>
 
@@ -76,8 +76,8 @@ import Hint from '../components/Hint.astro';
     <Acc id="chants-kudo" title={r.name} icon="star">
       <section class="link-body">
         <p class="chant-lead">2022年にテゲバでプレーした工藤壮人さん（FW・9番）のチャントです。命日の10月21日に歌われています。</p>
-        <ul class="chant-list chant-rows">
-          <Chant row name={r.name} pos="FW" no="9" song={r.song} artist={r.artist} youtube={r.youtube} />
+        <ul class="chant-list">
+          <Chant label={r.name} song={r.song} artist={r.artist} youtube={r.youtube} />
         </ul>
       </section>
     </Acc>
