@@ -2057,7 +2057,15 @@ main > .osh-seg { margin-top: 14px; }
 .stg-first { font-size: .7rem; color: var(--ink); background: var(--soft); border-radius: 6px; padding: 0 6px; }
 .stg-flat { padding: 0; }
 .stg-flat li[hidden] { display: none; }
-#stgUl { margin-top: 10px; }
+#stgUl { margin-top: 6px; overflow-anchor: none; }
+.stg-ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.stg-ctl input { flex: 0 1 20rem; }
+.stg-genre { margin-top: 8px; }
+.stg-genre b { margin-left: 4px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stg-genre [aria-pressed='true'] b { color: inherit; }
+.stg-n { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
+/* スマホ：検索は横いっぱい、その下に並び順と出店回数を半分ずつ */
+@media (max-width: 699px) { .stg-ctl input { flex: 1 1 100%; } .stg-ctl select { flex: 1 1 calc(50% - 4px); } }
 /* みやざきの「スタグル」の案内：ボタン2つ（テゲスタ！のスタグルのページ・クラブ公式サイト） */
 .ag-tiles li .ag-btns { grid-column: 1 / -1; align-self: end; display: grid; gap: 6px; }
 /* 長いページの目次（src/components/Toc.astro・トップ・ランキング・選手）：1列のチップ。上のメニューのすぐ下に貼りつき、読んでいるまとまりが光る */
