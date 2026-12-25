@@ -785,18 +785,18 @@ html[lang="en"] body { word-break: normal; overflow-wrap: break-word; }
 .welcome-img { line-height: 0; }
 .welcome-img img { display: block; width: min(100%, 30rem); height: auto; }
 /* あいさつは1文ずつ段を分ける。スマホは左にそろえて文節で折り返し、PC は題も文も中央にそろえて1文1行 */
-.miya-hero .welcome-img { margin-bottom: 14px; }
-.miya-hero p { word-break: normal; word-break: auto-phrase; }
-.miya-hero p + p { margin-top: 6px; }
-.miya-hero .mh-hi { font-weight: 700; }
+.miya-hero { padding: 12px 14px; }
+.miya-hero .welcome-img { margin-bottom: 8px; }
+.miya-hero .welcome-img img { width: min(100%, 17rem); }
+.miya-hero p { font-size: .82rem; line-height: 1.5; word-break: normal; word-break: auto-phrase; }
+.miya-hero p + p { margin-top: 2px; }
+.miya-hero .mh-hi { font-size: .95rem; font-weight: 700; }
 @media (min-width: 641px) {
-  .miya-hero { padding: 28px 24px; text-align: center; }
-  .miya-hero .welcome-img { margin-bottom: 18px; }
-  .miya-hero .welcome-img img { margin-inline: auto; }
+  .miya-hero { padding: 14px 20px; text-align: center; }
+  .miya-hero .welcome-img img { width: min(100%, 20rem); margin-inline: auto; }
   .miya-hero p { text-wrap: balance; }
-  .miya-hero p + p { margin-top: 2px; }
-  .miya-hero .mh-hi { font-size: 1.1rem; }
-  .miya-hero .mh-hi + p { margin-top: 6px; }
+  .miya-hero p + p { margin-top: 0; }
+  .miya-hero .mh-hi + p { margin-top: 2px; }
 }
 /* 案内タイルは3列（5つで 3＋2）。ボタンは下にそろえ、高さは伸ばさない */
 .ag-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
