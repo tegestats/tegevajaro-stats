@@ -42,11 +42,16 @@ const freqs = STAGRU_FREQ.map(([v, l]) => ({ v, l, n: shops.filter(s => s.freq =
       </div>
       <p class="stg-n" id="stgN" role="status">{shops.length}店</p>
       <div class="lost" id="stgNone" hidden><i class="lost-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4L21 21" /></svg></i><p class="note">見つかりませんでした。ほかの言葉やジャンルで探してみてください。</p></div>
-      <ul class="stg-rows stg-flat" id="stgUl">
-        {shops.map(s => (
-          <li data-name={s.name} data-kana={s.kana || undefined} data-alias={s.alias || undefined} data-items={s.items.length ? JSON.stringify(s.items) : undefined} data-genres={s.genres.join(' ') || undefined} data-freq={s.freq} data-date={s.date || undefined}><span class="stg-shop">{s.name}</span><span class="stg-item">{s.count > 0 ? `${s.count}回出店（最近は${s.last}）` : '2025シーズンの一覧に掲載'}</span>{s.item && <span class="stg-item stg-menu">{s.item}</span>}</li>
-        ))}
-      </ul>
+      <table class="stg-table" id="stgTable" role="table" aria-label="お店">
+        <thead role="rowgroup">
+          <tr role="row"><th role="columnheader" scope="col">お店</th><th role="columnheader" scope="col">おすすめメニュー</th><th role="columnheader" scope="col" class="stg-num">出店回数</th><th role="columnheader" scope="col" class="stg-num">最近の出店</th></tr>
+        </thead>
+        <tbody id="stgUl" role="rowgroup">
+          {shops.map(s => (
+            <tr role="row" data-name={s.name} data-kana={s.kana || undefined} data-alias={s.alias || undefined} data-items={s.items.length ? JSON.stringify(s.items) : undefined} data-genres={s.genres.join(' ') || undefined} data-freq={s.freq} data-date={s.date || undefined}><td role="cell" class="stg-shop">{s.name}</td><td role="cell" class="stg-menu">{s.item || '—'}</td><td role="cell" class="stg-num">{s.count > 0 ? `${s.count}回` : '—'}</td><td role="cell" class="stg-num">{s.last || '2025シーズン'}</td></tr>
+          ))}
+        </tbody>
+      </table>
     </section>
   </Acc>
 
@@ -73,7 +78,7 @@ const freqs = STAGRU_FREQ.map(([v, l]) => ({ v, l, n: shops.filter(s => s.freq =
   // お店の検索（名前は選手名と同じ：漢字・ひらがな・カタカナ・ローマ字。メニューの言葉でも）・ジャンルと出店回数のしぼりこみ・並べかえ
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const ul = $('stgUl'), q = $<HTMLInputElement>('stgq'), sort = $<HTMLSelectElement>('stgSort'), freq = $<HTMLSelectElement>('stgFreq'), seg = $('stgGenre');
-  const shops = [...ul.querySelectorAll<HTMLElement>(':scope > li')].map((li, i) => {
+  const shops = [...ul.querySelectorAll<HTMLElement>(':scope > tr')].map((li, i) => {
     const items: string[] = JSON.parse(li.dataset.items || '[]');
     return {
       li, i, items, shown: items[0], menu: li.querySelector<HTMLElement>('.stg-menu'), date: li.dataset.date || '', freq: li.dataset.freq, genres: (li.dataset.genres || '').split(' '),
@@ -91,10 +96,11 @@ const freqs = STAGRU_FREQ.map(([v, l]) => ({ v, l, n: shops.filter(s => s.freq =
       if (ok) n++;
       // 検索やジャンルに合ったメニューを見せる（なぜ出てきたかがわかるように）。ふだんは最近のメニュー
       const item = hit || (genre && x.items.find(i => genresOf([i]).includes(genre))) || x.items[0];
-      if (x.menu && item !== x.shown) { x.menu.textContent = item; x.shown = item; }
+      if (x.menu && item && item !== x.shown) { x.menu.textContent = item; x.shown = item; }
     }
     $('stgN').textContent = `${n}店`;
     $('stgNone').hidden = n > 0;
+    $('stgTable').hidden = !n;
   };
   const order = () => {
     // 同じ日に出たお店どうしは名前順（はじめの並び）

@@ -2103,9 +2103,26 @@ main > .osh-seg { margin-top: 14px; }
 .stg-rows .stg-shop { font-weight: 700; }
 .stg-rows .stg-item { font-size: .8rem; color: var(--muted); }
 .stg-first { font-size: .7rem; color: var(--ink); background: var(--soft); border-radius: 6px; padding: 0 6px; }
-.stg-flat { padding: 0; }
-.stg-flat li[hidden] { display: none; }
-#stgUl { margin-top: 6px; overflow-anchor: none; }
+/* お店の一覧：項目名つきの表。数字の列を右端にそろえて、右に余白を残さない。スマホはメニューをお店の名前の下に */
+.stg-table { width: 100%; margin-top: 6px; border-collapse: collapse; table-layout: fixed; overflow-anchor: none; }
+.stg-table :is(th, td) { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; overflow-wrap: anywhere; }
+.stg-table th { font-size: .75rem; font-weight: 700; color: var(--muted); }
+.stg-table th:first-child { width: 34%; }
+.stg-table th.stg-num { width: 7.5rem; }
+.stg-table .stg-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stg-table :is(th, td):last-child { padding-right: 0; }
+.stg-table td { font-size: .85rem; }
+.stg-table .stg-shop { font-size: 1rem; font-weight: 700; }
+@media (max-width: 699px) {
+  .stg-table, .stg-table :is(thead, tbody) { display: block; }
+  .stg-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 3.6rem 5.4rem; column-gap: 6px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  html[lang='en'] .stg-table tr { grid-template-columns: minmax(0, 1fr) 5.2rem 4.8rem; }
+  .stg-table :is(th, td) { padding: 0; border: 0; }
+  .stg-table th.stg-num { width: auto; }
+  .stg-table th:first-child { width: auto; }
+  .stg-table :is(th, td):nth-child(2) { grid-area: 2 / 1 / 3 / -1; }
+  .stg-table td { font-size: .8rem; }
+}
 .stg-ctl { display: flex; flex-wrap: wrap; gap: 8px; }
 .stg-ctl input { flex: 0 1 20rem; }
 .stg-genre { margin-top: 8px; }
