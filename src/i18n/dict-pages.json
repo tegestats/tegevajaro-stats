@@ -1715,6 +1715,8 @@
 "出身地": "Hometown",
 "全国": "All Japan",
 "九州": "Kyushu",
+"出身地：全国": "All hometowns",
+"九州（{0}）": "Kyushu ({0})",
 "あてはまる選手がいません。しぼりこみをゆるめてみてください。": "No players match. Try loosening the filters.",
 "ミニ{0}さん": "Mini-{0}",
 "ホームのスタジアムでいちばん好きなのは、選手との距離が近いところ。": "What I love most about our home stadium is how close you are to the players.",

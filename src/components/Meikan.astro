@@ -15,14 +15,20 @@ const ORDERS = [['no', '背番号順'], ['young', '若い順'], ['old', '年上�
 ---
 <Acc id="titles" title="選手名鑑" icon="medal" count={players.length}>
   <section class="card mk">
-    <div class="mk-ctl">
+    <div class="mk-ctl" id="prefs">
       <input id="mkQ" type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="選手名で検索（漢字・ひらがな・ローマ字）" />
       <select id="ages" aria-label="並び順">{ORDERS.map(([v, l]) => <option value={v}>{l}</option>)}</select>
+      {/* 出身地：スマホは選ぶ欄1つ、パソコンは下のボタン（どちらも同じしぼりこみ） */}
+      <select id="mkPrefSel" class="mk-psel" aria-label="出身地">
+        <option value="">出身地：全国</option>
+        {nKyushu > 0 && <option value={KYUSHU.join(' ')}>{`九州（${nKyushu}）`}</option>}
+        {d.prefs.map(p => <option value={p.pref}>{`${p.pref}（${p.n}）`}</option>)}
+      </select>
       <div class="seg" id="mkPos" role="group" aria-label="ポジション">
         {['', 'GK', 'DF', 'MF', 'FW'].map(p => <button type="button" data-v={p} aria-pressed={p ? 'false' : 'true'}>{p || '全員'}</button>)}
       </div>
     </div>
-    <div class="seg mk-prefs" id="prefs" role="group" aria-label="出身地">
+    <div class="seg mk-prefs" id="mkPref" role="group" aria-label="出身地">
       <button type="button" data-v="" aria-pressed="true">全国</button>
       {nKyushu > 0 && <button type="button" data-v={KYUSHU.join(' ')} aria-pressed="false"><span>九州</span><b>{nKyushu}</b></button>}
       {d.prefs.map(p => <button type="button" data-v={p.pref} aria-pressed="false"><span>{p.pref}</span><b>{p.n}</b></button>)}
@@ -52,12 +58,20 @@ const ORDERS = [['no', '背番号順'], ['young', '若い順'], ['old', '年上�
 <style>
   /* 並べかえたときに、画面が行について動かないように（overflow-anchor）。飛んできたときは操作の部分から見せる */
   .mk { overflow-anchor: none; }
-  #ages { scroll-margin-top: 11rem; } #prefs { scroll-margin-top: 14rem; }
+  #ages, #prefs { scroll-margin-top: 11rem; }
   .mk-name :global(.soon) { margin: 0; white-space: nowrap; }
   .mk-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .mk-ctl input { flex: 1 1 9rem; }
   .mk-ctl select { flex: 0 1 auto; }
   .mk-prefs { margin-top: 8px; }
+  /* スマホ：検索は横いっぱい、その下に並び順と出身地を半分ずつ。出身地のボタンは何段にもなるので出さない */
+  @media (max-width: 699px) {
+    .mk-ctl input { flex: 1 1 100%; }
+    .mk-ctl select { flex: 1 1 calc(50% - 4px); }
+    .mk-ctl .seg { flex: 1 1 100%; }
+    .mk-prefs { display: none; }
+  }
+  @media (min-width: 700px) { .mk-psel { display: none; } }
   .mk-prefs b { margin-left: 4px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
   .mk-prefs [aria-pressed='true'] b { color: inherit; }
   .mk-n { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
@@ -110,10 +124,10 @@ const ORDERS = [['no', '背番号順'], ['young', '若い順'], ['old', '年上�
 <script>
   import { nameKeys, matchName } from '../lib/namesearch.js';
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const list = $('mkList'), q = $<HTMLInputElement>('mkQ'), ord = $<HTMLSelectElement>('ages');
+  const list = $('mkList'), q = $<HTMLInputElement>('mkQ'), ord = $<HTMLSelectElement>('ages'), prefSel = $<HTMLSelectElement>('mkPrefSel');
   const rows = [...list.querySelectorAll<HTMLElement>('.pcard')];
   const keys = new Map(rows.map(r => [r, nameKeys({ name: r.dataset.name, kana: r.dataset.kana, romaji: r.dataset.roma })]));
-  const pick = { mkPos: '', prefs: '' };
+  const pick = { mkPos: '', mkPref: '' };
   // 次の誕生日まで何日か（日本時間の今日から）
   const [ty, tm, td] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date()).split('-').map(Number);
   const daysTo = (b?: string) => {
@@ -137,7 +151,7 @@ const ORDERS = [['no', '背番号順'], ['young', '若い順'], ['old', '年上�
     kana: (a, b) => (a.dataset.kana || a.dataset.name!).localeCompare(b.dataset.kana || b.dataset.name!, 'ja'),
   };
   const draw = () => {
-    const s = q.value.trim(), prefs = pick.prefs ? pick.prefs.split(' ') : null;
+    const s = q.value.trim(), prefs = pick.mkPref ? pick.mkPref.split(' ') : null;
     let n = 0;
     rows.sort((a, b) => SORT[ord.value](a, b) || num(a) - num(b));
     for (const r of rows) {
@@ -148,26 +162,29 @@ const ORDERS = [['no', '背番号順'], ['young', '若い順'], ['old', '年上�
     $('mkN').textContent = `${n}人`;
     $('mkNone').hidden = n > 0;
   };
-  const choose = (id: 'mkPos' | 'prefs', v: string) => {
+  const choose = (id: 'mkPos' | 'mkPref', v: string) => {
     pick[id] = v;
+    if (id === 'mkPref') prefSel.value = v;
     $(id).querySelectorAll<HTMLElement>('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   };
-  for (const id of ['mkPos', 'prefs'] as const) $(id).addEventListener('click', e => {
+  for (const id of ['mkPos', 'mkPref'] as const) $(id).addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest('button');
     if (b) { choose(id, b.dataset.v || ''); draw(); }
   });
   q.addEventListener('input', draw);
   ord.addEventListener('change', draw);
+  prefSel.addEventListener('change', () => { choose('mkPref', prefSel.value); draw(); });
   // 前の「年齢一覧」「出身都道府県」へのリンクと、選手へのリンク（#no-〇〇。しぼりこみで隠れていたら全員に戻す）
   const fromHash = () => {
     const h = location.hash;
     if (h === '#ages') ord.value = 'young';
     else if (h === '#prefs') ord.value = 'pref';
-    else if (/^#no-\d+$/.test(h) && document.getElementById(h.slice(1))?.hidden) { q.value = ''; choose('mkPos', ''); choose('prefs', ''); }
+    else if (/^#no-\d+$/.test(h) && document.getElementById(h.slice(1))?.hidden) { q.value = ''; choose('mkPos', ''); choose('mkPref', ''); }
     else return;
     draw();
   };
   addEventListener('hashchange', fromHash);
+  choose('mkPref', '');   // 「戻る」で端末が選ぶ欄だけ前の値に戻しても、しぼりこみとずれないように
   draw();
   fromHash();
 </script>
