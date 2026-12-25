@@ -22,7 +22,7 @@ const ALL = [
   { path: 'schedule/', id: 'schedule', label: '日程', icon: 'calendar', desc: '次の試合とこれからの日程' },
   { path: 'history/', id: 'history', label: '歴史', icon: 'flag', desc: '2021年からの全試合の記録' },
   { path: 'chants/', id: 'chants', label: 'チャント', icon: 'music', desc: '選手・チームのチャントを予習' },
-  { path: 'stagru/', id: 'stagru', label: 'スタグル', icon: 'food', desc: 'ホームゲームに出店したお店', since: '2026-12-23' },
+  { path: 'stagru/', id: 'stagru', label: 'スタグル', icon: 'food', desc: 'ホームゲームに出店したお店' },
   { path: 'yosou/', id: 'yosou', label: '予想', icon: 'target', desc: '次の試合のスタメンとスコア', join: true },
   { path: 'tegesuki/', id: 'tegesuki', label: 'てげ好き', icon: 'hearts', desc: 'テゲバの好きなところを語る', join: true },
   { path: 'spots/', id: 'spots', label: 'みやざき', icon: 'pin', desc: 'おすすめとアウェイ観戦', join: true },
