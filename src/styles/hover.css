@@ -1,4 +1,4 @@
-/* ===== マウスを乗せたときの動き（<html class="hv">。いまはテスト用サイトだけ：src/layouts/Base.astro） =====
+/* ===== マウスを乗せたときの動き =====
    ・場所ごとに動きを決める：カード＝浮いてアイコンと数字がはねる／一覧の行＝背番号がはねる／ボタン・チップ＝ぷるん／ハート＝どきどき／「聴く」＝音符
    ・どれも乗せたときに1回だけ（くり返さない）。マウスのある端末だけで、「動きを減らす」設定では動かさない
    ・動かすのは translate・rotate・scale・opacity だけ。もとの transform（置き場所の調整など）を消さないように、transform は使わない
@@ -6,48 +6,48 @@
    カードの傾きと、ボタンを飛びこえるボールは src/scripts/hover.js */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   /* ---- ボタン・チップ：ぷるん ---- */
-  .hv :is(.toc a, .site-nav > ul > li > a:not(.pressed), .nav-more-btn, .lang-btn, .chip.plink, .spot-btn, .ag-btn, .hl-official, .hl-play, .fx-cal-btn,
+  .ui2 :is(.toc a, .site-nav > ul > li > a:not(.pressed), .nav-more-btn, .lang-btn, .chip.plink, .spot-btn, .ag-btn, .hl-official, .hl-play, .fx-cal-btn,
     .fx-xi, .xi-tool, .xi-p, .ys-pm, .xbtn, .ask-btn, .play-btn, .ys-go, .spot-send, .btn-main, .close-all, .koe-b, .lu-res, .hs-gb, .rank-link):hover:not(:disabled, [aria-disabled='true']) { animation: hv-puru .5s ease-out; }
 
   /* ---- アイコンが、ぴょこっとはねる ---- */
-  .hv :is(.card.rec:hover > h2 > .ic, #t-league .climbs-list > li:hover .cl-rec > .ic, .share:hover .char > *, .card.fact:hover > .label > .ic, .acc-h:hover .acc-t > .ic, .tk a:hover .ic, .nt-a:hover > svg, .to-top:hover .ball,
+  .ui2 :is(.card.rec:hover > h2 > .ic, #t-league .climbs-list > li:hover .cl-rec > .ic, .share:hover .char > *, .card.fact:hover > .label > .ic, .acc-h:hover .acc-t > .ic, .tk a:hover .ic, .nt-a:hover > svg, .to-top:hover .ball,
     .bdbtn:hover .ic, .fx-cal-btn:hover .ic, .hl-play:hover .ic, .spot-sum:hover .spot-km .ic) { animation: hv-hop .6s ease-out; transform-origin: 50% 90%; }
   /* サービスのロゴは傾けず、丸い台ごと上にはねるだけ（ロゴの規約） */
-  .hv :is(.link-item, .link-btn):hover .link-ic { animation: hv-up .5s ease-out; }
+  .ui2 :is(.link-item, .link-btn):hover .link-ic { animation: hv-up .5s ease-out; }
   /* 「?」は首をかしげる */
-  .hv .info:hover { animation: hv-nod .6s ease-out; }
-  .hv .site-title .logo-link:hover .logo { animation: hv-puru .6s ease-out; }
+  .ui2 .info:hover { animation: hv-nod .6s ease-out; }
+  .ui2 .site-title .logo-link:hover .logo { animation: hv-puru .6s ease-out; }
 
   /* ---- カード：大きな数字がぷるん。ランキングは、棒がのびなおして1位のコインが回る ---- */
-  .hv .share:hover .bg { animation: hv-puru .55s .08s ease-out; transform-origin: 0 60%; }
-  .hv .card.rec:hover > .rank li .bar { animation: hv-bar .55s ease-out backwards; }
-  .hv .card.rec:hover > .rank li:nth-child(2) .bar { animation-delay: .05s; }
-  .hv .card.rec:hover > .rank li:nth-child(3) .bar { animation-delay: .1s; }
-  .hv .card.rec:hover > .rank li:nth-child(4) .bar { animation-delay: .15s; }
-  .hv .card.rec:hover > .rank li:nth-child(5) .bar { animation-delay: .2s; }
-  .hv .card.rec:hover > .rank li.r1 .rk { animation: hv-coin .8s ease-out; }
-  .hv :is(.card.hl-game, .osh-dest, .card.fact) { transition: translate .18s ease-out, box-shadow .18s ease-out; }
-  .hv :is(.card.hl-game, .osh-dest, .card.fact):hover { z-index: 1; translate: 0 -3px; box-shadow: 0 0 0 1.5px var(--brand), 0 8px 18px rgba(58, 50, 54, .18); }
+  .ui2 .share:hover .bg { animation: hv-puru .55s .08s ease-out; transform-origin: 0 60%; }
+  .ui2 .card.rec:hover > .rank li .bar { animation: hv-bar .55s ease-out backwards; }
+  .ui2 .card.rec:hover > .rank li:nth-child(2) .bar { animation-delay: .05s; }
+  .ui2 .card.rec:hover > .rank li:nth-child(3) .bar { animation-delay: .1s; }
+  .ui2 .card.rec:hover > .rank li:nth-child(4) .bar { animation-delay: .15s; }
+  .ui2 .card.rec:hover > .rank li:nth-child(5) .bar { animation-delay: .2s; }
+  .ui2 .card.rec:hover > .rank li.r1 .rk { animation: hv-coin .8s ease-out; }
+  .ui2 :is(.card.hl-game, .osh-dest, .card.fact) { transition: translate .18s ease-out, box-shadow .18s ease-out; }
+  .ui2 :is(.card.hl-game, .osh-dest, .card.fact):hover { z-index: 1; translate: 0 -3px; box-shadow: 0 0 0 1.5px var(--brand), 0 8px 18px rgba(58, 50, 54, .18); }
 
   /* ---- 一覧の行：背番号がはね、見出しの文字が少し右へ寄ってくる ---- */
-  .hv :is(.pcard, .chant-row):hover .jersey, .hv .pno:hover > * { animation: hv-hop .55s ease-out; transform-origin: 50% 90%; }
-  .hv :is(.stg-gt, .spot-name, .hs-sum > :first-child, .fx-when) { transition: translate .2s cubic-bezier(.2, 1.5, .4, 1); }
-  .hv :is(.stg-gsum:hover .stg-gt, .spot-sum:hover .spot-name, .hs-sum:hover > :first-child, .fx-row:hover .fx-when) { translate: 4px 0; }
+  .ui2 :is(.pcard, .chant-row):hover .jersey, .ui2 .pno:hover > * { animation: hv-hop .55s ease-out; transform-origin: 50% 90%; }
+  .ui2 :is(.stg-gt, .spot-name, .hs-sum > :first-child, .fx-when) { transition: translate .2s cubic-bezier(.2, 1.5, .4, 1); }
+  .ui2 :is(.stg-gsum:hover .stg-gt, .spot-sum:hover .spot-name, .hs-sum:hover > :first-child, .fx-row:hover .fx-when) { translate: 4px 0; }
 
   /* ---- まとまりの見出し：線が左からピンクにのびる ---- */
-  .hv .acc-line { position: relative; }
-  .hv .acc-line::after { content: ''; position: absolute; inset: -.5px 0; height: 2px; border-radius: 2px; background: var(--brand); scale: 0 1; transform-origin: 0 50%; transition: scale .35s ease-out; }
-  .hv .acc-h:hover .acc-line::after { scale: 1 1; }
+  .ui2 .acc-line { position: relative; }
+  .ui2 .acc-line::after { content: ''; position: absolute; inset: -.5px 0; height: 2px; border-radius: 2px; background: var(--brand); scale: 0 1; transform-origin: 0 50%; transition: scale .35s ease-out; }
+  .ui2 .acc-h:hover .acc-line::after { scale: 1 1; }
 
   /* ---- ハート：どきどき ---- */
-  .hv :is(.chant-like, .spot-heart):hover svg, .hv .res-like:hover .lb { animation: hv-doki .8s ease-out; }
+  .ui2 :is(.chant-like, .spot-heart):hover svg, .ui2 .res-like:hover .lb { animation: hv-doki .8s ease-out; }
 
   /* ---- チャントの「聴く」：音符がふわっと出る ---- */
-  .hv .chant-play { position: relative; }
-  .hv .chant-play::before, .hv .chant-play::after { content: '♪' / ''; position: absolute; top: -4px; left: 22%; color: var(--brand); font-size: 1.1rem; line-height: 1; opacity: 0; pointer-events: none; }
-  .hv .chant-play::after { content: '♫' / ''; left: 62%; }
-  .hv .chant-play:hover::before { animation: hv-note .9s ease-out; }
-  .hv .chant-play:hover::after { animation: hv-note .9s .18s ease-out; }
+  .ui2 .chant-play { position: relative; }
+  .ui2 .chant-play::before, .ui2 .chant-play::after { content: '♪' / ''; position: absolute; top: -4px; left: 22%; color: var(--brand); font-size: 1.1rem; line-height: 1; opacity: 0; pointer-events: none; }
+  .ui2 .chant-play::after { content: '♫' / ''; left: 62%; }
+  .ui2 .chant-play:hover::before { animation: hv-note .9s ease-out; }
+  .ui2 .chant-play:hover::after { animation: hv-note .9s .18s ease-out; }
 }
 /* ボタンを飛びこえるボール（hover.js） */
 .ball-hop { position: fixed; left: -8px; top: -8px; z-index: 40; pointer-events: none; }
