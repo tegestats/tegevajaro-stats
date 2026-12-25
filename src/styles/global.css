@@ -2669,6 +2669,7 @@ a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 /* 遊びの入口なので、ボタンの形（丸い枠・ぬりつぶし）にしない。おもちゃのメガホンと、そこから出た手書きふうの吹き出し */
 .koe-horn { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; touch-action: manipulation; }
 .koe-horn:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 12px; }
+.koe-horn.tapped:focus-visible { outline: none; }
 .koe-horn svg { flex: none; overflow: visible; }
 .kh-body { transform-origin: 26px 44px; transform: rotate(-10deg); }
 .kh-cone, .kh-back { fill: var(--brand); }
@@ -2705,13 +2706,11 @@ a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .koe-horn.hey .kh-body { animation: kh-hey .9s .3s; }
+  .koe-horn.hey2 .kh-body { animation: kh-hey2 .7s; }
   .koe-horn.toot .kh-body { animation: kh-toot .5s; }
   .koe-horn.toot .kh-wave path { animation: kh-wave .6s both; }
   .koe-horn.toot .kh-wave path:nth-child(2) { animation-delay: .1s; }
   .koe-horn:active .koe-say { transform: rotate(-4deg) scale(.94); }
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .koe-horn:not(.toot):hover .kh-body { animation: kh-hey2 .7s; }
 }
 @keyframes kh-hey { 0%, 100% { transform: rotate(-10deg); } 20%, 60% { transform: rotate(-24deg); } 40%, 80% { transform: rotate(4deg); } }
 @keyframes kh-hey2 { 0%, 100% { transform: rotate(-10deg); } 30% { transform: rotate(-22deg); } 65% { transform: rotate(0deg); } }

@@ -11,7 +11,14 @@ export async function setup(el) {
   const list = await res.json();
   let queue = [], last = 0;
   const horn = el.querySelector('.koe-horn');
-  const wag = c => { horn.classList.remove('hey', 'toot'); void horn.offsetWidth; horn.classList.add(c); };
+  const wag = c => { horn.classList.remove('hey', 'hey2', 'toot'); void horn.offsetWidth; horn.classList.add(c); };
+  // 動き終わったら印を外す（残すと、カーソルを外したときに首ふりがやり直しになる）。鳴らしたときは、最後の音の波まで待つ
+  horn.addEventListener('animationend', e => {
+    if (/^kh-hey/.test(e.animationName) || (e.animationName === 'kh-wave' && !e.target.nextElementSibling)) horn.classList.remove('hey', 'hey2', 'toot');
+  });
+  // マウスをのせたら小さく首をふる。ほかの動きの途中には割りこまない
+  horn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !stillMode() && !/hey|toot/.test(horn.className)) wag('hey2'); });
+  horn.addEventListener('blur', () => horn.classList.remove('tapped'));
   // 画面に入ったら1回だけ「押せるよ」と首をふる（動きを減らす設定では CSS 側で動かない）
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); if (!last) wag('hey'); } }, { threshold: 1 });
@@ -37,7 +44,9 @@ export async function setup(el) {
     return a;
   };
   return {
-    press() {
+    press(e) {
+      // マウスや指で押したあとは、別のキーを押しても選択の枠を出さない（キーボードで押したときは detail が 0。枠を出す）
+      horn.classList.toggle('tapped', e?.detail > 0 && document.activeElement === horn);
       const now = performance.now();
       if (last && now - last < GUARD) return;
       last = now;
