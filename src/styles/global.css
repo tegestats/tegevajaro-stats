@@ -1195,6 +1195,8 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
 .chant-row { --muted: #6E6068; padding: 8px; border: 0; border-radius: 10px; background: var(--pc-soft); }
 .chant-row .chant-like { margin-inline: -4px; }
 .chant-row .chant-like:not([aria-pressed="true"]):hover { background: #fff; }
+/* チームチャント：背番号の台がないので、ハートのすぐ右が曲名。面はチームカラーの淡いピンク */
+.chant-team { --pc: var(--brand); --pc-soft: var(--soft); }
 .chant-num { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: #fff; font-size: .75rem; font-weight: 700; color: var(--fg); }
 .chant-num .jersey { width: 42px; height: 42px; }
 .chant-num .ic { width: 1.6rem; height: 1.6rem; color: var(--ink); }
@@ -1218,6 +1220,9 @@ main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top
   .chant-row .chant-call { grid-column: 3; }
   .chant-row .chant-song { grid-column: 4; font-size: .86rem; }
   .chant-row .chant-play { min-height: 40px; }
+  .chant-team .chant-body { grid-template-columns: 19rem minmax(0, 1fr); }
+  .chant-team .chant-body:has(.chant-song + .chant-song) .chant-name { grid-row: 1 / span 2; }   /* 原曲と音源が2行でも、曲名はまんなか */
+  .chant-team .chant-song { grid-column: 2; }
   .chant-row:hover { box-shadow: inset 0 0 0 1px var(--pc); }
 }
 
