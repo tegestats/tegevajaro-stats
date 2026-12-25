@@ -4,12 +4,14 @@
 // ふだんはボタンだけ。「動きを減らす」設定の人には、はじめから3つの声を並べておき、押すと動かさずに入れかえる
 import { koeList } from '../lib/koe.js';
 import { href } from '../lib/util.js';
+// 中に件数や書き込みのボタン（slot="end"）を入れると（てげ好き）、「声を上げる」も同じ1行に並べる
+const bar = Astro.slots.has('default');
 // トップには「新しく載った声」がすぐ上に出ているので、いちばん新しい声は外して次の3つ
 const first = koeList().slice(1, 4);
 ---
 {first.length > 0 && (
   <div class="koe" data-move="koe" data-src={href('koe.json')}>
-    <button type="button" class="play-btn" data-move-go>声を上げる</button>
+    {bar ? <div class="bbs-sub"><slot /><button type="button" class="play-btn" data-move-go>声を上げる</button><slot name="end" /></div> : <button type="button" class="play-btn" data-move-go>声を上げる</button>}
     <div class="koe-box" data-box aria-live="polite">
       <div class="koe-set">
         {first.map(k => (
@@ -19,4 +21,5 @@ const first = koeList().slice(1, 4);
     </div>
   </div>
 )}
+{first.length === 0 && bar && <div class="bbs-sub"><slot /><slot name="end" /></div>}
 <script>import '../scripts/moves.js';</script>
