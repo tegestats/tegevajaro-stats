@@ -4,13 +4,21 @@
 import Base from '../layouts/Base.astro';
 import Acc from '../components/Acc.astro';
 import { readCsv } from '../lib/data.js';
-import { stagruData } from '../lib/stagru.js';
+import { stagruData, stagruNewsUrl } from '../lib/stagru.js';
+import { jstDate } from '../lib/nextmatch.js';
 
 const { matches, games, shops } = stagruData(readCsv('stagru'), readCsv('stagru_shops'));
+// 最新節の案内のリンク先（クラブ公式サイトのお知らせ「スタジアムグルメ」の一覧）
+const newsUrl = stagruNewsUrl([...games.map(g => g.date), ...readCsv('fixtures').filter(f => f.ha === 'H').map(f => f.date)], jstDate(new Date()));
 import Hint from '../components/Hint.astro';
 ---
 <Base current="stagru" path="stagru/" title="スタグル" description="テゲバジャーロ宮崎のホームゲームに出店したスタジアムグルメのお店と、おすすめメニューのまとめ（非公式）。">
-  <Fragment slot="lead">ホームゲームに出店したお店を、クラブ公式サイトの「スタジアムグルメ情報」から集めました。今日はどれにする？の参考にどうぞ！</Fragment>
+  <Fragment slot="lead">これまでのホームゲームに出店したお店を、クラブ公式サイトの「スタジアムグルメ情報」から集めた記録です。</Fragment>
+
+  <section class="stg-now" aria-label="最新節のスタグルの案内">
+    <div><p><b>このページは、過去のホームゲームに出店したお店の記録です。</b></p><p>最新節の出店情報は、クラブ公式サイトの「スタジアムグルメ情報」で確認してください。</p></div>
+    <a class="ag-btn" href={newsUrl} target="_blank" rel="noopener noreferrer">最新節のスタグル（公式）</a>
+  </section>
 
   <Acc id="stagru-shops" title="お店" icon="food" count={shops.length}>
     <section class="link-body">

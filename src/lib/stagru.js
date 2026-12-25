@@ -20,6 +20,14 @@ export function matchShop(keys, query) {
 
 const md = d => { const [, m, dd] = d.split('-'); return `${Number(m)}/${Number(dd)}`; };
 
+// クラブ公式サイトのお知らせ「スタジアムグルメ」の一覧。年を付けないと何も出ないので、
+// ホームゲームがあった（または7日以内にある）いちばん新しい年にする（オフの1月に、空の一覧へ案内しないように）
+export function stagruNewsUrl(homeDates, today) {
+  const limit = new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 864e5).toISOString().slice(0, 10);
+  const last = homeDates.filter(d => d && d <= limit).sort().at(-1) || today;
+  return `https://www.tegevajaro.com/news/categories/25?year=${last.slice(0, 4)}`;
+}
+
 export function stagruData(rows, shopRows) {
   const dated = rows.filter(r => r.date);
   // 試合ごと（新しい順）

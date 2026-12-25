@@ -2035,6 +2035,10 @@ main > .osh-seg { margin-top: 14px; }
 @media (min-width: 1024px) { .ui2 div.wrap > .hbd { margin-top: 18px; } }
 
 /* スタグル（src/pages/stagru.astro） */
+/* 上の案内：過去の記録であること・最新節はクラブ公式サイトへ（ボタンはパソコンで文の右、スマホで横いっぱい） */
+.stg-now { display: grid; gap: 10px; padding: 12px 14px; border-radius: var(--radius); background: var(--soft); }
+.stg-now p { margin: 0; font-size: .9rem; color: var(--fg); }
+@media (min-width: 761px) { .stg-now { grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; } .stg-now .ag-btn { align-self: center; } }
 .stg-games { display: grid; gap: 8px; }
 .stg-game { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
 .stg-gsum { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; cursor: pointer; list-style: none; }
