@@ -57,7 +57,7 @@ function burst(x, y) {
     const a = (turn + i * 360 / n + rnd(0, 24)) * Math.PI / 180, d = rnd(22, 58);
     const dx = Math.cos(a) * d, dy = Math.sin(a) * d * 0.7 + low;
     const up = Math.max(24, Math.min(rnd(90, 160), y + dy - 12));   // 画面の外へは出ていかない
-    return [x, y, dx, dy, up, rnd(-16, 16), rnd(-22, 22), rnd(550, 800), 0, i % 3 ? 0 : rare].map(Math.round);   // 回しすぎるとハートに見えないので、少し傾けるだけ
+    return [x, y, dx, dy, up, rnd(-16, 16), rnd(-22, 22), rnd(275, 400), 0, i % 3 ? 0 : rare].map(Math.round);   // 回しすぎるとハートに見えないので、少し傾けるだけ
   }));
 }
 function touchFeel() {
