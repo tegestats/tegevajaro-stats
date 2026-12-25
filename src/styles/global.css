@@ -2080,6 +2080,7 @@ main > .osh-seg { margin-top: 14px; }
 @media (min-width: 1024px) {
   .ui2 .site-head { padding: 10px 0; }
   .ui2 .site-head .logo { height: 46px; }
+  .lang-btn { top: -2px; } /* 上の帯・画面の端とのすき間を8px */
   .ui2 .season { row-gap: 0; }
   .ui2 .season-next { gap: 2px; }
 }
