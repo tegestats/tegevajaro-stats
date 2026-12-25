@@ -2179,6 +2179,15 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
 .season-fold > .season { margin-top: 0; padding-top: 4px; background: none; }
 @media (max-width: 400px) { .season-mini { gap: 4px 9px; padding-inline: 10px; } .season-mini .sm-xo, .season-mini .sm-xc { display: none !important; } }
 @media (max-width: 350px) { .season-mini .sm-k { display: none; } }
+/* 英語は文字が長いので、スマホでは「Next match」を「Next」に縮める。試合当日などの長い言葉は「…」で止め、画面の横にはみ出させない */
+@media (max-width: 480px) {
+  .season-mini:lang(en) { gap: 4px 8px; }
+  .season-mini:lang(en) .sm-next { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .season-mini:lang(en) .sm-next b { font-size: .88rem; }
+  .season-mini:lang(en) .sm-k { font-size: 0; }
+  .season-mini:lang(en) .sm-k::after { content: 'Next'; font-size: .75rem; }
+}
+@media (max-width: 375px) { .season-mini:lang(en) { column-gap: 6px; } .season-mini:lang(en) :is(.sm-rank, .sm-wdl) b { font-size: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .season-mini .sm-x::before { transition: none; } }
 @media (min-width: 1024px) {
   /* PC：ロゴの横に1行。開いたら、その下に今の詳しい表示（区切り線なしで） */
