@@ -18,6 +18,7 @@ const roster = new Map(readCsv('players').map(p => [key(p.name), p]));
 const players = of('player').map(r => ({ ...r, p: roster.get(key(r.name)) }))
   .sort((a, b) => Number(a.p?.no ?? 999) - Number(b.p?.no ?? 999));
 const staff = of('staff');
+const mascot = of('mascot');
 const team = of('team');
 const memorial = of('memorial');
 const movies = of('movie');
@@ -57,10 +58,11 @@ import Hint from '../components/Hint.astro';
     </section>
   </Acc>
 
-  <Acc id="chants-players" title="選手チャント" icon="flame" count={players.length + staff.length}>
-    <ul class="chant-list">
-      {players.map(r => <Chant name={r.p?.name ?? r.name} link={playerUrl(r.p?.jl_url)} tag={r.p ? `${r.p.pos} ${r.p.no}` : ''} call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} {...lk(r.id)} />)}
-      {staff.map(r => <Chant name={r.name} tag="監督" call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} {...lk(r.id)} />)}
+  <Acc id="chants-players" title="選手チャント" icon="flame" count={players.length + staff.length + mascot.length}>
+    <ul class="chant-list chant-rows">
+      {players.map(r => <Chant row name={r.p?.name ?? r.name} link={playerUrl(r.p?.jl_url)} pos={r.p?.pos} no={r.p?.no} call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} {...lk(r.id)} />)}
+      {staff.map(r => <Chant row name={r.name} tag="監督" call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} {...lk(r.id)} />)}
+      {mascot.map(r => <Chant row name={r.name} mark="party" call={r.call} song={r.song} artist={r.artist} youtube={r.youtube} {...lk(r.id)} />)}
     </ul>
   </Acc>
 

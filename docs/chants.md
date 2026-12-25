@@ -11,7 +11,7 @@
 
 ## 今のページ（src/pages/chants.astro ＋ src/data/chants.csv）
 - 2026-11-10 に、歌詞なしで公開する形で作った（歌詞はブーゲンビリーバーの歌詞カードの X ポストへリンク）
-- chants.csv の列：id・kind（player・staff・team・memorial・movie・card）・name・call・song・artist・youtube（card は X のポストの URL）・rec（ブーゲンビリーバー以外の録音のときだけ、その出どころ。ページに「音源」として出す）
+- chants.csv の列：id・kind（player・staff・mascot・team・memorial・movie・card）・name・call・song・artist・youtube（card は X のポストの URL）・rec（ブーゲンビリーバー以外の録音のときだけ、その出どころ。ページに「音源」として出す）
 - 載せているのは、26/27 の歌詞カードにあるチャントだけ。2025 のカードだけにあるチーム（テゲバVole!・アレアレオ・VAMOS テゲバ・パモパモ テゲバ・宮交シティ）は載せていない
 - 音源はブーゲンビリーバーの YouTube（旧チャンネル @Bougainbeliever と、2025年からの「宮崎ブーゲンビリーバー2025」）。ブーゲンビリーバーの音源がないチームチャントだけ、TEGEmania channel（2020年の録音）にリンクする：We are テゲバ（題は「Oi-SKA」）・ひょっとこ
 - 原曲はカードにあるものだけ。曲名がなくアーティストだけのもの（グロリアス：東京スカパラダイスオーケストラ）は、アーティストだけ出す。カードに原曲がないもの（宮崎の誇り・大脱走・forza！宮崎・テゲベスト・Go West・GO！GO！テゲバジャーロ・トリノ・エンターテイナー）は空けている

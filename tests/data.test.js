@@ -297,7 +297,7 @@ test('チャント：歌詞の列はなく、音源は YouTube・歌詞カード
   const rows = readCsv('chants');
   assert.ok(rows.length > 0);
   assert.deepEqual(Object.keys(rows[0]), ['id', 'kind', 'name', 'call', 'song', 'artist', 'youtube', 'rec'], '列は決めたものだけ（歌詞は載せない）');
-  const kinds = new Set(['player', 'staff', 'team', 'memorial', 'movie', 'card']);
+  const kinds = new Set(['player', 'staff', 'mascot', 'team', 'memorial', 'movie', 'card']);
   const roster = new Set(readCsv('players').map(p => p.name.replace(/\s/g, '')));
   const ids = new Set();
   for (const r of rows) {
