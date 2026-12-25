@@ -59,7 +59,7 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
               {genres.map(x => <button type="button" data-genre={x.g} aria-pressed="false">{x.g}</button>)}
             </div>}
           </div>
-          <p class="note spot-none" id="spotNone" hidden>見つかりませんでした。ほかの言葉やジャンルで探してみてください。</p>
+          <div class="lost" id="spotNone" hidden><i class="lost-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4L21 21" /></svg></i><p class="note spot-none">見つかりませんでした。ほかの言葉やジャンルで探してみてください。</p></div>
         </>
       : <div class="spot-empty"><p>まだありません。最初のおすすめを教えてください！</p><a class="btn-main" href="#post">おすすめを教える</a></div>}
     {spots.length > 0 && (

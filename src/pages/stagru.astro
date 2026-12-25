@@ -25,7 +25,7 @@ import Hint from '../components/Hint.astro';
       <div class="controls">
         <input id="stgq" type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="お店の名前で検索（漢字・ひらがな・ローマ字）" />
       </div>
-      <p class="note" id="stgNone" hidden>見つかりませんでした。ほかの言葉で探してみてください。</p>
+      <div class="lost" id="stgNone" hidden><i class="lost-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4L21 21" /></svg></i><p class="note">見つかりませんでした。ほかの言葉で探してみてください。</p></div>
       <ul class="stg-rows stg-flat" id="stgUl">
         {shops.map(s => (
           <li data-name={s.name} data-kana={s.kana || undefined} data-alias={s.alias || undefined}><span class="stg-shop">{s.name}</span><span class="stg-item">{s.count > 0 ? `${s.count}回出店（最近は${s.last}）` : '2025シーズンの一覧に掲載'}</span>{s.item && <span class="stg-item">{s.item}</span>}</li>

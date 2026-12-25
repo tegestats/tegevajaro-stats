@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { BALL_SVG } from '../config/inline.js';
 import SukiForm from '../components/SukiForm.astro';
 import Koe from '../components/Koe.astro';
 import { SITE } from '../config/site.js';
@@ -86,7 +87,7 @@ import Hint from '../components/Hint.astro';
     {rows.length === 0 && <p class="bbs-empty">まだレスはありません。いちばん乗りで、テゲバの好きなところを書き込んでください！</p>}
   </section>
   <!-- 一覧の先頭（さがす・並べかえ）へ戻る。一覧を下まで読み進めたときだけ、画面の右下に出る -->
-  <button type="button" class="to-top" id="sukiTop" hidden>一覧の先頭へ</button>
+  <button type="button" class="to-top" id="sukiTop" hidden><i class="ball" aria-hidden="true" set:html={BALL_SVG} />一覧の先頭へ</button>
 
   <section class="card bbs-write" id="write">
     <h2 class="bbs-write-h">書き込む</h2>

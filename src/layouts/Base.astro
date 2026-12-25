@@ -12,7 +12,7 @@ import { readCsv } from '../lib/data.js';
 import { nextMatch } from '../lib/nextmatch.js';
 import { TEAM } from '../lib/seo.js';
 import { OG_PAGES } from '../lib/og.js';
-import { LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, SWEEP_EARLY, HEARTS_EARLY, VT_STYLE } from '../config/inline.js';
+import { LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, SWEEP_EARLY, HEARTS_EARLY, BALL_SVG, VT_STYLE } from '../config/inline.js';
 import { NAV, TIPS, isNew, isWide, navSvg } from '../config/nav.js';
 
 interface Props { title?: string; h1?: string; description?: string; image?: string; path?: string; current?: string; ld?: object[]; noindex?: boolean }
@@ -229,6 +229,8 @@ const tileSee = wideFirst(NAV.filter(n => !n.join)), tileJoin = NAV.filter(n => 
   <!-- 開いているまとまりを、このページでまとめて閉じる（スクロールしたときだけ、画面の下に出る。src/scripts/site.js） -->
   <button type="button" class="close-all" hidden>すべて閉じる</button>
   <footer class="site-foot">
+    {/* 最後まで読んだお礼（1日1回だけ。動かすのは src/scripts/lively.js の thanks） */}
+    <div class="bye" aria-hidden="true"><span>最後まで、ありがとう！</span><i class="ball" set:html={BALL_SVG} /></div>
     <div class="wrap">
       <p>このサイトは個人が運営する<b>非公式のサポーターサイト</b>です。テゲバジャーロ宮崎、Jリーグ、各データ提供元とは関係ありません。ランキングは公開データをもとに独自に集計したもので、公式記録ではありません。広告・収益化はしていません。</p>
       <p>選手の写真・クラブのエンブレムは使用していません。選手名からJリーグ公式の選手ページへリンクしています。</p>

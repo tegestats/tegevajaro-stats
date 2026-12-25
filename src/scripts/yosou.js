@@ -87,6 +87,11 @@ function setupCard(card) {
     if (k === 'gf' && next.ga > next.gf) next.ga = next.gf;
     if (k === 'ga' && next.ga > next.gf) return nope();
     Object.assign(st, next); draw();
+    // テゲバの点をふやしたとき：点が多いほど高くはずむ
+    if (k === 'gf' && by > 0 && !reduce) {
+      const h = 6 + st.gf * 4;
+      $('[data-gf]').animate([{ transform: 'scale(1.15, .8)' }, { transform: `translateY(-${h}px) scale(.95, 1.1)`, offset: 0.4 }, { transform: 'scale(1.1, .88)', offset: 0.75 }, { transform: 'none' }], { duration: 320 + st.gf * 30, easing: 'ease-out' });
+    }
   });
 
   const msg = (t) => { const m = $('[data-msg]'); m.textContent = t || ''; m.hidden = !t; };
