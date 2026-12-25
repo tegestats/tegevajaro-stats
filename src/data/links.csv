@@ -1,21 +1,21 @@
-id,group,name,url
-l1,official,テゲバジャーロ宮崎 公式サイト,https://www.tegevajaro.com/
-l21,official,パートナー・スポンサー一覧（公式サイト）,https://www.tegevajaro.com/sponsors
-l2,program,テゲバRADIO ～Jでの挑戦～,https://www.youtube.com/playlist?list=PLGfMGIVAny5CM9SM5P8ZAyAd2ZaDzSbOT
-l22,program,KICK OFF! MIYAZAKI（Jリーグ公式応援番組）,https://www.youtube.com/playlist?list=PL7lXQZu5qDN_GRetD2iip7c8DO98zKUDL
-l3,group,宮崎ブーゲンビリーバー（X）,https://x.com/Bougainbeliever
-l4,group,宮崎ブーゲンビリーバー（YouTube）,https://www.youtube.com/@%E5%AE%AE%E5%B4%8E%E3%83%96%E3%83%BC%E3%82%B2%E3%83%B3%E3%83%93%E3%83%AA%E3%83%BC%E3%83%90%E3%83%BC2025
-l5,group,宮崎ブーゲンビリーバー（YouTube・〜2024）,https://www.youtube.com/@BougainBeliever
-l6,group,宮崎ブーゲンビリーバー（Instagram）,https://www.instagram.com/45bougainbeliever/
-l7,group,チームチャントの原曲プレイリスト（Spotify）,https://open.spotify.com/playlist/6YbHpbSgC0iwLWRxWFXjd3
-l8,group,9REWS MIYAZAKI,https://www.youtube.com/@9REWSMIYAZAKI
-l9,youtube,とりお,https://www.youtube.com/@torio_vlog
-l10,youtube,タツキンTV J2はじめました,https://www.youtube.com/@tatsu51
-l11,youtube,おじゲー,https://www.youtube.com/@%E3%81%8A%E3%81%98%E3%82%B2%E3%83%BC_TGV
-l12,youtube,テゲチャン（みやねこ）,https://www.youtube.com/@TEGEmiyaneko
-l13,youtube,てげ談 −テゲバにまつわるエトセトラ−,https://www.youtube.com/@%E3%81%A6%E3%81%92%E8%AB%87
-l14,youtube,こせ,https://www.youtube.com/@TEGEFRO
-l16,youtube,TGB CH,https://www.youtube.com/@TEGESOCCERCH
-l17,youtube,Yuki,https://www.youtube.com/@yuki-yti
-l19,youtube,いちたになな,https://www.youtube.com/@%E3%81%84%E3%81%A1%E3%81%9F%E3%81%AB%E3%81%AA%E3%81%AA
-l23,youtube,ハゲボーゴリラ,https://www.youtube.com/@mtmt-k6r
+id,group,name,url,kana
+l1,official,テゲバジャーロ宮崎 公式サイト,https://www.tegevajaro.com/,てげばじゃーろみやざき こうしきさいと
+l21,official,パートナー・スポンサー一覧（公式サイト）,https://www.tegevajaro.com/sponsors,ぱーとなー すぽんさーいちらん こうしきさいと
+l2,program,テゲバRADIO ～Jでの挑戦～,https://www.youtube.com/playlist?list=PLGfMGIVAny5CM9SM5P8ZAyAd2ZaDzSbOT,てげばらじお じぇいでのちょうせん
+l22,program,KICK OFF! MIYAZAKI（Jリーグ公式応援番組）,https://www.youtube.com/playlist?list=PL7lXQZu5qDN_GRetD2iip7c8DO98zKUDL,きっくおふみやざき じぇいりーぐこうしきおうえんばんぐみ
+l3,group,宮崎ブーゲンビリーバー（X）,https://x.com/Bougainbeliever,みやざきぶーげんびりーばー
+l4,group,宮崎ブーゲンビリーバー（YouTube）,https://www.youtube.com/@%E5%AE%AE%E5%B4%8E%E3%83%96%E3%83%BC%E3%82%B2%E3%83%B3%E3%83%93%E3%83%AA%E3%83%BC%E3%83%90%E3%83%BC2025,みやざきぶーげんびりーばー
+l5,group,宮崎ブーゲンビリーバー（YouTube・〜2024）,https://www.youtube.com/@BougainBeliever,みやざきぶーげんびりーばー
+l6,group,宮崎ブーゲンビリーバー（Instagram）,https://www.instagram.com/45bougainbeliever/,みやざきぶーげんびりーばー
+l7,group,チームチャントの原曲プレイリスト（Spotify）,https://open.spotify.com/playlist/6YbHpbSgC0iwLWRxWFXjd3,ちーむちゃんとのげんきょくぷれいりすと
+l8,group,9REWS MIYAZAKI,https://www.youtube.com/@9REWSMIYAZAKI,
+l9,youtube,とりお,https://www.youtube.com/@torio_vlog,とりお
+l10,youtube,タツキンTV J2はじめました,https://www.youtube.com/@tatsu51,たつきんてぃーびー じぇいつーはじめました
+l11,youtube,おじゲー,https://www.youtube.com/@%E3%81%8A%E3%81%98%E3%82%B2%E3%83%BC_TGV,おじげー
+l12,youtube,テゲチャン（みやねこ）,https://www.youtube.com/@TEGEmiyaneko,てげちゃん みやねこ
+l13,youtube,てげ談 −テゲバにまつわるエトセトラ−,https://www.youtube.com/@%E3%81%A6%E3%81%92%E8%AB%87,てげだん てげばにまつわるえとせとら
+l14,youtube,こせ,https://www.youtube.com/@TEGEFRO,こせ
+l16,youtube,TGB CH,https://www.youtube.com/@TEGESOCCERCH,
+l17,youtube,Yuki,https://www.youtube.com/@yuki-yti,ゆき
+l19,youtube,いちたになな,https://www.youtube.com/@%E3%81%84%E3%81%A1%E3%81%9F%E3%81%AB%E3%81%AA%E3%81%AA,いちたになな
+l23,youtube,ハゲボーゴリラ,https://www.youtube.com/@mtmt-k6r,はげぼーごりら

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Acc from '../components/Acc.astro';
+import LinkItem from '../components/LinkItem.astro';
 import LinkForm from '../components/LinkForm.astro';
 import { readCsv } from '../lib/data.js';
 import { siteUrl } from '../lib/util.js';
@@ -14,12 +15,16 @@ const GROUPS = [
   ['youtube', 'YouTube', 'play'],
   ['read', '読みもの', 'gift'],
 ];
-const rows = readCsv('links').map(r => ({ ...r, url: siteUrl(r.url), host: (() => { try { return new URL(r.url).host.replace(/^www\./, ''); } catch { return ''; } })() })).filter(r => r.name && r.url);
+const rows = readCsv('links').map(r => ({ ...r, url: siteUrl(r.url) })).filter(r => r.name && r.url);
 // 情報提供の受付は、このページの下（src/components/LinkForm.astro）
 import Hint from '../components/Hint.astro';
 ---
 <Base current="links" ld={[linksLd(rows)]} title="リンク集" description="テゲバジャーロ宮崎を応援・発信している団体やYouTubeチャンネル、応援番組のリンク集（非公式）。">
   <Fragment slot="lead">テゲバを応援し、発信している人たちのリンク集です。気になるチャンネルをのぞいて、いっしょに盛り上がりましょう！</Fragment>
+  <div class="controls link-find">
+    <input id="linkQ" type="search" placeholder="名前・よみ・ローマ字で検索" aria-label="名前で検索（漢字・ひらがな・ローマ字）" />
+  </div>
+  <div class="lost" id="linkNone" hidden><i class="lost-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4L21 21" /></svg></i><p class="note">見つかりませんでした。ほかの言葉で探してみてください。</p></div>
   {GROUPS.map(([id, label, ic]) => {
     const list = rows.filter(r => r.group === id);
     return list.length > 0 && (
@@ -27,11 +32,7 @@ import Hint from '../components/Hint.astro';
         <section class="link-body">
           <ul class="link-list">
             {list.map(r => (
-              <li>
-                <a class="link-item" href={r.url} target="_blank" rel="noopener noreferrer">
-                  <span class="link-name">{r.name}</span><span class="link-host">{r.host}</span>
-                </a>
-              </li>
+              <li data-name={r.name} data-kana={r.kana || undefined}><LinkItem name={r.name} url={r.url} /></li>
             ))}
           </ul>
         </section>
@@ -46,3 +47,32 @@ import Hint from '../components/Hint.astro';
   </section>
 </Base>
 
+<script>
+  import { shopKeys, matchShop } from '../lib/stagru.js';
+  // 名前検索（選手名・スタグルと同じ：漢字・ひらがな・カタカナ・ローマ字のどれでも、打つそばから絞り込む）
+  // さがしている間は、合うリンクのあるまとまりだけを開いて見せ、消したら元の開け閉めに戻す
+  const q = document.getElementById('linkQ') as HTMLInputElement | null;
+  const none = document.getElementById('linkNone');
+  if (q && none) {
+    const groups = [...document.querySelectorAll<HTMLDetailsElement>('details[id^="links-"]')].map(box => ({
+      box, items: [...box.querySelectorAll<HTMLElement>('.link-list > li')].map(li => ({ li, keys: shopKeys({ name: li.dataset.name, kana: li.dataset.kana, alias: '' }) })),
+    }));
+    let was: boolean[] | null = null;
+    const draw = () => {
+      const s = q.value.trim();
+      if (s && !was) was = groups.map(g => g.box.open);
+      let shown = 0;
+      groups.forEach(({ box, items }, i) => {
+        let n = 0;
+        for (const { li, keys } of items) { li.hidden = !matchShop(keys, s); if (!li.hidden) n++; }
+        box.hidden = n === 0;
+        if (s) { if (n) box.open = true; } else if (was) box.open = was[i];
+        shown += n;
+      });
+      if (!s) was = null;
+      none.hidden = shown > 0;
+    };
+    q.addEventListener('input', draw);
+    if (q.value) draw();   // 「戻る」で、打った文字だけが残っているとき
+  }
+</script>

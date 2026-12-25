@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Ask from '../components/Ask.astro';
 import Acc from '../components/Acc.astro';
+import LinkItem from '../components/LinkItem.astro';
 import Chant from '../components/Chant.astro';
 import { readCsv } from '../lib/data.js';
 import { siteUrl, playerUrl } from '../lib/util.js';
@@ -51,7 +52,7 @@ import Hint from '../components/Hint.astro';
       <p class="chant-lead">歌詞は、宮崎ブーゲンビリーバーが公開している歌詞カードで見られます。</p>
       <ul class="link-list">
         {cards.map(r => (
-          <li><a class="link-item" href={siteUrl(r.youtube)} target="_blank" rel="noopener noreferrer"><span class="link-name">{r.name}</span><span class="link-host">x.com</span></a></li>
+          <li><LinkItem name={r.name} url={r.youtube} /></li>
         ))}
       </ul>
     </section>
@@ -85,7 +86,7 @@ import Hint from '../components/Hint.astro';
     <section class="link-body">
       <ul class="link-list">
         {movies.map(r => (
-          <li><a class="link-item" href={siteUrl(r.youtube)} target="_blank" rel="noopener noreferrer"><span class="link-name">{r.name}</span><span class="link-host">youtube.com</span></a></li>
+          <li><LinkItem name={r.name} url={r.youtube} /></li>
         ))}
       </ul>
     </section>

@@ -1100,13 +1100,18 @@ p .ss, .spot-info .ss, .pop .ss, .ms-list .tx .ss, .det .ss, .pref-tip .ss, .spo
 
 /* リンク集 */
 .links-h { margin: 0 0 6px; font-size: 1.15rem; color: var(--ink); }
-.link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-@media (min-width: 761px) { .link-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); } }
-.link-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--fg); text-decoration: none; height: 100%; }
-.link-item:hover { border-color: var(--brand); background: var(--soft); }
+.link-find input { flex: 1 1 100%; }
+.link-list { list-style: none; margin: 0; padding: 0; }   /* 縦に1行ずつ。行の間は細い線だけ */
+.link-list > li:not([hidden]) ~ li { border-top: 1px solid var(--line); }
+.link-list > li[hidden], .acc[hidden] { display: none; }
+.link-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 8px; border-radius: 8px; color: var(--fg); text-decoration: none; }
+.link-item:hover { background: var(--soft); }
 .link-item:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
-.link-name { font-weight: 700; color: var(--ink); }
-.link-host { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); }
+.link-ic { flex: none; width: 20px; height: 20px; color: var(--muted); }   /* 色は各サービスの公式の色（Instagram は単色） */
+.link-ic-yt { color: #f00; }
+.link-ic-x, .link-ic-ig { color: #000; }
+.link-ic-sp { color: #1db954; }
+.link-name { min-width: 0; font-weight: 700; line-height: 1.35; color: var(--ink); }
 .links-foot { margin-inline: 4px; }
 
 /* 掲載をやめる依頼 */
