@@ -2324,7 +2324,7 @@ details.hint > .note { margin: 6px 0 0; }
 
 
 /* J2順位の推移（トップ・src/components/RankChart.astro）
-   上の行：題名（左）と X ボタン（右上）。出典はその左。次の行：今の順位・最高。グラフはスマホは縦長ぎみ、パソコンは横長に描き分ける */
+   上の行：題名（左）と X ボタン（右上）。出典はその左。次の行：今の順位・最高・「道のりを見る」（右）。グラフはスマホは縦長ぎみ、パソコンは横長に描き分ける */
 .rankchart { display: flex; flex-direction: column; gap: 4px; }
 .rc-top { display: flex; align-items: center; gap: 10px; }
 .rc-top > .post, .rc-top > .post:has(> .xbtn) { position: static; margin: 0 !important; padding: 0 !important; flex: none; }
@@ -2600,6 +2600,25 @@ a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 @media (prefers-reduced-motion: no-preference) {
   .vt-pno { view-transition-name: pno; }
   ::view-transition-group(pno) { animation-duration: .5s; animation-timing-function: var(--ease); z-index: 20; }
+}
+
+/* 順位の山登り（src/components/RankChart.astro）：線が描かれ、丸い印が先頭を進む。最高順位で印がはねる */
+.rankchart .rc-go { min-width: 0; min-height: 34px; padding: 4px 14px; font-size: .82rem; margin-left: auto; align-self: center; }
+/* 動いている間だけ、「最高〇位」の場所に今の節と順位を出す（行を増やさない） */
+.rankchart .rc-rd { margin-left: 8px; font-size: 1.05rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rankchart:not(.live) .rc-rd, .rankchart.live .rc-best { display: none; }
+@media (prefers-reduced-motion: reduce) { .rankchart .rc-go { display: none; } }
+.rc-dot { display: none; pointer-events: none; }
+.rc-dot circle { fill: var(--brand); stroke: #fff; stroke-width: 2.5; }
+.rankchart.live .rc-dot { display: block; will-change: transform; }
+.rankchart.live .rc-pt:not(.in) { opacity: 0; }
+.rc-dot.hop circle { animation: rc-hop .9s both; }
+.rc-peak { position: absolute; z-index: 1; padding: 3px 12px; border-radius: 999px; background: var(--brand); color: #fff; font-size: .95rem; font-weight: 800; line-height: 1.5; white-space: nowrap; pointer-events: none; animation: rp-in .25s both; }
+.rc-peak[hidden] { display: none; }
+@keyframes rc-hop {
+  0%, 60%, 100% { transform: none; animation-timing-function: ease-out; }
+  28% { transform: translateY(-20px) scale(1.2); animation-timing-function: ease-in; }
+  78% { transform: translateY(-8px); animation-timing-function: ease-in; }
 }
 
 /* 声の打ち上げ（src/components/Koe.astro）：下から上がってきた吹き出しが、ボタンの下に並ぶ */
