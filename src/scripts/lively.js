@@ -49,7 +49,7 @@ const letGo = e => {
 // ハートは押した場所ではじけて、その場でふわっと舞い上がる。動かすのは src/config/inline.js の HEARTS_EARLY（ページを移っても、次のページで続きが舞う）
 const RARE = 1 / 20;
 function burst(x, y) {
-  if (!window.tgHearts || tgHearts([]) > 32) return;
+  if (!window.tgHearts || tgHearts([]) > 57) return;
   const n = 9, turn = Math.random() * 360, rnd = (a, b) => a + Math.random() * (b - a);
   const rare = Math.random() < RARE ? 1 + Math.floor(Math.random() * 2) : 0;   // たまに、9つのうち3つがボールか日向夏になる
   const low = Math.max(0, 130 - y) * 0.6;   // 画面の上のほう（メニューなど）で押したときは、少し下にはじけさせて、舞い上がる場所をつくる
@@ -57,7 +57,7 @@ function burst(x, y) {
     const a = (turn + i * 360 / n + rnd(0, 24)) * Math.PI / 180, d = rnd(22, 58);
     const dx = Math.cos(a) * d, dy = Math.sin(a) * d * 0.7 + low;
     const up = Math.max(24, Math.min(rnd(90, 160), y + dy - 12));   // 画面の外へは出ていかない
-    return [x, y, dx, dy, up, rnd(-16, 16), rnd(-22, 22), rnd(1100, 1600), 0, i % 3 ? 0 : rare].map(Math.round);   // 回しすぎるとハートに見えないので、少し傾けるだけ
+    return [x, y, dx, dy, up, rnd(-16, 16), rnd(-22, 22), rnd(1960, 2850), 0, i % 3 ? 0 : rare].map(Math.round);   // 回しすぎるとハートに見えないので、少し傾けるだけ
   }));
 }
 function touchFeel() {
