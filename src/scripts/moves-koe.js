@@ -1,4 +1,4 @@
-// 声の打ち上げの動き。形は src/components/Koe.astro。押すたびに次の3つが下から上がり、前の3つは上へ抜けていく
+// 声の打ち上げの動き。形は src/components/Koe.astro。メガホンを鳴らすたびに次の3つがラッパの口から飛び出し、前の3つは上へ抜けていく
 import { stillMode } from './play.js';
 const GUARD = 1000;   // 上がりきるまでの間に押しなおしても、重ねて出さない（連打よけ）
 
@@ -10,6 +10,19 @@ export async function setup(el) {
   if (!res.ok) throw new Error('koe');
   const list = await res.json();
   let queue = [], last = 0;
+  const horn = el.querySelector('.koe-horn');
+  const wag = c => { horn.classList.remove('hey', 'toot'); void horn.offsetWidth; horn.classList.add(c); };
+  // 画面に入ったら1回だけ「押せるよ」と首をふる（動きを減らす設定では CSS 側で動かない）
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); if (!last) wag('hey'); } }, { threshold: 1 });
+    io.observe(horn);
+  }
+  // 吹き出しの出どころを、メガホンの口の位置に合わせる
+  const aim = set => {
+    const m = horn.querySelector('.kh-mouth').getBoundingClientRect();
+    const from = [...set.children].map(b => { const r = b.getBoundingClientRect(); return [m.x + m.width / 2 - r.x - r.width / 2, m.y + m.height / 2 - r.y - r.height / 2]; });
+    from.forEach(([x, y], i) => { set.children[i].style.setProperty('--fx', `${x}px`); set.children[i].style.setProperty('--fy', `${y}px`); });
+  };
   // 開くたびに順番を変える。ひとまわりするまで同じ声は出さない
   const next = () => {
     if (!queue.length) { queue = [...list]; for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; } }
@@ -44,7 +57,7 @@ export async function setup(el) {
         box.append(cur);
         old.lastElementChild.addEventListener('animationend', () => old.remove(), { once: true });
       }
-      if (!still) cur.classList.add('up');
+      if (!still) { wag('toot'); aim(cur); cur.classList.add('up'); }
     },
   };
 }

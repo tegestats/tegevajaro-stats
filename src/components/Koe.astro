@@ -1,17 +1,34 @@
 ---
 // 声の打ち上げ（トップの「みんなでつくる」・てげ好き）
-// 「声を上げる」を押すたびに、掲載済みの声が3つずつ吹き出しで上がる。声は /koe.json（src/lib/koe.js）、動きは src/scripts/moves-koe.js
-// ふだんはボタンだけ。「動きを減らす」設定の人には、はじめから3つの声を並べておき、押すと動かさずに入れかえる
+// おもちゃのメガホンを鳴らすたびに、掲載済みの声が3つずつ吹き出しで飛び出す。声は /koe.json（src/lib/koe.js）、動きは src/scripts/moves-koe.js
+// ふつうのボタン（書き込む など）とまちがえないように、ボタンの形にせず、メガホンの絵そのものを押してもらう。
+// ふだんはメガホンだけ。「動きを減らす」設定の人には、はじめから3つの声を並べておき、押すと動かさずに入れかえる
 import { koeList } from '../lib/koe.js';
 import { href } from '../lib/util.js';
-// 中に件数や書き込みのボタン（slot="end"）を入れると（てげ好き）、「声を上げる」も同じ1行に並べる
+// 中に件数や書き込みのボタン（slot="end"）を入れると（てげ好き）、メガホンも同じ1行に並べる
 const bar = Astro.slots.has('default');
 // トップには「新しく載った声」がすぐ上に出ているので、いちばん新しい声は外して次の3つ
 const first = koeList().slice(1, 4);
 ---
 {first.length > 0 && (
   <div class="koe" data-move="koe" data-src={href('koe.json')}>
-    {bar ? <div class="bbs-sub"><slot /><button type="button" class="play-btn" data-move-go>声を上げる</button><slot name="end" /></div> : <button type="button" class="play-btn" data-move-go>声を上げる</button>}
+    <div class:list={['koe-bar', bar && 'bbs-sub']}>
+      <slot />
+      <button type="button" class="koe-horn" data-move-go>
+        <svg viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">
+          <g class="kh-body">
+            <path class="kh-grip" d="M20 32l4 13a3 3 0 0 0 3 2h3a2.5 2.5 0 0 0 2.4-3.3L29 33z" />
+            <path class="kh-cone" d="M14 18 43 6v38L14 33z" />
+            <path class="kh-band" d="M22 14.7l6-2.5v26.2l-6-2.3z" />
+            <rect class="kh-back" x="6" y="16.5" width="10" height="18" rx="4" />
+            <ellipse class="kh-mouth" cx="43" cy="25" rx="5.5" ry="20" />
+          </g>
+          <g class="kh-wave"><path d="M53 17q4 8 0 16" /><path d="M58 11q7 14 0 28" /></g>
+        </svg>
+        <span class="koe-say">鳴らして！</span>
+      </button>
+      <slot name="end" />
+    </div>
     <div class="koe-box" data-box aria-live="polite">
       <div class="koe-set">
         {first.map(k => (

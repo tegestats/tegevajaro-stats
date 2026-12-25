@@ -2637,9 +2637,21 @@ a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
   78% { transform: translateY(-8px); animation-timing-function: ease-in; }
 }
 
-/* 声の打ち上げ（src/components/Koe.astro）：下から上がってきた吹き出しが、ボタンの下に並ぶ */
+/* 声の打ち上げ（src/components/Koe.astro）：メガホンの口から飛び出した吹き出しが、その下に並ぶ */
 .koe { container-type: inline-size; text-align: center; }
-.koe .play-btn { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--brand); }
+/* 遊びの入口なので、ボタンの形（丸い枠・ぬりつぶし）にしない。おもちゃのメガホンと、そこから出た手書きふうの吹き出し */
+.koe-horn { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; touch-action: manipulation; }
+.koe-horn:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 12px; }
+.koe-horn svg { flex: none; overflow: visible; }
+.kh-body { transform-origin: 26px 44px; transform: rotate(-10deg); }
+.kh-cone, .kh-back { fill: var(--brand); }
+.kh-band { fill: #fff; }
+.kh-grip { fill: var(--fg); }
+.kh-mouth { fill: var(--soft2); stroke: var(--brand); stroke-width: 2.5; }
+.kh-wave path { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linecap: round; }
+.kh-wave { transform-origin: 43px 25px; transform: rotate(-10deg); }
+.koe-say { position: relative; padding: 4px 10px; border-radius: 12px; background: var(--soft2); font-size: .82rem; font-weight: 800; line-height: 1.5; white-space: nowrap; transform: rotate(-4deg); }
+.koe-say::before { content: ''; position: absolute; left: -4px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
 .koe-box { display: grid; margin-top: 12px; text-align: left; }
 .koe-set { grid-area: 1 / 1; display: grid; gap: 14px; align-content: start; }
 .koe-b { position: relative; justify-self: start; box-sizing: border-box; width: 90%; min-height: 4.6rem; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding: 10px 14px; border-radius: 16px; background: var(--soft); color: var(--fg); text-decoration: none; }
@@ -2658,20 +2670,38 @@ a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .koe:not(.open) .koe-box { display: none; }
-  .koe-set.up .koe-b { animation: koe-up .7s var(--ease) both; }
+  .koe-set.up .koe-b { animation: koe-up .75s var(--ease) both; }
   .koe-set.out .koe-b { animation: koe-out .26s ease-in both; }
   .koe-set.up .koe-b { animation-delay: .16s; }
   .koe-set.up .koe-b:nth-child(2) { animation-delay: .28s; }
   .koe-set.up .koe-b:nth-child(3) { animation-delay: .4s; }
 }
-@keyframes koe-up { from { opacity: 0; transform: translateY(70px) scale(.92); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .koe-horn.hey .kh-body { animation: kh-hey .9s .3s; }
+  .koe-horn.toot .kh-body { animation: kh-toot .5s; }
+  .koe-horn.toot .kh-wave path { animation: kh-wave .6s both; }
+  .koe-horn.toot .kh-wave path:nth-child(2) { animation-delay: .1s; }
+  .koe-horn:active .koe-say { transform: rotate(-4deg) scale(.94); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .koe-horn:not(.toot):hover .kh-body { animation: kh-hey2 .7s; }
+}
+@keyframes kh-hey { 0%, 100% { transform: rotate(-10deg); } 20%, 60% { transform: rotate(-24deg); } 40%, 80% { transform: rotate(4deg); } }
+@keyframes kh-hey2 { 0%, 100% { transform: rotate(-10deg); } 30% { transform: rotate(-22deg); } 65% { transform: rotate(0deg); } }
+@keyframes kh-toot { 0%, 100% { transform: rotate(-10deg); } 25% { transform: translateX(-5px) rotate(-22deg) scale(1.16); } 60% { transform: translateX(2px) rotate(-5deg) scale(.97); } }
+@keyframes kh-wave { from { opacity: 0; transform: translateX(-10px); } 50% { opacity: 1; transform: translateX(5px); } to { opacity: 1; transform: none; } }
+@keyframes koe-up { from { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 70px)) scale(.1); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes koe-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-60px); } }
 .bbs .koe { margin-bottom: 16px; }
-/* てげ好き：件数・「声を上げる」・「声を書き込む」を1行に。ボタン2つは右に同じ大きさで並べる（主役の「書き込む」が右端） */
-.koe .bbs-sub { flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 0; }
+/* てげ好き：件数・メガホン・「声を書き込む」を1行に（主役の「書き込む」が右端） */
+.koe .bbs-sub { flex-wrap: wrap; justify-content: flex-end; gap: 8px 16px; margin-bottom: 0; }
 .koe .bbs-sub p { margin-right: auto; }
-.koe .bbs-sub .ask-btn, .koe .bbs-sub .play-btn { box-sizing: border-box; min-width: 0; min-height: 40px; padding: 6px 16px; font-size: .88rem; font-weight: 700; }
-@media (max-width: 480px) {   /* 英語は文字が長いので、スマホでは少し小さくして1行に */
-  .koe .bbs-sub:lang(en) { gap: 6px; }
-  .koe .bbs-sub:lang(en) :is(.ask-btn, .play-btn) { padding-inline: 10px; font-size: .8rem; }
+.koe .bbs-sub .ask-btn { box-sizing: border-box; min-width: 0; min-height: 40px; padding: 6px 16px; font-size: .88rem; font-weight: 700; }
+@media (max-width: 480px) {   /* スマホ（360pxまで）でも1行に。英語は文字が長いので、さらに少し小さく */
+  .koe .bbs-sub { column-gap: 6px; }
+  .koe .bbs-sub .koe-horn { gap: 5px; }
+  .koe .bbs-sub .koe-horn svg { width: 46px; height: 38px; }
+  .koe .bbs-sub .koe-say { padding-inline: 8px; }
+  .koe .bbs-sub .ask-btn { padding-inline: 12px; }
+  .koe .bbs-sub:lang(en) .ask-btn { padding-inline: 10px; font-size: .8rem; }
 }
