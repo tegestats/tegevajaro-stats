@@ -5,7 +5,7 @@ import Acc from '../components/Acc.astro';
 import LinkItem from '../components/LinkItem.astro';
 import Chant from '../components/Chant.astro';
 import { readCsv } from '../lib/data.js';
-import { siteUrl, playerUrl } from '../lib/util.js';
+import { playerUrl } from '../lib/util.js';
 import { chantsLd } from '../lib/seo.js';
 import { SITE } from '../config/site.js';
 // チャント：src/data/chants.csv。宮崎ブーゲンビリーバーの歌詞カード・YouTube を正とする（docs/chants.md）。例外はひょっとこ（カードにない昔からのチャント）
@@ -33,8 +33,7 @@ if (likesApi) {
   } catch { /* 取れなくても作れる */ }
 }
 const lk = (id: string) => likesApi && /^c\d+$/.test(id) ? { like: id, likes: Number(likeCount[id]) || 0 } : {};
-const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.name))
-  .map(r => ({ url: siteUrl(r.url), label: (r.name.match(/（(.+)）/)?.[1] ?? r.name) }));
+const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.name));
 import Hint from '../components/Hint.astro';
 ---
 <Base current="chants" ld={[chantsLd(rows)]} title="チャント" description="テゲバジャーロ宮崎の選手チャント・チームチャントの一覧。コール・原曲・音源（YouTube）をまとめています。チャントは宮崎ブーゲンビリーバーが作ったものです（非公式）。">
@@ -43,7 +42,7 @@ import Hint from '../components/Hint.astro';
     <h2 class="links-h">チャント：宮崎ブーゲンビリーバー</h2>
     <p class="chant-credit-sub">チャントは、ゴール裏で応援を先導している宮崎ブーゲンビリーバーの歌詞カードにそってまとめています。いつも熱い応援をありがとうございます！</p>
     <ul class="chant-group">
-      {group.map(g => <li><a class="btn-sub" href={g.url} target="_blank" rel="noopener noreferrer">{g.label}</a></li>)}
+      {group.map(g => <li><LinkItem name={g.name} url={g.url} iconOnly /></li>)}
     </ul>
   </section>
 

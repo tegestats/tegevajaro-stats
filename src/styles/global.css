@@ -1112,6 +1112,7 @@ p .ss, .spot-info .ss, .pop .ss, .ms-list .tx .ss, .det .ss, .pref-tip .ss, .spo
 .link-ic-x, .link-ic-ig { color: #000; }
 .link-ic-sp { color: #1db954; }
 .link-name { min-width: 0; font-weight: 700; line-height: 1.35; color: var(--ink); }
+.link-btn { min-width: 52px; min-height: 44px; padding: 8px 14px; }   /* アイコンだけの丸いボタン（チャントのページの上） */
 .links-foot { margin-inline: 4px; }
 
 /* 掲載をやめる依頼 */
