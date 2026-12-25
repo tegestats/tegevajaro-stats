@@ -2202,6 +2202,12 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
 .ui2 .navsheet-ask { margin: 10px 0 4px; }
 .navsheet-foot { margin-top: 8px; padding-top: 8px; }
 .navsheet .navsheet-xb { height: 42px; }
+/* 横いっぱいのタイル（ランキング・選手・教えて！）は、名前とひとことを1行に、チップも左端から1行に並べて低くする */
+.navsheet .navtiles .nt-wide a.nt-a { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 8px; }
+.navtiles .nt-wide .nt-a svg { flex: none; align-self: center; margin-top: 0; }
+.navtiles .nt-wide .nt-chips { gap: 5px 4px; padding: 0 10px 8px; }
+.navsheet .navtiles .nt-wide .nt-chips a { padding: 0 8px; white-space: nowrap; }
+@media (max-width: 374px) { .navsheet .navtiles .nt-wide .nt-chips a { padding: 0 5px; font-size: .72rem; } }
 
 /* おすすめスポットの地図（src/components/SpotMap.astro・src/scripts/spotmap.js）
    海は白、陸は淡いピンク、ピンはロゴのピンク（ジャンルで色を分けない）。スタジアムは濃いピンクの丸 */
