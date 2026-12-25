@@ -62,15 +62,17 @@ const ORDERS = [['no', '背番号順'], ['young', '若い順'], ['old', '年上�
   .mk-prefs [aria-pressed='true'] b { color: inherit; }
   .mk-n { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
   .mk-none { margin: 12px 0 0; }
-  .mk-list { list-style: none; margin: 4px 0 0; padding: 0; }
+  .mk-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
   /* スマホ：背番号｜名前・ポジション｜年齢 の下に、誕生日・出身地、出身校 */
+  /* 行の面はポジションの淡い色（GK 黄・DF 空・MF ミント・FW ピンク）。背番号の台は白。灰色の文字は、色の上でも読めるように少し濃く */
   .mk-list .pcard {
-    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: center;
+    --muted: #6E6068;
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; align-items: center;
     grid-template-areas: 'no name age' 'no bd from' 'no sch iv';
-    padding: 10px 0; border-top: 1px solid var(--line); overflow: visible;
+    padding: 10px 8px; border: 0; border-radius: 10px; background: var(--pc-soft); overflow: visible;
   }
   .mk-list .pcard[hidden] { display: none; }
-  .mk-no { grid-area: no; align-self: start; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--pc-soft); }
+  .mk-no { grid-area: no; align-self: start; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: #fff; }
   .mk-no .jersey { width: 42px; height: 42px; }
   .mk-name { grid-area: name; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-width: 0; font-weight: 700; font-size: 1.05rem; line-height: 1.35; }
   .mk-name a { color: var(--fg); text-decoration: none; }
@@ -81,6 +83,7 @@ const ORDERS = [['no', '背番号順'], ['young', '若い順'], ['old', '年上�
   .mk-age small { margin-left: 1px; font-size: .75rem; color: var(--muted); }
   .mk-bd, .mk-from, .mk-sch { font-size: .8rem; color: var(--muted); }
   .mk-bd { grid-area: bd; }
+  @media (min-width: 360px) { .mk-bd { white-space: nowrap; } }   /* 「インタビュー」の列の幅に押されて、誕生日が2行に折れないように */
   .mk-from { grid-area: from; justify-self: end; color: var(--fg); font-weight: 700; white-space: nowrap; }
   .mk-sch { grid-area: sch; }
   .mk-sch > span + span::before { content: '・'; }
@@ -93,7 +96,7 @@ const ORDERS = [['no', '背番号順'], ['young', '若い順'], ['old', '年上�
       grid-template-columns: 40px 10rem 2.6rem 3.4rem 10.8rem 5.2rem 6.2rem minmax(0, 1fr) auto; column-gap: 16px; padding: 6px 8px;
       grid-template-areas: 'no name pos age bd soon from sch iv';
     }
-    .mk-list .pcard:hover { background: var(--soft); }
+    .mk-list .pcard:hover { box-shadow: inset 0 0 0 1px var(--pc); }
     .mk-no { width: 40px; height: 40px; }
     .mk-no .jersey { width: 38px; height: 38px; }
     .mk-name { display: contents; }
