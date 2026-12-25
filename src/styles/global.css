@@ -2094,7 +2094,6 @@ main > .osh-seg { margin-top: 14px; }
 .stg-gt { font-weight: 700; color: var(--ink); }
 .stg-gn { margin-left: auto; font-size: .8rem; color: var(--muted); }
 .stg-rows { list-style: none; margin: 0; padding: 0 14px 10px; display: grid; gap: 0; }
-@media (min-width: 761px) { .stg-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; } }
 .stg-rows li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .stg-rows .stg-shop { font-weight: 700; }
 .stg-rows .stg-item { font-size: .8rem; color: var(--muted); }
