@@ -1,5 +1,5 @@
 ---
-// チャント1件（コンパクト）：1行目＝背番号・名前・コール、2行目＝原曲、右に「聴く」
+// チャント1件（コンパクト）：1行目＝背番号・名前・コール、2行目＝原曲。左端に「いいね！」のハート、右に「聴く」
 // 選手名は黒で、Jリーグ公式の選手ページへのリンク（link）
 // rec：ブーゲンビリーバー以外の録音のときだけ、その出どころを小さく書く
 import { siteUrl, icon } from '../lib/util.js';
@@ -12,19 +12,17 @@ const orig = song ? (artist ? `${song}（${artist}）` : song) : (artist ?? '');
 const url = youtube ? siteUrl(youtube) : '';
 ---
 <li class="chant">
-  {(name || call) && (
-    <p class="chant-who">
-      {tag && <span class="chant-no">{tag}</span>}
-      {name && <span class="chant-name">{link ? <a class="pl-link" href={link} target="_blank" rel="noopener noreferrer">{name}</a> : name}</span>}
-      {call && <span class="chant-call"><span class="chant-lb">コール</span>{call}</span>}
-    </p>
-  )}
-  {orig && <p class="chant-song"><span class="chant-lb">原曲</span>{orig}</p>}
-  {rec && url && <p class="chant-song"><span class="chant-lb">音源</span>{rec}</p>}
-  {(url || like) && (
-    <div class="chant-act">
-      {url && <a class="chant-play" href={url} target="_blank" rel="noopener noreferrer" aria-label={`${label ?? name ?? ''}のチャントを聴く（YouTube）`}><Fragment set:html={icon('play')} />聴く</a>}
-      {like && <button type="button" class="chant-like" data-like={like} aria-pressed="false" aria-label={`${label ?? name ?? ''}のチャントにいいね！`}><Fragment set:html={HEART} /><span class="n" data-n>{likes > 0 ? likes : ''}</span></button>}
-    </div>
-  )}
+  {like && <button type="button" class="chant-like" data-like={like} aria-pressed="false" aria-label={`${label ?? name ?? ''}のチャントにいいね！`}><Fragment set:html={HEART} /><span class="n" data-n>{likes > 0 ? likes : ''}</span></button>}
+  <div class="chant-body">
+    {(name || call) && (
+      <p class="chant-who">
+        {tag && <span class="chant-no">{tag}</span>}
+        {name && <span class="chant-name">{link ? <a class="pl-link" href={link} target="_blank" rel="noopener noreferrer">{name}</a> : name}</span>}
+        {call && <span class="chant-call"><span class="chant-lb">コール</span>{call}</span>}
+      </p>
+    )}
+    {orig && <p class="chant-song"><span class="chant-lb">原曲</span>{orig}</p>}
+    {rec && url && <p class="chant-song"><span class="chant-lb">音源</span>{rec}</p>}
+  </div>
+  {url && <a class="chant-play" href={url} target="_blank" rel="noopener noreferrer" aria-label={`${label ?? name ?? ''}のチャントを聴く（YouTube）`}><Fragment set:html={icon('play')} />聴く</a>}
 </li>
