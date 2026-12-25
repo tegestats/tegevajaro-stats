@@ -1936,6 +1936,17 @@ main > .osh-seg { margin-top: 14px; }
 .post-fold > summary { list-style: none; cursor: pointer; margin-top: 4px; }
 .post-fold > summary::-webkit-details-marker { display: none; }
 .post-fold[open] > summary { display: none; }
+/* 閉じているとき：パソコンは文の右にボタン（縦のまん中）、スマホは横いっぱいのボタン。開いたらフォームは下に広がる */
+.card:has(> .post-fold) > .spot-ask .ss { display: inline-block; }   /* 文・節のまとまりで改行する（「載せた／ものは」で切らない） */
+@media (max-width: 760px) { .post-fold > summary { display: flex; margin-top: 10px; } }
+@media (min-width: 761px) {
+  .card:has(> .post-fold:not([open])) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: center; }
+  .card:has(> .post-fold:not([open])) > :is(h2, .spot-ask) { grid-column: 1; }
+  .card:has(> .post-fold:not([open])) > h2:has(+ .post-fold) { margin: 0; }
+  .card > .post-fold:not([open]) { grid-column: 2; grid-row: 1 / span 2; }
+  .card > h2 + .post-fold:not([open]) { grid-row: 1; }
+  .card > .post-fold:not([open]) > summary { margin-top: 0; padding: 10px 26px; }
+}
 .fold-body > :first-child { margin-top: 0; }
 /* スタメン予想：パソコンでは、ピッチの右にサブ・ボタン・ポストを並べる（ピッチの両わきの空きを使って縦をおさえる） */
 .xi-cols, .xi-col { display: contents; }
