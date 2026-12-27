@@ -8,7 +8,7 @@ import { stage } from './stage.js';
 import { touch } from '../scripts/postimage.js';
 import { makeQr } from './qr.js';
 import { h, s, cardEl, shirt, cardImage } from './view.js';
-import { alive } from './shine.js';
+import { alive, turnOut, turnIn } from './shine.js';
 import { S, change, watch, ready, friendOf, setApi, api, setCard, setFriend, setMemo, dropFriend, sync, refresh, inApp, canPasskey, register, addKey, login, useMove, wipeAll, handoff, readHandoff, useHandoff, unsaved, pending, isMine, isStopped, closeHere, closeOthers } from './store.js';
 
 const root = document.getElementById('cardApp'), D = JSON.parse(document.getElementById('card-data').textContent), O = D.options;
@@ -40,7 +40,7 @@ const base = () => { stack = [view]; history.replaceState({ cd: 0, v: view }, ''
 const go = (v, a = null) => {
   const i = stack.lastIndexOf(v), top = stack.at(-1); arg = a;
   if (i >= 0) { const n = stack.length - 1 - i; stack.length = i + 1; if (n) { skip = true; setTimeout(() => { skip = false; }, 600); history.go(-n); } }
-  else if (ONCE.has(top) || (top === 'show' && v === 'qr')) { stack[stack.length - 1] = v; history.replaceState({ cd: stack.length - 1, v }, ''); }
+  else if (ONCE.has(top) || (top === 'show' && v === 'qr') || (top === 'qr' && v === 'home')) { stack[stack.length - 1] = v; history.replaceState({ cd: stack.length - 1, v }, ''); }
   else { stack.push(v); history.pushState({ cd: stack.length - 1, v }, ''); }
   open(v);
 };
@@ -84,8 +84,16 @@ function model(v, { stats, title, sample = false } = {}) {
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
 // 動くカード。SNSで登録した人のカード（点線）は動かさず、会えたら光るカードになる
 const liveEl = (m, o = {}) => (m.sns ? cardEl(m, o) : alive(cardEl(m, o), { enter: o.enter, delay: o.enter && m.hp ? 1400 : 0 }));
-let homeCard = null, homeKey = '';   // 保存などで画面を作り直しても、同じカードを使い続ける（登場の動きが途中で切れないように）
-const homeEl = () => { const m = model(publicView(S.card)), k = JSON.stringify(m); if (k !== homeKey || !homeCard) { homeCard = liveEl(m, { enter: true }); homeKey = k; } return homeCard; };
+// 自分のカードは、表（カード）と裏（交換用のQR）の1枚。画面を作り直しても同じ入れ物を使い続ける（動きが途中で切れないように）
+const flip = h('div', { class: 'cd-flip' });
+let homeCard = null, homeKey = '', backSide = null;
+const homeEl = () => {
+  const m = model(publicView(S.card)), k = JSON.stringify([m, S.stopped]), from = backSide; backSide = null;
+  if (k !== homeKey || !homeCard) { homeCard = alive(cardEl(m, { enter: true }), { enter: true, delay: m.hp ? 1400 : 0, tap: S.stopped ? null : () => startExchange() }); if (!S.stopped) homeCard.querySelector('.cdc-b').append(h('p', { class: 'cdc-tap' }, 'タップするとQRが出ます')); homeKey = k; }
+  if (flip.firstChild !== homeCard) flip.replaceChildren(homeCard);
+  if (from) turnIn(flip, homeCard);
+  return flip;
+};
 const matchLine = (day, { score = true } = {}) => {
   const m = byDay.get(day); if (!m) return null;
   // 負けた試合はスコアを出さない
@@ -336,6 +344,7 @@ async function startExchange() {
     if (yes !== true) return;
     setCard(c => { c.warned = true; });
   }
+  if (view === 'home' && flip.isConnected) await turnOut(flip);
   go('qr');
 }
 function showView() {
@@ -348,18 +357,23 @@ function showView() {
 }
 const qrEl = q => s('svg', { viewBox: `0 0 ${q.n + 8} ${q.n + 8}`, class: 'cd-qr', role: 'img', 'aria-label': 'QRコード', 'shape-rendering': 'crispEdges' }, s('rect', { width: q.n + 8, height: q.n + 8, fill: '#FFFFFF' }), s('path', { d: q.d, fill: '#000000' }));
 let qrTimer = 0;
+/** カードの裏：交換用のQR。どこかを押すと表にもどる */
 function qrView() {
-  const at = Date.now(), box = h('div', {});
-  const alive = () => {
-    if (!box.isConnected) return;
-    if (Date.now() - at < QR_MINUTES * 60000) { qrTimer = setTimeout(alive, 5000); return; }
-    box.replaceChildren(h('p', { class: 'cd-p' }, 'QRの期限が切れました'), main('もう一度QRを出す', () => go('qr')));
+  if (backSide && flip.firstChild === backSide) return [flip, h('p', { class: 'cd-links' }, safety())];
+  const at = Date.now(), box = h('div', { class: 'cdc-qr' }), toFront = async () => { await turnOut(flip); if (view === 'qr') go('home'); };
+  const el = backSide = h('article', { class: 'cdc cdc-back' }, h('div', { class: 'cdc-b' }, h('div', { class: 'cdc-back-h' }, btn('もどる', toFront, 'cd-bk'), h('p', { class: 'cdc-k' }, 'テゲサポカード')),
+    h('p', { class: 'cd-lab' }, '相手のスマホのカメラで読んでもらってください'), box,
+    h('p', { class: 'cd-p' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cd-hint' }, 'SNSにはSNS用QRを使ってください'), h('p', { class: 'cdc-tap' }, 'タップすると表にもどります')));
+  el.addEventListener('click', e => { if (!e.target.closest('button')) toFront(); });
+  const expire = () => {
+    if (backSide !== el) return;
+    if (Date.now() - at < QR_MINUTES * 60000) { qrTimer = setTimeout(expire, 5000); return; }
+    box.replaceChildren(h('p', { class: 'cd-p' }, 'QRの期限が切れました'), main('もう一度QRを出す', () => { backSide = null; flip.replaceChildren(); go('qr'); }));
   };
   encodeQr(S.card, 'meet', at).then(x => box.append(qrEl(makeQr(qrcode, PAGE + '#X', x))));
-  clearTimeout(qrTimer); qrTimer = setTimeout(alive, 5000);
-  return [h('section', { class: 'card cd-panel cd-center' }, h('p', { class: 'cd-lab' }, '相手のスマホのカメラで読んでもらってください'), box,
-    h('p', { class: 'cd-p' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cd-hint' }, 'SNSにはSNS用QRを使ってください'),
-    h('p', { class: 'cd-links' }, safety()))];
+  clearTimeout(qrTimer); qrTimer = setTimeout(expire, 5000);
+  flip.replaceChildren(el); turnIn(flip);
+  return [flip, h('p', { class: 'cd-links' }, safety())];
 }
 const commonEl = f => f.common?.length && h('div', { class: 'cd-common' }, h('h3', {}, `一緒だった試合：${f.common.length}試合`), h('ul', {}, f.common.map(d => h('li', {}, matchLine(d)))));
 const pairEl = f => (f.sameOshi || f.sameGoods?.length) && h('div', { class: 'cd-pair' }, h('h3', {}, 'おそろい'), h('ul', { class: 'cdc-chips' }, f.sameOshi && h('li', {}, model(f).oshi?.name || ''), (f.sameGoods || []).map(g => h('li', {}, optName(O.goods, g)))));
@@ -583,7 +597,7 @@ function render() {
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'snsdone' ? snsDone() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
     : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'qr' ? qrView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
-  if (!off && (view === 'next' || view === 'snsdone' || view === 'move' || view === 'moved' || (S.card && ['edit', 'show', 'qr', 'fix', 'settings', 'friends'].includes(view)))) parts.unshift(bar());
+  if (!off && (view === 'next' || view === 'snsdone' || view === 'move' || view === 'moved' || (S.card && ['edit', 'show', 'fix', 'settings', 'friends'].includes(view)))) parts.unshift(bar());
   root.replaceChildren(...parts.flat().filter(Boolean));
 }
 

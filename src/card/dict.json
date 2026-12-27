@@ -501,5 +501,7 @@
 "もどる": "Back",
 "わかりました": "Got it",
 "消さない": "Keep it",
-"選ぶと、そのまま保存されます": "Changes are saved as you choose"
+"選ぶと、そのまま保存されます": "Changes are saved as you choose",
+"タップするとQRが出ます": "Tap to show your QR",
+"タップすると表にもどります": "Tap to flip back"
 }

@@ -49,12 +49,26 @@ function watch() {
   if (watching) return; watching = true; let q = 0;
   addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; if (!calm()) document.querySelectorAll('.cdc-live').forEach(e => e.style.setProperty('--hx', `${(e.getBoundingClientRect().top * 0.6).toFixed(0)}px`)); }); }, { passive: true });
 }
-/** カードを動くようにする。enter：登場の動きもつける。delay：入場の幕が開くまで待つ時間 */
-export function alive(el, { enter = false, delay = 0 } = {}) {
+/** カードを動くようにする。tap：タップしたときにすること（ないときは、シャツが回る）。enter：登場の動きもつける。delay：入場の幕が開くまで待つ時間 */
+export function alive(el, { enter = false, delay = 0, tap = null } = {}) {
   el.classList.add('cdc-live'); watch();
   el.addEventListener('pointermove', e => { if (calm()) return; const r = el.getBoundingClientRect(); el.classList.add('cdc-on'); tilt(el, (e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5); });
   for (const n of ['pointerleave', 'pointercancel', 'pointerup']) el.addEventListener(n, e => { if (n === 'pointerup' && e.pointerType === 'mouse') return; el.classList.remove('cdc-on'); tilt(el, 0, 0); });
-  el.addEventListener('click', () => { if (!calm()) cheer(el); });
+  el.addEventListener('click', () => { if (tap) tap(); else if (!calm()) cheer(el); });
+  if (enter) setTimeout(() => { el.classList.remove('cdc-in'); el.querySelector('.cdc-enter')?.remove(); }, 2600);   // 入場の幕は1回だけ
   if (enter && !calm()) { let n = 0; const go = () => { if (el.isConnected) arrive(el, delay); else if (n++ < 30) requestAnimationFrame(go); }; queueMicrotask(go); }
   return el;
+}
+
+// カードを裏返す：横から見て細くなったところで中身を入れかえる（turnOut → 入れかえ → turnIn）
+let turning = null;
+export const turnOut = box => {
+  if (calm()) return Promise.resolve();
+  return (turning ??= box.animate([{ transform: 'perspective(1000px) rotateY(0) scale(1)' }, { transform: 'perspective(1000px) rotateY(90deg) scale(1.06)' }], { duration: 240, easing: 'ease-in' }).finished.catch(() => {}).then(() => { turning = null; }));
+};
+/** front：表にもどったときのカード（きらきらを飛ばす） */
+export function turnIn(box, front = null) {
+  if (calm()) return;
+  box.animate([{ transform: 'perspective(1000px) rotateY(-90deg) scale(1.06)' }, { transform: 'perspective(1000px) rotateY(10deg) scale(1.02)', offset: 0.7 }, { transform: 'perspective(1000px) rotateY(0) scale(1)' }], { duration: 440, easing: 'ease-out' });
+  if (front) setTimeout(() => { if (front.isConnected) burst(front, 18); }, 260);
 }
