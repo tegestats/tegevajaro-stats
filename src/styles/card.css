@@ -38,6 +38,7 @@
 .cd-btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 999px; font-weight: 700; font-size: .92rem; text-align: center; }
 .cd-main { background: var(--brand); color: #fff; }
 .cd-sub { background: #fff; color: var(--ink); border: 1px solid var(--brand); }
+.cd-btn[hidden] { display: none; }
 .cd-btn:disabled { opacity: .5; cursor: default; }
 .cd-btn:focus-visible, .cd button:focus-visible, .cd-dlg button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .cd-acts .cd-btn { flex: 1 1 140px; }

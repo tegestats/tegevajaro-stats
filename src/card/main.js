@@ -268,19 +268,25 @@ function tradeEl(fk) {
 function picker(done) {
   const now = todayNo(), sea = seasonSel(D.seasons[0].id), list = h('ul', { class: 'cd-ms' }), sum = h('p', { class: 'cd-hint' });
   const rows = () => D.matches.filter(m => m.s === sea.value && m.day <= now).reverse();
+  // まとめて選ぶボタン：全部選ばれているときは「外す」に変わり、もう一度押すと解除できる
+  const of = ha => rows().filter(x => x.ha === ha).map(x => x.day), full = ha => { const l = of(ha), m = new Set(S.card.m); return l.length > 0 && l.every(d => m.has(d)); };
+  const drop = days => setCard(c => { const x = new Set(days); c.m = c.m.filter(d => !x.has(d)); c.ms = c.ms.filter(d => !x.has(d)); });
+  const all = ha => btn('', async () => { if (full(ha)) drop(of(ha)); else await went(of(ha)); paint(); }), home = all('H'), away = all('A');
+  const eyes = btn('', () => { setCard(c => { const on = !c.ms.length; c.ms = on ? [...c.m] : []; c.mDef = on; }); paint(); });
   const paint = () => {
+    home.textContent = full('H') ? 'ホームを外す' : 'ホームは全部'; away.textContent = full('A') ? 'アウェイを外す' : 'アウェイは全部'; home.disabled = !of('H').length; away.disabled = !of('A').length;
+    eyes.hidden = !S.card.m.length; eyes.textContent = S.card.ms.length ? '全部「見せない」にする' : '全部「見せる」にする';
     const m = new Set(S.card.m), ms = new Set(S.card.ms); sum.textContent = `行った試合：${m.size}試合`;
     list.replaceChildren(...rows().map(x => {
       const on = m.has(x.day);
-      return h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: on, on: { change: async e => { if (e.target.checked) await went([x.day]); else setCard(c => { c.m = c.m.filter(d => d !== x.day); c.ms = c.ms.filter(d => d !== x.day); }); paint(); } } }), matchLine(x.day)),
+      return h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: on, on: { change: async e => { if (e.target.checked) await went([x.day]); else drop([x.day]); paint(); } } }), matchLine(x.day)),
         on && h('button', { type: 'button', class: 'cd-eye', 'aria-pressed': String(ms.has(x.day)), on: { click: () => { setCard(c => { c.ms = ms.has(x.day) ? c.ms.filter(d => d !== x.day) : [...c.ms, x.day].sort((a, b) => a - b); }); paint(); } } }, ms.has(x.day) ? '見せる' : '見せない'));
     }));
   };
-  const all = ha => async () => { await went(rows().filter(x => !ha || x.ha === ha).map(x => x.day)); paint(); };
   sea.addEventListener('change', paint); paint();
-  return [sea, h('div', { class: 'cd-row' }, btn('ホームは全部', all('H')), btn('アウェイは全部', all('A'))), h('p', { class: 'cd-hint' }, '行っていない試合だけ、印を外してください'),
+  return [sea, h('div', { class: 'cd-row' }, home, away), h('p', { class: 'cd-hint' }, '行っていない試合だけ、印を外してください'),
     h('p', { class: 'cd-hint' }, '「見せる」にすると、いつどこにいたかが相手に伝わります'), list, sum,
-    h('div', { class: 'cd-row' }, main('できた', done), S.card.m.length > 0 && btn('全部「見せない」にする', () => { setCard(c => { c.ms = []; c.mDef = false; }); paint(); }))];
+    h('div', { class: 'cd-row' }, main('できた', done), eyes)];
 }
 const edit = k => dialog(ITEMS[k], close => editor(k, close));
 
