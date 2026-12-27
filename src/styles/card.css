@@ -1,5 +1,5 @@
 /* テゲサポカード（/card/・/card/safety/）。色は global.css の配色だけを使う */
-.cd { display: grid; gap: 14px; max-width: 560px; margin-inline: auto; scroll-margin-top: 70px; width: 100%; box-sizing: border-box; }
+.cd { display: grid; align-content: start; gap: 14px; max-width: 560px; margin-inline: auto; scroll-margin-top: 70px; width: 100%; box-sizing: border-box; }
 .cd > *, .cd-make, .cd-make > * { min-width: 0; }
 .cd-make { display: grid; gap: 14px; }
 .cd-shirt { display: block; width: 100%; height: auto; font-family: var(--font); }

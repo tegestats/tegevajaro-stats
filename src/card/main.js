@@ -32,7 +32,23 @@ const panel = (title, ...kids) => h('section', { class: 'card cd-panel' }, title
 // 画面の行き来：開いた順に stack に積む。画面の「もどる」も、スマホやブラウザの「戻る」も、1つ前の画面へ
 const ONCE = new Set(['scan', 'next', 'take', 'move', 'moved', 'guest']);   // 用が済んだら戻らない画面（次の画面と入れかえる）
 let stack = ['home'], skip = false;
-const open = v => { view = v; note = ''; render(); root.scrollIntoView({ block: 'start' }); };
+// カードの表と裏の行き来では、画面を動かさない（カードがその場で裏返る）。ほかの画面へは、その先頭へ
+const FACES = new Set(['home', 'qr']);
+history.scrollRestoration = 'manual';   // 「戻る」でブラウザが画面を動かさないように
+const open = v => {
+  const flat = FACES.has(view) && FACES.has(v) && flip.isConnected, y = root.getBoundingClientRect().top;
+  if (flat && view === 'home' && v === 'qr') root.style.setProperty('min-height', root.offsetHeight + 'px');   // 下のボタンが消えてもページの長さを保つ
+  else if (!(flat && v === 'qr')) root.style.removeProperty('min-height');
+  view = v; note = ''; render();
+  if (flat && FACES.has(view)) { const d = root.getBoundingClientRect().top - y; if (d) scrollBy({ top: d, behavior: 'instant' }); }
+  else root.scrollIntoView({ block: 'start' });
+};
+/** 下のボタンから開くとき、QRの場所が画面の外なら、先にカードまで動かしてから裏返す */
+const toCard = async () => {
+  const r = flip.getBoundingClientRect(); if (r.top >= 0 && r.top + 480 <= innerHeight) return;
+  root.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  for (let i = 0, last = null; i < 16; i++) { await new Promise(ok => setTimeout(ok, 50)); if (i > 2 && scrollY === last) break; last = scrollY; }
+};
 const base = () => { stack = [view]; history.replaceState({ cd: 0, v: view }, ''); };
 const go = (v, a = null) => {
   const i = stack.lastIndexOf(v), top = stack.at(-1); arg = a;
@@ -278,7 +294,8 @@ function todayBox() {
 }
 
 // ---- 交換 ----
-async function startExchange() {
+/** e：ボタンから開いたとき（カードのタップでは渡さない） */
+async function startExchange(e) {
   if (S.stopped) { go('home'); return; }
   if (!S.card.warned) {
     if (view !== 'show') { go('show', true); return; }
@@ -286,7 +303,7 @@ async function startExchange() {
     if (yes !== true) return;
     setCard(c => { c.warned = true; });
   }
-  if (view === 'home' && flip.isConnected) await turnOut(flip);
+  if (view === 'home' && flip.isConnected) { if (e) await toCard(); await turnOut(flip); }
   go('qr');
 }
 function showView() {
