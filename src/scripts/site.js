@@ -589,6 +589,20 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
 }
 
 
+/* ---------- 説明の吹き出し（「?」「出典」）：画面をスクロールしたら閉じる（出したままだと、ずっとついてくる） ---------- */
+{
+  let openPop = null, fromY = 0;
+  // toggle は泡立たないので capture で受ける
+  document.addEventListener('toggle', e => {
+    if (!e.target.matches?.('.pop[popover]')) return;
+    if (e.newState === 'open') { openPop = e.target; fromY = scrollY; }
+    else if (openPop === e.target) openPop = null;
+  }, true);
+  // 指のわずかなぶれでは閉じない
+  addEventListener('scroll', () => { if (openPop && Math.abs(scrollY - fromY) > 8) { openPop.hidePopover(); openPop = null; } }, { passive: true });
+}
+
+
 /* ---------- 選手名 → Jリーグ公式の選手ページ（ランキング・チャンピオン・首位交代・年齢一覧・出身地・同じ母校・記録まであと少し・スタメン図） ---------- */
 {
   let urls = {};
