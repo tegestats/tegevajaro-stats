@@ -3,8 +3,7 @@ CREATE TABLE IF NOT EXISTS cards (
   id          TEXT PRIMARY KEY,               -- でたらめな番号。QR にも画面にも出さない
   data        TEXT NOT NULL,                  -- 自分のカードの中身（JSON。版の番号 v 入り）
   status      TEXT NOT NULL DEFAULT 'ok',     -- ok / stopped（運営が止めた）
-  rid         TEXT NOT NULL,                  -- 報告番号（交換用QRから）
-  srid        TEXT NOT NULL,                  -- 報告番号（SNS用QRから）
+  rid         TEXT NOT NULL,                  -- 報告番号（QRから）
   rev         INTEGER NOT NULL DEFAULT 1,     -- 変わるたびに増える番号。端末の番号と同じなら、何も読み直さない
   card_rev    INTEGER NOT NULL DEFAULT 1,     -- カードの中身が最後に変わったときの番号
   fn          INTEGER NOT NULL DEFAULT 0,     -- 友達の枚数（数え直さないように持っておく）
@@ -13,7 +12,6 @@ CREATE TABLE IF NOT EXISTS cards (
   used_day    TEXT NOT NULL                   -- 最後に使った日。2年たったら消す
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS cards_rid ON cards (rid);
-CREATE INDEX IF NOT EXISTS cards_srid ON cards (srid);
 -- パスキーの公開鍵（顔や指紋の情報は届かない）
 CREATE TABLE IF NOT EXISTS card_keys (
   id      TEXT PRIMARY KEY,
@@ -44,10 +42,10 @@ CREATE TABLE IF NOT EXISTS card_friends (
 CREATE TABLE IF NOT EXISTS card_moves (card_id TEXT PRIMARY KEY, hash TEXT NOT NULL UNIQUE, expires_at TEXT NOT NULL) WITHOUT ROWID;
 -- 回数の上限。回線（IP）は日ごとに変わる鍵でハッシュにした値だけ。2日で消す
 CREATE TABLE IF NOT EXISTS card_counts (day TEXT NOT NULL, hash TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, hash)) WITHOUT ROWID;
--- 日ごとの数だけ（名前もカードの番号も入れない）：created・deleted・meet・sns・fail（保存の失敗）・limit（上限で断った）と、受付・読み・書きの見積もり req・rr・rw
+-- 日ごとの数だけ（名前もカードの番号も入れない）：created・deleted・meet・fail（保存の失敗）・limit（上限で断った）と、受付・読み・書きの見積もり req・rr・rw
 CREATE TABLE IF NOT EXISTS card_daily (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k)) WITHOUT ROWID;
 -- 通報されたカードを運営が見た記録（npm run card:show）
 CREATE TABLE IF NOT EXISTS card_views (at TEXT NOT NULL, rid TEXT NOT NULL, what TEXT NOT NULL, reason TEXT NOT NULL);
--- スイッチ（'0' で止まる）：enabled＝全体、create＝新しく作る受付だけ、sns＝SNS用QRだけ。ほかに、いまの枚数 n と知らせずみの印
+-- スイッチ（'0' で止まる）：enabled＝全体、create＝新しく作る受付だけ。ほかに、いまの枚数 n と知らせずみの印
 CREATE TABLE IF NOT EXISTS card_flags (k TEXT PRIMARY KEY, v TEXT NOT NULL) WITHOUT ROWID;
-INSERT OR IGNORE INTO card_flags (k, v) VALUES ('enabled', '1'), ('create', '1'), ('sns', '1'), ('n', '0');
+INSERT OR IGNORE INTO card_flags (k, v) VALUES ('enabled', '1'), ('create', '1'), ('n', '0');

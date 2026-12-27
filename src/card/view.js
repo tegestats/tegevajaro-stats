@@ -44,13 +44,13 @@ const ME = { no: 0 };
 const STATS = [['p', '公式戦'], ['w', '勝利'], ['g', 'ゴール']];
 // シャツのまわりの、きらきらとハート（場所と大きさは card.css の .cdc-s1〜7）
 const glints = () => [1, 2, 3, 4, 5, 6, 7].map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
-/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, sns, firstLine, stat:{from,p,w,g}|null, style, bio, hp } */
+/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, firstLine, stat:{from,p,w,g}|null, style, bio, hp } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
-  return h('article', { class: `cdc${m.sns ? ' cdc-sns' : m.hp ? ' cdc-hp' : ''}${enter && m.hp ? ' cdc-in' : ''}` }, h('div', { class: 'cdc-b' },
-    !m.sns && [deco('cdc-ray'), deco('cdc-holo')],
+  return h('article', { class: `cdc${m.hp ? ' cdc-hp' : ''}${enter && m.hp ? ' cdc-in' : ''}` }, h('div', { class: 'cdc-b' },
+    [deco('cdc-ray'), deco('cdc-holo')],
     h('p', { class: 'cdc-k' }, 'テゲサポカード'),
-    h('div', { class: 'cdc-hero' }, !m.sns && glints(), h('div', { class: 'cdc-shirt' }, m.hp ? shirt({ no: m.hp.no, back: m.hp.back, hp: true }) : shirt(ME))),
+    h('div', { class: 'cdc-hero' }, glints(), h('div', { class: 'cdc-shirt' }, m.hp ? shirt({ no: m.hp.no, back: m.hp.back, hp: true }) : shirt(ME))),
     h('p', { class: 'cdc-title' }, m.title),
     h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name),
     m.oshi && h('p', { class: 'cdc-oshi' }, shirt(m.oshi, 'cd-mini'), h('span', { class: 'cdc-tag' }, '推し'), h('span', {}, m.oshi.name)),
@@ -58,13 +58,13 @@ export function cardEl(m, { enter = false } = {}) {
       h('ul', { class: 'cdc-stat' }, STATS.map(([k, n]) => h('li', {}, h('b', { 'data-n': String(m.stat[k]), 'data-noi18n': '' }, String(m.stat[k])), h('span', {}, n))))),
     m.style && h('ul', { class: 'cdc-chips' }, h('li', { class: 'cdc-style' }, m.style)),
     m.bio && h('p', { class: 'cdc-bio', 'data-noi18n': '' }, m.bio),
-    enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), !m.sns && [deco('cdc-sheen'), deco('cdc-glare')]);
+    enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), [deco('cdc-sheen'), deco('cdc-glare')]);
 }
 
-/** ポスト用の画像（1200×675）。SNS用QR（qr: makeQr の答え）を入れるときは縦長（1200×1400）で、カードの下に大きく置く */
-export async function cardImage(m, logoUrl, qr = null) {
+/** ポスト用の画像（1200×675）。QR は入れない（QR は会った人にだけ見せる） */
+export async function cardImage(m, logoUrl) {
   if (document.fonts?.ready) await document.fonts.ready;
-  const W = 1200, H = qr ? 1400 : 675, FY = H - 81, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const W = 1200, H = 675, FY = H - 81, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, hp = m.hp;
   const FG = hp ? '#FFFFFF' : '#3A3236', SUB = hp ? '#FFFFFF' : '#7A6E73', INK = hp ? '#FFFFFF' : '#E62E8B';
   const fit = (t, x, y, max, w, px, color, min = 20) => { do { g.font = `${w} ${px}px ${F}`; px -= 2; } while (g.measureText(t).width > max && px >= min); g.fillStyle = color; g.fillText(t, x, y, max); };
@@ -115,12 +115,6 @@ export async function cardImage(m, logoUrl, qr = null) {
   for (const c of [m.style].filter(Boolean)) { const w = Math.min(R, g.measureText(c).width + 36); if (used + w > R) { if (rows.length === 2) break; rows.push([]); used = 0; } rows.at(-1).push([c, w]); used += w + 10; }
   rows.forEach((l, i) => { let x = MX - (l.reduce((n, c) => n + c[1] + 10, -10)) / 2; for (const [c, w] of l) { g.fillStyle = '#FFFFFF'; box(x, 426 + i * 44, w, 38, 19); g.fill(); mid(c, x + w / 2, 453 + i * 44, w - 24, 700, 22, hp ? PINK : '#3A3236', 14); x += w + 10; } });
   if (m.bio) mid(m.bio, W / 2, 545, W - 170, 700, 30, FG);
-  if (qr) {   // 1マスを整数の大きさにして、にじませない
-    const px = Math.floor(640 / (qr.n + 8)), w = px * (qr.n + 8), qx = 60, qy = 600 + Math.floor((680 - w) / 2);
-    g.save(); g.translate(qx, qy); g.scale(px, px); g.fillStyle = '#000000'; g.fill(new Path2D(qr.d)); g.restore();
-    const tx = qx + w + 20, tw = W - 60 - tx;
-    fit('SNS用QR', tx, 860, tw, 800, 54, '#E62E8B'); fit('カメラで読むと、', tx, 930, tw, 700, 32, '#3A3236'); fit('友達のカードに登録できます', tx, 976, tw, 700, 32, '#3A3236'); fit('会えたら、交換用QRでもう一度！', tx, 1040, tw, 600, 28, '#7A6E73');
-  }
   try { const im = new Image(); im.src = logoUrl; await im.decode(); g.drawImage(im, 60, FY, 240, 54); } catch { /* ロゴがなくても作る */ }
   g.textAlign = 'right'; g.fillStyle = '#7A6E73'; g.font = `700 22px ${F}`; g.fillText('テゲバのスタッツ（非公式サポーターサイト）', W - 60, FY + 36);
   return new Promise((ok, ng) => cv.toBlob(b => (b ? ok(new File([b], 'tegesapo-card.png', { type: 'image/png' })) : ng(new Error('png'))), 'image/png'));

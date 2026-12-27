@@ -1,6 +1,6 @@
 // テゲサポカード：端末の記録とサーバーへの自動保存・顔認証（パスキー）
 // 先に端末（localStorage の tg:card）へ書き、あとからサーバーへ送る。電波が悪くても入力は消えない
-import { newCard, freshKeys, pubOf, friendKey, linkKey, reportNo } from '../lib/cardcore.js';
+import { newCard, freshKeys, pubOf, friendKey, reportNo } from '../lib/cardcore.js';
 
 const KEY = 'tg:card';
 const blank = () => ({ card: null, draft: newCard(), friends: {}, order: [], pubs: {}, token: '', keyed: false, dirty: false, dirtyF: [], exF: [], delF: [], errs: {}, chk: {}, rev: 0, at: 0, scan: null, stopped: false });
@@ -12,10 +12,10 @@ const put = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return t
 // カメラで読むと新しいタブで開くので、書く前に必ず読み直す（別のタブの分を消さない）
 export function change(fn) { S = load(); fn(S); const ok = put(); return ok; }
 /** 署名の鍵を用意する（まだカードを作っていない人の分も。はじめの1回だけ） */
-export async function ready() { if (!S.draft.key || !S.draft.sk) { const k = await freshKeys(); change(s => { if (!s.draft.key || !s.draft.sk) Object.assign(s.draft, k); }); } }
+export async function ready() { if (!S.draft.key) { const k = await freshKeys(); change(s => { if (!s.draft.key) Object.assign(s.draft, k); }); } }
 const mineOf = c => pubOf(c.key);
 export const myPub = () => mineOf(S.card || S.draft);
-export const isMine = pub => [S.card || S.draft].some(c => pub === pubOf(c.key) || pub === pubOf(c.sk));
+export const isMine = pub => pub === myPub();
 addEventListener('storage', e => { if (e.key === KEY || e.key === null) { S = load(); onChange(); } });
 
 let API = '';
@@ -32,19 +32,16 @@ export async function api(act, body = {}, { get = false } = {}) {
 }
 
 export const setCard = fn => { change(s => { fn(s.card); s.dirty = true; }); push(); };
-/** 相手のしるし（fk）・報告番号・もう持っているカード。SNS用QRと会ったときが同じ人だとわかるのは、相手が選んだとき（link）だけ */
-export async function friendOf(pub, link = '') {
-  const fk = await friendKey(myPub(), pub), lk = await linkKey(myPub(), link), old = S.friends[fk] ? fk : (lk && Object.keys(S.friends).find(k => S.friends[k].lk === lk)) || '';
-  return { fk, lk, rid: await reportNo(pub), old, before: S.friends[old] || null };
+/** 相手のしるし（fk）・報告番号・もう持っているカード */
+export async function friendOf(pub) {
+  const fk = await friendKey(myPub(), pub);
+  return { fk, rid: await reportNo(pub), before: S.friends[fk] || null };
 }
 /** who：friendOf の答え。make(いま持っているカード) が登録する中身を返す */
-export function setFriend(who, pub, link, make, checked) {
-  const { fk, old, rid } = who;
+export function setFriend(who, pub, make, checked) {
+  const { fk, rid } = who;
   const ok = change(s => {
-    const before = s.friends[old] || null, f = make(before);
-    if (f === before) return;   // 会った人のカードは、SNS用QRでは変えない
-    if (old && old !== fk) forget(s, old);
-    s.friends[fk] = f; s.order = [fk, ...s.order.filter(x => x !== fk)]; s.pubs[fk] = [pub, link];
+    s.friends[fk] = make(s.friends[fk] || null); s.order = [fk, ...s.order.filter(x => x !== fk)]; s.pubs[fk] = [pub];
     if (!checked) s.chk[fk] = rid;
     s.dirtyF = [...new Set([...s.dirtyF, fk])]; s.exF = [...new Set([...s.exF, fk])]; s.delF = s.delF.filter(x => x !== fk);
   });
@@ -146,18 +143,16 @@ export async function register(turnstile) {
 export async function addKey() { try { await api('add', { credential: await makeKey('add') }); } catch (e) { throw quit(e); } }
 // 開いたカードを端末に入れる。この端末でまだ保存していない分（カードなしで交換した友達）は一緒にし、別の人のカードの分は混ぜない
 async function open(d) {
-  const mine = pubOf(d.data.key), other = S.keyed && S.card && pubOf(S.card.key) !== mine, moved = {}, lks = {};
+  const mine = pubOf(d.data.key), other = S.keyed && S.card && pubOf(S.card.key) !== mine, moved = {};
   // しるしは2人の鍵の組から作るので、戻したカードの鍵で作り直す（同じ人が2枚に増えないように）
-  if (!S.keyed) for (const fk of S.dirtyF) if (S.pubs[fk]) { const [pub, link] = S.pubs[fk]; moved[fk] = await friendKey(mine, pub); lks[fk] = await linkKey(mine, link); }
+  if (!S.keyed) for (const fk of S.dirtyF) if (S.pubs[fk]) moved[fk] = await friendKey(mine, S.pubs[fk][0]);
   change(s => {
     s.errs = {}; s.at = Date.now();
     if (other) { s.dirtyF = []; s.exF = []; s.pubs = {}; s.chk = {}; }
     if (!s.keyed || other) { s.dirty = false; s.delF = []; }
-    const re = x => moved[x] || x, had = new Set(d.friends.filter(f => f.data.via !== 'sns').map(f => f.fk));
-    for (const k of Object.keys(lks)) if (s.friends[k]?.lk) s.friends[k].lk = lks[k];
+    const re = x => moved[x] || x;
     s.friends = Object.fromEntries(Object.entries(s.friends).map(([k, f]) => [re(k), f])); s.chk = Object.fromEntries(Object.entries(s.chk).map(([k, v]) => [re(k), v])); s.order = s.order.map(re);
-    // 前に会って交換した人なら、SNS用のほうで上書きしない
-    s.dirtyF = s.dirtyF.map(re).filter(k => !(s.friends[k]?.via === 'sns' && had.has(k))); s.exF = s.exF.map(re);
+    s.dirtyF = s.dirtyF.map(re); s.exF = s.exF.map(re);
     s.pubs = Object.fromEntries(Object.entries(s.pubs).map(([k, v]) => [re(k), v]));
     s.token = d.token; s.keyed = true; take(s, d);
   });

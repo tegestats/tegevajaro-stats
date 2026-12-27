@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { seal, unseal, tryRestore, oldOnes } from '../../tools/card_backup.mjs';
 test('控えを暗号にして、空のデータベースに戻す', () => {
-  const key = crypto.randomBytes(32), sql = fs.readFileSync('worker-card/schema.sql', 'utf8') + "INSERT INTO cards (id, data, rid, srid, created_day, used_day) VALUES ('a', '{\"name\":\"テゲ太\"}', 'r', 's', '', '');", box = seal(Buffer.from(sql), key);
+  const key = crypto.randomBytes(32), sql = fs.readFileSync('worker-card/schema.sql', 'utf8') + "INSERT INTO cards (id, data, rid, created_day, used_day) VALUES ('a', '{\"name\":\"テゲ太\"}', 'r', '', '');", box = seal(Buffer.from(sql), key);
   assert.ok(!box.toString().includes('テゲ太')); assert.deepEqual(tryRestore(unseal(box, key).toString()), { cards: 1, friends: 0, keys: 0 });
   assert.throws(() => unseal(box, crypto.randomBytes(32))); box[box.length - 1] ^= 1; assert.throws(() => unseal(box, key));
 });

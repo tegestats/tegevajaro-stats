@@ -36,7 +36,7 @@ const memo = new WeakMap();
 async function flagsOf(env) {
   const keep = Number(env.FLAG_SECONDS ?? 30) * 1000, m = memo.get(env.DB);
   if (m && Date.now() - m.at < keep) return m.v;
-  const v = Object.fromEntries((await env.DB.prepare("SELECT k, v FROM card_flags WHERE k IN ('enabled', 'create', 'sns')").all()).results.map(x => [x.k, x.v]));
+  const v = Object.fromEntries((await env.DB.prepare("SELECT k, v FROM card_flags WHERE k IN ('enabled', 'create')").all()).results.map(x => [x.k, x.v]));
   memo.set(env.DB, { at: Date.now(), v }); return v;
 }
 
@@ -94,9 +94,9 @@ async function everything(env, id) {
 const cardData = (raw, prev = null) => { const r = normalizeCard(raw, PLAYERS, prev); if (!r.ok) throw new Stop(400, r.error, 'bad'); return r.value; };
 // 送られてきた公開鍵が本当にその人のものか（秘密の鍵と組になっているか）。ほかの人の報告番号を名乗らせない
 const pair = async k => { try { const m = new Uint8Array(16); return await verify(pubOf(k), m, await sign(k, m)); } catch { return false; } };
-/** 日ごとの数だけ（名前やカードの番号は入れない）：created・deleted・meet・sns・fail・limit */
+/** 日ごとの数だけ（名前やカードの番号は入れない）：created・deleted・meet・fail・limit */
 const count = (env, k, n = 1) => env.DB.prepare('INSERT INTO card_daily (day, k, n) VALUES (?1, ?2, ?3) ON CONFLICT(day, k) DO UPDATE SET n = n + ?3').bind(today(), k, n);
-const blocked = (env, rid) => env.DB.prepare("SELECT 1 AS x FROM cards WHERE (rid = ?1 OR srid = ?1) AND status != 'ok' LIMIT 1").bind(rid).first();
+const blocked = (env, rid) => env.DB.prepare("SELECT 1 AS x FROM cards WHERE rid = ?1 AND status != 'ok' LIMIT 1").bind(rid).first();
 const wipe = (env, id) => ['card_friends', 'card_keys', 'card_sessions', 'card_moves'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE card_id = ?`).bind(id)).concat(env.DB.prepare('DELETE FROM cards WHERE id = ?').bind(id));
 const total = (env, n) => env.DB.prepare("UPDATE card_flags SET v = CAST(MAX(0, CAST(v AS INTEGER) + ?) AS TEXT) WHERE k = 'n' RETURNING v").bind(n);
 const FK = /^[0-9a-f]{32}$/;
@@ -105,15 +105,15 @@ const FK = /^[0-9a-f]{32}$/;
  * 保存と受け取りを1回で：{ rev, card?, friends?: [{ fk, data, exchange }], del?: [fk] }
  * 1件が断られても、ほかは保存する（errors に理由）。ほかのスマホで変わった分だけを返す
  */
-async function syncCard(env, me, q, sns) {
+async function syncCard(env, me, q) {
   const day = today(), errors = {}, had0 = Number.isInteger(q.rev) ? q.rev : 0, first = me.used_day !== day;
   const put = (Array.isArray(q.friends) ? q.friends : []).filter(f => f && FK.test(f.fk)).slice(0, BATCH), del = (Array.isArray(q.del) ? q.del : []).filter(x => FK.test(x)).slice(0, BATCH);
   const busy = !!(q.card || put.length || del.length), stopped = me.status !== 'ok';
   if (busy && !first && me.sync_n >= SYNC_DAILY) throw new Stop(429, WAIT, 'wait');
-  const work = [], seen = new Set(); let card = null, fn = 0, meet = 0, snsN = 0;
+  const work = [], seen = new Set(); let card = null, fn = 0, meet = 0;
   if (q.card && !stopped) {
     const prev = parse((await env.DB.prepare('SELECT data FROM cards WHERE id = ?').bind(me.id).first()).data);
-    try { card = cardData(prev ? { ...q.card, key: prev.key, sk: prev.sk, ln: prev.ln } : q.card, prev); } catch (e) { if (!(e instanceof Stop)) throw e; errors.card = { error: e.message, code: e.code }; }   // 鍵は、作ったときから変えられない
+    try { card = cardData(prev ? { ...q.card, key: prev.key } : q.card, prev); } catch (e) { if (!(e instanceof Stop)) throw e; errors.card = { error: e.message, code: e.code }; }   // 鍵は、作ったときから変えられない
   }
   const all = [...new Set([...put.map(f => f.fk), ...del])], olds = new Map();
   if (all.length) for (const r of (await env.DB.prepare(`SELECT fk, data, gone FROM card_friends WHERE card_id = ? AND fk IN (${all.map(() => '?').join(',')})`).bind(me.id, ...all).all()).results) olds.set(r.fk, r);
@@ -122,18 +122,16 @@ async function syncCard(env, me, q, sns) {
   for (const fk of del) if (alive(fk)) { seen.add(fk); fn--; work.push(env.DB.prepare(`UPDATE card_friends SET data = '', gone = 1, day = ?3, rev = ${REV} WHERE card_id = ?1 AND fk = ?2`).bind(me.id, fk, day)); }
   if (!stopped) {
     const fresh = put.map(f => f.data?.rid).filter(isReportNo), bad = new Set();
-    if (fresh.length) for (const r of (await env.DB.prepare(`SELECT rid, srid FROM cards WHERE (rid IN (${fresh.map(() => '?').join(',')}) OR srid IN (${fresh.map(() => '?').join(',')})) AND status != 'ok'`).bind(...fresh, ...fresh).all()).results) { bad.add(r.rid); bad.add(r.srid); }
+    if (fresh.length) for (const r of (await env.DB.prepare(`SELECT rid FROM cards WHERE rid IN (${fresh.map(() => '?').join(',')}) AND status != 'ok'`).bind(...fresh).all()).results) bad.add(r.rid);
     for (const f of put) {
       if (seen.has(f.fk)) continue; seen.add(f.fk);
-      const old = alive(f.fk) ? parse(olds.get(f.fk).data) || {} : null, r = normalizeFriend(f.data, PLAYERS, old), isSns = r.value?.via === 'sns';
+      const old = alive(f.fk) ? parse(olds.get(f.fk).data) || {} : null, r = normalizeFriend(f.data, PLAYERS, old);
       const no = (code, error) => { errors[f.fk] = { code, error }; };
       if (!r.ok) { no('bad', r.error); continue; }
       if (!old && r.value.rid && bad.has(r.value.rid)) { no('blocked', 'このカードは、いま登録できません'); continue; }
-      if (isSns && !old && !sns) { no('snsoff', 'SNS用QRは、いまお休みしています'); continue; }
-      if (isSns && old && old.via !== 'sns') continue;   // 会って交換した人のカードは、SNS用で上書きしない
       if (!old && me.fn + fn >= FRIEND_MAX) { no('full', `友達のカードは${FRIEND_MAX}枚までです`); continue; }
       if (!old) fn++;
-      if (f.exchange === true) { if (isSns) snsN++; else meet++; }
+      if (f.exchange === true) meet++;
       work.push(env.DB.prepare(`INSERT INTO card_friends (card_id, fk, data, rev, gone, day) VALUES (?1, ?2, ?3, ${REV}, 0, ?4) ON CONFLICT(card_id, fk) DO UPDATE SET data = excluded.data, rev = excluded.rev, gone = 0, day = excluded.day`).bind(me.id, f.fk, JSON.stringify(r.value), day));
     }
   }
@@ -141,7 +139,7 @@ async function syncCard(env, me, q, sns) {
   if (card || work.length) {
     const res = await env.DB.batch([
       env.DB.prepare(`UPDATE cards SET rev = rev + 1, fn = MAX(0, fn + ?2), used_day = ?3, sync_n = CASE WHEN used_day = ?3 THEN sync_n + 1 ELSE 1 END${card ? ', data = ?4, card_rev = rev + 1' : ''} WHERE id = ?1 RETURNING rev`).bind(me.id, fn, day, ...(card ? [JSON.stringify(card)] : [])),
-      ...work, ...(meet ? [count(env, 'meet', meet)] : []), ...(snsN ? [count(env, 'sns', snsN)] : [])]);
+      ...work, ...(meet ? [count(env, 'meet', meet)] : [])]);
     rev = res[0].results[0].rev;
   } else if (first) await env.DB.prepare('UPDATE cards SET used_day = ?, sync_n = 0 WHERE id = ?').bind(day, me.id).run();
   const nErr = Object.values(errors).filter(e => e.code === 'bad').length; if (nErr) await count(env, 'fail', nErr).run();
@@ -174,8 +172,8 @@ export async function card(request, env0, ctx) {
   const rp = { origin: okOrigin, rpId: new URL(okOrigin).hostname }, done = body => json(200, { ok: true, ...body }, okOrigin);
   let failed = 0;
   try {
-    const flags = await flagsOf(env0), on = flags.enabled !== '0', sns = flags.sns !== '0', make = flags.create !== '0';
-    if (act === 'status' && request.method === 'GET') return done({ on, sns, create: make });
+    const flags = await flagsOf(env0), on = flags.enabled !== '0', make = flags.create !== '0';
+    if (act === 'status' && request.method === 'GET') return done({ on, create: make });
     if (request.method !== 'POST') throw new Stop(405, '送信できませんでした');
     if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) throw new Stop(415, '送信できませんでした');
     // 止めているあいだも、顔認証で開いて、閉じる・消すことはできる
@@ -201,7 +199,7 @@ export async function card(request, env0, ctx) {
     if (act === 'create') {
       if (!make) throw new Stop(503, '新しくカードを作る受付は、いまお休みしています。入力した内容は残っています', 'createoff');
       const c0 = cardData(q.data), data = JSON.stringify(c0);
-      if (!await pair(c0.key) || !await pair(c0.sk)) throw new Stop(400, 'カードの形を読み取れませんでした', 'bad');
+      if (!await pair(c0.key)) throw new Stop(400, 'カードの形を読み取れませんでした', 'bad');
       if (!await turnstile(q.turnstile, env, ip, allowed)) throw new Stop(403, '確認に失敗しました。少し待ってから、もう一度お試しください', 'wait');
       const ch = challengeOf(q.credential); await useChallenge(env, ch, 'create');
       const key = await verifyRegister(q.credential, { ...rp, challenge: ch });
@@ -212,7 +210,7 @@ export async function card(request, env0, ctx) {
       let n = 0;
       try {
         const res = await env.DB.batch([
-          env.DB.prepare("INSERT INTO cards (id, data, status, rid, srid, created_day, used_day) VALUES (?, ?, 'ok', ?, ?, ?, ?)").bind(id, data, await reportNo(pubOf(c0.key)), await reportNo(pubOf(c0.sk)), day, day),
+          env.DB.prepare("INSERT INTO cards (id, data, status, rid, created_day, used_day) VALUES (?, ?, 'ok', ?, ?, ?)").bind(id, data, await reportNo(pubOf(c0.key)), day, day),
           env.DB.prepare('INSERT INTO card_keys (id, card_id, rp_id, alg, jwk, count) VALUES (?, ?, ?, ?, ?, ?)').bind(key.id, id, rp.rpId, key.alg, JSON.stringify(key.jwk), key.count),
           count(env, 'created'), total(env, 1),
         ]); n = Number(res.at(-1).results[0]?.v || 0);
@@ -244,7 +242,7 @@ export async function card(request, env0, ctx) {
 
     // ---- ここから下は、開いている本人だけ ----
     const me = await who(env, request);
-    if (act === 'sync') { const r = await syncCard(env, me, q, sns); failed = r.failed; delete r.failed; return done(r); }
+    if (act === 'sync') { const r = await syncCard(env, me, q); failed = r.failed; delete r.failed; return done(r); }
     if (act === 'delete') { await env.DB.batch([...wipe(env, me.id), count(env, 'deleted'), total(env, -1)]); return done({}); }
     if (act === 'logout') { await env.DB.prepare('DELETE FROM card_sessions WHERE hash = ?').bind(me.hash).run(); return done({}); }
     if (act === 'close-others') {   // ほかのスマホを全部閉じる。keys なら、いま使っている顔認証のほかも外す

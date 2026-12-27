@@ -1,6 +1,6 @@
 // テゲサポカードの画面（/card/）。計算は src/lib/cardcore.js、保存と顔認証は store.js、カードの絵は view.js
 import qrcode from 'qrcode-generator';
-import { SHOW, SNS_SHOW, PRE, normalizeCard, publicView, snsView, sameOshi, titleKey, titleText, statsSince, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, todayNo, QR_MINUTES, FRIEND_MAX } from '../lib/cardcore.js';
+import { SHOW, PRE, normalizeCard, publicView, sameOshi, titleKey, titleText, statsSince, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, todayNo, QR_MINUTES, FRIEND_MAX } from '../lib/cardcore.js';
 import { checkName, checkBio, checkHinata } from '../lib/cardtext.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
@@ -19,7 +19,7 @@ const optName = (list, id) => list.find(x => x.id === id)?.name || '';
 const jpDate = day => { const [y, m, d] = dateOf(day).split('-').map(Number); return `${y}/${m}/${d}`; };
 const played = m => m.gf !== null;
 const PAGE = location.origin + location.pathname;
-let off = false, snsOn = true, view = 'home', arg = null, note = '';
+let off = false, view = 'home', arg = null, note = '';
 
 const norm = x => x.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
@@ -30,7 +30,7 @@ const link = (label, href) => h('a', { class: 'cd-link', href }, label);
 const safety = () => link('安心して使うために', root.dataset.safety);
 const panel = (title, ...kids) => h('section', { class: 'card cd-panel' }, title && h('h2', { class: 'links-h' }, title), ...kids);
 // 画面の行き来：開いた順に stack に積む。画面の「もどる」も、スマホやブラウザの「戻る」も、1つ前の画面へ
-const ONCE = new Set(['scan', 'next', 'snsdone', 'take', 'move', 'moved', 'guest']);   // 用が済んだら戻らない画面（次の画面と入れかえる）
+const ONCE = new Set(['scan', 'next', 'take', 'move', 'moved', 'guest']);   // 用が済んだら戻らない画面（次の画面と入れかえる）
 let stack = ['home'], skip = false;
 const open = v => { view = v; note = ''; render(); root.scrollIntoView({ block: 'start' }); };
 const base = () => { stack = [view]; history.replaceState({ cd: 0, v: view }, ''); };
@@ -72,15 +72,13 @@ function model(v, { stats, title, sample = false } = {}) {
   const p = v.oshi?.id ? byId.get(v.oshi.id) : null, first = v.first !== undefined && v.first !== null;
   const st = first ? stats || statsSince(D.matches, v.first, todayNo()) : null, m = first && v.first !== PRE ? byDay.get(v.first) : null;
   return { name: v.name, sample, title: titleText(title || titleKey(v), O.styles), hp: v.hp || null,
-    sns: v.via === 'sns',
     oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}` } : { no: 0, pos: '', name: '箱推し' },
     firstLine: !first ? '' : v.first === PRE ? 'J参入の前から見ています' : `はじめての試合：${jpDate(v.first)}${m ? ` ${m.opp}戦` : ''}`,
     stat: st ? { from: v.first === PRE ? 'J参入から' : 'あの日から', p: st.p, w: st.w, g: st.g } : null,
     style: v.style ? optName(O.styles, v.style) : '', bio: v.bio || '' };
 }
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
-// 動くカード。SNSで登録した人のカード（点線）は動かさず、会えたら光るカードになる
-const liveEl = (m, o = {}) => (m.sns ? cardEl(m, o) : alive(cardEl(m, o), { enter: o.enter, delay: o.enter && m.hp ? 1400 : 0 }));
+const liveEl = (m, o = {}) => alive(cardEl(m, o), { enter: o.enter, delay: o.enter && m.hp ? 1400 : 0 });
 // 自分のカードは、表（カード）と裏（交換用のQR）の1枚。画面を作り直しても同じ入れ物を使い続ける（動きが途中で切れないように）
 const flip = h('div', { class: 'cd-flip' });
 let homeCard = null, homeKey = '', backSide = null;
@@ -125,7 +123,7 @@ function maker(mode) {
       // カードを作る前に登録した友達とも「おそろい」を確かめる
       for (const k of x.order) if (x.friends[k] && sameOshi(publicView(r.value), x.friends[k])) x.friends[k].sameOshi = true;
     });
-    if (mode === 'guest') { const f = S.friends[S.order[0]]; if (f?.sameOshi && f.via !== 'sns') await pairStage(f); startExchange(); return; }
+    if (mode === 'guest') { const f = S.friends[S.order[0]]; if (f?.sameOshi) await pairStage(f); startExchange(); return; }
     await saveCard(); go('home');
   }));
   const out = h('div', { class: 'cd-make' }, card,
@@ -294,28 +292,28 @@ function showView() {
     h('p', { class: 'cd-lab' }, '相手に渡るカード'), preview, h('p', { class: 'cd-links' }, safety())];
 }
 const qrEl = q => s('svg', { viewBox: `0 0 ${q.n + 8} ${q.n + 8}`, class: 'cd-qr', role: 'img', 'aria-label': 'QRコード', 'shape-rendering': 'crispEdges' }, s('rect', { width: q.n + 8, height: q.n + 8, fill: '#FFFFFF' }), s('path', { d: q.d, fill: '#000000' }));
-let qrTimer = 0;
-/** 交換用QR と SNS用QR のちがい。QRを出した画面と「画像でポスト」に同じ表を出す */
-const KINDS = [['', '会って交換', 'SNSで登録'], ['使うとき', 'スタジアムなどで会ったとき', 'SNSの投稿にのせるとき'], ['やり方', 'お互いのQRを読み合う', '見た人がQRを読む'], ['期限', '30分間', 'なし。取り消せません'], ['届くカード', '光って動くカード', '点線のカード'], ['一緒だった試合', '出る', '出ない']];
-const kindsEl = () => panel('2つのQRのちがい', h('table', { class: 'cd-kinds' }, h('thead', {}, h('tr', {}, KINDS[0].map(t => (t ? h('th', { scope: 'col' }, t) : h('td', {}))))), h('tbody', {}, KINDS.slice(1).map(([t, a, b]) => h('tr', {}, h('th', { scope: 'row' }, t), h('td', {}, a), h('td', {}, b))))),
-  h('p', { class: 'cd-hint' }, 'SNSで登録した人と会えたら、あらためてQRを読み合ってください'));
+let qrTimer = 0, hideQr = null;
+// スクショはページからは止められない。ほかのアプリに切りかえた・画面を閉じたときに、出しっぱなしのQRを隠す
+document.addEventListener('visibilitychange', () => { if (document.hidden && view === 'qr') hideQr?.(); });
 /** カードの裏：交換用のQR。どこかを押すと表にもどる */
 function qrView() {
-  if (backSide && flip.firstChild === backSide) return [flip, kindsEl(), h('p', { class: 'cd-links' }, safety())];
+  if (backSide && flip.firstChild === backSide) return [flip, h('p', { class: 'cd-links' }, safety())];
   const at = Date.now(), box = h('div', { class: 'cdc-qr' }), toFront = async () => { await turnOut(flip); if (view === 'qr') go('home'); };
   const el = backSide = h('article', { class: 'cdc cdc-back' }, h('div', { class: 'cdc-b' }, h('div', { class: 'cdc-back-h' }, btn('もどる', toFront, 'cd-bk'), h('p', { class: 'cdc-k' }, 'テゲサポカード')),
     h('p', { class: 'cd-lab' }, '相手のスマホのカメラで読んでもらってください'), box,
-    h('p', { class: 'cd-p' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cd-hint' }, 'SNS用QRは「画像でポスト」で作れます'), h('p', { class: 'cdc-tap' }, 'タップすると表にもどります')));
+    h('p', { class: 'cd-p' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cd-hint' }, 'SNSには「画像でポスト」のカードをどうぞ'), h('p', { class: 'cdc-tap' }, 'タップすると表にもどります')));
   el.addEventListener('click', e => { if (!e.target.closest('button')) toFront(); });
+  const cover = t => { clearTimeout(qrTimer); hideQr = null; box.replaceChildren(h('p', { class: 'cd-p' }, t), main('もう一度QRを出す', () => { backSide = null; flip.replaceChildren(); go('qr'); })); };
+  hideQr = () => { if (backSide === el) cover('画面を離れたので、QRを隠しました'); };
   const expire = () => {
     if (backSide !== el) return;
     if (Date.now() - at < QR_MINUTES * 60000) { qrTimer = setTimeout(expire, 5000); return; }
-    box.replaceChildren(h('p', { class: 'cd-p' }, 'QRの期限が切れました'), main('もう一度QRを出す', () => { backSide = null; flip.replaceChildren(); go('qr'); }));
+    cover('QRの期限が切れました');
   };
-  encodeQr(S.card, 'meet', at).then(x => box.append(qrEl(makeQr(qrcode, PAGE + '#X', x))));
+  encodeQr(S.card, at).then(x => { if (hideQr) box.append(qrEl(makeQr(qrcode, PAGE + '#X', x))); });
   clearTimeout(qrTimer); qrTimer = setTimeout(expire, 5000);
   flip.replaceChildren(el); turnIn(flip);
-  return [flip, kindsEl(), h('p', { class: 'cd-links' }, safety())];
+  return [flip, h('p', { class: 'cd-links' }, safety())];
 }
 const commonEl = f => f.common?.length && h('div', { class: 'cd-common' }, h('h3', {}, `一緒だった試合：${f.common.length}試合`), h('ul', {}, f.common.map(d => h('li', {}, matchLine(d)))));
 const pairEl = f => f.sameOshi && h('div', { class: 'cd-pair' }, h('h3', {}, 'おそろい'), h('ul', { class: 'cdc-chips' }, h('li', {}, model(f).oshi?.name || '')));
@@ -324,50 +322,30 @@ let dec = { p: null, r: null, who: null };
 function scanView() {
   if (dec.p !== S.scan.p) {   // 署名と中身を確かめてから出す
     const p = S.scan.p;
-    decodeQr(p, PLAYERS).then(async r => { dec = { p, r, who: r.ok ? await friendOf(r.pub, r.link) : null }; render(); });
+    decodeQr(p, PLAYERS).then(async r => { dec = { p, r, who: r.ok ? await friendOf(r.pub) : null }; render(); });
     return [h('p', { class: 'cd-p' }, 'カードを確かめています…')];
   }
   const { r } = dec, end = () => { change(x => { x.scan = null; }); go('home'); };
   const stop = (title, t) => [bar(end), panel(title, h('p', { class: 'cd-p' }, t))];
+  if (r.why === 'old') return stop('このQRは、もう使えません', 'QRは、会って交換するものだけになりました。会ったときに、相手のカードのQRを読んでください');
   if (!r.ok) return r.why === 'new' ? stop('ページが新しくなっています', '一度閉じて、もう一度QRを読んでください') : stop('このQRは使えません', r.why === 'bad' ? 'カードに使えない文字や言葉が入っています' : 'QRが途中で切れているか、本物のカードではありません');
-  const sns = r.kind === 'sns';
-  if (sns && !snsOn) return stop('いまお休みしています', 'SNS用QRは、いまお休みしています');
-  if (!sns && !qrAlive(r.at, S.scan.at)) return stop('このQRは期限が切れています', '相手に、もう一度QRを出してもらってください');
+  if (!qrAlive(r.at, S.scan.at)) return stop('このQRは期限が切れています', '相手に、もう一度QRを出してもらってください');
   if (isMine(r.pub)) return stop('これはあなたのカードです', '友達のQRを読んでください');
   if (S.stopped) return stop('このカードは、いま使えません', '「テゲスタ！への連絡」からご連絡ください');
-  const mine = S.card ? (sns ? snsView(S.card) : publicView(S.card)) : null, at = S.scan.at, make = before => makeFriend(r.view, mine, D.matches, at, { kind: r.kind, before, rid: dec.who.rid, lk: dec.who.lk }), m = msgEl();
-  if (sns && dec.who.before && dec.who.before.via !== 'sns') return stop('もう会えた人です', 'この人のカードは、会って交換したものを持っています');
+  const mine = S.card ? publicView(S.card) : null, at = S.scan.at, make = before => makeFriend(r.view, mine, D.matches, at, { before, rid: dec.who.rid }), m = msgEl();
   const ok = main('友達に登録', () => busy(ok, m, async () => {
-    const who = await friendOf(r.pub, r.link), { before } = who;
+    const who = await friendOf(r.pub), { before } = who;
     if (!before && S.order.length >= FRIEND_MAX) throw new Error(`友達のカードは${FRIEND_MAX}枚までです`);
     const x0 = before ? false : await isStopped(who.rid);
     if (x0) throw new Error('このカードは、いま登録できません');
-    const fk = setFriend(who, r.pub, r.link, make, x0 === false), f = S.friends[fk];
+    const fk = setFriend(who, r.pub, make, x0 === false), f = S.friends[fk];
     change(x => { x.scan = null; });
-    if (sns) { go('snsdone'); return; }
-    if (before?.via === 'sns') await metStage(before, f);
     if (f.sameOshi) await pairStage(f);
     if (f.common) await stage(next => [h('div', { class: 'cd-st-box' }, commonEl(f), pairEl(f), main('次へ', next))], 'cd-st-plain');
     go('next');
   }));
-  return [bar(end), h('p', { class: 'cd-lab' }, sns ? 'SNS用QRのカード' : '届いたカード'), friendEl(make(null), { enter: true }), panel('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row' }, ok), m, h('p', { class: 'cd-links' }, safety()))];
+  return [bar(end), h('p', { class: 'cd-lab' }, '届いたカード'), friendEl(make(null), { enter: true }), panel('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row' }, ok), m, h('p', { class: 'cd-links' }, safety()))];
 }
-// SNSで登録していた人と会えたとき（自分の画面だけ）
-const metStage = (before, f) => stage((next, move) => {
-  const old = friendEl(before), now = friendEl(f), q = h('p', { class: 'cd-st-t' }, 'この人、もしかして…'), t = h('p', { class: 'cd-st-t' }, 'あの人だ！会えた！');
-  const g = f.game && byDay.get(f.game), md = d => { const [, m, x] = dateOf(d).split('-').map(Number); return `${m}月${x}日`; };
-  const info = h('div', { class: 'cd-st-i' }, h('p', {}, `SNSで登録 ${md(f.sday)}`), h('p', {}, `はじめて会えた ${md(f.day)}${g ? ` ${g.opp}戦` : ''}`));
-  const face = h('div', { class: 'cd-st-pink' }, now), box = h('div', { class: 'cd-st-flip' }, move ? old : face), head = h('div', {}, move ? q : t), b = main('次へ', next);
-  if (move) {
-    info.classList.add('cd-off'); b.classList.add('cd-off');
-    (async () => {
-      await move.wait(1100); await move.play(box, [{ transform: 'none' }, { transform: 'rotateY(90deg)' }], 320, 'ease-in');
-      box.replaceChildren(face); head.replaceChildren(t); await move.play(box, [{ transform: 'rotateY(-90deg)' }, { transform: 'none' }], 380, 'ease-out');
-      info.classList.remove('cd-off'); b.classList.remove('cd-off');
-    })();
-  }
-  return [head, box, info, b];
-}, 'cd-st-plain');
 // 推しが同じ：シャツがぶつかって背番号が飛び散る → 並べて写真を撮る画面（名前・自己紹介・QR は出さない）
 async function pairStage(f) {
   const o = model(f).oshi, box = o.no === 0, nos = box ? D.players.filter(p => !p.off).map(p => p.no) : [o.no];
@@ -396,8 +374,6 @@ async function pairStage(f) {
 const nextView = () => [panel('友達に登録しました！', h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
   !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), h('div', { class: 'cd-row' }, main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest')))))];
 
-const snsDone = () => [panel('SNSで登録しました！', h('p', { class: 'cd-p' }, '会えたら、交換用QRで交換してください。'), !S.card && h('div', { class: 'cd-row' }, main('自分のカードも作る', () => go('home'))))];
-
 // ---- 友達のカード ----
 function friendDialog(fk) {
   const f = S.friends[fk]; if (!f) return;
@@ -406,7 +382,7 @@ function friendDialog(fk) {
     const put = () => { clearTimeout(t); if ((S.friends[fk]?.memo ?? '') !== memo.value && S.friends[fk]) setMemo(fk, memo.value); };
     memo.addEventListener('input', () => { clearTimeout(t); t = setTimeout(put, 600); }); memo.addEventListener('blur', put);
     return [friendEl(f, { enter: true }), commonEl(f), pairEl(f),
-      f.via !== 'sns' && h('p', { class: 'cd-hint' }, `交換した日：${jpDate(f.day)}`), f.sday && h('p', { class: 'cd-hint' }, `SNSで登録した日：${jpDate(f.sday)}`), f.game && byDay.get(f.game) && h('p', { class: 'cd-hint' }, 'その日の試合：', matchLine(f.game)),
+      h('p', { class: 'cd-hint' }, `交換した日：${jpDate(f.day)}`), f.game && byDay.get(f.game) && h('p', { class: 'cd-hint' }, 'その日の試合：', matchLine(f.game)),
       h('label', { class: 'cd-lab', for: 'cdMemo' }, '自分用メモ（相手には渡りません）'), memo, h('p', { class: 'cd-hint' }, '人を傷つけることは書かないでください'),
       f.rid && h('p', { class: 'cd-hint' }, '報告番号：', h('span', { 'data-noi18n': '' }, f.rid), ' ', link('困ったときは', root.dataset.contact)),
       h('div', { class: 'cd-row' }, btn('このカードを消す', async () => { put(); const y = await ask('友達のカードを消しますか？', '元に戻せません。相手には伝わりません。', '消す', '消さない'); if (y) { dropFriend(fk); close(); } }))];
@@ -422,40 +398,29 @@ function friendsBox() {
   };
   const paint = () => {
     const hit = S.order.filter(k => S.friends[k] && norm(S.friends[k].name + ' ' + (S.friends[k].memo || '')).includes(norm(find)));
-    const part = (t, l) => l.length > 0 && [h('h3', { class: 'cd-lab' }, t), h('ul', { class: 'cd-friends' }, l.map(row))];
-    box.replaceChildren(...[part('会えた人', hit.filter(k => S.friends[k].via !== 'sns')), part('まだ会えていない人', hit.filter(k => S.friends[k].via === 'sns'))].flat().filter(Boolean));
+    box.replaceChildren(h('ul', { class: 'cd-friends' }, hit.map(row)));
   };
   paint();
   return panel('友達のカード', S.order.length > 7 && h('input', { type: 'search', placeholder: '名前・メモで検索', 'aria-label': '名前・メモで検索', value: find, on: { input: e => { find = e.target.value; paint(); } } }), box);
 }
 
 // ---- 画像でポスト ----
-async function post(b, m, withQr) {
+async function post(b, m) {
   await busy(b, m, async () => {
     const text = `テゲサポカードを作りました！\n${D.hashtags}`, url = D.postUrl;
     let file;
     try {
-      const qr = withQr ? makeQr(qrcode, PAGE + '#X', await encodeQr(S.card, 'sns')) : null;
-      file = await cardImage(model(withQr ? snsView(S.card) : publicView(S.card)), root.dataset.logo, qr);
+      file = await cardImage(model(publicView(S.card)), root.dataset.logo);
     } catch { throw new Error('画像を作れませんでした'); }
     if (touch && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: url ? `${text}\n${url}` : text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = h('a', { href: URL.createObjectURL(file), download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     m.classList.add('ok'); m.replaceChildren(h('span', {}, '画像を保存しました。投稿画面で添付してください。'), ' ', h('a', { class: 'cd-link', href: 'https://twitter.com/intent/tweet?' + new URLSearchParams({ text, ...(url ? { url } : {}) }), target: '_blank', rel: 'noopener noreferrer' }, 'Xを開く'));
   });
 }
-// SNS用QR と交換用QR は別の鍵。選んだ人だけ、同じ人だとわかる
-const linkBox = () => h('div', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: S.card.link, on: { change: e => setCard(c => { c.link = e.target.checked; }) } }), h('span', {}, 'SNSで知り合った人に会ったとき、私だとわかるようにする')),
-  h('p', { class: 'cd-hint' }, '選ぶと、SNS用QRを登録した人と会って交換したとき、相手の画面で「SNSのあの人」だとわかります。選ばなければ、別々のカードとして並びます。'));
 function postDialog() {
   dialog('画像でポスト', () => {
-    let qr = false; const pre = h('div', {}), pick = h('div', { class: 'cd-panel' }), m = msgEl(), b = main('画像を作る', () => post(b, m, qr));
-    const paint = () => pre.replaceChildren(cardEl(model(qr ? snsView(S.card) : publicView(S.card))));
-    const box = k => h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: S.card.sns[k], on: { change: e => { setCard(x => { x.sns[k] = e.target.checked; }); paint(); } } }), h('span', {}, ITEMS[k])));
-    const sw = h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', on: { change: e => { qr = e.target.checked; pick.hidden = !qr; m.textContent = ''; paint(); } } }), h('span', {}, 'SNS用QRを入れる'));
-    pick.hidden = true;
-    pick.append(h('p', { class: 'cd-p' }, 'SNS用QRは、見た人なら誰でも登録でき、取り消せません。期限もありません'), linkBox(), h('p', { class: 'cd-lab' }, 'SNS用に見せる項目'), h('p', { class: 'cd-hint' }, '名前は、いつも入ります。はじめての試合と行った試合は入りません'), h('ul', { class: 'cd-ms' }, SNS_SHOW.filter(k => filled[k](S.card)).map(box)));
-    paint();
-    return [pre, snsOn && !S.stopped && sw, pick, snsOn && !S.stopped && kindsEl(), h('div', { class: 'cd-row' }, b), m, h('p', { class: 'cd-links' }, safety())];
+    const m = msgEl(), b = main('画像を作る', () => post(b, m));
+    return [cardEl(model(publicView(S.card))), h('p', { class: 'cd-hint' }, '画像にQRは入りません。交換は、会ったときに'), h('div', { class: 'cd-row' }, b), m, h('p', { class: 'cd-links' }, safety())];
   });
 }
 
@@ -540,10 +505,10 @@ function render() {
   if (view === 'home' && S.scan) view = 'scan';
   if (view === 'scan' && !S.scan) view = 'home';
   if (['home', 'qr', 'show', 'edit', 'fix', 'settings', 'friends'].includes(view) && !S.card) { view = 'home'; stack = ['home']; }
-  const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'snsdone' ? snsDone() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
+  const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
     : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'qr' ? qrView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
-  if (!off && (view === 'next' || view === 'snsdone' || view === 'move' || view === 'moved' || (S.card && ['edit', 'show', 'fix', 'settings', 'friends'].includes(view))) && !(view === 'fix' && fixed())) parts.unshift(bar());
+  if (!off && (view === 'next' || view === 'move' || view === 'moved' || (S.card && ['edit', 'show', 'fix', 'settings', 'friends'].includes(view))) && !(view === 'fix' && fixed())) parts.unshift(bar());
   root.replaceChildren(...parts.flat().filter(Boolean));
 }
 
@@ -559,15 +524,16 @@ function takeHash() {
   return true;
 }
 watch(() => { if (!['qr', 'guest', 'edit', 'first', 'move', 'moved', 'take'].includes(view) && !root.contains(document.activeElement?.closest?.('input,textarea,select'))) render(); });
-// やめたグッズの分が残っていたら消す（スマホの中と、つぎの保存でサーバーからも）
-const dropGoods = () => {
-  const old = x => !!x && ['goods', 'give', 'want', 'sameGoods'].some(k => k in x), cut = x => { for (const k of ['goods', 'give', 'want', 'sameGoods']) delete x[k]; };
+// やめたもの（グッズ・SNS用QR）の分が残っていたら消す（スマホの中と、つぎの保存でサーバーからも）
+const OLD = ['goods', 'give', 'want', 'sameGoods', 'sk', 'ln', 'link', 'sns', 'lk', 'sday'];
+const dropOld = () => {
+  const old = x => !!x && OLD.some(k => k in x), cut = x => { for (const k of OLD) delete x[k]; };
   if (!S.cand && ![S.card, S.draft, ...Object.values(S.friends)].some(old)) return;
   change(s => { delete s.cand; if (old(s.draft)) cut(s.draft); if (old(s.card)) { cut(s.card); s.dirty = true; } for (const [k, f] of Object.entries(s.friends)) if (old(f)) { cut(f); s.dirtyF = [...new Set([...s.dirtyF, k])]; } });
 };
-ready().then(() => { dropGoods(); takeHash(); base(); render(); refresh(); });
+ready().then(() => { dropOld(); takeHash(); base(); render(); refresh(); });
 addEventListener('hashchange', () => { if (takeHash()) { base(); document.querySelectorAll('.cd-dlg[open]').forEach(d => d.close()); render(); } });
 // お休みかどうか。5分以内に聞いていれば、もう聞かない（QRを読むたびにページが開くので）
-const setOn = d => { off = !d.on; snsOn = d.sns !== false; if (off || !snsOn) render(); };
+const setOn = d => { off = !d.on; if (off) render(); };
 if (S.st && S.st.on && Date.now() - S.st.at < 5 * 60000) setOn(S.st);
-else api('status', {}, { get: true }).then(d => { change(x => { x.st = { on: d.on, sns: d.sns, at: Date.now() }; }); setOn(d); }).catch(() => { /* つながらないときは、そのまま使う */ });
+else api('status', {}, { get: true }).then(d => { change(x => { x.st = { on: d.on, at: Date.now() }; }); setOn(d); }).catch(() => { /* つながらないときは、そのまま使う */ });

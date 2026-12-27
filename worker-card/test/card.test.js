@@ -49,7 +49,7 @@ async function join(env, name, o) {
   const r = await call(env, 'create', { data, turnstile: 'x', credential: await dev.create(await ch(env, 'create', o)) }, o);
   return { dev, data, ...r };
 }
-const friendOf = (name, memo = '', kind = 'meet') => makeFriend(publicView(normalizeCard(cardOf(name)).value), null, [], Date.now(), { kind, before: memo ? { memo, via: 'sns' } : null });
+const friendOf = (name, memo = '') => makeFriend(publicView(normalizeCard(cardOf(name)).value), null, [], Date.now(), { before: memo ? { memo } : null });
 const FK = 'ab'.repeat(16);
 
 test('作る → 顔認証で開く → 同じ内容が戻る。合言葉はハッシュだけ保存', async () => {
@@ -171,16 +171,11 @@ test('運営がカードを止める・機能を止める・本番では動か�
 test('本番の設定には、まだカードを入れていない', () => {
   assert.ok(!fs.readFileSync('worker-card/wrangler.toml', 'utf8').split('[env.test]')[0].includes('CARD_ENABLED'));
 });
-test('SNSで登録：会って交換すると上書き、そのあとのSNS用QRでは変わらない。SNS用だけ止めるスイッチ', async () => {
-  const env = envOf(), a = await join(env, 'テゲ太'), put = (name, kind, fk = FK) => call(env, 'friend', { fk, data: friendOf(name, '', kind), exchange: true }, { token: a.token });
-  const now = async () => (await call(env, 'me', {}, { token: a.token })).friends.map(f => [f.data.name, f.data.via || 'meet']);
-  await put('SNSの人', 'sns'); assert.deepEqual(await now(), [['SNSの人', 'sns']]);
-  await put('会えた人', 'meet'); assert.deepEqual(await now(), [['会えた人', 'meet']]);
-  await put('またSNS', 'sns'); assert.deepEqual(await now(), [['会えた人', 'meet']]);
-  env.DB.raw.exec("UPDATE card_flags SET v = '0' WHERE k = 'sns'");
-  assert.equal((await put('新しい人', 'sns', 'ef'.repeat(16))).code, 'snsoff'); assert.equal((await put('会った人', 'meet', 'ef'.repeat(16))).status, 200);
-  const st = await call(env, 'status', {}, { method: 'GET' }); assert.deepEqual([st.on, st.sns], [true, false]);
-  assert.deepEqual(daily(env), { created: 1, sns: 1, meet: 2 });   // 変えなかった分（会ったあとの SNS用）は数えない
+test('やめた SNS用QR の分は、前の画面から送られても登録しない。鍵も保存しない', async () => {
+  const env = envOf(), a = await join(env, 'テゲ太');
+  assert.equal((await call(env, 'friend', { fk: FK, data: { ...friendOf('SNSの人'), via: 'sns' }, exchange: true }, { token: a.token })).code, 'bad');
+  assert.equal((await call(env, 'save', { data: { ...a.data, sk: POOL[11].key, ln: 'ab'.repeat(16), link: true, sns: { bio: true } } }, { token: a.token })).status, 200);
+  const d = (await call(env, 'me', {}, { token: a.token })).data; for (const k of ['sk', 'ln', 'link', 'sns']) assert.ok(!(k in d), k);
 });
 test('保存ずみの名前は、あとから使えない言葉になっても断らない。新しい名前は点検する。鍵は変えられない', async () => {
   const env = envOf(), a = await join(env, 'テゲ太'), sql = s => env.DB.raw.exec(s);
@@ -194,11 +189,10 @@ test('保存ずみの名前は、あとから使えない言葉になっても�
 });
 test('報告番号：止めたカードは新しく登録できない。番号から名前などは見えない。ほかの人の公開鍵は名乗れない', async () => {
   const env = envOf(), a = await join(env, 'テゲ太'), b = await join(env, 'テゲ子');
-  const rid = await reportNo(pubOf(b.data.key)), srid = await reportNo(pubOf(b.data.sk));
-  assert.notEqual(rid, srid);
+  const rid = await reportNo(pubOf(b.data.key));
   assert.deepEqual(await call(env, 'check', { rid }), { status: 200, ok: true, stop: false });
   env.DB.raw.prepare("UPDATE cards SET status = 'stopped' WHERE rid = ?").run(rid);
-  for (const r of [rid, srid]) {
+  for (const r of [rid]) {
     assert.deepEqual(await call(env, 'check', { rid: r }), { status: 200, ok: true, stop: true });
     assert.equal((await call(env, 'friend', { fk: FK, data: { ...friendOf('友'), rid: r } }, { token: a.token })).code, 'blocked');
   }

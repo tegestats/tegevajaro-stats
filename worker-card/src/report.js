@@ -32,7 +32,7 @@ export async function failAlarm(env, ctx) {
 }
 export async function countAlarm(env, ctx, n) { if ([300, 1000, 3000].includes(n) && await once(env, `mile${n}`, '1')) notify(env, ctx, `📇 テゲサポカードが${n.toLocaleString('ja-JP')}枚になりました`, ['人数の目安と切りかえ手順は docs/card.md']); }
 
-export const STAT_NAMES = { created: '作った', deleted: '消した', meet: '会って交換', sns: 'SNSで登録', fail: '保存の失敗', limit: '上限で断った' };
+export const STAT_NAMES = { created: '作った', deleted: '消した', meet: '会って交換', fail: '保存の失敗', limit: '上限で断った' };
 export const STAT_SQL = {
   now: "SELECT COUNT(*) AS cards, COALESCE(SUM(used_day > ?1), 0) AS d7, COALESCE(SUM(used_day > ?2), 0) AS d30, COALESCE(SUM(status != 'ok'), 0) AS stopped FROM cards",
   daily: 'SELECT day, k, n FROM card_daily WHERE day > ?1 ORDER BY day',

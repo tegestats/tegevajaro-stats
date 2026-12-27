@@ -16,7 +16,7 @@ const tok = i => crypto.createHash('sha256').update('load' + i).digest('base64ur
 const N = (n, from = 0) => `WITH RECURSIVE c(i) AS (SELECT ${from} UNION ALL SELECT i + 1 FROM c WHERE i < ${from + n - 1})`;
 const day = '2020-01-01';
 fs.writeFileSync(path.join(dir, 'fill.sql'), [fs.readFileSync('worker-card/schema.sql', 'utf8'),
-  `${N(CARDS)} INSERT OR REPLACE INTO cards (id, data, rid, srid, rev, fn, created_day, used_day) SELECT 'c' || i, ${q(JSON.stringify(card))}, 'r' || i, 's' || i, 5, CASE i WHEN 0 THEN 500 ELSE 20 END, '${day}', date('now', '+9 hours') FROM c;`,
+  `${N(CARDS)} INSERT OR REPLACE INTO cards (id, data, rid, rev, fn, created_day, used_day) SELECT 'c' || i, ${q(JSON.stringify(card))}, 'r' || i, 5, CASE i WHEN 0 THEN 500 ELSE 20 END, '${day}', date('now', '+9 hours') FROM c;`,
   ...Array.from({ length: 20 }, (_, k) => `${N(CARDS)} INSERT OR REPLACE INTO card_friends (card_id, fk, data, rev, day) SELECT 'c' || i, printf('%032x', ${k + 1}), ${q(JSON.stringify(friend))}, 5, '${day}' FROM c;`),
   `${N(500)} INSERT OR REPLACE INTO card_friends (card_id, fk, data, rev, day) SELECT 'c0', printf('%032x', i + 1), ${q(JSON.stringify(friend))}, 5, '${day}' FROM c;`,
   ...Array.from({ length: SAMPLE }, (_, i) => `INSERT OR REPLACE INTO card_sessions (hash, card_id, expires_at) VALUES ('${hash(tok(i))}', 'c${i}', '2099-01-01');`)].join('\n'));
