@@ -2671,6 +2671,7 @@ a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
 .koe-horn:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 12px; }
 .koe-horn.tapped:focus-visible { outline: none; }
 .koe-horn svg { flex: none; overflow: visible; }
+.koe-horn > * { pointer-events: none; }   /* 絵が揺れて枠からはみ出しても、乗った・外れたをくり返さない */
 .kh-body { transform-origin: 26px 44px; transform: rotate(-10deg); }
 .kh-cone, .kh-back { fill: var(--brand); }
 .kh-band { fill: #fff; }
@@ -2700,6 +2701,7 @@ a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
   .koe:not(.open) .koe-box { display: none; }
   .koe-set.up .koe-b { animation: koe-up .75s var(--ease) both; }
   .koe-set.out .koe-b { animation: koe-out .26s ease-in both; }
+  .koe-set:is(.up, .out) .koe-b { pointer-events: none; }   /* 飛んでいる間はマウスに反応させない（hover.css の「ぷるん」で飛び出しが止まる） */
   .koe-set.up .koe-b { animation-delay: .16s; }
   .koe-set.up .koe-b:nth-child(2) { animation-delay: .28s; }
   .koe-set.up .koe-b:nth-child(3) { animation-delay: .4s; }

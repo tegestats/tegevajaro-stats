@@ -62,11 +62,16 @@ export async function setup(el) {
       if (still || !opened) { box.replaceChildren(cur); }
       else {
         for (const x of box.querySelectorAll('.koe-set.out')) x.remove();
-        old.classList.add('out'); old.inert = true;
+        old.classList.remove('up'); old.classList.add('out'); old.inert = true;
         box.append(cur);
         old.lastElementChild.addEventListener('animationend', () => old.remove(), { once: true });
       }
-      if (!still) { wag('toot'); aim(cur); cur.classList.add('up'); }
+      if (!still) {
+        wag('toot'); aim(cur); cur.classList.add('up');
+        // 並び終わったら印を外す（残すと、マウスを乗せて外したときに「ぷるん」と入れかわって、もう一度飛び出してしまう）
+        const set = cur;
+        set.lastElementChild.addEventListener('animationend', () => set.classList.remove('up'), { once: true });
+      }
     },
   };
 }
