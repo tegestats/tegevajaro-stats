@@ -18,7 +18,7 @@ const optName = (list, id) => list.find(x => x.id === id)?.name || '';
 const jpDate = day => { const [y, m, d] = dateOf(day).split('-').map(Number); return `${y}/${m}/${d}`; };
 const played = m => m.gf !== null;
 const PAGE = location.origin + location.pathname;
-let off = false, snsOn = true, view = 'home', arg = null, entered = false, note = '', skipped = new Set();
+let off = false, snsOn = true, view = 'home', arg = null, entered = false, note = '';
 
 const goodsBy = new Map(O.goods.map(g => [g.id, g])), whoName = (g, p) => goodsBy.get(g)?.players?.find(x => x[0] === p)?.[1] || byId.get(p)?.name || '';
 const itemName = ([g, p]) => [goodsBy.get(g)?.name, p ? whoName(g, p) || '選手' : ''].filter(Boolean);
@@ -89,7 +89,7 @@ function maker(mode) {
   const ok = main(edit ? 'できた' : mode === 'guest' ? 'このカードで交換する' : 'このカードに決めた！', () => busy(ok, msg, async () => {
     const r = normalizeCard({ ...src, name: d.name, oshi: d.oshi }, PLAYERS);
     if (!r.ok) { input.focus(); throw new Error(r.error); }
-    if (edit) { setCard(c => { c.name = r.value.name; c.oshi = r.value.oshi; }); go('home'); return; }
+    if (edit) { setCard(c => { c.name = r.value.name; c.oshi = r.value.oshi; }); go('fix'); return; }
     change(x => {
       x.card = r.value;
       // カードを作る前に登録した友達とも「おそろい」を確かめる
@@ -102,7 +102,7 @@ function maker(mode) {
     h('div', { class: 'card cd-panel cd-form' },
       h('label', { for: 'cdName' }, '名前', count), input, h('p', { class: 'cd-hint', id: 'cdNameHint' }, 'ニックネームで。本名は書かないでください'),
       h('p', { class: 'cd-lab' }, '推し'), nums, msg,
-      h('div', { class: 'cd-row' }, ok, edit && btn('やめる', () => go('home'))),
+      h('div', { class: 'cd-row' }, ok, edit && btn('やめる', () => go('fix'))),
       mode === 'first' && h('p', { class: 'cd-hint' }, '最後に顔認証を1回だけ。残りは、あとから少しずつ足せます'),
       mode === 'first' && h('p', { class: 'cd-hint' }, '中学生以下の方は、保護者と一緒に使ってください'),
       mode === 'first' && canPasskey() && backBtn()));
@@ -150,7 +150,7 @@ function takeView() {
 
 // ---- 後から足す項目 ----
 const ITEMS = { oshi: '推し', first: 'はじめての試合', m: '行った試合', style: '応援スタイル', goods: 'グッズ', bio: '自己紹介', hp: 'ひなたプレーヤー', trade: 'グッズの交換' };
-const QUEST = { first: 'はじめての試合は？', m: '行った試合を選びませんか？', style: '応援スタイルは？', goods: '持っているグッズは？', bio: 'ひとこと自己紹介を', hp: 'ひなたプレーヤーですか？' };
+const EXTRA = ['first', 'm', 'style', 'goods', 'bio', 'hp', 'trade'];   // 「カードを直す」に並べる順
 const filled = { oshi: c => c.oshi !== null, first: c => c.first !== null, m: c => c.m.length > 0, style: c => c.style > 0, goods: c => c.goods.length > 0, bio: c => !!c.bio, hp: c => !!c.hp, trade: c => !!(c.give?.length || c.want?.length) };
 const showBox = (k, text = '交換するときに見せる') => { const i = h('input', { type: 'checkbox', checked: S.card.show[k] }); return { on: () => i.checked, el: h('label', { class: 'cd-check' }, i, h('span', {}, text)) }; };
 
@@ -284,16 +284,11 @@ function picker(done) {
 }
 const edit = k => dialog(ITEMS[k], close => editor(k, close));
 
-// 1回に1つだけ聞く
-function question() {
-  const c = S.card;
-  if (c.hp && c.hp.s < D.season && c.hpAsk !== D.season) return panel(`${D.seasonLabel}も同じ番号ですか？`, h('p', { class: 'cd-p' }, `背番号${c.hp.no}`), h('div', { class: 'cd-row' },
+// 新しいシーズンに1回だけ、ひなたプレーヤーの番号を確かめる
+function seasonBox() {
+  const c = S.card; if (!c.hp || c.hp.s >= D.season || c.hpAsk === D.season) return null;
+  return panel(`${D.seasonLabel}も同じ番号ですか？`, h('p', { class: 'cd-p' }, `背番号${c.hp.no}`), h('div', { class: 'cd-row' },
     main('同じ番号', () => { setCard(x => { x.hp.s = D.season; x.hpAsk = D.season; }); render(); }), btn('番号を変える', () => { setCard(x => { x.hpAsk = D.season; }); edit('hp'); }), btn('今季はなし', () => { setCard(x => { x.hp = null; x.hpAsk = D.season; }); render(); })));
-  const k = Object.keys(QUEST).find(x => !filled[x](c) && !c.skip.includes(x) && !skipped.has(x));
-  if (!k) return null;
-  const skip = () => { setCard(x => { x.skip = [...new Set([...x.skip, k])]; }); render(); };
-  if (k === 'm' || k === 'hp') return panel(QUEST[k], h('div', { class: 'cd-row' }, main(k === 'm' ? '選ぶ' : 'はい', () => edit(k)), btn(k === 'm' ? 'とばす' : 'いいえ', skip)));
-  const p = panel(QUEST[k], ...editor(k, render)); p.querySelector('.cd-row:last-child').append(btn('とばす', skip)); return p;
 }
 function todayBox() {
   const m = byDay.get(todayNo());
@@ -317,7 +312,7 @@ function showView() {
   const rows = SHOW.filter(k => filled[k](c)).map(k => h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: c.show[k] === true, on: { change: e => { setCard(x => { x.show[k] = e.target.checked; }); paint(); } } }), h('span', {}, ITEMS[k]))));
   return [panel('見せる項目', h('p', { class: 'cd-hint' }, '名前は、いつも相手に渡ります'), rows.length > 0 && h('ul', { class: 'cd-ms' }, rows),
     c.m.length > 0 && h('div', { class: 'cd-row' }, btn('試合ごとに選ぶ', () => edit('m'))),
-    h('div', { class: 'cd-row' }, arg ? main('QRを出す', startExchange) : main('できた', () => go('home')), arg && btn('やめる', () => go('home')))),
+    h('div', { class: 'cd-row' }, arg ? main('QRを出す', startExchange) : main('できた', () => go('fix')), arg && btn('やめる', () => go('home')))),
     h('p', { class: 'cd-lab' }, '相手に渡るカード'), preview, h('p', { class: 'cd-links' }, safety())];
 }
 const qrEl = q => s('svg', { viewBox: `0 0 ${q.n + 8} ${q.n + 8}`, class: 'cd-qr', role: 'img', 'aria-label': 'QRコード', 'shape-rendering': 'crispEdges' }, s('rect', { width: q.n + 8, height: q.n + 8, fill: '#FFFFFF' }), s('path', { d: q.d, fill: '#000000' }));
@@ -433,7 +428,7 @@ function friendDialog(fk) {
 }
 let find = '';
 function friendsBox() {
-  if (!S.order.length) return null;
+  if (!S.order.length) return view === 'friends' ? panel('友達のカード', h('p', { class: 'cd-p' }, 'まだありません。交換すると、ここに並びます。')) : null;
   const box = h('div', { class: 'cd-panel' });
   const row = k => {
     const f = S.friends[k], m = model(f, { stats: f.stats, title: f.title });
@@ -515,18 +510,24 @@ function othersDialog() {
       h('p', { class: 'cd-hint' }, '外すと、このスマホで使っている顔認証のほかでは開けなくなります。iCloudなどで同じ顔認証が入っている端末では、開けます'), h('div', { class: 'cd-row' }, b, btn('やめる', close)), m];
   });
 }
-// 開け閉めするまとまり（形は src/components/Acc.astro と同じ）
-const acc = (title, ...kids) => h('details', { class: 'acc' }, h('summary', { class: 'acc-h' }, h('span', { class: 'acc-t' }, h('span', {}, title)), h('span', { class: 'acc-line', 'aria-hidden': 'true' }), h('span', { class: 'acc-x', 'aria-hidden': 'true' }, h('span', { class: 'acc-xo' }, '開く'), h('span', { class: 'acc-xc' }, '閉じる'))), h('div', { class: 'acc-b' }, ...kids));
-function settings() {
-  const m = msgEl(), c = S.card;
-  const key = S.token && btn('このスマホの顔認証を足す', () => busy(key, m, async () => { await addKey(); m.classList.add('ok'); m.textContent = '足しました'; }));
-  return [acc('カードの中身を直す', h('ul', { class: 'cd-edit' }, h('li', {}, btn('名前・推し', () => go('edit'))), Object.keys(QUEST).map(k => h('li', {}, btn(ITEMS[k], () => edit(k)))), h('li', {}, btn(ITEMS.trade, () => edit('trade'))))),
-    acc('設定', h('ul', { class: 'cd-edit' }, h('li', {}, btn('見せる項目', () => go('show'))), S.token && h('li', {}, btn('別のスマホに移す', moveDialog)), key && h('li', {}, key), S.token && h('li', {}, btn('このスマホから閉じる', closeDialog)), S.token && h('li', {}, btn('ほかのスマホを全部閉じる', othersDialog)), h('li', {}, btn('カードを全部消す', wipeDialog))), m, h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact)))];
+// 1行に1つずつ並べる：項目の名前と、いまの中身
+const rowsEl = l => h('ul', { class: 'cd-rows' }, l.filter(Boolean).map(([t, fn, v, own]) => h('li', {}, h('button', { type: 'button', on: { click: fn } }, h('span', { class: 'cd-rows-t' }, t), v !== undefined && h('span', { class: 'cd-rows-v' + (v ? '' : ' cd-rows-0'), 'data-noi18n': own && v ? '' : false }, v || 'まだ')))));
+const back = () => h('div', { class: 'cd-row' }, btn('カードにもどる', () => go('home')));
+function fixView() {
+  const c = S.card, now = { first: c.first === null ? '' : c.first === PRE ? '2020年以前から' : jpDate(c.first), m: c.m.length ? `${c.m.length}試合` : '', style: c.style ? optName(O.styles, c.style) : '', goods: c.goods.length ? `${c.goods.length}点` : '', bio: c.bio, hp: c.hp ? `背番号${c.hp.no}` : '', trade: filled.trade(c) ? `${(c.give || []).length + (c.want || []).length}件` : '' };
+  return [panel('カードを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio'])])), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]])), back()];
 }
+function settingsView() {
+  const m = msgEl(), addPass = async () => { m.textContent = ''; m.classList.remove('ok'); try { await addKey(); m.classList.add('ok'); m.textContent = '足しました'; } catch (e) { m.textContent = e.message; } };
+  return [panel('設定', rowsEl([S.token && ['別のスマホに移す', moveDialog], S.token && ['このスマホの顔認証を足す', addPass], S.token && ['このスマホから閉じる', closeDialog], S.token && ['ほかのスマホを全部閉じる', othersDialog], ['カードを全部消す', wipeDialog]]), m, h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), back()];
+}
+// 開いた画面：カードとボタン3つだけ。知らせることがあるときだけ、カードのすぐ下に出す
 function home() {
-  const p = btn('画像でポスト', postDialog), card = ownEl({ enter: !entered }); entered = true;
-  if (S.stopped) return [card, panel('このカードは、いま使えません', h('p', { class: 'cd-p' }, '「テゲスタ！への連絡」からご連絡ください'), h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), ...settings()];
-  return [card, h('div', { class: 'cd-row cd-acts' }, main('交換する', startExchange), p), newsBox(), unsavedBox(), appBox() || saveBox(), todayBox(), question(), friendsBox(), ...settings(), h('p', { class: 'cd-links' }, safety())];
+  const card = ownEl({ enter: !entered }), small = (t, fn) => h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: fn } }, t); entered = true;
+  if (S.stopped) return [card, panel('このカードは、いま使えません', h('p', { class: 'cd-p' }, '「テゲスタ！への連絡」からご連絡ください'), h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), h('p', { class: 'cd-links' }, small('設定', () => go('settings')))];
+  return [card, newsBox(), unsavedBox(), appBox() || saveBox(), todayBox(), seasonBox(),
+    h('div', { class: 'cd-big3' }, main('QRを見せて交換', startExchange), btn('カードを直す', () => go('fix')), btn(['友達のカード', S.order.length > 0 && h('span', { class: 'cd-n', 'data-noi18n': '' }, String(S.order.length))], () => go('friends'))),
+    h('p', { class: 'cd-links' }, small('画像でポスト', postDialog), small('設定', () => go('settings')), safety())];
 }
 function moveView() {
   const m = msgEl(), b = main('自分のカードを開く', () => busy(b, m, async () => { await useMove(arg); go('moved'); }));
@@ -547,11 +548,11 @@ function render() {
   if (document.querySelector('.cd-dlg[open], .cd-stage[open]')) return;   // 小さな窓を閉じたら描き直す
   if (view === 'home' && S.scan) view = 'scan';
   if (view === 'scan' && !S.scan) view = 'home';
-  if (['home', 'qr', 'show', 'edit'].includes(view) && !S.card) view = 'home';
+  if (['home', 'qr', 'show', 'edit', 'fix', 'settings', 'friends'].includes(view) && !S.card) view = 'home';
   if (S.cand && S.cand.day !== todayNo()) change(x => { delete x.cand; });   // 候補は読み取った日だけ
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'snsdone' ? snsDone() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
-    : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'qr' ? qrView() : home();
+    : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'qr' ? qrView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox(), back()] : home();
   root.replaceChildren(...parts.flat().filter(Boolean));
 }
 

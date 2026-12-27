@@ -488,5 +488,12 @@
 "コラボグッズ": "Collabs",
 "記念グッズ": "Commemorative",
 "例文から選ぶ": "Pick an example",
-"例文を使うときは、書いた文を先に消してください": "To use an example, clear your own text first"
+"例文を使うときは、書いた文を先に消してください": "To use an example, clear your own text first",
+"QRを見せて交換": "Swap with my QR",
+"カードを直す": "Edit my card",
+"まだありません。交換すると、ここに並びます。": "None yet. Cards you swap will show up here.",
+"まだ": "Not yet",
+"{0}点": "{0} items",
+"{0}件": "{0}",
+"相手に渡す前に": "Before you share it"
 }
