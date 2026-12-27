@@ -39,6 +39,8 @@ export function shirt({ no, back = '', hp = false }, cls = '', box = '0 0 100 10
   return svg;
 }
 
+// 真ん中の大きなシャツは「自分」。推しの背番号を大きく出すと、自分がその選手のように見えるので、推しは名前の横に小さく出す
+const ME = { no: 0 };
 const STATS = [['p', '公式戦'], ['w', '勝利'], ['g', 'ゴール']];
 const GOODS_SHOW = 6;   // カードに出す数。残りは友達のカードの下に全部出す
 // シャツのまわりの、きらきらとハート（場所と大きさは card.css の .cdc-s1〜7）
@@ -49,10 +51,10 @@ export function cardEl(m, { enter = false } = {}) {
   return h('article', { class: `cdc${m.sns ? ' cdc-sns' : m.hp ? ' cdc-hp' : ''}${enter && m.hp ? ' cdc-in' : ''}` }, h('div', { class: 'cdc-b' },
     !m.sns && [deco('cdc-ray'), deco('cdc-holo')],
     h('p', { class: 'cdc-k' }, 'テゲサポカード'),
-    h('div', { class: 'cdc-hero' }, !m.sns && glints(), h('div', { class: 'cdc-shirt' }, m.hp ? shirt({ no: m.hp.no, back: m.hp.back, hp: true }) : shirt(m.oshi || { no: null }))),
+    h('div', { class: 'cdc-hero' }, !m.sns && glints(), h('div', { class: 'cdc-shirt' }, m.hp ? shirt({ no: m.hp.no, back: m.hp.back, hp: true }) : shirt(ME))),
     h('p', { class: 'cdc-title' }, m.title),
     h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name),
-    m.oshi && h('p', { class: 'cdc-oshi' }, m.hp && shirt(m.oshi, 'cd-mini'), h('span', { class: 'cdc-tag' }, '推し'), h('span', {}, m.oshi.name)),
+    m.oshi && h('p', { class: 'cdc-oshi' }, shirt(m.oshi, 'cd-mini'), h('span', { class: 'cdc-tag' }, '推し'), h('span', {}, m.oshi.name)),
     m.stat && h('div', { class: 'cdc-since' }, h('p', { class: 'cdc-first' }, m.firstLine), h('p', { class: 'cdc-from' }, m.stat.from),
       h('ul', { class: 'cdc-stat' }, STATS.map(([k, n]) => h('li', {}, h('b', { 'data-n': String(m.stat[k]), 'data-noi18n': '' }, String(m.stat[k])), h('span', {}, n))))),
     (m.style || m.goods.length > 0) && h('ul', { class: 'cdc-chips' }, m.style && h('li', { class: 'cdc-style' }, m.style), m.goods.slice(0, GOODS_SHOW).map(g => h('li', {}, g)), m.goods.length > GOODS_SHOW && h('li', {}, `ほか${m.goods.length - GOODS_SHOW}点`)),
@@ -92,7 +94,7 @@ export async function cardImage(m, logoUrl, qr = null) {
     g.restore();
   };
   g.save(); g.shadowColor = 'rgba(150,20,90,.28)'; g.shadowBlur = 26; g.shadowOffsetY = 12; g.fillStyle = hp ? PINK : '#FFFFFF'; g.translate(CX - 185, 74); g.scale(3.7, 3.7); g.fill(new Path2D(BODY)); g.restore();
-  draw(hp ? { ...hp, hp: true } : m.oshi || { no: null }, CX - 185, 74, 370);
+  draw(hp ? { ...hp, hp: true } : ME, CX - 185, 74, 370);
   // 称号のリボン
   const mid = (t, x, y, max, w, px, color, min) => { g.textAlign = 'center'; fit(t, x, y, max, w, px, color, min); g.textAlign = 'left'; };
   g.font = `800 34px ${F}`; const rw = Math.min(430, g.measureText(m.title).width + 90), rx = CX - rw / 2;
@@ -101,8 +103,8 @@ export async function cardImage(m, logoUrl, qr = null) {
   const X = 540, R = 580, MX = X + R / 2, dy = m.stat ? 0 : 80;
   mid('テゲサポカード', MX, 86 + dy, R, 800, 24, INK); mid(m.name, MX, 172 + dy, R, 800, 72, FG);
   if (m.oshi) {
-    g.font = `800 32px ${F}`; const tw = Math.min(400, g.measureText(m.oshi.name).width), w = 84 + 14 + tw, x0 = MX - w / 2 + (hp ? 30 : 0);
-    if (hp) draw(m.oshi, x0 - 66, 188 + dy, 56);
+    g.font = `800 32px ${F}`; const tw = Math.min(400, g.measureText(m.oshi.name).width), w = 84 + 14 + tw, x0 = MX - w / 2 + 32;
+    draw(m.oshi, x0 - 68, 186 + dy, 60);
     g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, 196 + dy, 84, 40, 20); g.fill(); mid('推し', x0 + 42, 225 + dy, 70, 800, 24, hp ? PINK : '#FFFFFF'); fit(m.oshi.name, x0 + 98, 228 + dy, 400, 800, 32, FG);
   }
   if (m.stat) {
