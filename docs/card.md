@@ -124,7 +124,7 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 | 別のスマホから全部閉じられる | `worker-card/test/card.test.js`「ほかのスマホを全部閉じる」 |
 
 ## 本番に出すとき（まだしない）
-1. 称号・安全の文を決める。`src/card/safety.astro` と個人情報の文を見直す。
+1. 安全の文を決める（称号は 2026-12-27 に決定ずみ）。`src/card/safety.astro` と個人情報の文を見直す。
 2. `worker-card/wrangler.toml` に `[env.production]` を足し（`TEST_MODE` なし・`ALLOWED_ORIGIN` は `https://tegestats.com` だけ）、本番のデータベースと秘密の値を作る。
 3. `site.js` の `cardApi`・`astro.config.mjs` の `cardPages`・`nav.js` の `test: true`・`i18n-data.js`・`about.astro` の `SITE.test` を外し、`sitemap.xml.ts` に `card/` を足す。`tests/card.test.js` の「本番のビルドには入らない」も直す。
 4. `tools/card_admin.mjs`・`card_backup.mjs` の `TARGET` を本番に変える。
