@@ -190,8 +190,13 @@ function editor(k, done) {
     return [chips, box.el, msg, h('div', { class: 'cd-row' }, main('これにする', () => commit(x => { x.style = [...sel][0] || 0; })))];
   }
   if (k === 'bio') {
-    const i = h('input', { type: 'text', autocomplete: 'off', value: c.bio, 'aria-label': '自己紹介' });
-    return [i, h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください'), h('div', { class: 'cd-chips' }, O.bios.map(b => btn(b, () => { i.value = b; }, 'cd-ex'))), box.el, msg,
+    const i = h('input', { type: 'text', autocomplete: 'off', value: c.bio, 'aria-label': '自己紹介', on: { input: () => paint() } });
+    // 例文は、欄が空のときと例文を選んでいるあいだだけ押せる。自分で書いた文は上書きしない
+    const count = h('p', { class: 'cd-hint', 'data-noi18n': '' }), head = h('p', { class: 'cd-lab' }, '例文から選ぶ'), keep = h('p', { class: 'cd-hint' }, '例文を使うときは、書いた文を先に消してください');
+    const exs = O.bios.map(b => h('button', { type: 'button', on: { click: () => { i.value = i.value === b ? '' : b; msg.textContent = ''; paint(); } } }, b)), chips = h('div', { class: 'cd-chips', role: 'group', 'aria-label': '例文から選ぶ' }, exs);
+    const paint = () => { const v = i.value.trim(), own = !!v && !O.bios.includes(v); count.textContent = `${[...v].length}/40`; head.hidden = chips.hidden = own; keep.hidden = !own; exs.forEach((e, k) => e.setAttribute('aria-pressed', String(O.bios[k] === v))); };
+    paint();
+    return [i, count, h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください'), head, chips, keep, box.el, msg,
       h('div', { class: 'cd-row' }, main('これにする', save(() => { const r = checkBio(i.value); if (!r.ok) throw new Error(r.error); commit(x => { x.bio = r.value; }); })))];
   }
   if (k === 'hp') {

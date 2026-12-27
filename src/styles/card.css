@@ -141,3 +141,4 @@
 .cd-wait { display: block; }
 .cd-manners { margin: 0; padding-left: 1.2em; font-size: .82rem; color: var(--muted); line-height: 1.7; }
 .cd-tr { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px; align-items: center; }
+.cd-chips[hidden] { display: none; }
