@@ -42,10 +42,9 @@ export function shirt({ no, back = '', hp = false }, cls = '', box = '0 0 100 10
 // 真ん中の大きなシャツは「自分」。推しの背番号を大きく出すと、自分がその選手のように見えるので、推しは名前の横に小さく出す
 const ME = { no: 0 };
 const STATS = [['p', '公式戦'], ['w', '勝利'], ['g', 'ゴール']];
-const GOODS_SHOW = 6;   // カードに出す数。残りは友達のカードの下に全部出す
 // シャツのまわりの、きらきらとハート（場所と大きさは card.css の .cdc-s1〜7）
 const glints = () => [1, 2, 3, 4, 5, 6, 7].map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
-/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, sns, firstLine, stat:{from,p,w,g}|null, style, goods:[], bio, hp } */
+/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, sns, firstLine, stat:{from,p,w,g}|null, style, bio, hp } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
   return h('article', { class: `cdc${m.sns ? ' cdc-sns' : m.hp ? ' cdc-hp' : ''}${enter && m.hp ? ' cdc-in' : ''}` }, h('div', { class: 'cdc-b' },
@@ -57,7 +56,7 @@ export function cardEl(m, { enter = false } = {}) {
     m.oshi && h('p', { class: 'cdc-oshi' }, shirt(m.oshi, 'cd-mini'), h('span', { class: 'cdc-tag' }, '推し'), h('span', {}, m.oshi.name)),
     m.stat && h('div', { class: 'cdc-since' }, h('p', { class: 'cdc-first' }, m.firstLine), h('p', { class: 'cdc-from' }, m.stat.from),
       h('ul', { class: 'cdc-stat' }, STATS.map(([k, n]) => h('li', {}, h('b', { 'data-n': String(m.stat[k]), 'data-noi18n': '' }, String(m.stat[k])), h('span', {}, n))))),
-    (m.style || m.goods.length > 0) && h('ul', { class: 'cdc-chips' }, m.style && h('li', { class: 'cdc-style' }, m.style), m.goods.slice(0, GOODS_SHOW).map(g => h('li', {}, g)), m.goods.length > GOODS_SHOW && h('li', {}, `ほか${m.goods.length - GOODS_SHOW}点`)),
+    m.style && h('ul', { class: 'cdc-chips' }, h('li', { class: 'cdc-style' }, m.style)),
     m.bio && h('p', { class: 'cdc-bio', 'data-noi18n': '' }, m.bio),
     enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), !m.sns && [deco('cdc-sheen'), deco('cdc-glare')]);
 }
@@ -113,7 +112,7 @@ export async function cardImage(m, logoUrl, qr = null) {
     STATS.forEach(([k, n], i) => { const x = X + R * (i * 2 + 1) / 6; mid(String(m.stat[k]), x, 358, 170, 800, 66, INK); mid(n, x, 394, 170, 700, 24, FG); });
   }
   const rows = [[]]; let used = 0; g.font = `700 22px ${F}`;
-  for (const c of [m.style, ...m.goods].filter(Boolean)) { const w = Math.min(R, g.measureText(c).width + 36); if (used + w > R) { if (rows.length === 2) break; rows.push([]); used = 0; } rows.at(-1).push([c, w]); used += w + 10; }
+  for (const c of [m.style].filter(Boolean)) { const w = Math.min(R, g.measureText(c).width + 36); if (used + w > R) { if (rows.length === 2) break; rows.push([]); used = 0; } rows.at(-1).push([c, w]); used += w + 10; }
   rows.forEach((l, i) => { let x = MX - (l.reduce((n, c) => n + c[1] + 10, -10)) / 2; for (const [c, w] of l) { g.fillStyle = '#FFFFFF'; box(x, 426 + i * 44, w, 38, 19); g.fill(); mid(c, x + w / 2, 453 + i * 44, w - 24, 700, 22, hp ? PINK : '#3A3236', 14); x += w + 10; } });
   if (m.bio) mid(m.bio, W / 2, 545, W - 170, 700, 30, FG);
   if (qr) {   // 1マスを整数の大きさにして、にじませない

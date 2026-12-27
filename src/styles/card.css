@@ -109,16 +109,6 @@
 .cd-ghost { background: transparent; color: #fff; border: 1px solid #fff; }
 .cd-ghost[aria-pressed='true'] { background: #fff; color: var(--ink); }
 .cd-st-box .cd-common ul { max-height: none; }
-.cd-list { max-height: 48vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
-.cd-list-h { position: sticky; top: 0; margin: 0; padding: 7px 12px; background: var(--soft); color: var(--ink); font-size: .82rem; font-weight: 700; }
-.cd-list button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; width: 100%; min-height: 46px; padding: 8px 12px; font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
-.cd-list button + button { border-top: 1px solid var(--line); }
-.cd-list button[aria-pressed='true'] { background: var(--brand); color: #fff; font-weight: 700; }
-.cd-who { display: inline-block; font-weight: 700; margin-left: 8px; }
-.cd-pair h3:not(:first-child) { margin-top: 14px; }
-.cd-wait { display: block; }
-.cd-manners { margin: 0; padding-left: 1.2em; font-size: .82rem; color: var(--muted); line-height: 1.7; }
-.cd-tr { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px; align-items: center; }
 .cd-chips[hidden] { display: none; }
 .cd-big3 { display: grid; gap: 10px; }
 .cd-big3 .cd-btn { width: 100%; min-height: 56px; font-size: 1.05rem; }
@@ -208,4 +198,17 @@
 .cdc-back-h .cd-bk { justify-self: start; }
 .cdc-back .cd-lab { font-size: .95rem; }
 .cdc-qr { width: min(100%, 400px); aspect-ratio: 1; margin-inline: auto; display: grid; place-content: center; gap: 12px; }
+@media (max-width: 480px) { .cdc-back .cdc-qr { width: calc(100% + 24px); margin-inline: -12px; } }
 .cdc-qr:has(.cd-qr) { place-content: stretch; }
+/* 直したあとの「保存する」 */
+.cd-save { margin-top: 14px; }
+.cd-save .cd-btn { width: 100%; }
+.cd-saved { text-align: center; }
+/* 2つのQRのちがい */
+.cd-kinds { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .86rem; line-height: 1.5; }
+.cd-kinds th, .cd-kinds td { padding: 9px 6px; text-align: center; vertical-align: middle; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; word-break: auto-phrase; }
+.cd-kinds th:first-child, .cd-kinds td:first-child { width: 5.6em; padding-left: 0; text-align: left; }
+.cd-kinds thead th { font-weight: 700; color: var(--brand); }
+.cd-kinds tbody th { font-weight: 700; font-size: .8rem; color: var(--muted); }
+/* 中身がわくの中でずれないように（hidden だと、中の文字へ移動したときにずれることがある） */
+.cdc, .cdc-b { overflow: clip; }

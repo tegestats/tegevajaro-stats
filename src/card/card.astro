@@ -5,10 +5,10 @@ import Hint from '../components/Hint.astro';
 import '../styles/card.css';
 import { SITE } from '../config/site.js';
 import { href } from '../lib/util.js';
-import { cardData, loadGoods } from './data.js';
+import { cardData } from './data.js';
 import options from './options.json';
 const { _, ...opts } = options;
-const data = { ...cardData(), options: { ...opts, goods: [...opts.goods, ...loadGoods()] }, hashtags: SITE.hashtags, postUrl: SITE.test ? '' : `${SITE.url}/card/` };
+const data = { ...cardData(), options: opts, hashtags: SITE.hashtags, postUrl: SITE.test ? '' : `${SITE.url}/card/` };
 const api = SITE.cardApi;
 ---
 <Base current="card" title="テゲサポカード" noBeacon description="テゲサポが自分のカードを作り、スタジアムで会った人とQRで交換できるページです。連絡機能はありません（非公式サポーターサイト）。">

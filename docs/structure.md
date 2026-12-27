@@ -22,7 +22,6 @@
 - `worker/` … おすすめスポットの投稿受付（Cloudflare Workers + D1 + Turnstile）。準備の手順は `worker/README.md`
 - `src/lib/history.js` … ランキングの変動（前の節とくらべた ↑↓・NEW、首位浮上）。順位の記録は `src/data/rank_history.json`（`tools/rank_snapshot.mjs`）。第12節の分は節ごとのデータから作り直したもので、アシスト・シュート・Football LAB など節ごとにわからない値を使う記録は入っていない（その記録は第14節から動きが出る）
 - `src/lib/milestones.js` … 記録まであと少し（今季のゴール・アシスト・出場・先発・出場時間・連続ゴール・全試合出場、チームの得点・勝利・勝ち点・負けなしが区切りに近い／前の節で届いた）。キャリア通算はデータがないので扱わない。トップの「記録まであと少し」
-- `src/data/goods.csv` … グッズの一覧（カードの「持っているグッズ」と交換に使う。`docs/card.md`）
 - `worker-card/`・`src/card/`・`src/lib/card*.js` … テゲサポカード（テスト用サイトだけ。`docs/card.md`）。投稿受付とは別の Worker とデータベース
 - `tests/` … 検算テスト（Node 標準のテストランナー）。`worker/test/` も `npm test` で動く
 

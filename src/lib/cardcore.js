@@ -9,10 +9,10 @@ import { checkName, checkBio, checkHinata, cleanMemo, cleanText } from './cardte
 
 export { makeKeys, pubOf } from './cardsign.js';
 export const CARD_V = 1, QR_V = 1;
-export const QR_MINUTES = 30, FRIEND_MAX = 500, GOODS_MAX = 20, TRADE_MAX = 10, MATCH_MAX = 1500;
-export const SHOW = ['oshi', 'first', 'style', 'goods', 'bio', 'hp', 'trade'];
-const shown = (c, k) => (k === 'trade' ? c.show?.trade === true : c.show?.[k] !== false);   // グッズの交換だけは、選ぶまで見せない
-export const SNS_SHOW = ['oshi', 'style', 'goods', 'bio', 'hp'];   // SNS用には、行った試合・はじめての試合は入れない
+export const QR_MINUTES = 30, FRIEND_MAX = 500, MATCH_MAX = 1500;
+export const SHOW = ['oshi', 'first', 'style', 'bio', 'hp'];
+const shown = (c, k) => c.show?.[k] !== false;
+export const SNS_SHOW = ['oshi', 'style', 'bio', 'hp'];   // SNS用には、行った試合・はじめての試合は入れない
 export const PRE = 0;                     // はじめての試合が、J参入（2021年）より前
 
 const DAY = 86400e3, EPOCH = Date.UTC(2020, 11, 31);
@@ -23,16 +23,13 @@ export const todayNo = (now = Date.now()) => dayOf(new Date(now + 9 * 3600e3).to
 
 const int = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const ints = (a, min, max, cap) => [...new Set((Array.isArray(a) ? a : []).filter(v => int(v, min, max)))].slice(0, cap);
-const DAY_MAX = 30000, GID = 65535;
-// 「ゆずれる」「さがしてる」：[グッズの番号, 選手の番号（選手別でないものは 0）]
-const pairs = a => { const seen = new Set(); return (Array.isArray(a) ? a : []).filter(x => Array.isArray(x) && int(x[0], 1, GID) && int(x[1], 0, 0xffffff) && !seen.has(x.join()) && seen.add(x.join())).slice(0, TRADE_MAX).map(x => [x[0], x[1]]).sort((x, y) => x[0] - y[0] || x[1] - y[1]); };
-const has = (l, g, p) => (l || []).some(x => x[0] === g && x[1] === p);
+const DAY_MAX = 30000;
 const oshiOf = o => (o && int(o.id, 1, 0xffffff) && int(o.no, 0, 999) ? { id: o.id, no: o.no } : o?.id === 0 ? { id: 0, no: 0 } : null);   // id 0＝箱推し、null＝まだ決めていない（見せない人と同じ形）
 
 // ---- 自分のカード ----
 /** key：交換用QRの鍵、sk：SNS用QRの鍵（別の鍵）、ln と link：「SNSで知り合った人に会ったとき、私だとわかるようにする」（はじめは しない） */
 export const newCard = ({ key = null, sk = null, ln = '' } = {}) => ({ v: CARD_V, key, sk, ln, link: false, name: '', oshi: null, first: null, m: [], ms: [], mAsk: false, mDef: false,
-  style: 0, goods: [], bio: '', hp: null, hpAsk: 0, give: [], want: [], show: Object.fromEntries(SHOW.map(k => [k, k !== 'trade'])), sns: Object.fromEntries(SNS_SHOW.map(k => [k, false])), skip: [], warned: false });
+  style: 0, bio: '', hp: null, hpAsk: 0, show: Object.fromEntries(SHOW.map(k => [k, true])), sns: Object.fromEntries(SNS_SHOW.map(k => [k, false])), skip: [], warned: false });
 
 export const freshKeys = async () => ({ key: await makeKeys(), sk: await makeKeys(), ln: hexOf(crypto.getRandomValues(new Uint8Array(16))) });
 const hexOf = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), HEX32 = /^[0-9a-f]{32}$/;
@@ -60,7 +57,7 @@ function fields(d, players, prev = null) {
     hp = { ...r.value, s: d.hp.s };
   }
   return { ok: true, value: { name: name.value, oshi: oshiOf(d.oshi), first: d.first === PRE || int(d.first, 1, DAY_MAX) ? d.first : null,
-    style: int(d.style, 1, 255) ? d.style : 0, goods: ints(d.goods, 1, GID, GOODS_MAX).sort((a, b) => a - b), bio: bio.value, hp } };
+    style: int(d.style, 1, 255) ? d.style : 0, bio: bio.value, hp } };
 }
 /** 自分のカードの点検。だめなら { ok:false, error }。決めた項目だけを取り出す（知らない項目は捨てる） */
 export function normalizeCard(raw, players = [], prev = null) {
@@ -72,9 +69,8 @@ export function normalizeCard(raw, players = [], prev = null) {
     v: CARD_V, key: pickKey(d.key), sk: pickKey(d.sk), ln: d.ln, link: d.link === true, ...f.value,
     m, ms: ints(d.ms, 1, DAY_MAX, MATCH_MAX).filter(x => set.has(x)).sort((a, b) => a - b), mAsk: !!d.mAsk, mDef: !!d.mDef,
     hpAsk: int(d.hpAsk, 0, 2200) ? d.hpAsk : 0,
-    give: pairs(d.give), want: pairs(d.want).filter(([g, p]) => !p || !has(pairs(d.give), g, p)),
     show: Object.fromEntries(SHOW.map(k => [k, shown(d, k)])), sns: Object.fromEntries(SNS_SHOW.map(k => [k, d.sns?.[k] === true])),
-    skip: (Array.isArray(d.skip) ? d.skip : []).filter(k => ['first', 'm', 'style', 'goods', 'bio', 'hp'].includes(k)).slice(0, 6), warned: !!d.warned,
+    skip: (Array.isArray(d.skip) ? d.skip : []).filter(k => ['first', 'm', 'style', 'bio', 'hp'].includes(k)).slice(0, 5), warned: !!d.warned,
   } };
 }
 
@@ -84,31 +80,17 @@ const pickView = (c, on) => {
   if (on('oshi') && c.oshi) v.oshi = { ...c.oshi };
   if (on('first') && c.first !== null && c.first !== undefined) v.first = c.first;
   if (on('style') && c.style) v.style = c.style;
-  if (on('goods') && c.goods?.length) v.goods = [...c.goods];
   if (on('bio') && c.bio) v.bio = c.bio;
   if (on('hp') && c.hp) v.hp = { ...c.hp };
   return v;
 };
 export function publicView(c) {
   const v = pickView(c, k => shown(c, k));
-  if (shown(c, 'trade')) { if (c.give?.length) v.give = c.give.map(x => [...x]); if (c.want?.length) v.want = c.want.map(x => [...x]); }
   if (c.ms?.length) v.ms = [...c.ms];
   return v;
 }
 /** SNS用：SNS用に「見せる」を選んだものだけ。行った試合・はじめての試合は、いつも入れない */
 export const snsView = c => pickView(c, k => SNS_SHOW.includes(k) && c.sns?.[k] === true);
-
-// ---- グッズの交換 ----
-/**
- * 自分の一覧（見せていなくてもよい）と、相手の「ゆずれる」「さがしてる」を比べる
- * both：同じ商品の中で、おたがいに合ったもの [{ g, out（自分がゆずる選手）, in（もらう選手） }]。gets：相手がゆずれるものだけ合ったもの
- * 相手がさがしているものだけ合ったときは、何も返さない（相手の画面に「相手がゆずれるもの」として出る）
- */
-export function matchTrade(mine, theirs) {
-  const inn = (theirs?.give || []).filter(([g, p]) => has(mine?.want, g, p)), out = (theirs?.want || []).filter(([g, p]) => has(mine?.give, g, p)), of = (l, g) => l.filter(x => x[0] === g).map(x => x[1]);
-  const both = [...new Set(inn.map(x => x[0]))].filter(g => of(out, g).length).map(g => ({ g, out: of(out, g), in: of(inn, g) }));
-  return { both, gets: inn.filter(x => !both.some(b => b.g === x[0])) };
-}
 
 // ---- 集計・称号 ----
 /** matches: [{ day, gf, ga }]。はじめての試合の日から until の日までの 試合・勝ち・ゴール（延長の勝ちは勝ち・PK戦は分け。歴史のページと同じ） */
@@ -119,13 +101,12 @@ export function statsSince(matches, first, until = DAY_MAX) {
 const ERAS = [['2022-01-01', '2021'], ['2023-01-01', '2022'], ['2024-01-01', '2023'], ['2025-01-01', '2024'], ['2026-01-01', '2025'], ['2026-08-01', '2026s'], ['2027-08-01', '2026']].map(([d, k]) => [dayOf(d), k]);
 // 称号は 2026-12-27 に本人が決めた（古い・新しい・見せないのどれでも、下に見られたと感じない言葉にする）
 export const ERA_TITLES = { pre: 'J参入を見届けた仲間', 2021: 'Jの扉を開けた仲間', 2022: 'J3の旅の道連れ', 2023: '気づけば沼の住人', 2024: '昇格前夜の見張り番', 2025: '昇格切符の目撃者', '2026s': '百年構想の冒険者', 2026: 'J2をともに歩く人' };
-export const OTHER_TITLES = { box: 'まるごと愛する人', oshi: '推しに一直線の人', goods: '持ち物に愛がある人', none: 'テゲサポのひとり' };
-/** 称号の番号。はじめての試合（見せるとき）→ 応援スタイル → グッズ → 推し の順に、あるものから付ける */
+export const OTHER_TITLES = { box: 'まるごと愛する人', oshi: '推しに一直線の人', none: 'テゲサポのひとり' };
+/** 称号の番号。はじめての試合（見せるとき）→ 応援スタイル → 推し の順に、あるものから付ける */
 export function titleKey(view) {
   if (view.first === PRE) return 'e:pre';
   if (view.first) { const e = ERAS.find(([d]) => view.first < d); return e ? 'e:' + e[1] : 'y:' + (Number(dateOf(view.first).slice(0, 4)) - (Number(dateOf(view.first).slice(5, 7)) < 8 ? 1 : 0)); }
   if (view.style) return 's:' + view.style;
-  if (view.goods?.length) return 'o:goods';
   return view.oshi ? (view.oshi.id ? 'o:oshi' : 'o:box') : 'o:none';
 }
 export function titleText(key, styles = []) {
@@ -183,21 +164,7 @@ function bytesDays(b) {
   return out;
 }
 const T0 = Date.UTC(2026, 0, 1) / 60000;
-// グッズの番号：小さい順にならべて、前との差を7ビットずつ
-function idsBytes(ids) { const out = []; let prev = 0; for (const x of [...ids].sort((a, b) => a - b)) { let d = x - prev; prev = x; while (d > 127) { out.push(128 | d & 127); d >>= 7; } out.push(d); } return out; }
-function bytesIds(b) { const out = []; let v = 0, n = 0, prev = 0; for (const x of b) { v |= (x & 127) << n; n += 7; if (n > 21) throw new Error('ids'); if (x < 128) { prev += v; out.push(prev); v = n = 0; } } return out; }
-// 交換：商品ごとに 番号2・ゆずれる数・さがしてる数・選手の番号3つずつ
-function tradeBytes(give = [], want = []) {
-  const out = [];
-  for (const g of [...new Set([...give, ...want].map(x => x[0]))].sort((a, b) => a - b)) { const l = [give, want].map(x => x.filter(y => y[0] === g)); out.push(g >> 8, g & 255, l[0].length << 4 | l[1].length, ...l.flat().flatMap(([, p]) => [p >> 16, (p >> 8) & 255, p & 255])); }
-  return out;
-}
-function bytesTrade(b) {
-  const give = [], want = []; let i = 0;
-  while (i < b.length) { const g = b[i] << 8 | b[i + 1], n = b[i + 2] >> 4, m = b[i + 2] & 15; i += 3; for (let k = 0; k < n + m; k++, i += 3) { if (i + 3 > b.length) throw new Error('trade'); (k < n ? give : want).push([g, b[i] << 16 | b[i + 1] << 8 | b[i + 2]]); } }
-  return { give: pairs(give), want: pairs(want) };
-}
-const T = { name: 1, first: 2, style: 3, goodsOld: 4, bio: 5, hp: 6, ms: 7, oshi: 8, link: 9, goods: 10, trade: 11 };   // goodsOld：番号が255までだったころの形（読むだけ）
+const T = { name: 1, first: 2, style: 3, bio: 5, hp: 6, ms: 7, oshi: 8, link: 9 };   // 4・10・11 は、やめたグッズの項目。別のものに使わない（読んでも飛ばす）
 const SIG = 64, KIND = { meet: 1, sns: 2 };
 
 /** 署名する前の中身。kind：'meet'（交換用。出した時刻つき）か 'sns'（期限なし） */
@@ -209,8 +176,6 @@ export function qrBody(view, pub, kind = 'meet', now = Date.now(), link = '') {
   if (view.oshi) put(T.oshi, [view.oshi.id >> 16, (view.oshi.id >> 8) & 255, view.oshi.id & 255, view.oshi.no >> 8, view.oshi.no & 255]);
   if (view.first !== undefined) put(T.first, [view.first >> 8, view.first & 255]);
   if (view.style) put(T.style, [view.style]);
-  if (view.goods?.length) put(T.goods, idsBytes(view.goods));
-  if (kind === 'meet' && (view.give?.length || view.want?.length)) put(T.trade, tradeBytes(view.give, view.want));
   if (view.bio) put(T.bio, textBytes(view.bio));
   if (view.hp) put(T.hp, [view.hp.no >> 8, view.hp.no & 255, view.hp.s - 2000, ...new TextEncoder().encode(view.hp.back)]);
   if (view.ms?.length) put(T.ms, daysBytes(view.ms));
@@ -247,7 +212,7 @@ export async function decodeQr(s, players = []) {
     if (kind === 'meet') { at = (((b[2] << 24) >>> 0) + (b[3] << 16) + (b[4] << 8) + b[5] + T0) * 60000; i = 6; }
     const pub = [...b.slice(i, i + 33)].map(x => x.toString(16).padStart(2, '0')).join(''); i += 33;
     if (!await verify(pub, b, all.slice(-SIG))) return broken;
-    const raw = {}; let trade = {};
+    const raw = {};
     while (i < b.length) {
       const t = b[i++]; let n = b[i++]; if (n === 255) { n = b[i] << 8 | b[i + 1]; i += 2; }
       if (!(i + n <= b.length)) return broken;
@@ -256,9 +221,6 @@ export async function decodeQr(s, players = []) {
       else if (t === T.oshi && n === 5) raw.oshi = { id: x[0] << 16 | x[1] << 8 | x[2], no: x[3] << 8 | x[4] };
       else if (t === T.first && n === 2 && kind === 'meet') raw.first = x[0] << 8 | x[1];
       else if (t === T.style && n === 1) raw.style = x[0];
-      else if (t === T.goodsOld) raw.goods = [...x];
-      else if (t === T.goods) raw.goods = bytesIds(x);
-      else if (t === T.trade && kind === 'meet') trade = bytesTrade(x);
       else if (t === T.bio) raw.bio = bytesText(x);
       else if (t === T.hp && n >= 3) raw.hp = { no: x[0] << 8 | x[1], s: 2000 + x[2], back: String.fromCharCode(...x.slice(3)) };
       else if (t === T.link && n === 16) raw.link = hexOf(x);
@@ -266,7 +228,7 @@ export async function decodeQr(s, players = []) {
       // 知らない項目は読み飛ばす
     }
     const r = fields(raw, players); if (!r.ok) return { ok: false, why: 'bad' };
-    return { ok: true, kind, view: publicView({ ...r.value, ms: raw.ms, ...trade, show: { trade: true } }), pub, at, link: !raw.link ? '' : kind === 'sns' ? raw.link : await linkOf(pub, raw.link) };
+    return { ok: true, kind, view: publicView({ ...r.value, ms: raw.ms }), pub, at, link: !raw.link ? '' : kind === 'sns' ? raw.link : await linkOf(pub, raw.link) };
   } catch { return broken; }
 }
 /** 出してから30分以内か（スマホの時計のずれを5分まで許す） */
@@ -293,7 +255,7 @@ export function makeFriend(view, mine, matches, now = Date.now(), { kind = 'meet
   const day = todayNo(now), f = { v: CARD_V, name: view.name, title: titleKey(view), day, memo: before?.memo || '' };
   // 会って交換した人のカードは、SNS用QRを読んでも変えない
   if (kind === 'sns' && before && before.via !== 'sns') return before;
-  for (const k of ['oshi', 'style', 'goods', 'bio', 'hp']) if (view[k]) f[k] = view[k];
+  for (const k of ['oshi', 'style', 'bio', 'hp']) if (view[k]) f[k] = view[k];
   if (rid) f.rid = rid;
   if (lk) f.lk = lk;
   if (before?.sday) f.sday = before.sday;
@@ -304,7 +266,6 @@ export function makeFriend(view, mine, matches, now = Date.now(), { kind = 'meet
     if (matches.some(m => m.day === day)) f.game = day;
   }
   if (sameOshi(mine, view)) f.sameOshi = true;
-  const g = (mine?.goods || []).filter(x => view.goods?.includes(x)); if (g.length) f.sameGoods = g;
   return f;
 }
 /** 両方が推しを見せていて、同じ（箱推しどうしも） */
@@ -328,7 +289,6 @@ export function normalizeFriend(raw, players = [], prev = null) {
     if (int(d.game, 1, DAY_MAX)) f.game = d.game;
   }
   if (d.sameOshi === true && view.oshi) f.sameOshi = true;
-  const g = ints(d.sameGoods, 1, GID, GOODS_MAX).filter(x => view.goods?.includes(x)); if (g.length) f.sameGoods = g;
   return { ok: true, value: f };
 }
 export { cleanText };

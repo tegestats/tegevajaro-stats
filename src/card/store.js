@@ -51,7 +51,7 @@ export function setFriend(who, pub, link, make, checked) {
   if (!ok) throw new Error('このスマホに保存できませんでした。空き容量を確かめてください');
   push(); return fk;
 }
-function forget(s, fk) { if (s.cand) delete s.cand.list[fk]; for (const o of [s.friends, s.pubs, s.errs, s.chk]) delete o[fk]; for (const k of ['order', 'dirtyF', 'exF']) s[k] = s[k].filter(x => x !== fk); s.delF = [...new Set([...s.delF, fk])]; }
+function forget(s, fk) { for (const o of [s.friends, s.pubs, s.errs, s.chk]) delete o[fk]; for (const k of ['order', 'dirtyF', 'exF']) s[k] = s[k].filter(x => x !== fk); s.delF = [...new Set([...s.delF, fk])]; }
 export const setMemo = (fk, memo) => { change(s => { if (s.friends[fk]) { s.friends[fk].memo = memo; delete s.errs[fk]; s.dirtyF = [...new Set([...s.dirtyF, fk])]; } }); push(); };
 export const dropFriend = fk => { change(s => forget(s, fk)); push(); };
 

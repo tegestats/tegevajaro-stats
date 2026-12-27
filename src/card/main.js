@@ -1,6 +1,6 @@
 // テゲサポカードの画面（/card/）。計算は src/lib/cardcore.js、保存と顔認証は store.js、カードの絵は view.js
 import qrcode from 'qrcode-generator';
-import { SHOW, SNS_SHOW, PRE, normalizeCard, publicView, snsView, sameOshi, titleKey, titleText, statsSince, encodeQr, decodeQr, qrAlive, makeFriend, matchTrade, TRADE_MAX, GOODS_MAX, dateOf, todayNo, QR_MINUTES, FRIEND_MAX } from '../lib/cardcore.js';
+import { SHOW, SNS_SHOW, PRE, normalizeCard, publicView, snsView, sameOshi, titleKey, titleText, statsSince, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, todayNo, QR_MINUTES, FRIEND_MAX } from '../lib/cardcore.js';
 import { checkName, checkBio, checkHinata } from '../lib/cardtext.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
@@ -21,9 +21,6 @@ const played = m => m.gf !== null;
 const PAGE = location.origin + location.pathname;
 let off = false, snsOn = true, view = 'home', arg = null, note = '';
 
-const goodsBy = new Map(O.goods.map(g => [g.id, g])), whoName = (g, p) => goodsBy.get(g)?.players?.find(x => x[0] === p)?.[1] || byId.get(p)?.name || '';
-const itemName = ([g, p]) => [goodsBy.get(g)?.name, p ? whoName(g, p) || '選手' : ''].filter(Boolean);
-const itemEl = x => h('span', {}, itemName(x).map((t, i) => h('span', { class: i ? 'cd-who' : '' }, t)));
 const norm = x => x.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 // ---- 部品 ----
@@ -79,7 +76,7 @@ function model(v, { stats, title, sample = false } = {}) {
     oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}` } : { no: 0, pos: '', name: '箱推し' },
     firstLine: !first ? '' : v.first === PRE ? 'J参入の前から見ています' : `はじめての試合：${jpDate(v.first)}${m ? ` ${m.opp}戦` : ''}`,
     stat: st ? { from: v.first === PRE ? 'J参入から' : 'あの日から', p: st.p, w: st.w, g: st.g } : null,
-    style: v.style ? optName(O.styles, v.style) : '', goods: (v.goods || []).map(g => optName(O.goods, g)).filter(Boolean), bio: v.bio || '' };
+    style: v.style ? optName(O.styles, v.style) : '', bio: v.bio || '' };
 }
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
 // 動くカード。SNSで登録した人のカード（点線）は動かさず、会えたら光るカードになる
@@ -119,7 +116,7 @@ function maker(mode) {
   } } }, shirt(o || { no: null }), h('span', {}, label));
   const nums = h('div', { class: 'cd-nums', role: 'group', 'aria-label': '推し' }, pick(null, 'まだ決めていない'), pick({ id: 0, no: 0 }, '箱推し'), D.players.filter(p => !p.off || p.id === d.oshi?.id).map(p => pick(p, p.name)));
   requestAnimationFrame(() => { const b = nums.querySelector('[aria-pressed="true"]'); if (b) nums.scrollTop = b.offsetTop - nums.offsetTop - 60; });   // 選んである人が見えるところから
-  const ok = main(edit ? 'できた' : mode === 'guest' ? 'このカードで交換する' : 'このカードに決めた！', () => busy(ok, msg, async () => {
+  const ok = main(edit ? 'これにする' : mode === 'guest' ? 'このカードで交換する' : 'このカードに決めた！', () => busy(ok, msg, async () => {
     const r = normalizeCard({ ...src, name: d.name, oshi: d.oshi }, PLAYERS);
     if (!r.ok) { input.focus(); throw new Error(r.error); }
     if (edit) { setCard(c => { c.name = r.value.name; c.oshi = r.value.oshi; }); go('fix'); return; }
@@ -182,9 +179,9 @@ function takeView() {
 }
 
 // ---- 後から足す項目 ----
-const ITEMS = { oshi: '推し', first: 'はじめての試合', m: '行った試合', style: '応援スタイル', goods: 'グッズ', bio: '自己紹介', hp: 'ひなたプレーヤー', trade: 'グッズの交換' };
-const EXTRA = ['first', 'm', 'style', 'goods', 'bio', 'hp', 'trade'];   // 「カードを直す」に並べる順
-const filled = { oshi: c => c.oshi !== null, first: c => c.first !== null, m: c => c.m.length > 0, style: c => c.style > 0, goods: c => c.goods.length > 0, bio: c => !!c.bio, hp: c => !!c.hp, trade: c => !!(c.give?.length || c.want?.length) };
+const ITEMS = { oshi: '推し', first: 'はじめての試合', m: '行った試合', style: '応援スタイル', bio: '自己紹介', hp: 'ひなたプレーヤー' };
+const EXTRA = ['first', 'm', 'style', 'bio', 'hp'];   // 「カードを直す」に並べる順
+const filled = { oshi: c => c.oshi !== null, first: c => c.first !== null, m: c => c.m.length > 0, style: c => c.style > 0, bio: c => !!c.bio, hp: c => !!c.hp };
 const showBox = (k, text = '交換するときに見せる') => { const i = h('input', { type: 'checkbox', checked: S.card.show[k] }); return { on: () => i.checked, el: h('label', { class: 'cd-check' }, i, h('span', {}, text)) }; };
 
 function addDays(c, days, yes) { const m = new Set(c.m), ms = new Set(c.ms); for (const d of days) { if (!m.has(d)) { m.add(d); if (yes) ms.add(d); } } c.m = [...m].sort((a, b) => a - b); c.ms = [...ms].sort((a, b) => a - b); }
@@ -212,8 +209,6 @@ function editor(k, done) {
       commit(x => { x.first = day; }); if (day) went([day]);
     })), c.first !== null && btn('消す', () => commit(x => { x.first = null; })))];
   }
-  if (k === 'goods') return goodsPicker(c, box, msg, commit);
-  if (k === 'trade') return tradeEditor(done);
   if (k === 'style') {
     const sel = new Set(c.style ? [c.style] : []);
     const chips = h('div', { class: 'cd-chips', role: 'group', 'aria-label': ITEMS[k] }, O.styles.filter(o => !o.off || sel.has(o.id)).map(o => h('button', { type: 'button', 'aria-pressed': String(sel.has(o.id)), on: { click: e => {
@@ -240,63 +235,6 @@ function editor(k, done) {
   }
   return picker(done);
 }
-/** 持っているグッズ：シーズンと検索でしぼる。選んだものは、しぼっても上に残る */
-function goodsPicker(c, box, msg, commit) {
-  const sel = new Set(c.goods), list = O.goods.filter(o => !o.off || sel.has(o.id)), seasons = [...new Set(list.map(o => o.season).filter(Boolean))].sort().reverse();
-  const sea = h('select', { 'aria-label': 'シーズン' }, [['', 'すべてのシーズン'], ...seasons.map(x => [x, x]), ['-', 'シーズンの書いていないもの']].map(([v, l]) => h('option', { value: v }, l)));
-  const q = h('input', { type: 'search', placeholder: 'グッズの名前で検索', 'aria-label': 'グッズの名前で検索', autocomplete: 'off' }), rows = h('div', { class: 'cd-list', role: 'group', 'aria-label': ITEMS.goods }), none = h('p', { class: 'cd-hint' }, '見つかりませんでした');
-  const paint = () => {
-    const hit = list.filter(o => sel.has(o.id) || ((!sea.value || (sea.value === '-' ? !o.season : o.season === sea.value)) && norm(`${o.name} ${o.kind || ''}`).includes(norm(q.value.trim()))));
-    // 選んだものを上に、残りは種類ごと（一覧に出てくる順）
-    const kinds = [...new Set(hit.map(o => o.kind).filter(Boolean)), ''], parts = [['選んだグッズ', hit.filter(o => sel.has(o.id))], ...kinds.map(k => [k || 'そのほか', hit.filter(o => !sel.has(o.id) && (o.kind || '') === k)])];
-    none.hidden = !q.value.trim() || hit.some(o => !sel.has(o.id)); rows.hidden = !hit.length; rows.scrollTop = 0;
-    rows.replaceChildren(...parts.filter(x => x[1].length).flatMap(([t, l]) => [h('p', { class: 'cd-list-h' }, t), ...l.map(o => h('button', { type: 'button', 'aria-pressed': String(sel.has(o.id)), on: { click: e => {
-      const on = sel.has(o.id); msg.textContent = !on && sel.size >= GOODS_MAX ? `グッズは${GOODS_MAX}点までです` : ''; if (msg.textContent) return;
-      if (on) sel.delete(o.id); else sel.add(o.id); e.currentTarget.setAttribute('aria-pressed', String(!on));
-    } } }, o.name))]));
-  };
-  sea.addEventListener('change', paint); q.addEventListener('input', paint); paint();
-  return [sea, q, rows, none, box.el, msg, h('div', { class: 'cd-row' }, main('これにする', () => commit(x => { x.goods = [...sel]; })))];
-}
-
-// ---- グッズの交換（ゆずれる・さがしてる）。対象は、中身を選べない商品だけ ----
-const LISTS = [['give', 'ゆずれる', '「ゆずれる」に足す'], ['want', 'さがしてる', '「さがしてる」に足す']], same = (a, b) => a[0] === b[0] && a[1] === b[1];
-const manners = () => h('ul', { class: 'cd-manners' }, ['会場で手渡し、同じ商品どうしで', '売り場や通路の近くでは交換しない', 'お子さんは保護者と一緒に', '交換のトラブルは当事者どうしで。テゲスタ！は間に入れません'].map(t => h('li', {}, t)));
-function tradeEditor(done) {
-  const blind = O.goods.filter(g => g.blind && !g.off), able = blind.filter(g => g.ready), wait = blind.filter(g => !g.ready), msg = msgEl(), lists = h('div', { class: 'cd-panel' });
-  const g = h('select', { 'aria-label': '商品' }, able.map(o => h('option', { value: String(o.id) }, o.name))), p = h('select', { 'aria-label': '選手' });
-  const fill = () => { const o = goodsBy.get(Number(g.value)); p.hidden = !o?.by; p.replaceChildren(...(!o?.by ? [] : [['', '選手を選ぶ'], ...(o.players.length ? o.players : D.players.map(x => [x.id, x.name]))]).map(([v, l]) => h('option', { value: String(v) }, l))); msg.textContent = ''; };
-  const paint = () => lists.replaceChildren(...LISTS.flatMap(([k, t]) => { const l = S.card[k] || []; return [h('p', { class: 'cd-lab' }, t, h('span', { class: 'cd-count', 'data-noi18n': '' }, `${l.length}/${TRADE_MAX}`)), l.length > 0 && h('ul', { class: 'cd-ms' }, l.map(x => h('li', {}, itemEl(x), h('button', { type: 'button', class: 'cd-eye', on: { click: () => { setCard(c => { c[k] = c[k].filter(y => !same(x, y)); }); paint(); } } }, '外す'))))]; }).filter(Boolean));
-  const add = (k, t) => btn(t, () => {
-    const o = goodsBy.get(Number(g.value)), x = [o.id, o.by ? Number(p.value) : 0], c = S.card, other = k === 'give' ? 'want' : 'give'; msg.textContent = '';
-    if (o.by && !x[1]) msg.textContent = '選手を選んでください';
-    else if ((c[k] || []).some(y => same(x, y))) msg.textContent = 'もう入っています';
-    else if (x[1] && (c[other] || []).some(y => same(x, y))) msg.textContent = '同じものは、「ゆずれる」と「さがしてる」の両方には入れられません';
-    else if ((c[k] || []).length >= TRADE_MAX) msg.textContent = `それぞれ${TRADE_MAX}件までです`;
-    else { setCard(z => { z[k] = [...(z[k] || []), x].sort((a, b) => a[0] - b[0] || a[1] - b[1]); }); paint(); }
-  });
-  const show = h('input', { type: 'checkbox', checked: S.card.show.trade === true, on: { change: e => setCard(c => { c.show.trade = e.target.checked; }) } });
-  g.addEventListener('change', fill); fill(); paint();
-  return [h('p', { class: 'cd-hint' }, '中身を選べない商品だけが対象です'), g, p, h('div', { class: 'cd-row' }, LISTS.map(([k, , t]) => add(k, t))), msg, lists, wait.length > 0 && h('div', { class: 'cd-hint' }, h('p', {}, '選手の一覧を確かめているもの：'), wait.map(o => h('span', { class: 'cd-wait' }, o.name))),
-    h('label', { class: 'cd-check' }, show, h('span', {}, '交換用QRに入れる')), h('p', { class: 'cd-hint' }, '入れると、登録した全部がQRに入ります。相手の画面に出るのは、合ったものだけです。SNS用QRには入りません'), manners(), h('div', { class: 'cd-row' }, main('できた', done))];
-}
-/** 読み取った日だけの候補。このスマホの中だけに置き（S.cand）、友達のカードにもサーバーにも入れない */
-function keepTrade(fk, theirs) {
-  const t = S.card && matchTrade(S.card, theirs), day = todayNo();
-  change(s => { if (s.cand?.day !== day) s.cand = { day, list: {} }; delete s.cand.list[fk]; if (t && (t.both.length || t.gets.length)) s.cand.list[fk] = { give: [...t.both.flatMap(b => b.in.map(p => [b.g, p])), ...t.gets], want: t.both.flatMap(b => b.out.map(p => [b.g, p])) }; });
-}
-function tradeEl(fk) {
-  const get = () => { const x = S.card && S.cand?.day === todayNo() && S.cand.list[fk], t = x && matchTrade(S.card, x); return t && (t.both.length || t.gets.length) ? t : null; };
-  if (!get()) return null;
-  const box = h('div', { class: 'cd-pair' }), pick = (g, l, t) => { const o = l.map(p => [p, p ? whoName(g, p) || '選手' : '絵柄は会って確かめてください']); let v = l[0]; return { v: () => v, el: h('div', { class: 'cd-tr' }, h('span', { class: 'cd-lab' }, t), l.length === 1 ? h('span', {}, o[0][1]) : h('select', { 'aria-label': t, on: { change: e => { v = Number(e.target.value); } } }, o.map(([p, n]) => h('option', { value: String(p) }, n)))) }; };
-  const paint = (did = false) => {
-    const t = get(), gets = t?.gets || [];
-    box.replaceChildren(...[did && h('p', { class: 'cd-msg ok', role: 'status' }, 'あなたの一覧から外しました。相手には伝わりません'),
-      t?.both.length > 0 && h('h3', {}, '交換できるかも！'), ...(t?.both || []).map(b => { const a = pick(b.g, b.out, 'あなたがゆずる'), c = pick(b.g, b.in, '相手がゆずる'); return h('div', { class: 'cd-panel' }, h('p', { class: 'cd-p' }, goodsBy.get(b.g)?.name || ''), a.el, c.el, h('div', { class: 'cd-row' }, btn('交換できた', () => { const x = [b.g, a.v()], y = [b.g, c.v()]; setCard(z => { z.give = z.give.filter(i => !same(i, x)); z.want = z.want.filter(i => !same(i, y)); }); paint(true); }))); }),
-      gets.length > 0 && h('h3', {}, '相手がゆずれるもの'), gets.length > 0 && h('ul', { class: 'cd-ms' }, gets.map(x => h('li', {}, itemEl(x)))), t && h('p', { class: 'cd-hint' }, 'この案内が出るのは今日だけです'), t && manners()].filter(Boolean));
-  };
-  paint(); return box;
-}
 /** 行った試合：シーズンごとにまとめて選び、行っていない試合だけ外す */
 function picker(done) {
   const now = todayNo(), sea = seasonSel(D.seasons[0].id), list = h('ul', { class: 'cd-ms' }), sum = h('p', { class: 'cd-hint' });
@@ -319,7 +257,7 @@ function picker(done) {
   sea.addEventListener('change', paint); paint();
   return [sea, h('div', { class: 'cd-row' }, home, away), h('p', { class: 'cd-hint' }, '行っていない試合だけ、印を外してください'),
     h('p', { class: 'cd-hint' }, '「見せる」にすると、いつどこにいたかが相手に伝わります'), list, sum,
-    h('div', { class: 'cd-row' }, main('できた', done), eyes)];
+    h('div', { class: 'cd-row' }, main('これにする', done), eyes)];
 }
 const edit = k => dialog(ITEMS[k], close => editor(k, close));
 
@@ -348,22 +286,26 @@ async function startExchange() {
   go('qr');
 }
 function showView() {
-  const c = S.card, preview = h('div', {}); const paint = () => preview.replaceChildren(...[ownEl(), ...(S.card.show.trade ? LISTS.filter(([k]) => S.card[k]?.length).map(([k, t]) => h('div', { class: 'cd-pair' }, h('h3', {}, t), h('ul', { class: 'cd-ms' }, S.card[k].map(x => h('li', {}, itemEl(x)))))) : [])]); paint();
+  const c = S.card, preview = h('div', {}); const paint = () => preview.replaceChildren(ownEl()); paint();
   const rows = SHOW.filter(k => filled[k](c)).map(k => h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: c.show[k] === true, on: { change: e => { setCard(x => { x.show[k] = e.target.checked; }); paint(); } } }), h('span', {}, ITEMS[k]))));
   return [panel('見せる項目', h('p', { class: 'cd-hint' }, '名前は、いつも相手に渡ります'), rows.length > 0 && h('ul', { class: 'cd-ms' }, rows),
     c.m.length > 0 && h('div', { class: 'cd-row' }, btn('試合ごとに選ぶ', () => edit('m'))),
-    arg ? h('div', { class: 'cd-row' }, main('QRを出す', startExchange)) : h('p', { class: 'cd-hint' }, '選ぶと、そのまま保存されます')),
+    arg ? h('div', { class: 'cd-row' }, main('QRを出す', startExchange)) : h('div', { class: 'cd-row' }, main('これにする', () => go(stack.at(-2) || 'home')))),
     h('p', { class: 'cd-lab' }, '相手に渡るカード'), preview, h('p', { class: 'cd-links' }, safety())];
 }
 const qrEl = q => s('svg', { viewBox: `0 0 ${q.n + 8} ${q.n + 8}`, class: 'cd-qr', role: 'img', 'aria-label': 'QRコード', 'shape-rendering': 'crispEdges' }, s('rect', { width: q.n + 8, height: q.n + 8, fill: '#FFFFFF' }), s('path', { d: q.d, fill: '#000000' }));
 let qrTimer = 0;
+/** 交換用QR と SNS用QR のちがい。QRを出した画面と「画像でポスト」に同じ表を出す */
+const KINDS = [['', '会って交換', 'SNSで登録'], ['使うとき', 'スタジアムなどで会ったとき', 'SNSの投稿にのせるとき'], ['やり方', 'お互いのQRを読み合う', '見た人がQRを読む'], ['期限', '30分間', 'なし。取り消せません'], ['届くカード', '光って動くカード', '点線のカード'], ['一緒だった試合', '出る', '出ない']];
+const kindsEl = () => panel('2つのQRのちがい', h('table', { class: 'cd-kinds' }, h('thead', {}, h('tr', {}, KINDS[0].map(t => (t ? h('th', { scope: 'col' }, t) : h('td', {}))))), h('tbody', {}, KINDS.slice(1).map(([t, a, b]) => h('tr', {}, h('th', { scope: 'row' }, t), h('td', {}, a), h('td', {}, b))))),
+  h('p', { class: 'cd-hint' }, 'SNSで登録した人と会えたら、あらためてQRを読み合ってください'));
 /** カードの裏：交換用のQR。どこかを押すと表にもどる */
 function qrView() {
-  if (backSide && flip.firstChild === backSide) return [flip, h('p', { class: 'cd-links' }, safety())];
+  if (backSide && flip.firstChild === backSide) return [flip, kindsEl(), h('p', { class: 'cd-links' }, safety())];
   const at = Date.now(), box = h('div', { class: 'cdc-qr' }), toFront = async () => { await turnOut(flip); if (view === 'qr') go('home'); };
   const el = backSide = h('article', { class: 'cdc cdc-back' }, h('div', { class: 'cdc-b' }, h('div', { class: 'cdc-back-h' }, btn('もどる', toFront, 'cd-bk'), h('p', { class: 'cdc-k' }, 'テゲサポカード')),
     h('p', { class: 'cd-lab' }, '相手のスマホのカメラで読んでもらってください'), box,
-    h('p', { class: 'cd-p' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cd-hint' }, 'SNSにはSNS用QRを使ってください'), h('p', { class: 'cdc-tap' }, 'タップすると表にもどります')));
+    h('p', { class: 'cd-p' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cd-hint' }, 'SNS用QRは「画像でポスト」で作れます'), h('p', { class: 'cdc-tap' }, 'タップすると表にもどります')));
   el.addEventListener('click', e => { if (!e.target.closest('button')) toFront(); });
   const expire = () => {
     if (backSide !== el) return;
@@ -373,10 +315,10 @@ function qrView() {
   encodeQr(S.card, 'meet', at).then(x => box.append(qrEl(makeQr(qrcode, PAGE + '#X', x))));
   clearTimeout(qrTimer); qrTimer = setTimeout(expire, 5000);
   flip.replaceChildren(el); turnIn(flip);
-  return [flip, h('p', { class: 'cd-links' }, safety())];
+  return [flip, kindsEl(), h('p', { class: 'cd-links' }, safety())];
 }
 const commonEl = f => f.common?.length && h('div', { class: 'cd-common' }, h('h3', {}, `一緒だった試合：${f.common.length}試合`), h('ul', {}, f.common.map(d => h('li', {}, matchLine(d)))));
-const pairEl = f => (f.sameOshi || f.sameGoods?.length) && h('div', { class: 'cd-pair' }, h('h3', {}, 'おそろい'), h('ul', { class: 'cdc-chips' }, f.sameOshi && h('li', {}, model(f).oshi?.name || ''), (f.sameGoods || []).map(g => h('li', {}, optName(O.goods, g)))));
+const pairEl = f => f.sameOshi && h('div', { class: 'cd-pair' }, h('h3', {}, 'おそろい'), h('ul', { class: 'cdc-chips' }, h('li', {}, model(f).oshi?.name || '')));
 const friendEl = (f, o) => liveEl(model(f, { stats: f.stats, title: f.title }), o);
 let dec = { p: null, r: null, who: null };
 function scanView() {
@@ -401,12 +343,11 @@ function scanView() {
     const x0 = before ? false : await isStopped(who.rid);
     if (x0) throw new Error('このカードは、いま登録できません');
     const fk = setFriend(who, r.pub, r.link, make, x0 === false), f = S.friends[fk];
-    if (!sns) keepTrade(fk, r.view);
     change(x => { x.scan = null; });
     if (sns) { go('snsdone'); return; }
     if (before?.via === 'sns') await metStage(before, f);
     if (f.sameOshi) await pairStage(f);
-    const tr = tradeEl(fk); if (f.common || tr) await stage(next => [h('div', { class: 'cd-st-box' }, tr, commonEl(f), pairEl(f), main('次へ', next))], 'cd-st-plain');
+    if (f.common) await stage(next => [h('div', { class: 'cd-st-box' }, commonEl(f), pairEl(f), main('次へ', next))], 'cd-st-plain');
     go('next');
   }));
   return [bar(end), h('p', { class: 'cd-lab' }, sns ? 'SNS用QRのカード' : '届いたカード'), friendEl(make(null), { enter: true }), panel('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row' }, ok), m, h('p', { class: 'cd-links' }, safety()))];
@@ -464,7 +405,7 @@ function friendDialog(fk) {
     const memo = h('textarea', { rows: 3, maxLength: 200, id: 'cdMemo', 'data-noi18n': '' }, f.memo || ''); let t = 0;
     const put = () => { clearTimeout(t); if ((S.friends[fk]?.memo ?? '') !== memo.value && S.friends[fk]) setMemo(fk, memo.value); };
     memo.addEventListener('input', () => { clearTimeout(t); t = setTimeout(put, 600); }); memo.addEventListener('blur', put);
-    return [friendEl(f, { enter: true }), f.goods?.length > 6 && h('div', { class: 'cd-pair' }, h('h3', {}, 'グッズ'), h('ul', { class: 'cdc-chips' }, model(f).goods.map(x => h('li', {}, x)))), tradeEl(fk), commonEl(f), pairEl(f),
+    return [friendEl(f, { enter: true }), commonEl(f), pairEl(f),
       f.via !== 'sns' && h('p', { class: 'cd-hint' }, `交換した日：${jpDate(f.day)}`), f.sday && h('p', { class: 'cd-hint' }, `SNSで登録した日：${jpDate(f.sday)}`), f.game && byDay.get(f.game) && h('p', { class: 'cd-hint' }, 'その日の試合：', matchLine(f.game)),
       h('label', { class: 'cd-lab', for: 'cdMemo' }, '自分用メモ（相手には渡りません）'), memo, h('p', { class: 'cd-hint' }, '人を傷つけることは書かないでください'),
       f.rid && h('p', { class: 'cd-hint' }, '報告番号：', h('span', { 'data-noi18n': '' }, f.rid), ' ', link('困ったときは', root.dataset.contact)),
@@ -514,7 +455,7 @@ function postDialog() {
     pick.hidden = true;
     pick.append(h('p', { class: 'cd-p' }, 'SNS用QRは、見た人なら誰でも登録でき、取り消せません。期限もありません'), linkBox(), h('p', { class: 'cd-lab' }, 'SNS用に見せる項目'), h('p', { class: 'cd-hint' }, '名前は、いつも入ります。はじめての試合と行った試合は入りません'), h('ul', { class: 'cd-ms' }, SNS_SHOW.filter(k => filled[k](S.card)).map(box)));
     paint();
-    return [pre, snsOn && !S.stopped && sw, pick, h('div', { class: 'cd-row' }, b), m, h('p', { class: 'cd-links' }, safety())];
+    return [pre, snsOn && !S.stopped && sw, pick, snsOn && !S.stopped && kindsEl(), h('div', { class: 'cd-row' }, b), m, h('p', { class: 'cd-links' }, safety())];
   });
 }
 
@@ -557,9 +498,14 @@ function othersDialog() {
 }
 // 1行に1つずつ並べる：項目の名前と、いまの中身
 const rowsEl = l => h('ul', { class: 'cd-rows' }, l.filter(Boolean).map(([t, fn, v, own]) => h('li', {}, h('button', { type: 'button', on: { click: fn } }, h('span', { class: 'cd-rows-t' }, t), v !== undefined && h('span', { class: 'cd-rows-v' + (v ? '' : ' cd-rows-0'), 'data-noi18n': own && v ? '' : false }, v || 'まだ')))));
+// 直したら、「もどる」のかわりに「保存する」を出す（中身は、項目ごとに「これにする」を押したときに保存してある）
+let fixFrom = null, saved = false;
+const fixOf = c => JSON.stringify([c.name, c.oshi, c.first, c.m, c.ms, c.style, c.bio, c.hp, SHOW.map(k => c.show[k])]), fixed = () => fixFrom !== null && fixFrom !== fixOf(S.card);
 function fixView() {
-  const c = S.card, now = { first: c.first === null ? '' : c.first === PRE ? '2020年以前から' : jpDate(c.first), m: c.m.length ? `${c.m.length}試合` : '', style: c.style ? optName(O.styles, c.style) : '', goods: c.goods.length ? `${c.goods.length}点` : '', bio: c.bio, hp: c.hp ? `背番号${c.hp.no}` : '', trade: filled.trade(c) ? `${(c.give || []).length + (c.want || []).length}件` : '' };
-  return [panel('カードを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio'])])), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
+  const c = S.card, now = { first: c.first === null ? '' : c.first === PRE ? '2020年以前から' : jpDate(c.first), m: c.m.length ? `${c.m.length}試合` : '', style: c.style ? optName(O.styles, c.style) : '', bio: c.bio, hp: c.hp ? `背番号${c.hp.no}` : '' };
+  fixFrom ??= fixOf(c);
+  return [panel('カードを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio'])]),
+    fixed() && h('div', { class: 'cd-row cd-save' }, main('保存する', () => { fixFrom = null; saved = true; go('home'); }))), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
 }
 function settingsView() {
   const m = msgEl(), addPass = async () => { m.textContent = ''; m.classList.remove('ok'); try { await addKey(); m.classList.add('ok'); m.textContent = '足しました'; } catch (e) { m.textContent = e.message; } };
@@ -569,8 +515,9 @@ function settingsView() {
 function home() {
   const card = homeEl(), small = (t, fn) => h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: fn } }, t);
   if (S.stopped) return [card, panel('このカードは、いま使えません', h('p', { class: 'cd-p' }, '「テゲスタ！への連絡」からご連絡ください'), h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), h('p', { class: 'cd-links' }, small('設定', () => go('settings')))];
-  return [card, newsBox(), unsavedBox(), appBox() || saveBox(), todayBox(), seasonBox(),
-    h('div', { class: 'cd-big3' }, main('QRを見せて交換', startExchange), btn('カードを直す', () => go('fix')), btn(['友達のカード', S.order.length > 0 && h('span', { class: 'cd-n', 'data-noi18n': '' }, String(S.order.length))], () => go('friends'))),
+  const done = saved && h('p', { class: 'cd-msg ok cd-saved', role: 'status' }, 'カードを直しました'); saved = false;
+  return [card, done, newsBox(), unsavedBox(), appBox() || saveBox(), todayBox(), seasonBox(),
+    h('div', { class: 'cd-big3' }, main('QRを見せて交換', startExchange), btn('カードを直す', () => { fixFrom = null; go('fix'); }), btn(['友達のカード', S.order.length > 0 && h('span', { class: 'cd-n', 'data-noi18n': '' }, String(S.order.length))], () => go('friends'))),
     h('p', { class: 'cd-links' }, small('画像でポスト', postDialog), small('設定', () => go('settings')), safety())];
 }
 function moveView() {
@@ -593,11 +540,10 @@ function render() {
   if (view === 'home' && S.scan) view = 'scan';
   if (view === 'scan' && !S.scan) view = 'home';
   if (['home', 'qr', 'show', 'edit', 'fix', 'settings', 'friends'].includes(view) && !S.card) { view = 'home'; stack = ['home']; }
-  if (S.cand && S.cand.day !== todayNo()) change(x => { delete x.cand; });   // 候補は読み取った日だけ
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'snsdone' ? snsDone() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
     : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'qr' ? qrView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
-  if (!off && (view === 'next' || view === 'snsdone' || view === 'move' || view === 'moved' || (S.card && ['edit', 'show', 'fix', 'settings', 'friends'].includes(view)))) parts.unshift(bar());
+  if (!off && (view === 'next' || view === 'snsdone' || view === 'move' || view === 'moved' || (S.card && ['edit', 'show', 'fix', 'settings', 'friends'].includes(view))) && !(view === 'fix' && fixed())) parts.unshift(bar());
   root.replaceChildren(...parts.flat().filter(Boolean));
 }
 
@@ -613,7 +559,13 @@ function takeHash() {
   return true;
 }
 watch(() => { if (!['qr', 'guest', 'edit', 'first', 'move', 'moved', 'take'].includes(view) && !root.contains(document.activeElement?.closest?.('input,textarea,select'))) render(); });
-ready().then(() => { takeHash(); base(); render(); refresh(); });
+// やめたグッズの分が残っていたら消す（スマホの中と、つぎの保存でサーバーからも）
+const dropGoods = () => {
+  const old = x => !!x && ['goods', 'give', 'want', 'sameGoods'].some(k => k in x), cut = x => { for (const k of ['goods', 'give', 'want', 'sameGoods']) delete x[k]; };
+  if (!S.cand && ![S.card, S.draft, ...Object.values(S.friends)].some(old)) return;
+  change(s => { delete s.cand; if (old(s.draft)) cut(s.draft); if (old(s.card)) { cut(s.card); s.dirty = true; } for (const [k, f] of Object.entries(s.friends)) if (old(f)) { cut(f); s.dirtyF = [...new Set([...s.dirtyF, k])]; } });
+};
+ready().then(() => { dropGoods(); takeHash(); base(); render(); refresh(); });
 addEventListener('hashchange', () => { if (takeHash()) { base(); document.querySelectorAll('.cd-dlg[open]').forEach(d => d.close()); render(); } });
 // お休みかどうか。5分以内に聞いていれば、もう聞かない（QRを読むたびにページが開くので）
 const setOn = d => { off = !d.on; snsOn = d.sns !== false; if (off || !snsOn) render(); };
