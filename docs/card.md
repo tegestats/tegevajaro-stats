@@ -78,9 +78,29 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 - 本当に戻すとき：① 7日以内なら、まず Cloudflare の Time Travel（`npx wrangler@4.150.0 d1 time-travel restore`）。② それで戻せなければ `node tools/card_backup.mjs open 出す先.sql` → 空のデータベースを作って `d1 execute --file` → `wrangler.toml` の番号を変えて出し直す。書き出した SQL はすぐ消す。
 - 戻すと、控えのあとに消したカードも戻ってしまう。戻したら、そのことをページで知らせる。
 
+## グッズの一覧（`src/data/goods.csv`）
+- 列：`id` 番号／`name` 商品名／`season` シーズン／`kind` 種類（ストアの分類）／`choose` 中身を選べるか（yes・no）／`by_player` 選手別か（yes・no）／`designs` 種類数／`players` 対象の選手（`Jリーグの選手番号:名前` を `;` でつなぐ）／`url` 出典／`checked` 確かめた日。**わからない欄は空のまま**にし、推測で埋めない。
+- 出典はクラブ公式のお知らせとストアだけ。2024年のお知らせは公式サイトから消えたので、保存版（web.archive.org）の URL を入れてある。写真・説明文・値段は入れない。「カプセルトイ」と書く。
+- ストアの利用規約（2026-12-27 に確認）：自動で取ることを名指しで禁じる文はない。文章・画像などの無断の複製・転載・編集（コンテンツの権利の条）と、過度の負荷をかけること（第10条の10）は禁止。取るときは1回だけ、数秒ずつ間を空ける。
+- 足すとき：いちばん大きい番号の次から。`src/card/dict.json` に英語を足し、`tests/fixtures/goods-ids.json` にも番号と名前を足す（消したり別のものに使ったりすると `npm test` で止まる）。売り切れ・移籍した選手のグッズも消さない。
+- 選手は背番号ではなく選手番号で覚える。`players` が空の選手別の商品は、いまの選手（`players.csv`）から選べる。**シーズンが変わる前に、その商品の選手を `players` に書き写す**（書かないと、選手が入れかわったときに名前が出なくなる）。昔のシーズンで `players` が空のものは、交換には使えない（いまは2024年のカプセルトイ3つ）。
+- 番号1〜12は、この一覧ができる前の仮のもの（`src/card/options.json`）。もう選べないが、前に選んだ人のカードには出る。
+
+## グッズの交換（ゆずれる・さがしてる）
+- 対象は `choose` が `no` の商品だけ。それぞれ10件まで。はじめは QR に入れない。SNS用QR には入らない。
+- 比べるのは読んだ側のスマホの中（`cardcore.js` の `matchTrade`）。同じ商品でおたがいに合えば「交換できるかも！」、相手の「ゆずれる」だけ合えば「相手がゆずれるもの」。自分の「ゆずれる」だけが合ったときは何も出さない（相手が自分の QR を読むと、相手の画面に出る）。
+- 候補は読んだスマホの中（`tg:card` の `cand`）に置き、日が変わると消す。友達のカードにもサーバーにも入れない。自分の一覧は、自分のカードの一部としてサーバーに保存される。選手ごとの数は集計しない。
+- QR の細かさ（2026-12-27 に測定。Mac の Apple の読み取り部品で、傾き・回転・ぼかし18通り）：
+
+| 中身 | 1辺 | カメラに550pxで写る | 450px | 350px |
+|---|---|---|---|---|
+| 全試合・自己紹介40文字（交換なし） | 77マス | 18/18 | 18/18 | 14/18 |
+| 75試合・自己紹介40文字・交換20件 | 77マス | 18/18 | 18/18 | 12/18 |
+| 全試合・自己紹介40文字・交換20件（いちばん多い） | 85マス | 17/18 | 12/18 | 12/18 |
+
 ## 直すとき
 - 版の番号：カードや QR の形を変えるときは `CARD_V` を上げ、`migrate` に古い版の読みかえを足す。公開したあとは `tests/fixtures/card-v1.json` を作り直さない。
-- グッズ・応援スタイル：`src/card/options.json`（グッズは仮）。番号（`id`）は使い回さない。やめるものは `off: true`。
+- 応援スタイル：`src/card/options.json`。番号（`id`）は使い回さない。やめるものは `off: true`。
 - 称号：`cardcore.js` の `ERA_TITLES`・`OTHER_TITLES`。文を足したら `src/card/dict.json` に英語も足す（足りないと `npm test` で止まる）。
 - 選手が変わったら `npm run card:names`（選手とまちがえやすい名前を止める一覧。`npm test` で古いとわかる）。
 
@@ -104,7 +124,7 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 | 別のスマホから全部閉じられる | `worker-card/test/card.test.js`「ほかのスマホを全部閉じる」 |
 
 ## 本番に出すとき（まだしない）
-1. 称号・グッズ・安全の文を決める。`src/card/safety.astro` と個人情報の文を見直す。
+1. 称号・安全の文を決める。`src/card/safety.astro` と個人情報の文を見直す。
 2. `worker-card/wrangler.toml` に `[env.production]` を足し（`TEST_MODE` なし・`ALLOWED_ORIGIN` は `https://tegestats.com` だけ）、本番のデータベースと秘密の値を作る。
 3. `site.js` の `cardApi`・`astro.config.mjs` の `cardPages`・`nav.js` の `test: true`・`i18n-data.js`・`about.astro` の `SITE.test` を外し、`sitemap.xml.ts` に `card/` を足す。`tests/card.test.js` の「本番のビルドには入らない」も直す。
 4. `tools/card_admin.mjs`・`card_backup.mjs` の `TARGET` を本番に変える。

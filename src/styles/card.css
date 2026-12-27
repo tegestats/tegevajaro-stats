@@ -132,3 +132,9 @@
 .cd-num-w { grid-column: span 4; align-content: center; }
 .cd-num-w .cd-shirt { display: none; }
 .cd-st-box .cd-common ul { max-height: none; }
+.cd-scroll { max-height: 40vh; overflow-y: auto; }
+.cd-who { display: inline-block; font-weight: 700; margin-left: 8px; }
+.cd-pair h3:not(:first-child) { margin-top: 14px; }
+.cd-wait { display: block; }
+.cd-manners { margin: 0; padding-left: 1.2em; font-size: .82rem; color: var(--muted); line-height: 1.7; }
+.cd-tr { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px; align-items: center; }

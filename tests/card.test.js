@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import qrcode from 'qrcode-generator';
-import { cardData } from '../src/card/data.js';
+import { cardData, loadGoods } from '../src/card/data.js';
 import { PLAYERS } from '../src/lib/cardnames.js';
 import { build } from '../tools/card_names.mjs';
 import { makeQr } from '../src/card/qr.js';
-import { newCard, freshKeys, pubOf, linkKey, reportNo, normalizeCard, publicView, snsView, qrBody, encodeQr, decodeQr, qrAlive, dayOf, dateOf, statsSince, titleKey, titleText, commonDays, makeFriend, normalizeFriend, friendKey, b32, unb32, sameOshi, SHOW, ERA_TITLES } from '../src/lib/cardcore.js';
+import { newCard, freshKeys, pubOf, linkKey, reportNo, normalizeCard, publicView, snsView, qrBody, encodeQr, decodeQr, qrAlive, dayOf, dateOf, statsSince, titleKey, titleText, commonDays, makeFriend, matchTrade, normalizeFriend, friendKey, b32, unb32, sameOshi, SHOW, ERA_TITLES } from '../src/lib/cardcore.js';
 import { readCsv } from '../src/lib/data.js';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
 import { sign } from '../src/lib/cardsign.js';
@@ -133,13 +133,14 @@ test('称号：どの時期にもあり、数や順位の言葉を使わない',
   for (const t of Object.values(ERA_TITLES)) assert.doesNotMatch(t, /最|一番|上級|達人|ベテラン|新人|初心者/);
   assert.equal(titleText(titleKey({ first: dayOf('2028-03-01'), oshi: { id: 0 } })), '2027/28からの新しい風');
 });
-test('いちばん大きいカードでも、スマホで読める細かさ（81マス以下。幅390pxで1マス4px）', async () => {
+test('いちばん大きいカードでも、スマホで読める細かさ（交換なしで81マス以下・交換20件も入れて85マス以下）', async () => {
   const days = D.matches.filter(m => m.gf !== null).map(m => m.day);
-  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), link: true, m: days, ms: days, goods: Array.from({ length: 12 }, (_, i) => i + 1), hp: { no: 999, back: 'ABCDEFGHIJKL', s: 2026 } });
+  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), link: true, m: days, ms: days, goods: Array.from({ length: 20 }, (_, i) => i < 12 ? i + 1 : 140 + i * 9), hp: { no: 999, back: 'ABCDEFGHIJKL', s: 2026 } });
+  const T10 = n => [101, 102, 103, 145, 156, 171, 172, 145, 171, 101].map((g, i) => [g, 1600000 + i + n]), trade = { give: T10(0), want: T10(50), show: { trade: true } };
   const q = makeQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', await encodeQr(c, 'meet', NOW)), size = async (o, kind) => makeQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', await encodeQr(full({ ...c, ...o, sns: { oshi: true, style: true, goods: true, bio: true, hp: true } }), kind, NOW)).n;
   const mid = days.slice(-75);
-  console.log(`  全${days.length}試合：${q.n}マス／75試合：${await size({ m: mid, ms: mid }, 'meet')}マス／自己紹介20文字：${await size({ bio: '崎'.repeat(20) }, 'meet')}マス／SNS用：${await size({}, 'sns')}マス`);
-  assert.ok(q.n <= 81, String(q.n));
+  console.log(`  全${days.length}試合：${q.n}マス／75試合：${await size({ m: mid, ms: mid }, 'meet')}マス／自己紹介20文字：${await size({ bio: '崎'.repeat(20) }, 'meet')}マス／SNS用：${await size({}, 'sns')}マス／グッズの交換20件も：${await size(trade, 'meet')}マス／交換20件・75試合：${await size({ ...trade, m: mid, ms: mid }, 'meet')}マス／交換20件・自己紹介20文字・75試合：${await size({ ...trade, m: mid, ms: mid, bio: '崎'.repeat(20) }, 'meet')}マス／交換20件・試合なし：${await size({ ...trade, m: [], ms: [] }, 'meet')}マス`);
+  assert.ok(q.n <= 81, String(q.n)); assert.ok(await size(trade, 'meet') <= 85);
 });
 test('選手名の一覧（cardnames.js）は profiles.csv と同じ：ちがうときは npm run card:names', () => {
   assert.equal(fs.readFileSync('src/lib/cardnames.js', 'utf8'), build());
@@ -178,4 +179,40 @@ test('本番のビルドには入らない：ページ・メニュー・英語�
     console.log(JSON.stringify({ test: SITE.test, api: SITE.cardApi, added, menu: JSON.stringify(nav).includes('/card'), csp: JSON.stringify(cfg.security).includes('card'), dict: 'テゲサポカード' in i18nData().dict }))`], { env: { ...process.env, PUBLIC_TEGESTA_TEST: '', ...env }, encoding: 'utf8' }));
   assert.deepEqual(run({}), { test: false, api: '', added: [], menu: false, csp: false, dict: false });
   const t = run({ PUBLIC_TEGESTA_TEST: '1' }); assert.equal(t.added.length, 2); assert.ok(t.csp && t.dict && t.test);
+});
+
+const GOODS = loadGoods(), OPT = JSON.parse(fs.readFileSync('src/card/options.json', 'utf8'));
+test('グッズの一覧：番号は使い回さない・消さない。出典はクラブのお知らせとストアだけ。写真・値段は入れない', () => {
+  const ids = JSON.parse(fs.readFileSync('tests/fixtures/goods-ids.json', 'utf8')), rows = readCsv('goods'), by = new Map(rows.map(g => [g.id, g.name])), top = Math.max(...Object.keys(ids).map(Number));
+  for (const [id, name] of Object.entries(ids)) assert.equal(by.get(id), name, `番号${id}を消した・別のものにした`);
+  for (const g of rows) {
+    assert.ok(ids[g.id] || Number(g.id) > top, `番号${g.id}：新しいものは、いちばん大きい番号の次から`); assert.match(g.checked, /^20\d\d-\d\d-\d\d$/); assert.ok(['yes', 'no', ''].includes(g.choose) && ['yes', 'no', ''].includes(g.by_player));
+    assert.match(g.url, /^https:\/\/(web\.archive\.org\/web\/\d+\/https:\/\/)?www\.tegevajaro\.com\/(news|shop)\//); assert.doesNotMatch(Object.values(g).join(), /[¥￥]|\d円|ガチャ/); assert.match(g.season, /^(20\d\d(\/\d\d)?)?$/);
+    if (g.players) for (const p of g.players.split(';')) assert.match(p, /^\d{4,8}:\S/);
+  }
+  assert.equal(by.size, rows.length); for (const o of OPT.goods) assert.ok(o.off && !by.has(String(o.id)), '前の仮の番号と重ならない');
+  assert.deepEqual(GOODS.filter(g => g.blind && !g.ready).map(g => g.season), ['2024', '2024', '2024']);
+});
+test('グッズ：前の仮の一覧で作ったカードと QR も読める。新しい番号（255より上も）も入る', async () => {
+  assert.deepEqual((await decodeQr(FIX.qr, PLAYERS)).view.goods, [1, 2]); assert.deepEqual(normalizeCard(FIX.card, PLAYERS).value.goods, FIX.card.goods);
+  const c = full({ goods: [2, 101, 181, 300, 65535] }); assert.deepEqual((await decodeQr(await encodeQr(c, 'meet', NOW), PLAYERS)).view.goods, [2, 101, 181, 300, 65535]);
+});
+const G = 145, H2 = 171, [A, B, C] = [1632475, 1629686, 1640621];
+test('交換：同じ商品でおたがいに合ったときだけ both。相手がゆずれるだけなら gets。相手がさがしているだけなら何も返さない', () => {
+  const me = { give: [[G, A]], want: [[G, B], [H2, C]] };
+  assert.deepEqual(matchTrade(me, { give: [[G, B]], want: [[G, A]] }), { both: [{ g: G, out: [A], in: [B] }], gets: [] });
+  assert.deepEqual(matchTrade(me, { give: [[H2, C]], want: [[G, A]] }), { both: [], gets: [[H2, C]] });   // 商品がちがう
+  for (const t of [{ want: [[G, A]] }, { give: [[G, C]], want: [[G, B]] }, {}, null]) assert.deepEqual(matchTrade(me, t), { both: [], gets: [] });
+});
+test('交換：はじめは見せない。見せないと未入力と同じ QR。SNS用QR・友達のカードには入らない。それぞれ10件まで', async () => {
+  const t = { give: [[G, A]], want: [[H2, B], [156, 0]] }, off = full(t), on = full({ ...t, show: { trade: true } }), hex = v => Buffer.from(qrBody(v, PUB, 'meet', NOW)).toString('hex');
+  assert.equal(newCard().show.trade, false); assert.equal(hex(publicView(off)), hex(publicView(full()))); assert.ok(!('give' in publicView(off)));
+  const r = await decodeQr(await encodeQr(on, 'meet', NOW), PLAYERS); assert.deepEqual(r.view, publicView(on)); assert.deepEqual(r.view.want, [[156, 0], [H2, B]]);
+  const s = full({ ...t, show: { trade: true }, sns: { trade: true, goods: true } }); assert.ok(!('give' in snsView(s)) && !('want' in (await decodeQr(await encodeQr(s, 'sns'), PLAYERS)).view));
+  const f = makeFriend(r.view, publicView(on), D.matches, NOW); assert.doesNotMatch(JSON.stringify(f), /give|want|1629686/); assert.doesNotMatch(JSON.stringify(normalizeFriend({ ...f, ...t }, PLAYERS).value), /give|want/);
+  const many = Array.from({ length: 15 }, (_, i) => [G, 1000 + i]); assert.equal(full({ give: many }).give.length, 10); assert.deepEqual(full({ give: [[G, A]], want: [[G, A], ['x', 1], [0, 1]] }).want, []);
+});
+test('グッズの交換のことば：使わない言葉・お金や連絡先の欄がない', () => {
+  const m = fs.readFileSync('src/card/main.js', 'utf8'), all = m + fs.readFileSync('src/card/safety.astro', 'utf8') + fs.readFileSync('src/data/goods.csv', 'utf8');
+  assert.doesNotMatch(all, /いらない|ハズレ|はずれ|余り|ガチャ/); assert.doesNotMatch(m.slice(m.indexOf('// ---- グッズの交換'), m.indexOf('/** 行った試合：')), /値段|郵送|円|金額|type: 'text'/);
 });

@@ -32,6 +32,7 @@ export function shirt({ no, back = '', pos = '', hp = false }, cls = '', box = '
   return svg;
 }
 
+const GOODS_SHOW = 6;   // カードに出す数。残りは友達のカードの下に全部出す
 /** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, sns, firstLine, statLine, style, goods:[], bio, hp } */
 export function cardEl(m, { enter = false } = {}) {
   const el = h('article', { class: `cdc${m.sns ? ' cdc-sns' : m.hp ? ' cdc-hp' : ''}${enter && m.hp ? ' cdc-in' : ''}` },
@@ -43,7 +44,7 @@ export function cardEl(m, { enter = false } = {}) {
         h('p', { class: 'cdc-title' }, m.title),
         m.oshi && h('p', { class: 'cdc-oshi' }, m.hp && shirt(m.oshi, 'cd-mini'), h('span', { class: 'cdc-tag' }, '推し'), h('span', {}, m.oshi.name)))),
     m.statLine && h('div', { class: 'cdc-since' }, h('p', { class: 'cdc-first' }, m.firstLine), h('p', { class: 'cdc-stat' }, m.statLine)),
-    (m.style || m.goods.length > 0) && h('ul', { class: 'cdc-chips' }, m.style && h('li', { class: 'cdc-style' }, m.style), m.goods.map(g => h('li', {}, g))),
+    (m.style || m.goods.length > 0) && h('ul', { class: 'cdc-chips' }, m.style && h('li', { class: 'cdc-style' }, m.style), m.goods.slice(0, GOODS_SHOW).map(g => h('li', {}, g)), m.goods.length > GOODS_SHOW && h('li', {}, `ほか${m.goods.length - GOODS_SHOW}点`)),
     m.bio && h('p', { class: 'cdc-bio', 'data-noi18n': '' }, m.bio));
   if (enter && m.hp) el.append(h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`));
   return el;

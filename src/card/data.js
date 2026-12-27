@@ -4,6 +4,12 @@ import { readCsv } from '../lib/data.js';
 import { dayOf } from '../lib/cardcore.js';
 import { SITE } from '../config/site.js';
 
+/** グッズの一覧（src/data/goods.csv）。blind：中身を選べない商品（「ゆずれる・さがしてる」の対象）、players：[[選手の番号, 名前]]。ready：選手別なのに昔のシーズンで、選手の一覧がまだないものは false */
+export function loadGoods() {
+  const rows = readCsv('goods'), now = Math.max(...rows.map(g => Number(g.season.slice(0, 4)) || 0));
+  return rows.map(g => { const players = g.players ? g.players.split(';').map(x => { const i = x.indexOf(':'); return [Number(x.slice(0, i)), x.slice(i + 1)]; }) : [], by = g.by_player === 'yes';
+    return { id: Number(g.id), name: g.name, season: g.season, kind: g.kind, blind: g.choose === 'no', by, players: g.choose === 'no' ? players : [], ready: !by || players.length > 0 || !g.season || Number(g.season.slice(0, 4)) >= now }; }).reverse();
+}
 export function cardData() {
   const { matches, seasons } = loadHistory();
   const list = matches.map(m => ({ day: dayOf(m.date), opp: m.opponent, ha: m.ha, gf: m.gf, ga: m.ga, s: m.season }));
