@@ -80,11 +80,12 @@ function maker(mode) {
     on: { input: () => { d.name = input.value; const r = checkName(d.name, PLAYERS); msg.textContent = d.name.trim() && !r.ok ? r.error : ''; paint(); } } });
   // 推し：null＝まだ決めていない、id 0＝箱推し
   const same = o => (o === null ? d.oshi === null : d.oshi?.id === o.id);
-  const pick = (o, label, cls = '') => h('button', { type: 'button', class: 'cd-num ' + cls, 'aria-label': label, 'aria-pressed': String(same(o)), on: { click: e => {
+  const pick = (o, label) => h('button', { type: 'button', class: 'cd-num', 'aria-label': o?.id ? `${o.no} ${label}` : label, 'aria-pressed': String(same(o)), on: { click: e => {
     d.oshi = o && { id: o.id, no: o.no };
     nums.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); paint();
-  } } }, shirt(o || { no: null }), !o?.id && h('span', {}, label));
-  const nums = h('div', { class: 'cd-nums', role: 'group', 'aria-label': '推し' }, pick(null, 'まだ決めていない', 'cd-num-w'), pick({ id: 0, no: 0 }, '箱推し'), D.players.filter(p => !p.off || p.id === d.oshi?.id).map(p => pick(p, `${p.no} ${p.name}`)));
+  } } }, shirt(o || { no: null }), h('span', {}, label));
+  const nums = h('div', { class: 'cd-nums', role: 'group', 'aria-label': '推し' }, pick(null, 'まだ決めていない'), pick({ id: 0, no: 0 }, '箱推し'), D.players.filter(p => !p.off || p.id === d.oshi?.id).map(p => pick(p, p.name)));
+  requestAnimationFrame(() => { const b = nums.querySelector('[aria-pressed="true"]'); if (b) nums.scrollTop = b.offsetTop - nums.offsetTop - 60; });   // 選んである人が見えるところから
   const ok = main(edit ? 'できた' : mode === 'guest' ? 'このカードで交換する' : 'このカードに決めた！', () => busy(ok, msg, async () => {
     const r = normalizeCard({ ...src, name: d.name, oshi: d.oshi }, PLAYERS);
     if (!r.ok) { input.focus(); throw new Error(r.error); }

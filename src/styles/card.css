@@ -50,9 +50,10 @@
 .cd-msg:empty { display: none; }
 .cd-msg.ok { color: var(--ok); }
 .cd input[type='text'], .cd input[type='search'], .cd select, .cd-dlg input[type='text'], .cd-dlg select, .cd-dlg textarea { box-sizing: border-box; font: inherit; font-size: 16px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--fg); }
-.cd-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
-.cd-num { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; padding: 3px; border: 2px solid transparent; border-radius: 12px; font-size: .68rem; font-weight: 700; text-align: center; }
-.cd-num[aria-pressed='true'] { border-color: var(--brand); background: var(--soft); }
+.cd-nums { display: grid; max-height: 48vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+.cd-num { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 48px; padding: 4px 12px; font-size: .95rem; font-weight: 700; }
+.cd-num + .cd-num { border-top: 1px solid var(--line); }
+.cd-num[aria-pressed='true'] { background: var(--brand); color: #fff; }
 .cd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cd-chips button { all: unset; box-sizing: border-box; cursor: pointer; min-height: 38px; display: inline-flex; align-items: center; padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: .86rem; background: #fff; color: var(--fg); }
 .cd-chips button[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
@@ -129,8 +130,6 @@
 .cd-ph-b { position: absolute; inset: auto 0 20px; justify-content: center; }
 .cd-ghost { background: transparent; color: #fff; border: 1px solid #fff; }
 .cd-ghost[aria-pressed='true'] { background: #fff; color: var(--ink); }
-.cd-num-w { grid-column: span 4; align-content: center; }
-.cd-num-w .cd-shirt { display: none; }
 .cd-st-box .cd-common ul { max-height: none; }
 .cd-scroll { max-height: 40vh; overflow-y: auto; }
 .cd-who { display: inline-block; font-weight: 700; margin-left: 8px; }
