@@ -82,11 +82,17 @@ const liveEl = (m, o = {}) => alive(cardEl(m, o), { enter: o.enter, delay: o.ent
 // 自分のカードは、表（カード）と裏（交換用のQR）の1枚。画面を作り直しても同じ入れ物を使い続ける（動きが途中で切れないように）
 const flip = h('div', { class: 'cd-flip' });
 let homeCard = null, homeKey = '', backSide = null;
-const homeEl = () => {
-  const m = model(publicView(S.card)), k = JSON.stringify([m, S.stopped]), from = backSide; backSide = null;
+const frontCard = () => {
+  const m = model(publicView(S.card)), k = JSON.stringify([m, S.stopped]);
   if (k !== homeKey || !homeCard) { homeCard = alive(cardEl(m, { enter: true }), { enter: true, delay: m.hp ? 1400 : 0, tap: S.stopped ? null : () => startExchange() }); if (!S.stopped) homeCard.querySelector('.cdc-b').append(h('p', { class: 'cdc-tap' }, 'タップするとQRが出ます')); homeKey = k; }
-  if (flip.firstChild !== homeCard) flip.replaceChildren(homeCard);
-  if (from) turnIn(flip, homeCard);
+  return homeCard;
+};
+// 見えていない面も重ねて置いておき、表と裏をいつも同じ大きさにする（高いほうにそろう）
+const face = (on, under) => { on.classList.remove('cd-under'); under?.classList.add('cd-under'); flip.replaceChildren(...[on, under].filter(Boolean)); };
+const homeEl = () => {
+  const card = frontCard(), from = backSide; backSide = null;
+  if (flip.firstChild !== card) face(card, S.stopped ? null : backEl(() => {}).el);
+  if (from) turnIn(flip, card);
   return flip;
 };
 const matchLine = (day, { score = true } = {}) => {
@@ -295,13 +301,17 @@ const qrEl = q => s('svg', { viewBox: `0 0 ${q.n + 8} ${q.n + 8}`, class: 'cd-qr
 let qrTimer = 0, hideQr = null;
 // スクショはページからは止められない。ほかのアプリに切りかえた・画面を閉じたときに、出しっぱなしのQRを隠す
 document.addEventListener('visibilitychange', () => { if (document.hidden && view === 'qr') hideQr?.(); });
+const backEl = toFront => {
+  const box = h('div', { class: 'cdc-qr' });
+  return { box, el: h('article', { class: 'cdc cdc-back' }, h('div', { class: 'cdc-b' }, h('div', { class: 'cdc-back-h' }, btn('もどる', toFront, 'cd-bk'), h('p', { class: 'cdc-k' }, 'テゲサポカード')),
+    h('p', { class: 'cd-lab' }, '相手のスマホのカメラで読んでもらってください'), box,
+    h('p', { class: 'cd-p' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cd-hint' }, 'SNSには「画像でポスト」のカードをどうぞ'), h('p', { class: 'cdc-tap' }, 'タップすると表にもどります'))) };
+};
 /** カードの裏：交換用のQR。どこかを押すと表にもどる */
 function qrView() {
   if (backSide && flip.firstChild === backSide) return [flip, h('p', { class: 'cd-links' }, safety())];
-  const at = Date.now(), box = h('div', { class: 'cdc-qr' }), toFront = async () => { await turnOut(flip); if (view === 'qr') go('home'); };
-  const el = backSide = h('article', { class: 'cdc cdc-back' }, h('div', { class: 'cdc-b' }, h('div', { class: 'cdc-back-h' }, btn('もどる', toFront, 'cd-bk'), h('p', { class: 'cdc-k' }, 'テゲサポカード')),
-    h('p', { class: 'cd-lab' }, '相手のスマホのカメラで読んでもらってください'), box,
-    h('p', { class: 'cd-p' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cd-hint' }, 'SNSには「画像でポスト」のカードをどうぞ'), h('p', { class: 'cdc-tap' }, 'タップすると表にもどります')));
+  const at = Date.now(), toFront = async () => { await turnOut(flip); if (view === 'qr') go('home'); }, { el, box } = backEl(toFront);
+  backSide = el;
   el.addEventListener('click', e => { if (!e.target.closest('button')) toFront(); });
   const cover = t => { clearTimeout(qrTimer); hideQr = null; box.replaceChildren(h('p', { class: 'cd-p' }, t), main('もう一度QRを出す', () => { backSide = null; flip.replaceChildren(); go('qr'); })); };
   hideQr = () => { if (backSide === el) cover('画面を離れたので、QRを隠しました'); };
@@ -312,7 +322,7 @@ function qrView() {
   };
   encodeQr(S.card, at).then(x => { if (hideQr) box.append(qrEl(makeQr(qrcode, PAGE + '#X', x))); });
   clearTimeout(qrTimer); qrTimer = setTimeout(expire, 5000);
-  flip.replaceChildren(el); turnIn(flip);
+  face(el, frontCard()); turnIn(flip);
   return [flip, h('p', { class: 'cd-links' }, safety())];
 }
 const commonEl = f => f.common?.length && h('div', { class: 'cd-common' }, h('h3', {}, `一緒だった試合：${f.common.length}試合`), h('ul', {}, f.common.map(d => h('li', {}, matchLine(d)))));

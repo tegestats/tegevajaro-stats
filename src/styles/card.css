@@ -207,3 +207,15 @@
 .cdc-me .cdc-n2 { font-size: 2.3rem; }
 .cdc-me .cdc-n3 { font-size: 1.75rem; }
 .cdc-b:has(> .cdc-me) > .cdc-ray { top: 112px; }
+/* 表と裏を同じ大きさに：見えていない面も同じ場所に重ねて、高いほうにそろえる。表に余った高さは、名前（ひなたはシャツ）のまわりに回す */
+.cd-flip { display: grid; }
+.cd-flip > .cdc { grid-area: 1 / 1; min-width: 0; box-sizing: border-box; display: grid; }
+.cd-flip > .cd-under { visibility: hidden; }
+.cd-flip .cdc-b { box-sizing: border-box; min-width: 0; }
+.cd-flip .cdc-live .cdc-b { display: flex; flex-direction: column; }
+.cd-flip .cdc-live .cdc-title { align-self: center; }
+.cd-flip .cdc-live .cdc-me { flex: 1 0 auto; }
+.cd-flip .cdc-hp .cdc-hero { flex: none; margin-top: auto; }
+.cd-flip .cdc-live .cdc-tap { margin-top: auto !important; padding-top: 12px; }
+.cd-flip .cdc-b:not(:has(> .cdc-since)) > .cdc-ray { top: 42%; }
+.cd-flip .cdc-back .cdc-b { align-content: space-between; }
