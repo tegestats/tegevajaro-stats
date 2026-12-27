@@ -1,0 +1,60 @@
+// カードの動き：登場・さわると傾いて光が流れる・タップするとシャツが回ってきらきらが飛ぶ。飾りだけで、情報は足さない
+// 「動きを減らす」設定・「動きを止める」のときは何もしない（見た目はそのまま）
+import { h, s, GLINT, HEART } from './view.js';
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still');
+const COLORS = ['#E62E8B', '#FF8CC6', '#C3B1FF', '#8FDCFF', '#FFFFFF'], SPRING = 'cubic-bezier(.2, 1.5, .4, 1)';
+const run = (e, frames, o) => e?.animate(frames, { fill: 'backwards', ...o });
+
+/** シャツのうしろから、きらきらとハートが飛び出す */
+function burst(el, n = 22) {
+  const box = el.querySelector('.cdc-hero'); if (!box) return;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, r = 100 + Math.random() * 120, size = 16 + Math.random() * 22, x = Math.cos(a) * r, y = Math.sin(a) * r * 0.8;
+    const p = h('span', { class: 'cdc-p', 'aria-hidden': 'true' }, s('svg', { viewBox: '0 0 100 100', width: size, height: size }, s('path', { d: i % 3 ? GLINT : HEART, fill: COLORS[i % COLORS.length] })));
+    box.append(p);
+    p.animate([{ transform: 'translate(-50%, -50%) scale(.2)', opacity: 1 }, { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1.2) rotate(${x > 0 ? 120 : -120}deg)`, opacity: 1, offset: 0.55 }, { transform: `translate(calc(-50% + ${x * 1.15}px), calc(-50% + ${y * 1.15 + 34}px)) scale(0) rotate(${x > 0 ? 200 : -200}deg)`, opacity: 0 }],
+      { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.15, .8, .3, 1)' }).finished.catch(() => {}).then(() => p.remove());
+  }
+}
+/** 数字が0から上がる */
+function count(el, delay = 0) {
+  for (const b of el.querySelectorAll('.cdc-stat b')) {
+    const to = Number(b.dataset.n), t0 = performance.now() + delay, ms = 900; b.textContent = '0';
+    const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / ms)); b.textContent = String(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1 && b.isConnected) requestAnimationFrame(step); else b.textContent = String(to); };
+    requestAnimationFrame(step);
+  }
+}
+function arrive(el, delay) {
+  const q = c => el.querySelector(c), at = ms => delay + ms;
+  if (!delay) run(el, [{ transform: 'perspective(900px) rotateY(-100deg) scale(.7)', opacity: 0 }, { transform: 'perspective(900px) rotateY(14deg) scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'perspective(900px) rotateY(0) scale(1)', opacity: 1 }], { duration: 750, easing: 'ease-out' });
+  run(q('.cdc-shirt'), [{ transform: 'translateY(-46px) scale(1.7) rotate(-8deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(420), duration: 520, easing: SPRING });
+  run(q('.cdc-title'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { delay: at(820), duration: 420, easing: SPRING });
+  run(q('.cdc-name'), [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(980), duration: 420, easing: SPRING });
+  el.querySelectorAll('.cdc-stat li').forEach((x, i) => run(x, [{ transform: 'translateY(16px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(1120 + i * 110), duration: 380, easing: SPRING }));
+  count(el, at(1120));
+  setTimeout(() => { if (el.isConnected) burst(el, 26); }, at(720));
+}
+/** タップ：シャツがくるっと1回転して、きらきら */
+function cheer(el) {
+  if (el.dataset.busy) return; el.dataset.busy = '1'; setTimeout(() => { delete el.dataset.busy; }, 900);
+  run(el.querySelector('.cdc-shirt'), [{ transform: 'none' }, { transform: 'translateY(-16px) rotateY(180deg) scale(1.14)', offset: 0.45 }, { transform: 'rotateY(360deg)' }], { duration: 850, easing: 'cubic-bezier(.3, .7, .3, 1)' });
+  run(el.querySelector('.cdc-title'), [{ transform: 'none' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { delay: 160, duration: 380 });
+  count(el); burst(el);
+}
+const tilt = (el, x, y) => { const p = el.style; p.setProperty('--ry', `${x * 18}deg`); p.setProperty('--rx', `${-y * 12}deg`); p.setProperty('--hx', `${x * 150}px`); p.setProperty('--gx', `${(x + 0.5) * 100}%`); p.setProperty('--gy', `${(y + 0.5) * 100}%`); };
+
+let watching = false;
+/** スクロールに合わせて、カードの虹色が流れる（スマホでも光って見えるように） */
+function watch() {
+  if (watching) return; watching = true; let q = 0;
+  addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; if (!calm()) document.querySelectorAll('.cdc-live').forEach(e => e.style.setProperty('--hx', `${(e.getBoundingClientRect().top * 0.6).toFixed(0)}px`)); }); }, { passive: true });
+}
+/** カードを動くようにする。enter：登場の動きもつける。delay：入場の幕が開くまで待つ時間 */
+export function alive(el, { enter = false, delay = 0 } = {}) {
+  el.classList.add('cdc-live'); watch();
+  el.addEventListener('pointermove', e => { if (calm()) return; const r = el.getBoundingClientRect(); el.classList.add('cdc-on'); tilt(el, (e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5); });
+  for (const n of ['pointerleave', 'pointercancel', 'pointerup']) el.addEventListener(n, e => { if (n === 'pointerup' && e.pointerType === 'mouse') return; el.classList.remove('cdc-on'); tilt(el, 0, 0); });
+  el.addEventListener('click', () => { if (!calm()) cheer(el); });
+  if (enter && !calm()) { let n = 0; const go = () => { if (el.isConnected) arrive(el, delay); else if (n++ < 30) requestAnimationFrame(go); }; queueMicrotask(go); }
+  return el;
+}

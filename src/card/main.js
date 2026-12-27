@@ -8,6 +8,7 @@ import { stage } from './stage.js';
 import { touch } from '../scripts/postimage.js';
 import { makeQr } from './qr.js';
 import { h, s, cardEl, shirt, cardImage } from './view.js';
+import { alive } from './shine.js';
 import { S, change, watch, ready, friendOf, setApi, api, setCard, setFriend, setMemo, dropFriend, sync, refresh, inApp, canPasskey, register, addKey, login, useMove, wipeAll, handoff, readHandoff, useHandoff, unsaved, pending, isMine, isStopped, closeHere, closeOthers } from './store.js';
 
 const root = document.getElementById('cardApp'), D = JSON.parse(document.getElementById('card-data').textContent), O = D.options;
@@ -18,7 +19,7 @@ const optName = (list, id) => list.find(x => x.id === id)?.name || '';
 const jpDate = day => { const [y, m, d] = dateOf(day).split('-').map(Number); return `${y}/${m}/${d}`; };
 const played = m => m.gf !== null;
 const PAGE = location.origin + location.pathname;
-let off = false, snsOn = true, view = 'home', arg = null, entered = false, note = '';
+let off = false, snsOn = true, view = 'home', arg = null, note = '';
 
 const goodsBy = new Map(O.goods.map(g => [g.id, g])), whoName = (g, p) => goodsBy.get(g)?.players?.find(x => x[0] === p)?.[1] || byId.get(p)?.name || '';
 const itemName = ([g, p]) => [goodsBy.get(g)?.name, p ? whoName(g, p) || '選手' : ''].filter(Boolean);
@@ -31,11 +32,31 @@ const main = (label, fn, props) => btn(label, fn, 'cd-main', props);
 const link = (label, href) => h('a', { class: 'cd-link', href }, label);
 const safety = () => link('安心して使うために', root.dataset.safety);
 const panel = (title, ...kids) => h('section', { class: 'card cd-panel' }, title && h('h2', { class: 'links-h' }, title), ...kids);
-const go = (v, a = null) => { view = v; arg = a; note = ''; render(); root.scrollIntoView({ block: 'start' }); };
+// 画面の行き来：開いた順に stack に積む。画面の「もどる」も、スマホやブラウザの「戻る」も、1つ前の画面へ
+const ONCE = new Set(['scan', 'next', 'snsdone', 'take', 'move', 'moved', 'guest']);   // 用が済んだら戻らない画面（次の画面と入れかえる）
+let stack = ['home'], skip = false;
+const open = v => { view = v; note = ''; render(); root.scrollIntoView({ block: 'start' }); };
+const base = () => { stack = [view]; history.replaceState({ cd: 0, v: view }, ''); };
+const go = (v, a = null) => {
+  const i = stack.lastIndexOf(v), top = stack.at(-1); arg = a;
+  if (i >= 0) { const n = stack.length - 1 - i; stack.length = i + 1; if (n) { skip = true; setTimeout(() => { skip = false; }, 600); history.go(-n); } }
+  else if (ONCE.has(top) || (top === 'show' && v === 'qr')) { stack[stack.length - 1] = v; history.replaceState({ cd: stack.length - 1, v }, ''); }
+  else { stack.push(v); history.pushState({ cd: stack.length - 1, v }, ''); }
+  open(v);
+};
+addEventListener('popstate', e => {
+  if (skip) { skip = false; return; }
+  const d = e.state?.cd; if (d === undefined) return;
+  const dlg = [...document.querySelectorAll('.cd-dlg[open], .cd-stage[open]')];
+  if (dlg.length) { dlg.forEach(x => x.close()); history.pushState({ cd: stack.length - 1, v: view }, ''); return; }   // 小さな窓が開いているときは、窓だけ閉じる
+  if (d === stack.length) stack.push(e.state.v); else stack.length = Math.min(d + 1, stack.length);
+  arg = null; open(stack.at(-1));
+});
+/** 「もどる」：どの画面でも左上のここだけ。下に別の「おわる」「やめる」は置かない */
+const bar = (fn = () => go(stack.at(-2) || 'home')) => h('div', { class: 'cd-back' }, btn('もどる', fn, 'cd-bk'));
 function dialog(title, build) {
   const d = h('dialog', { class: 'cd-dlg', 'aria-label': title }), close = () => d.close();
-  const x = btn('閉じる', close, 'cd-x');
-  d.append(h('div', { class: 'cd-dlg-h' }, h('h2', { class: 'links-h' }, title), x), ...[build(close)].flat().filter(Boolean));
+  d.append(h('div', { class: 'cd-dlg-h' }, btn('もどる', close, 'cd-bk'), h('h2', { class: 'links-h' }, title)), ...[build(close)].flat().filter(Boolean));
   d.addEventListener('close', () => { d.remove(); render(); });
   d.addEventListener('click', e => { if (e.target === d) close(); });
   document.body.append(d); d.showModal(); return d;
@@ -57,10 +78,14 @@ function model(v, { stats, title, sample = false } = {}) {
     sns: v.via === 'sns',
     oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}` } : { no: 0, pos: '', name: '箱推し' },
     firstLine: !first ? '' : v.first === PRE ? 'J参入の前から見ています' : `はじめての試合：${jpDate(v.first)}${m ? ` ${m.opp}戦` : ''}`,
-    statLine: st ? `${v.first === PRE ? 'J参入' : 'あの日'}から${st.p}試合・${st.w}勝・${st.g}ゴール` : '',
+    stat: st ? { from: v.first === PRE ? 'J参入から' : 'あの日から', p: st.p, w: st.w, g: st.g } : null,
     style: v.style ? optName(O.styles, v.style) : '', goods: (v.goods || []).map(g => optName(O.goods, g)).filter(Boolean), bio: v.bio || '' };
 }
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
+// 動くカード。SNSで登録した人のカード（点線）は動かさず、会えたら光るカードになる
+const liveEl = (m, o = {}) => (m.sns ? cardEl(m, o) : alive(cardEl(m, o), { enter: o.enter, delay: o.enter && m.hp ? 1400 : 0 }));
+let homeCard = null, homeKey = '';   // 保存などで画面を作り直しても、同じカードを使い続ける（登場の動きが途中で切れないように）
+const homeEl = () => { const m = model(publicView(S.card)), k = JSON.stringify(m); if (k !== homeKey || !homeCard) { homeCard = liveEl(m, { enter: true }); homeKey = k; } return homeCard; };
 const matchLine = (day, { score = true } = {}) => {
   const m = byDay.get(day); if (!m) return null;
   // 負けた試合はスコアを出さない
@@ -102,7 +127,7 @@ function maker(mode) {
     h('div', { class: 'card cd-panel cd-form' },
       h('label', { for: 'cdName' }, '名前', count), input, h('p', { class: 'cd-hint', id: 'cdNameHint' }, 'ニックネームで。本名は書かないでください'),
       h('p', { class: 'cd-lab' }, '推し'), nums, msg,
-      h('div', { class: 'cd-row' }, ok, edit && btn('やめる', () => go('fix'))),
+      h('div', { class: 'cd-row' }, ok),
       mode === 'first' && h('p', { class: 'cd-hint' }, '最後に顔認証を1回だけ。残りは、あとから少しずつ足せます'),
       mode === 'first' && h('p', { class: 'cd-hint' }, '中学生以下の方は、保護者と一緒に使ってください'),
       mode === 'first' && canPasskey() && backBtn()));
@@ -132,7 +157,7 @@ function unsavedBox() {
   const m = msgEl(), b = btn('もう一度送る', () => busy(b, m, async () => { await sync(); render(); }));
   return panel('まだ保存できていません', h('p', { class: 'cd-p' }, why), h('p', { class: 'cd-hint' }, 'このスマホの中には残っています'), h('div', { class: 'cd-row' }, b), m);
 }
-function newsBox() { const t = S.news; return t && panel('お知らせ', h('p', { class: 'cd-p' }, t), h('div', { class: 'cd-row' }, btn('閉じる', () => { change(x => { delete x.news; }); render(); }))); }
+function newsBox() { const t = S.news; return t && panel('お知らせ', h('p', { class: 'cd-p' }, t), h('div', { class: 'cd-row' }, btn('わかりました', () => { change(x => { delete x.news; }); render(); }))); }
 // Xのアプリ内など：Safari・Chrome で開く案内。引き継ぎの URL は、押したときだけ作る
 function appBox() {
   if (!inApp() || S.token) return null;
@@ -203,7 +228,7 @@ function editor(k, done) {
     const n = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', value: c.hp ? String(c.hp.no) : '', id: 'cdHpNo' }), b = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', value: c.hp?.back || '', id: 'cdHpBack' });
     return [h('p', { class: 'cd-hint' }, `クラブのひなたプレーヤーで自分の背番号がある人は、${D.seasonLabel}の番号を入れると、カードが自分の背番号のシャツになります`),
       h('label', { for: 'cdHpNo' }, '背番号（1〜999）'), n, h('label', { for: 'cdHpBack' }, '背ネーム（ローマ字の大文字・なくてもOK）'), b, box.el, msg,
-      h('div', { class: 'cd-row' }, main('これにする', save(() => { const r = checkHinata(n.value, b.value, PLAYERS); if (!r.ok) throw new Error(r.error); entered = false; commit(x => { x.hp = { ...r.value, s: D.season }; x.hpAsk = D.season; }); })), c.hp && btn('消す', () => commit(x => { x.hp = null; })))];
+      h('div', { class: 'cd-row' }, main('これにする', save(() => { const r = checkHinata(n.value, b.value, PLAYERS); if (!r.ok) throw new Error(r.error); commit(x => { x.hp = { ...r.value, s: D.season }; x.hpAsk = D.season; }); })), c.hp && btn('消す', () => commit(x => { x.hp = null; })))];
   }
   return picker(done);
 }
@@ -318,7 +343,7 @@ function showView() {
   const rows = SHOW.filter(k => filled[k](c)).map(k => h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: c.show[k] === true, on: { change: e => { setCard(x => { x.show[k] = e.target.checked; }); paint(); } } }), h('span', {}, ITEMS[k]))));
   return [panel('見せる項目', h('p', { class: 'cd-hint' }, '名前は、いつも相手に渡ります'), rows.length > 0 && h('ul', { class: 'cd-ms' }, rows),
     c.m.length > 0 && h('div', { class: 'cd-row' }, btn('試合ごとに選ぶ', () => edit('m'))),
-    h('div', { class: 'cd-row' }, arg ? main('QRを出す', startExchange) : main('できた', () => go('fix')), arg && btn('やめる', () => go('home')))),
+    arg ? h('div', { class: 'cd-row' }, main('QRを出す', startExchange)) : h('p', { class: 'cd-hint' }, '選ぶと、そのまま保存されます')),
     h('p', { class: 'cd-lab' }, '相手に渡るカード'), preview, h('p', { class: 'cd-links' }, safety())];
 }
 const qrEl = q => s('svg', { viewBox: `0 0 ${q.n + 8} ${q.n + 8}`, class: 'cd-qr', role: 'img', 'aria-label': 'QRコード', 'shape-rendering': 'crispEdges' }, s('rect', { width: q.n + 8, height: q.n + 8, fill: '#FFFFFF' }), s('path', { d: q.d, fill: '#000000' }));
@@ -334,11 +359,11 @@ function qrView() {
   clearTimeout(qrTimer); qrTimer = setTimeout(alive, 5000);
   return [h('section', { class: 'card cd-panel cd-center' }, h('p', { class: 'cd-lab' }, '相手のスマホのカメラで読んでもらってください'), box,
     h('p', { class: 'cd-p' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cd-hint' }, 'SNSにはSNS用QRを使ってください'),
-    h('div', { class: 'cd-row' }, btn('おわる', () => go('home'))), h('p', { class: 'cd-links' }, safety()))];
+    h('p', { class: 'cd-links' }, safety()))];
 }
 const commonEl = f => f.common?.length && h('div', { class: 'cd-common' }, h('h3', {}, `一緒だった試合：${f.common.length}試合`), h('ul', {}, f.common.map(d => h('li', {}, matchLine(d)))));
 const pairEl = f => (f.sameOshi || f.sameGoods?.length) && h('div', { class: 'cd-pair' }, h('h3', {}, 'おそろい'), h('ul', { class: 'cdc-chips' }, f.sameOshi && h('li', {}, model(f).oshi?.name || ''), (f.sameGoods || []).map(g => h('li', {}, optName(O.goods, g)))));
-const friendEl = (f, o) => cardEl(model(f, { stats: f.stats, title: f.title }), o);
+const friendEl = (f, o) => liveEl(model(f, { stats: f.stats, title: f.title }), o);
 let dec = { p: null, r: null, who: null };
 function scanView() {
   if (dec.p !== S.scan.p) {   // 署名と中身を確かめてから出す
@@ -347,7 +372,7 @@ function scanView() {
     return [h('p', { class: 'cd-p' }, 'カードを確かめています…')];
   }
   const { r } = dec, end = () => { change(x => { x.scan = null; }); go('home'); };
-  const stop = (title, t) => [panel(title, h('p', { class: 'cd-p' }, t), h('div', { class: 'cd-row' }, btn('閉じる', end)))];
+  const stop = (title, t) => [bar(end), panel(title, h('p', { class: 'cd-p' }, t))];
   if (!r.ok) return r.why === 'new' ? stop('ページが新しくなっています', '一度閉じて、もう一度QRを読んでください') : stop('このQRは使えません', r.why === 'bad' ? 'カードに使えない文字や言葉が入っています' : 'QRが途中で切れているか、本物のカードではありません');
   const sns = r.kind === 'sns';
   if (sns && !snsOn) return stop('いまお休みしています', 'SNS用QRは、いまお休みしています');
@@ -370,7 +395,7 @@ function scanView() {
     const tr = tradeEl(fk); if (f.common || tr) await stage(next => [h('div', { class: 'cd-st-box' }, tr, commonEl(f), pairEl(f), main('次へ', next))], 'cd-st-plain');
     go('next');
   }));
-  return [h('p', { class: 'cd-lab' }, sns ? 'SNS用QRのカード' : '届いたカード'), friendEl(make(null), { enter: true }), panel('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row' }, ok, btn('やめる', end)), m, h('p', { class: 'cd-links' }, safety()))];
+  return [bar(end), h('p', { class: 'cd-lab' }, sns ? 'SNS用QRのカード' : '届いたカード'), friendEl(make(null), { enter: true }), panel('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row' }, ok), m, h('p', { class: 'cd-links' }, safety()))];
 }
 // SNSで登録していた人と会えたとき（自分の画面だけ）
 const metStage = (before, f) => stage((next, move) => {
@@ -414,9 +439,9 @@ async function pairStage(f) {
   }, 'cd-st-photo');
 }
 const nextView = () => [panel('友達に登録しました！', h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
-  !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), h('div', { class: 'cd-row' }, main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest'))), btn('あとで', () => go('home'))))];
+  !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), h('div', { class: 'cd-row' }, main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest')))))];
 
-const snsDone = () => [panel('SNSで登録しました！', h('p', { class: 'cd-p' }, '会えたら、交換用QRで交換してください。'), h('div', { class: 'cd-row' }, main(S.card ? 'カードにもどる' : '自分のカードも作る', () => go('home'))))];
+const snsDone = () => [panel('SNSで登録しました！', h('p', { class: 'cd-p' }, '会えたら、交換用QRで交換してください。'), !S.card && h('div', { class: 'cd-row' }, main('自分のカードも作る', () => go('home'))))];
 
 // ---- 友達のカード ----
 function friendDialog(fk) {
@@ -429,7 +454,7 @@ function friendDialog(fk) {
       f.via !== 'sns' && h('p', { class: 'cd-hint' }, `交換した日：${jpDate(f.day)}`), f.sday && h('p', { class: 'cd-hint' }, `SNSで登録した日：${jpDate(f.sday)}`), f.game && byDay.get(f.game) && h('p', { class: 'cd-hint' }, 'その日の試合：', matchLine(f.game)),
       h('label', { class: 'cd-lab', for: 'cdMemo' }, '自分用メモ（相手には渡りません）'), memo, h('p', { class: 'cd-hint' }, '人を傷つけることは書かないでください'),
       f.rid && h('p', { class: 'cd-hint' }, '報告番号：', h('span', { 'data-noi18n': '' }, f.rid), ' ', link('困ったときは', root.dataset.contact)),
-      h('div', { class: 'cd-row' }, btn('このカードを消す', async () => { put(); const y = await ask('友達のカードを消しますか？', '元に戻せません。相手には伝わりません。', '消す', 'やめる'); if (y) { dropFriend(fk); close(); } }))];
+      h('div', { class: 'cd-row' }, btn('このカードを消す', async () => { put(); const y = await ask('友達のカードを消しますか？', '元に戻せません。相手には伝わりません。', '消す', '消さない'); if (y) { dropFriend(fk); close(); } }))];
   });
 }
 let find = '';
@@ -495,41 +520,40 @@ function moveDialog() {
 }
 function wipeDialog() {
   dialog('カードを全部消す', close => {
-    const m = msgEl(), b = main('全部消す', () => busy(b, m, async () => { await wipeAll(); entered = false; close(); go('home'); }));
+    const m = msgEl(), b = main('全部消す', () => busy(b, m, async () => { await wipeAll(); close(); go('home'); }));
     if (S.keyed && !S.token) return [h('p', { class: 'cd-p' }, '先に、顔認証でカードを開いてください。'), backBtn()];
-    return [h('p', { class: 'cd-p' }, '元に戻せません。相手に渡したカードは残ります。自分のカード・友達のカード・メモが、このスマホとサーバーから消えます。'), h('div', { class: 'cd-row' }, b, btn('やめる', close)), m];
+    return [h('p', { class: 'cd-p' }, '元に戻せません。相手に渡したカードは残ります。自分のカード・友達のカード・メモが、このスマホとサーバーから消えます。'), h('div', { class: 'cd-row' }, b), m];
   });
 }
 function closeDialog() {
   dialog('このスマホから閉じる', close => {
     const m = msgEl(), b = main('このスマホから閉じる', () => busy(b, m, async () => {
       if (pending()) { await sync(); if (pending() && b.dataset.sure !== '1') { b.dataset.sure = '1'; throw new Error('まだ保存できていないものがあります。もう一度押すと、その分は消えます'); } }
-      await closeHere(); entered = false; close(); go('home');
+      await closeHere(); close(); go('home');
     }));
-    return [h('p', { class: 'cd-p' }, 'このスマホからカードの中身を消します。保存したカードは残り、顔認証でまた開けます。'), h('div', { class: 'cd-row' }, b, btn('やめる', close)), m];
+    return [h('p', { class: 'cd-p' }, 'このスマホからカードの中身を消します。保存したカードは残り、顔認証でまた開けます。'), h('div', { class: 'cd-row' }, b), m];
   });
 }
 function othersDialog() {
   dialog('ほかのスマホを全部閉じる', close => {
     const m = msgEl(), k = h('input', { type: 'checkbox' }), b = main('全部閉じる', () => busy(b, m, async () => { await closeOthers(k.checked); m.classList.add('ok'); m.textContent = '閉じました'; b.remove(); }));
     return [h('p', { class: 'cd-p' }, 'ほかのスマホで開いているカードを、全部閉じます。そのスマホの中身は、次に電波が届いて、このページを開いたときに消えます。'), h('label', { class: 'cd-check' }, k, h('span', {}, 'ほかの顔認証も外す')),
-      h('p', { class: 'cd-hint' }, '外すと、このスマホで使っている顔認証のほかでは開けなくなります。iCloudなどで同じ顔認証が入っている端末では、開けます'), h('div', { class: 'cd-row' }, b, btn('やめる', close)), m];
+      h('p', { class: 'cd-hint' }, '外すと、このスマホで使っている顔認証のほかでは開けなくなります。iCloudなどで同じ顔認証が入っている端末では、開けます'), h('div', { class: 'cd-row' }, b), m];
   });
 }
 // 1行に1つずつ並べる：項目の名前と、いまの中身
 const rowsEl = l => h('ul', { class: 'cd-rows' }, l.filter(Boolean).map(([t, fn, v, own]) => h('li', {}, h('button', { type: 'button', on: { click: fn } }, h('span', { class: 'cd-rows-t' }, t), v !== undefined && h('span', { class: 'cd-rows-v' + (v ? '' : ' cd-rows-0'), 'data-noi18n': own && v ? '' : false }, v || 'まだ')))));
-const back = () => h('div', { class: 'cd-row' }, btn('カードにもどる', () => go('home')));
 function fixView() {
   const c = S.card, now = { first: c.first === null ? '' : c.first === PRE ? '2020年以前から' : jpDate(c.first), m: c.m.length ? `${c.m.length}試合` : '', style: c.style ? optName(O.styles, c.style) : '', goods: c.goods.length ? `${c.goods.length}点` : '', bio: c.bio, hp: c.hp ? `背番号${c.hp.no}` : '', trade: filled.trade(c) ? `${(c.give || []).length + (c.want || []).length}件` : '' };
-  return [panel('カードを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio'])])), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]])), back()];
+  return [panel('カードを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio'])])), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
 }
 function settingsView() {
   const m = msgEl(), addPass = async () => { m.textContent = ''; m.classList.remove('ok'); try { await addKey(); m.classList.add('ok'); m.textContent = '足しました'; } catch (e) { m.textContent = e.message; } };
-  return [panel('設定', rowsEl([S.token && ['別のスマホに移す', moveDialog], S.token && ['このスマホの顔認証を足す', addPass], S.token && ['このスマホから閉じる', closeDialog], S.token && ['ほかのスマホを全部閉じる', othersDialog], ['カードを全部消す', wipeDialog]]), m, h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), back()];
+  return [panel('設定', rowsEl([S.token && ['別のスマホに移す', moveDialog], S.token && ['このスマホの顔認証を足す', addPass], S.token && ['このスマホから閉じる', closeDialog], S.token && ['ほかのスマホを全部閉じる', othersDialog], ['カードを全部消す', wipeDialog]]), m, h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact)))];
 }
 // 開いた画面：カードとボタン3つだけ。知らせることがあるときだけ、カードのすぐ下に出す
 function home() {
-  const card = ownEl({ enter: !entered }), small = (t, fn) => h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: fn } }, t); entered = true;
+  const card = homeEl(), small = (t, fn) => h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: fn } }, t);
   if (S.stopped) return [card, panel('このカードは、いま使えません', h('p', { class: 'cd-p' }, '「テゲスタ！への連絡」からご連絡ください'), h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), h('p', { class: 'cd-links' }, small('設定', () => go('settings')))];
   return [card, newsBox(), unsavedBox(), appBox() || saveBox(), todayBox(), seasonBox(),
     h('div', { class: 'cd-big3' }, main('QRを見せて交換', startExchange), btn('カードを直す', () => go('fix')), btn(['友達のカード', S.order.length > 0 && h('span', { class: 'cd-n', 'data-noi18n': '' }, String(S.order.length))], () => go('friends'))),
@@ -538,11 +562,11 @@ function home() {
 function moveView() {
   const m = msgEl(), b = main('自分のカードを開く', () => busy(b, m, async () => { await useMove(arg); go('moved'); }));
   return [panel('前のスマホから移す', h('p', { class: 'cd-p' }, '自分の前のスマホで作ったQRなら、続けてください。人からもらったQRは開かないでください。'),
-    S.card && h('p', { class: 'cd-p' }, 'このスマホにあるカードは、移したカードに置きかわります。'), h('div', { class: 'cd-row' }, b, btn('やめる', () => go('home'))), m)];
+    S.card && h('p', { class: 'cd-p' }, 'このスマホにあるカードは、移したカードに置きかわります。'), h('div', { class: 'cd-row' }, b), m)];
 }
 function movedView() {
   const m = msgEl(), b = main('このスマホの顔認証を足す', () => busy(b, m, async () => { await addKey(); go('home'); }));
-  return [panel('カードを移しました', h('p', { class: 'cd-p' }, '次からこのスマホの顔認証で開けるように、1回だけお願いします。'), h('div', { class: 'cd-row' }, b, btn('あとで', () => go('home'))), m)];
+  return [panel('カードを移しました', h('p', { class: 'cd-p' }, '次からこのスマホの顔認証で開けるように、1回だけお願いします。'), h('div', { class: 'cd-row' }, b), m)];
 }
 
 function offView() {
@@ -554,11 +578,12 @@ function render() {
   if (document.querySelector('.cd-dlg[open], .cd-stage[open]')) return;   // 小さな窓を閉じたら描き直す
   if (view === 'home' && S.scan) view = 'scan';
   if (view === 'scan' && !S.scan) view = 'home';
-  if (['home', 'qr', 'show', 'edit', 'fix', 'settings', 'friends'].includes(view) && !S.card) view = 'home';
+  if (['home', 'qr', 'show', 'edit', 'fix', 'settings', 'friends'].includes(view) && !S.card) { view = 'home'; stack = ['home']; }
   if (S.cand && S.cand.day !== todayNo()) change(x => { delete x.cand; });   // 候補は読み取った日だけ
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'snsdone' ? snsDone() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
-    : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'qr' ? qrView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox(), back()] : home();
+    : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'qr' ? qrView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
+  if (!off && (view === 'next' || view === 'snsdone' || view === 'move' || view === 'moved' || (S.card && ['edit', 'show', 'qr', 'fix', 'settings', 'friends'].includes(view)))) parts.unshift(bar());
   root.replaceChildren(...parts.flat().filter(Boolean));
 }
 
@@ -574,8 +599,8 @@ function takeHash() {
   return true;
 }
 watch(() => { if (!['qr', 'guest', 'edit', 'first', 'move', 'moved', 'take'].includes(view) && !root.contains(document.activeElement?.closest?.('input,textarea,select'))) render(); });
-ready().then(() => { takeHash(); render(); refresh(); });
-addEventListener('hashchange', () => { if (takeHash()) { document.querySelectorAll('.cd-dlg[open]').forEach(d => d.close()); render(); } });
+ready().then(() => { takeHash(); base(); render(); refresh(); });
+addEventListener('hashchange', () => { if (takeHash()) { base(); document.querySelectorAll('.cd-dlg[open]').forEach(d => d.close()); render(); } });
 // お休みかどうか。5分以内に聞いていれば、もう聞かない（QRを読むたびにページが開くので）
 const setOn = d => { off = !d.on; snsOn = d.sns !== false; if (off || !snsOn) render(); };
 if (S.st && S.st.on && Date.now() - S.st.at < 5 * 60000) setOn(S.st);
