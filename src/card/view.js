@@ -1,4 +1,6 @@
 // テゲサポカードの見た目：画面のカード（DOM）と、ポスト用の画像（canvas）。文字はすべて文字として入れる（HTML にしない）
+import { BODY, LINES, LINE_W, NUMS, NUM_H, NUM_W, NUM_C, NUM_MAX } from './shirtart.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 export function h(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
@@ -14,21 +16,25 @@ export function h(tag, props = {}, ...kids) {
 }
 export function s(tag, attrs, ...kids) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.append(...kids); return e; }
 
-// 無地のシャツ（このサイト用の絵。実際のユニフォームのデザインではない）
-const SHIRT = 'M35 10L18 17L4 37L18 48L25 41V92H75V41L82 48L96 37L82 17L65 10C60 19 40 19 35 10Z';
-const SOFT = { GK: '#FFF6DC', DF: '#EAF3FB', MF: '#E8F6F0', FW: '#FFF1F8' }, LINE = { GK: '#F5C451', DF: '#6FA8DC', MF: '#6CC0A0', FW: '#E62E8B' };
-const HEART = 'M50 78S28 64 28 48A12 12 0 0 1 50 41A12 12 0 0 1 72 48C72 64 50 78 50 78Z';
+// 選手ページと同じ背番号入りシャツの絵（線のデータは tools/card_shirt.mjs で作る。実際のユニフォームのデザインではない）
+const HEART = 'M50 72S30 59 30 45A11 11 0 0 1 50 39A11 11 0 0 1 70 45C70 59 50 72 50 72Z', PINK = '#E62E8B', LINE = '#111111';
+/** 背番号の置き方：数字ごとの形と横の位置、全体の倍率と左上。名前（back）を入れるときは、少し小さくして下げる */
+export function numLayout(no, back = '') {
+  let w = 0; const ds = [...String(no)].map(c => { const [d, a] = NUMS[c], x = w; w += a; return [d, x]; });
+  const k = Math.min(1, NUM_MAX / w) * (back ? 0.74 : 1);
+  return { ds, k, x: NUM_C[0] - w * k / 2, y: NUM_C[1] + (back ? 6 : 0) - NUM_H * k / 2 };
+}
 /** no 0＝箱推し（ハート）、null＝推しを見せない（無地）。box：見せる範囲（写真用の左半分・右半分） */
-export function shirt({ no, back = '', pos = '', hp = false }, cls = '', box = '0 0 100 100') {
-  const w = String(no).length, svg = s('svg', { viewBox: box, class: 'cd-shirt ' + cls, 'aria-hidden': 'true' });
-  svg.append(s('path', { d: SHIRT, fill: hp ? '#E62E8B' : SOFT[pos] || '#FFFFFF', stroke: hp ? '#FFFFFF' : LINE[pos] || '#E62E8B', 'stroke-width': hp ? 3 : 2.4, 'stroke-linejoin': 'round' }));
-  if (no === 0) svg.append(s('path', { d: HEART, fill: '#E62E8B' }));
+export function shirt({ no, back = '', hp = false }, cls = '', box = '0 0 100 100') {
+  const svg = s('svg', { viewBox: box, class: 'cd-shirt ' + cls, 'aria-hidden': 'true' }), line = hp ? '#FFFFFF' : LINE;
+  svg.append(s('path', { d: BODY, fill: hp ? PINK : '#FFFFFF' }), s('path', { d: LINES, fill: line, 'fill-rule': 'evenodd', stroke: line, 'stroke-width': LINE_W, 'stroke-linejoin': 'round' }));
+  if (no === 0) svg.append(s('path', { d: HEART, fill: PINK }));
   else if (no) {
-    const g = s('g', { class: 'cd-no' });
-    const t = s('text', { x: 50, y: back ? 76 : 70, 'text-anchor': 'middle', 'font-size': w > 2 ? 23 : 36, 'font-weight': 800, fill: hp ? '#FFFFFF' : '#3A3236' }); t.textContent = no; g.append(t);
-    svg.append(g);
+    const { ds, k, x, y } = numLayout(no, back), put = a => ds.map(([d, dx]) => s('path', { d, transform: `translate(${dx} 0)`, ...a }));
+    svg.append(s('g', { class: 'cd-no' }, s('g', { transform: `translate(${x} ${y}) scale(${k})` },
+      ...(hp ? [] : put({ fill: 'none', stroke: LINE, 'stroke-width': NUM_W, 'stroke-linejoin': 'round' })), ...put({ fill: '#FFFFFF' }))));
   }
-  if (back) { const t = s('text', { x: 50, y: 40, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, fill: '#FFFFFF', ...([...back].length > 6 ? { textLength: 46, lengthAdjust: 'spacingAndGlyphs' } : {}) }); t.textContent = back; svg.append(t); }
+  if (back) { const t = s('text', { x: 50, y: 38, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 700, fill: '#FFFFFF', ...([...back].length > 6 ? { textLength: 42, lengthAdjust: 'spacingAndGlyphs' } : {}) }); t.textContent = back; svg.append(t); }
   return svg;
 }
 
@@ -61,12 +67,14 @@ export async function cardImage(m, logoUrl, qr = null) {
   g.fillStyle = hp ? '#E62E8B' : '#FFF1F8'; g.beginPath(); g.roundRect(36, 36, W - 72, 530, 32); g.fill();
   const draw = (o, x, y, size) => {
     g.save(); g.translate(x, y); g.scale(size / 100, size / 100);
-    const p = new Path2D(SHIRT); g.lineJoin = 'round'; g.lineWidth = o.hp ? 3 : 2.4;
-    g.fillStyle = o.hp ? '#E62E8B' : SOFT[o.pos] || '#FFFFFF'; g.fill(p); g.strokeStyle = o.hp ? '#FFFFFF' : LINE[o.pos] || '#E62E8B'; g.stroke(p);
-    g.textAlign = 'center';
-    if (o.no === 0) { g.fillStyle = '#E62E8B'; g.fill(new Path2D(HEART)); }
-    else if (o.no) { g.fillStyle = o.hp ? '#FFFFFF' : '#3A3236'; g.font = `800 ${String(o.no).length > 2 ? 23 : 36}px ${F}`; g.fillText(String(o.no), 50, o.back ? 76 : 70); }
-    if (o.back) { g.font = `700 9px ${F}`; g.fillStyle = '#FFFFFF'; g.fillText(o.back, 50, 40, 46); }
+    const line = o.hp ? '#FFFFFF' : LINE, lines = new Path2D(LINES); g.lineJoin = 'round';
+    g.fillStyle = o.hp ? PINK : '#FFFFFF'; g.fill(new Path2D(BODY)); g.fillStyle = g.strokeStyle = line; g.lineWidth = LINE_W; g.fill(lines, 'evenodd'); g.stroke(lines);
+    if (o.no === 0) { g.fillStyle = PINK; g.fill(new Path2D(HEART)); }
+    else if (o.no) {
+      const { ds, k, x: nx, y: ny } = numLayout(o.no, o.back), each = fn => ds.forEach(([d, dx]) => { g.save(); g.translate(dx, 0); fn(new Path2D(d)); g.restore(); });
+      g.save(); g.translate(nx, ny); g.scale(k, k); g.lineWidth = NUM_W; if (!o.hp) each(p => g.stroke(p)); g.fillStyle = '#FFFFFF'; each(p => g.fill(p)); g.restore();
+    }
+    if (o.back) { g.textAlign = 'center'; g.font = `700 8px ${F}`; g.fillStyle = '#FFFFFF'; g.fillText(o.back, 50, 38, 42); }
     g.restore();
   };
   draw(hp ? { ...hp, hp: true } : m.oshi || { no: null }, 70, 90, 300);
