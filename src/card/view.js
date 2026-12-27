@@ -39,20 +39,19 @@ export function shirt({ no, back = '', hp = false }, cls = '', box = '0 0 100 10
   return svg;
 }
 
-// 真ん中の大きなシャツは「自分」。推しの背番号を大きく出すと、自分がその選手のように見えるので、推しは名前の横に小さく出す
-const ME = { no: 0 };
+// 上の大きなシャツは、自分の番号があるひなたプレーヤーだけ。ほかの人は、称号と名前を大きく出す（推しの背番号は、名前の下に小さく）
 const STATS = [['p', '公式戦'], ['w', '勝利'], ['g', 'ゴール']];
 // シャツのまわりの、きらきらとハート（場所と大きさは card.css の .cdc-s1〜7）
 const glints = () => [1, 2, 3, 4, 5, 6, 7].map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
 /** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, firstLine, stat:{from,p,w,g}|null, style, bio, hp } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
+  const title = h('p', { class: 'cdc-title' }, m.title), name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
   return h('article', { class: `cdc${m.hp ? ' cdc-hp' : ''}${enter && m.hp ? ' cdc-in' : ''}` }, h('div', { class: 'cdc-b' },
     [deco('cdc-ray'), deco('cdc-holo')],
     h('p', { class: 'cdc-k' }, 'テゲサポカード'),
-    h('div', { class: 'cdc-hero' }, glints(), h('div', { class: 'cdc-shirt' }, m.hp ? shirt({ no: m.hp.no, back: m.hp.back, hp: true }) : shirt(ME))),
-    h('p', { class: 'cdc-title' }, m.title),
-    h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name),
+    m.hp ? h('div', { class: 'cdc-hero' }, glints(), h('div', { class: 'cdc-shirt' }, shirt({ no: m.hp.no, back: m.hp.back, hp: true }))) : h('div', { class: 'cdc-hero cdc-me' }, glints(), title, name),
+    m.hp && [title, name],
     m.oshi && h('p', { class: 'cdc-oshi' }, shirt(m.oshi, 'cd-mini'), h('span', { class: 'cdc-tag' }, '推し'), h('span', {}, m.oshi.name)),
     m.stat && h('div', { class: 'cdc-since' }, h('p', { class: 'cdc-first' }, m.firstLine), h('p', { class: 'cdc-from' }, m.stat.from),
       h('ul', { class: 'cdc-stat' }, STATS.map(([k, n]) => h('li', {}, h('b', { 'data-n': String(m.stat[k]), 'data-noi18n': '' }, String(m.stat[k])), h('span', {}, n))))),
@@ -75,11 +74,12 @@ export async function cardImage(m, logoUrl) {
   g.fillStyle = foil(24, 24, W - 24, 580, 10); box(24, 24, W - 48, 556, 44); g.fill();
   g.save(); box(38, 38, W - 76, 528, 32); g.clip(); g.fillStyle = hp ? PINK : '#FFFFFF'; g.fillRect(0, 0, W, 600);
   g.globalAlpha = hp ? 0.28 : 0.3; g.fillStyle = foil(0, 0, W, 600, 9); g.fillRect(0, 0, W, 600); g.globalAlpha = 1;
-  const CX = 275, CY = 262, ray = g.createRadialGradient(CX, CY, 40, CX, CY, 620); ray.addColorStop(0, hp ? 'rgba(255,255,255,.42)' : 'rgba(230,46,139,.3)'); ray.addColorStop(1, hp ? 'rgba(255,255,255,0)' : 'rgba(230,46,139,0)'); g.fillStyle = ray;
+  const CX = hp ? 275 : m.stat ? 300 : W / 2, CY = 262, ray = g.createRadialGradient(CX, CY, 40, CX, CY, 620); ray.addColorStop(0, hp ? 'rgba(255,255,255,.42)' : 'rgba(230,46,139,.3)'); ray.addColorStop(1, hp ? 'rgba(255,255,255,0)' : 'rgba(230,46,139,0)'); g.fillStyle = ray;
   for (let i = 0; i < 20; i++) { const t = i * Math.PI / 10; g.beginPath(); g.moveTo(CX, CY); g.arc(CX, CY, 900, t, t + Math.PI / 20); g.fill(); }
   g.restore();
-  [[84, 120, 44], [462, 96, 56], [470, 330, 34], [92, 372, 30], [430, 190, 22]].forEach(([x, y, z], i) => heart(GLINT, x, y, z, hp ? '#FFFFFF' : ['#E62E8B', '#C3B1FF', '#8FDCFF'][i % 3]));
-  heart(HEART, 78, 250, 46, hp ? '#FFFFFF' : '#FF8CC6'); heart(HEART, 476, 226, 40, hp ? '#FFFFFF' : '#E62E8B');
+  const side = hp ? 195 : m.stat ? 225 : 400;   // きらきらを置く幅
+  [[-1, 116, 44], [1, 98, 56], [1, hp ? 330 : 408, 34], [-0.94, hp ? 372 : 410, 30], [0.72, hp ? 190 : 62, 22]].forEach(([k, y, z], i) => heart(GLINT, CX + side * k, y, z, hp ? '#FFFFFF' : ['#E62E8B', '#C3B1FF', '#8FDCFF'][i % 3]));
+  heart(HEART, CX - side, hp ? 250 : 214, 46, hp ? '#FFFFFF' : '#FF8CC6'); heart(HEART, CX + side, hp ? 226 : 206, 40, hp ? '#FFFFFF' : '#E62E8B');
   const draw = (o, x, y, size) => {
     g.save(); g.translate(x, y); g.scale(size / 100, size / 100);
     const line = o.hp ? '#FFFFFF' : LINE, lines = new Path2D(LINES); g.lineJoin = 'round';
@@ -92,28 +92,32 @@ export async function cardImage(m, logoUrl) {
     if (o.back) { g.textAlign = 'center'; g.font = `700 8px ${F}`; g.fillStyle = '#FFFFFF'; g.fillText(o.back, 50, 38, 42); }
     g.restore();
   };
-  g.save(); g.shadowColor = 'rgba(150,20,90,.28)'; g.shadowBlur = 26; g.shadowOffsetY = 12; g.fillStyle = hp ? PINK : '#FFFFFF'; g.translate(CX - 185, 74); g.scale(3.7, 3.7); g.fill(new Path2D(BODY)); g.restore();
-  draw(hp ? { ...hp, hp: true } : ME, CX - 185, 74, 370);
-  // 称号のリボン
   const mid = (t, x, y, max, w, px, color, min) => { g.textAlign = 'center'; fit(t, x, y, max, w, px, color, min); g.textAlign = 'left'; };
-  g.font = `800 34px ${F}`; const rw = Math.min(430, g.measureText(m.title).width + 90), rx = CX - rw / 2;
-  g.fillStyle = hp ? '#FFFFFF' : PINK; g.beginPath(); [[0, 0], [rw, 0], [rw - 18, 31], [rw, 62], [0, 62], [18, 31]].forEach(([x, y]) => g.lineTo(rx + x, 424 + y)); g.closePath(); g.fill();
-  mid(m.title, CX, 467, rw - 60, 800, 34, hp ? PINK : '#FFFFFF');
-  const X = 540, R = 580, MX = X + R / 2, dy = m.stat ? 0 : 80;
-  mid('テゲサポカード', MX, 86 + dy, R, 800, 24, INK); mid(m.name, MX, 172 + dy, R, 800, 72, FG);
+  // ひなたプレーヤー：左にシャツと称号、右に名前から下。ほかの人：左に称号・名前・推し、右に3つの数字（数字がなければ真ん中に1列）
+  const up = hp || m.oshi ? 0 : 40, X = hp ? 540 : 580, R = hp ? 580 : 540, MX = hp || m.stat ? X + R / 2 : CX, NX = hp ? MX : CX, NW = hp ? R : m.stat ? 500 : 900, dy = m.stat ? 0 : 80, sy = hp ? 0 : -52;
+  if (hp) {
+    g.save(); g.shadowColor = 'rgba(150,20,90,.28)'; g.shadowBlur = 26; g.shadowOffsetY = 12; g.fillStyle = PINK; g.translate(CX - 185, 74); g.scale(3.7, 3.7); g.fill(new Path2D(BODY)); g.restore();
+    draw({ ...hp, hp: true }, CX - 185, 74, 370);
+  }
+  // 称号のリボン
+  const ry = hp ? 424 : 146 + up; g.font = `800 34px ${F}`; const rw = Math.min(430, g.measureText(m.title).width + 90), rx = CX - rw / 2;
+  g.fillStyle = hp ? '#FFFFFF' : PINK; g.beginPath(); [[0, 0], [rw, 0], [rw - 18, 31], [rw, 62], [0, 62], [18, 31]].forEach(([x, y]) => g.lineTo(rx + x, ry + y)); g.closePath(); g.fill();
+  mid(m.title, CX, ry + 43, rw - 60, 800, 34, hp ? PINK : '#FFFFFF');
+  mid('テゲサポカード', NX, hp ? 86 + dy : 118 + up, R, 800, 24, INK); mid(m.name, NX, hp ? 172 + dy : 312 + up, NW, 800, hp ? 72 : 92, FG);
   if (m.oshi) {
-    g.font = `800 32px ${F}`; const tw = Math.min(400, g.measureText(m.oshi.name).width), w = 84 + 14 + tw, x0 = MX - w / 2 + 32;
-    draw(m.oshi, x0 - 68, 186 + dy, 60);
-    g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, 196 + dy, 84, 40, 20); g.fill(); mid('推し', x0 + 42, 225 + dy, 70, 800, 24, hp ? PINK : '#FFFFFF'); fit(m.oshi.name, x0 + 98, 228 + dy, 400, 800, 32, FG);
+    const oy = hp ? dy : 160; g.font = `800 32px ${F}`; const tw = Math.min(hp ? 400 : NW - 170, g.measureText(m.oshi.name).width), w = 84 + 14 + tw, x0 = NX - w / 2 + 32;
+    draw(m.oshi, x0 - 68, 186 + oy, 60);
+    g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, 196 + oy, 84, 40, 20); g.fill(); mid('推し', x0 + 42, 225 + oy, 70, 800, 24, hp ? PINK : '#FFFFFF'); fit(m.oshi.name, x0 + 98, 228 + oy, tw + 2, 800, 32, FG);
   }
   if (m.stat) {
-    g.fillStyle = hp ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.82)'; box(X, 254, R, 160, 26); g.fill();
-    mid(`${m.firstLine}　${m.stat.from}`, MX, 290, R - 40, 700, 23, SUB);
-    STATS.forEach(([k, n], i) => { const x = X + R * (i * 2 + 1) / 6; mid(String(m.stat[k]), x, 358, 170, 800, 66, INK); mid(n, x, 394, 170, 700, 24, FG); });
+    g.fillStyle = hp ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.82)'; box(X, 254 + sy, R, 160, 26); g.fill();
+    mid(`${m.firstLine}　${m.stat.from}`, MX, 290 + sy, R - 40, 700, 23, SUB);
+    STATS.forEach(([k, n], i) => { const x = X + R * (i * 2 + 1) / 6; mid(String(m.stat[k]), x, 358 + sy, 170, 800, 66, INK); mid(n, x, 394 + sy, 170, 700, 24, FG); });
   }
-  const rows = [[]]; let used = 0; g.font = `700 22px ${F}`;
-  for (const c of [m.style].filter(Boolean)) { const w = Math.min(R, g.measureText(c).width + 36); if (used + w > R) { if (rows.length === 2) break; rows.push([]); used = 0; } rows.at(-1).push([c, w]); used += w + 10; }
-  rows.forEach((l, i) => { let x = MX - (l.reduce((n, c) => n + c[1] + 10, -10)) / 2; for (const [c, w] of l) { g.fillStyle = '#FFFFFF'; box(x, 426 + i * 44, w, 38, 19); g.fill(); mid(c, x + w / 2, 453 + i * 44, w - 24, 700, 22, hp ? PINK : '#3A3236', 14); x += w + 10; } });
+  if (m.style) {
+    g.font = `700 22px ${F}`; const w = Math.min(R, g.measureText(m.style).width + 36), y = hp ? 426 : m.stat ? 382 : 430;
+    g.fillStyle = '#FFFFFF'; box(MX - w / 2, y, w, 38, 19); g.fill(); mid(m.style, MX, y + 27, w - 24, 700, 22, hp ? PINK : '#3A3236', 14);
+  }
   if (m.bio) mid(m.bio, W / 2, 545, W - 170, 700, 30, FG);
   try { const im = new Image(); im.src = logoUrl; await im.decode(); g.drawImage(im, 60, FY, 240, 54); } catch { /* ロゴがなくても作る */ }
   g.textAlign = 'right'; g.fillStyle = '#7A6E73'; g.font = `700 22px ${F}`; g.fillText('テゲバのスタッツ（非公式サポーターサイト）', W - 60, FY + 36);

@@ -199,3 +199,11 @@
 .cd-saved { text-align: center; }
 /* 中身がわくの中でずれないように（hidden だと、中の文字へ移動したときにずれることがある） */
 .cdc, .cdc-b { overflow: clip; }
+/* 自分の番号のシャツがない人：称号と名前を大きく、まわりにきらきら */
+.cdc-me { height: auto; min-height: 150px; align-content: center; justify-items: center; padding: 22px 0 14px; }
+.cdc-me > p { position: relative; }
+.cdc-me .cdc-title { margin-top: 0 !important; }
+.cdc-me .cdc-name { margin-top: 12px !important; font-size: 3.1rem; }
+.cdc-me .cdc-n2 { font-size: 2.3rem; }
+.cdc-me .cdc-n3 { font-size: 1.75rem; }
+.cdc-b:has(> .cdc-me) > .cdc-ray { top: 112px; }

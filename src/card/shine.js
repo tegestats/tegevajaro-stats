@@ -34,10 +34,10 @@ function arrive(el, delay) {
   count(el, at(1120));
   setTimeout(() => { if (el.isConnected) burst(el, 26); }, at(720));
 }
-/** タップ：シャツがくるっと1回転して、きらきら */
+/** タップ：シャツ（ない人は名前）がくるっと1回転して、きらきら */
 function cheer(el) {
   if (el.dataset.busy) return; el.dataset.busy = '1'; setTimeout(() => { delete el.dataset.busy; }, 900);
-  run(el.querySelector('.cdc-shirt'), [{ transform: 'none' }, { transform: 'translateY(-16px) rotateY(180deg) scale(1.14)', offset: 0.45 }, { transform: 'rotateY(360deg)' }], { duration: 850, easing: 'cubic-bezier(.3, .7, .3, 1)' });
+  run(el.querySelector('.cdc-shirt') || el.querySelector('.cdc-name'), [{ transform: 'none' }, { transform: 'translateY(-16px) rotateY(180deg) scale(1.14)', offset: 0.45 }, { transform: 'rotateY(360deg)' }], { duration: 850, easing: 'cubic-bezier(.3, .7, .3, 1)' });
   run(el.querySelector('.cdc-title'), [{ transform: 'none' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { delay: 160, duration: 380 });
   count(el); burst(el);
 }
@@ -49,7 +49,7 @@ function watch() {
   if (watching) return; watching = true; let q = 0;
   addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; if (!calm()) document.querySelectorAll('.cdc-live').forEach(e => e.style.setProperty('--hx', `${(e.getBoundingClientRect().top * 0.6).toFixed(0)}px`)); }); }, { passive: true });
 }
-/** カードを動くようにする。tap：タップしたときにすること（ないときは、シャツが回る）。enter：登場の動きもつける。delay：入場の幕が開くまで待つ時間 */
+/** カードを動くようにする。tap：タップしたときにすること（ないときは、シャツか名前が回る）。enter：登場の動きもつける。delay：入場の幕が開くまで待つ時間 */
 export function alive(el, { enter = false, delay = 0, tap = null } = {}) {
   el.classList.add('cdc-live'); watch();
   el.addEventListener('pointermove', e => { if (calm()) return; const r = el.getBoundingClientRect(); el.classList.add('cdc-on'); tilt(el, (e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5); });
