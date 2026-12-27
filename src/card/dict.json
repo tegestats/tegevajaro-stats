@@ -472,5 +472,19 @@
 "「グッズの交換」を交換用QRに入れると、「ゆずれる」「さがしてる」に登録した全部がQRに入ります。画面に出るのは合ったものだけで、読み取った日が終わると消えます。": "If you include \"Goods swap\" in your swap QR, everything on your \"Can give\" and \"Looking for\" lists goes into it. Only what matches is shown on screen, and it disappears once the day it was scanned is over.",
 "グッズの交換は、会場で手渡し、同じ商品どうしでお願いします。売り場や通路の近くでは交換しないでください。お子さんは保護者と一緒に。交換のトラブルは当事者どうしで解決してください。{0}は間に入れません。": "Swap goods in person at the venue, same item for same item. Please don't swap near the shop or in walkways. Children should be with a parent or guardian. Settle any trouble between yourselves; {0} can't step in.",
 "選手": "Player",
-"選手を選ぶ": "Choose a player"
+"選手を選ぶ": "Choose a player",
+"選んだグッズ": "Picked",
+"そのほか": "Other",
+"カプセルトイ": "Capsule toys",
+"タオル": "Towels",
+"アパレル": "Apparel",
+"観戦・応援グッズ": "Matchday & cheering",
+"ファッション小物": "Fashion accessories",
+"キーホルダー・アクセサリー": "Keychains & accessories",
+"ホビー・インテリア": "Hobby & interior",
+"ステーショナリー・シール": "Stationery & stickers",
+"生活雑貨": "Household",
+"バッグ・ポーチ": "Bags & pouches",
+"コラボグッズ": "Collabs",
+"記念グッズ": "Commemorative"
 }

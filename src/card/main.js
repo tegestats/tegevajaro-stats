@@ -206,17 +206,19 @@ function editor(k, done) {
 function goodsPicker(c, box, msg, commit) {
   const sel = new Set(c.goods), list = O.goods.filter(o => !o.off || sel.has(o.id)), seasons = [...new Set(list.map(o => o.season).filter(Boolean))].sort().reverse();
   const sea = h('select', { 'aria-label': 'シーズン' }, [['', 'すべてのシーズン'], ...seasons.map(x => [x, x]), ['-', 'シーズンの書いていないもの']].map(([v, l]) => h('option', { value: v }, l)));
-  const q = h('input', { type: 'search', placeholder: 'グッズの名前で検索', 'aria-label': 'グッズの名前で検索', autocomplete: 'off' }), chips = h('div', { class: 'cd-chips cd-scroll', role: 'group', 'aria-label': ITEMS.goods }), none = h('p', { class: 'cd-hint' }, '見つかりませんでした');
+  const q = h('input', { type: 'search', placeholder: 'グッズの名前で検索', 'aria-label': 'グッズの名前で検索', autocomplete: 'off' }), rows = h('div', { class: 'cd-list', role: 'group', 'aria-label': ITEMS.goods }), none = h('p', { class: 'cd-hint' }, '見つかりませんでした');
   const paint = () => {
-    const hit = list.filter(o => sel.has(o.id) || ((!sea.value || (sea.value === '-' ? !o.season : o.season === sea.value)) && norm(`${o.name} ${o.kind || ''}`).includes(norm(q.value.trim())))).sort((a, b) => sel.has(b.id) - sel.has(a.id));
-    none.hidden = hit.length > 0;
-    chips.replaceChildren(...hit.map(o => h('button', { type: 'button', 'aria-pressed': String(sel.has(o.id)), on: { click: e => {
+    const hit = list.filter(o => sel.has(o.id) || ((!sea.value || (sea.value === '-' ? !o.season : o.season === sea.value)) && norm(`${o.name} ${o.kind || ''}`).includes(norm(q.value.trim()))));
+    // 選んだものを上に、残りは種類ごと（一覧に出てくる順）
+    const kinds = [...new Set(hit.map(o => o.kind).filter(Boolean)), ''], parts = [['選んだグッズ', hit.filter(o => sel.has(o.id))], ...kinds.map(k => [k || 'そのほか', hit.filter(o => !sel.has(o.id) && (o.kind || '') === k)])];
+    none.hidden = !q.value.trim() || hit.some(o => !sel.has(o.id)); rows.hidden = !hit.length; rows.scrollTop = 0;
+    rows.replaceChildren(...parts.filter(x => x[1].length).flatMap(([t, l]) => [h('p', { class: 'cd-list-h' }, t), ...l.map(o => h('button', { type: 'button', 'aria-pressed': String(sel.has(o.id)), on: { click: e => {
       const on = sel.has(o.id); msg.textContent = !on && sel.size >= GOODS_MAX ? `グッズは${GOODS_MAX}点までです` : ''; if (msg.textContent) return;
       if (on) sel.delete(o.id); else sel.add(o.id); e.currentTarget.setAttribute('aria-pressed', String(!on));
-    } } }, o.name)));
+    } } }, o.name))]));
   };
   sea.addEventListener('change', paint); q.addEventListener('input', paint); paint();
-  return [sea, q, chips, none, box.el, msg, h('div', { class: 'cd-row' }, main('これにする', () => commit(x => { x.goods = [...sel]; })))];
+  return [sea, q, rows, none, box.el, msg, h('div', { class: 'cd-row' }, main('これにする', () => commit(x => { x.goods = [...sel]; })))];
 }
 
 // ---- グッズの交換（ゆずれる・さがしてる）。対象は、中身を選べない商品だけ ----

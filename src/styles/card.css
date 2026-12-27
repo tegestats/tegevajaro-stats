@@ -131,7 +131,11 @@
 .cd-ghost { background: transparent; color: #fff; border: 1px solid #fff; }
 .cd-ghost[aria-pressed='true'] { background: #fff; color: var(--ink); }
 .cd-st-box .cd-common ul { max-height: none; }
-.cd-scroll { max-height: 40vh; overflow-y: auto; }
+.cd-list { max-height: 48vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+.cd-list-h { position: sticky; top: 0; margin: 0; padding: 7px 12px; background: var(--soft); color: var(--ink); font-size: .82rem; font-weight: 700; }
+.cd-list button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; width: 100%; min-height: 46px; padding: 8px 12px; font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
+.cd-list button + button { border-top: 1px solid var(--line); }
+.cd-list button[aria-pressed='true'] { background: var(--brand); color: #fff; font-weight: 700; }
 .cd-who { display: inline-block; font-weight: 700; margin-left: 8px; }
 .cd-pair h3:not(:first-child) { margin-top: 14px; }
 .cd-wait { display: block; }
