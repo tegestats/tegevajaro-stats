@@ -1,0 +1,134 @@
+/* テゲサポカード（/card/・/card/safety/）。色は global.css の配色だけを使う */
+.cd { display: grid; gap: 14px; max-width: 560px; margin-inline: auto; scroll-margin-top: 70px; }
+.cd > *, .cd-make, .cd-make > * { min-width: 0; }
+.cd-make { display: grid; gap: 14px; }
+.cdc { position: relative; overflow: hidden; background: var(--soft); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px 16px; }
+.cdc p { margin: 0; }
+.cdc-k { font-size: .72rem; font-weight: 700; color: var(--ink); }
+.cdc-top { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 4px; }
+.cd-shirt { display: block; width: 100%; height: auto; font-family: var(--font); }
+.cdc-name { font-size: 1.5rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.cdc-title { color: var(--ink); font-weight: 700; margin-top: 2px !important; }
+.cdc-oshi { display: flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 700; margin-top: 6px !important; }
+.cdc-tag { font-size: .7rem; font-weight: 700; background: #fff; color: var(--ink); border-radius: 999px; padding: 1px 8px; }
+.cd-shirt.cd-mini { width: 34px; flex: none; }
+.cdc-since { margin-top: 10px; background: #fff; border-radius: 12px; padding: 8px 12px; }
+.cdc-first { font-size: .78rem; color: var(--muted); }
+.cdc-stat { font-weight: 800; }
+.cdc-chips { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cdc-chips li { background: #fff; color: var(--fg); border-radius: 999px; padding: 3px 12px; font-size: .8rem; font-weight: 700; }
+.cdc-bio { margin-top: 10px !important; font-weight: 600; overflow-wrap: anywhere; }
+/* 自分の背番号のカード */
+.cdc-hp { background: var(--brand); border-color: var(--brand); color: #fff; }
+.cdc-hp .cdc-k, .cdc-hp .cdc-title { color: #fff; }
+.cdc-hp .cdc-since { background: transparent; border: 1px solid #fff; }
+.cdc-hp .cdc-first { color: #fff; }
+.cdc-enter { position: absolute; inset: 0; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 1.6rem; font-weight: 800; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .cdc-in .cdc-enter { animation: cd-enter 1.7s ease both; }
+  html:not(.still) .cdc-in > .cdc-top > .cd-shirt .cd-no { transform-box: fill-box; transform-origin: center; animation: cd-flip .7s 1.5s ease-out both; }
+}
+@keyframes cd-enter { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cd-flip { from { transform: rotateX(90deg); } to { transform: none; } }
+
+.cd-panel { display: grid; gap: 10px; justify-items: stretch; }
+.cd-panel > *, .cd-dlg > * { min-width: 0; margin-block: 0; }
+.cd-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cd-row:empty { display: none; }
+.cd-btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: 999px; font-weight: 700; font-size: .92rem; text-align: center; }
+.cd-main { background: var(--brand); color: #fff; }
+.cd-sub { background: #fff; color: var(--ink); border: 1px solid var(--brand); }
+.cd-btn:disabled { opacity: .5; cursor: default; }
+.cd-btn:focus-visible, .cd button:focus-visible, .cd-dlg button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.cd-acts .cd-btn { flex: 1 1 140px; }
+.cd-p { font-size: .95rem; line-height: 1.7; }
+.cd-big { font-size: 1.15rem; font-weight: 800; }
+.cd-hint { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+.cd-lab, .cd-form label, .cd-panel > label, .cd-dlg > label { font-size: .88rem; font-weight: 700; margin: 0; }
+.cd-count { margin-left: 8px; font-weight: 500; color: var(--muted); font-size: .78rem; }
+.cd-msg { margin: 0; font-weight: 700; color: var(--bad); font-size: .9rem; }
+.cd-msg:empty { display: none; }
+.cd-msg.ok { color: var(--ok); }
+.cd input[type='text'], .cd input[type='search'], .cd select, .cd-dlg input[type='text'], .cd-dlg select, .cd-dlg textarea { box-sizing: border-box; font: inherit; font-size: 16px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--fg); }
+.cd-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+.cd-num { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; padding: 3px; border: 2px solid transparent; border-radius: 12px; font-size: .68rem; font-weight: 700; text-align: center; }
+.cd-num[aria-pressed='true'] { border-color: var(--brand); background: var(--soft); }
+.cd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cd-chips button { all: unset; box-sizing: border-box; cursor: pointer; min-height: 38px; display: inline-flex; align-items: center; padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px; font-size: .86rem; background: #fff; color: var(--fg); }
+.cd-chips button[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+.cd-check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: .9rem; font-weight: 500 !important; cursor: pointer; }
+.cd-check input { width: 20px; height: 20px; flex: none; accent-color: var(--brand); }
+.cd-ms, .cd-edit, .cd-friends { list-style: none; margin: 0; padding: 0; }
+.cd-ms li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cd-ms li + li, .cd-friends li + li { border-top: 1px solid var(--line); }
+.cd-dlg .cd-ms { max-height: 46vh; overflow-y: auto; }
+.cd-eye { all: unset; box-sizing: border-box; cursor: pointer; flex: none; min-width: 76px; text-align: center; font-size: .78rem; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #F5F2F3; color: var(--muted); }
+.cd-eye[aria-pressed='true'] { background: var(--soft); color: var(--ink); }
+.cd-edit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cd-friends button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; }
+.cd-fn { font-weight: 700; overflow-wrap: anywhere; }
+.cd-fd { font-size: .78rem; color: var(--muted); }
+.cd-center { justify-items: center; text-align: center; display: grid; gap: 10px; }
+.cd-qr { display: block; width: min(100%, 360px); height: auto; margin-inline: auto; }
+.cd-panel:has(.cd-qr) { padding-inline: 6px; }
+.cd-center > div:has(> .cd-qr) { width: 100%; }
+.cd-secret { font-size: 1.7rem; font-weight: 800; color: var(--bad); text-align: center; }
+.cd-links { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; margin: 0; }
+.cd-link { color: var(--ink); font-weight: 700; font-size: .88rem; padding: 8px 0; }
+.cd-common h3, .cd-pair h3 { margin: 0 0 4px; font-size: .92rem; color: var(--ink); }
+.cd-common ul { margin: 0; padding-left: 1.2em; font-size: .88rem; line-height: 1.8; max-height: 9.2em; overflow-y: auto; }
+.cd-pair .cdc-chips { margin-top: 0; }
+.cd-pair .cdc-chips li { background: var(--soft); }
+.cd-ts:empty { display: none; }
+.cd-dlg { box-sizing: border-box; width: min(520px, calc(100vw - 20px)); max-height: 90dvh; overflow-y: auto; border: 0; border-radius: 18px; padding: 16px; color: var(--fg); background: #fff; }
+.cd-dlg[open] { display: grid; gap: 10px; }
+.cd-dlg::backdrop { background: rgb(58 50 54 / .45); }
+.cd-dlg-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cd-x { min-height: 40px; padding: 6px 12px; color: var(--muted); font-size: .85rem; flex: none; }
+.cd-safety { display: grid; gap: 14px; }
+.cd-safety ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; line-height: 1.8; }
+/* SNSで登録した人のカード：白地に点線 */
+.cdc-sns { background: #fff; border: 2px dashed var(--brand); }
+.cdc-sns .cdc-since, .cdc-sns .cdc-chips li, .cdc-sns .cdc-tag { background: var(--soft); }
+/* 画面いっぱいの演出 */
+.cd-stage { box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 20px; overflow: hidden; background: #fff; color: var(--fg); outline: 0; }
+.cd-stage[open] { display: grid; place-content: center; justify-items: center; gap: 18px; }
+.cd-stage p { margin: 0; }
+.cd-off { visibility: hidden; }
+.cd-st-t { font-size: clamp(1.6rem, 8vw, 2.6rem); font-weight: 800; text-align: center; color: var(--ink); }
+.cd-st-plain[open] { grid-template-columns: min(480px, 100%); overflow-y: auto; }
+.cd-st-plain > * { width: 100%; box-sizing: border-box; }
+.cd-st-plain .cd-btn { width: auto; }
+.cd-st-box { display: grid; gap: 14px; justify-items: center; }
+.cd-st-box > div { width: 100%; }
+.cd-st-pink .cdc { background: var(--brand); border-color: var(--brand); color: #fff; }
+.cd-st-pink .cdc :is(.cdc-k, .cdc-title) { color: #fff; }
+.cd-st-pink .cdc-enter { display: none; }
+.cd-st-pink .cdc-since { color: var(--fg); }
+.cd-st-pink .cdc-hp .cdc-since { color: #fff; }
+.cd-st-i { text-align: center; font-weight: 700; line-height: 1.9; }
+.cd-st-pinkbg { background: var(--brand); }
+.cd-st-bg { position: absolute; inset: 0; background: var(--brand); visibility: hidden; }
+.cd-st-bg.on { visibility: visible; }
+.cd-st-l, .cd-st-r { position: absolute; top: calc(50% - 90px); width: 180px; }
+.cd-st-l { right: calc(50% - 30px); } .cd-st-r { left: calc(50% - 30px); }
+.cd-st-bit { position: absolute; left: 50%; top: 50%; visibility: hidden; color: #fff; font-size: 2.6rem; font-weight: 800; pointer-events: none; }
+.cd-st-bit.on { visibility: visible; }
+.cd-st-w { position: relative; text-align: center; color: #fff; }
+.cd-st-w .cd-st-t { color: #fff; }
+.cd-st-n { font-size: 1.4rem; font-weight: 700; }
+.cd-stage > .cd-btn { position: relative; justify-self: center; }
+.cd-st-photo { background: var(--brand); color: #fff; padding: 0; }
+.cd-st-photo[open] { display: block; }
+.cd-ph { position: absolute; inset: 0 0 120px; display: grid; place-items: center; }
+.cd-ph .cd-shirt { width: min(100vw, calc(100dvh - 130px)); height: calc(100dvh - 130px); }
+/* 左用は右はし、右用は左はしにくっつける（2台並べると1枚のシャツになる） */
+.cd-ph-l .cd-shirt, .cd-ph-r .cd-shirt { width: 100vw; max-height: 184vw; }
+.cd-ph-l { justify-items: end; } .cd-ph-r { justify-items: start; }
+.cd-ph-t { position: absolute; inset: auto 0 84px; text-align: center; font-weight: 700; }
+.cd-ph-b { position: absolute; inset: auto 0 20px; justify-content: center; }
+.cd-ghost { background: transparent; color: #fff; border: 1px solid #fff; }
+.cd-ghost[aria-pressed='true'] { background: #fff; color: var(--ink); }
+.cd-num-w { grid-column: span 4; align-content: center; }
+.cd-num-w .cd-shirt { display: none; }
+.cd-st-box .cd-common ul { max-height: none; }

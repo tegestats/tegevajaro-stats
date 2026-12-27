@@ -1,0 +1,64 @@
+{
+ "_": "テスト専用の見本カード（だれのものでもない鍵）。作り直さない",
+ "card": {
+  "v": 1,
+  "key": {
+   "x": "ecWNRMC-elnVq2hiFbgygfaRP7uWTPNpJmsHomQv-E4",
+   "y": "4PWK5VTdZ5W3qfOnSOVsu2L7FiMPgkJCRpfJcKxt884",
+   "d": "eR0mhNCnMIEHzEl1QxEdK39ENxrsl46f5BKISFVLpf0"
+  },
+  "sk": {
+   "x": "FvDtdRSXfqFN17kjsEM-rfdkRyV1qdjVrkNXLMFZ8DU",
+   "y": "NDtUfPmtimz3NQ1TqTVC3nfLnnWaOAgPWgvCvigKXL4",
+   "d": "dxSqLs7xSBu42USS-dZon45c3cK0Vt-P65xYfymUl5s"
+  },
+  "ln": "1d386c079e01aeed370be4a5454c2db8",
+  "link": false,
+  "name": "テゲ太",
+  "oshi": {
+   "id": 1632475,
+   "no": 9
+  },
+  "first": 1584,
+  "style": 1,
+  "goods": [
+   1,
+   2
+  ],
+  "bio": "声出し担当です!",
+  "hp": {
+   "no": 777,
+   "back": "TEGE",
+   "s": 2026
+  },
+  "m": [
+   1587,
+   1594
+  ],
+  "ms": [
+   1587,
+   1594
+  ],
+  "mAsk": false,
+  "mDef": false,
+  "hpAsk": 0,
+  "show": {
+   "oshi": true,
+   "first": true,
+   "style": true,
+   "goods": true,
+   "bio": true,
+   "hp": true
+  },
+  "sns": {
+   "oshi": false,
+   "style": false,
+   "goods": false,
+   "bio": false,
+   "hp": false
+  },
+  "skip": [],
+  "warned": false
+ },
+ "qr": "AEAQAB7JWQBHTRMNITAL46SZ2WVWQYQVXAZID5URH65ZMTHTNETGWB5CMQX7QTQBA4ATBRRQWJMSUCAFDDUNWAAJAIBAMMADAEAQIAQBAICRCAKY6BI7UMCXMLCV6UZQM4YFSABBAYDQGCI2KRCUORIHAPYGGN273475RXIHWZ7UWQMKAVU7RBVHQ73P52PE5DYCFJKG46DDFOTW6GOUKIMCQD55ZVL2YUVPVMZGIB7L6VOY3KIGIX5NAPRPPWUZY2A6K"
+}

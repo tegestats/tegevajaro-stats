@@ -9,7 +9,7 @@
     "deploy:test": "PUBLIC_TEGESTA_TEST=1 astro build && cd test-site && npx wrangler@4.150.0 pages deploy ../dist-test --project-name test-tegesta --branch main",
     "test:pull": "sh tools/pull_test.sh",
     "preview": "astro preview",
-    "test": "node --test tests/*.test.js worker/test/*.test.js",
+    "test": "node --test tests/*.test.js worker/test/*.test.js worker-card/test/*.test.js",
     "roster": "node tools/check_roster.mjs",
     "spots:pull": "sh tools/pull_spots.sh",
     "links:pull": "sh tools/pull_links.sh",
@@ -20,11 +20,19 @@
     "contacts:pull": "sh tools/pull_contacts.sh",
     "spots:names": "node tools/spot_names.mjs",
     "snapshot": "node tools/rank_snapshot.mjs",
-    "i18n:check": "node tools/i18n_missing.mjs"
+    "i18n:check": "node tools/i18n_missing.mjs",
+    "card:names": "node tools/card_names.mjs",
+    "card:backup": "node tools/card_backup.mjs backup",
+    "card:backup:check": "node tools/card_backup.mjs check",
+    "card:stats": "node tools/card_admin.mjs stats",
+    "card:show": "node tools/card_admin.mjs show",
+    "card:stop": "node tools/card_admin.mjs stop",
+    "card:start": "node tools/card_admin.mjs start"
   },
   "dependencies": {
     "astro": "7.4.2",
-    "canvas-confetti": "1.9.4"
+    "canvas-confetti": "1.9.4",
+    "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

@@ -1,0 +1,21 @@
+---
+// テゲサポカード（/card/）。テスト用サイトだけ（astro.config.mjs の cardPages。本番のビルドには入らない）。くわしくは docs/card.md
+import Base from '../layouts/Base.astro';
+import Hint from '../components/Hint.astro';
+import '../styles/card.css';
+import { SITE } from '../config/site.js';
+import { href } from '../lib/util.js';
+import { cardData } from './data.js';
+import options from './options.json';
+const { _, ...opts } = options;
+const data = { ...cardData(), options: opts, hashtags: SITE.hashtags, postUrl: SITE.test ? '' : `${SITE.url}/card/` };
+const api = SITE.cardApi;
+---
+<Base current="card" title="テゲサポカード" noBeacon description="テゲサポが自分のカードを作り、スタジアムで会った人とQRで交換できるページです。連絡機能はありません（非公式サポーターサイト）。">
+  <Fragment slot="lead">自分のカードを作って、会ったテゲサポとQRで交換できます。連絡をとり合う機能はありません。</Fragment>
+  <script type="application/json" id="card-data" is:inline set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
+  <div id="cardApp" class="cd" data-api={api} data-safety={href('card/safety/')} data-contact={href('contact/#contact')} data-logo={href('logo-tegesta.svg')}><p class="cd-p">カードを用意しています…</p></div>
+  <form id="cardTs" class="cd-ts" data-sitekey={SITE.spots.turnstileSiteKey}><div class="ts"></div></form>
+  <Hint label="試合数の数え方">2021年のJ参入からの公式戦を数えています。延長で勝った試合は勝ち、PK戦になった試合は引き分けです。</Hint>
+  <script>import './main.js';</script>
+</Base>

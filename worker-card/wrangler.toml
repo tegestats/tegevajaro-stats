@@ -1,0 +1,35 @@
+# テゲサポカード専用の Worker とデータベース（投稿受付の worker/ とは別。docs/card.md）
+# 本番の設定はまだ書かない：公開すると決めたら、[env.production] をここに足す
+name = "tegesta-card-not-ready"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+
+# ---- テスト用：npx wrangler@4.150.0 deploy --env test ----
+[env.test]
+name = "test-tegesta-card"
+workers_dev = true
+preview_urls = false
+
+[env.test.vars]
+CARD_ENABLED = "1"
+ALLOWED_ORIGIN = "https://test-tegesta.pages.dev,http://localhost:4321"
+TEST_MODE = "1"
+# 新しくカードを作れる数（同じ回線から）：1日・10分。_GAME は試合の日だけ使う数
+CARD_CREATE_DAILY = "300"
+CARD_CREATE_10MIN = "60"
+CARD_CREATE_DAILY_GAME = "1500"
+CARD_CREATE_10MIN_GAME = "300"
+# 1日の上限（無料プラン：受付10万回・読み500万行・書き10万行）。50%・80%で Discord に知らせる。有料にしたら docs/card.md の数に変える
+LIMIT_REQ = "100000"
+LIMIT_READ = "5000000"
+LIMIT_WRITE = "100000"
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "test-tegesta-card-db"
+database_id = "00b1a8bc-f20d-4a10-86eb-e74fee87bda8"
+
+[env.test.triggers]
+crons = ["25 4 * * *"]

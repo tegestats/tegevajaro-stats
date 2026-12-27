@@ -13,6 +13,13 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
 const CF_BEACON = 'https://static.cloudflareinsights.com';
 const CF_RUM = 'https://cloudflareinsights.com';
 
+// テゲサポカード：テスト用サイトのときだけページを作る（本番のビルドには入らない）。公開するときは docs/card.md
+export const cardPages = (on = SITE.test) => ({ name: 'card-pages', hooks: { 'astro:config:setup': ({ injectRoute }) => {
+  if (!on) return;
+  injectRoute({ pattern: '/card', entrypoint: './src/card/card.astro' });
+  injectRoute({ pattern: '/card/safety', entrypoint: './src/card/safety.astro' });
+} } });
+
 export default defineConfig({
   site: 'https://tegestats.com',
   base: '/',
@@ -25,7 +32,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // 日本語を文節で改行する（BudouX で <wbr> を入れる）
   // CSS・JS のファイル名を公開のたびに変えない（integrations/stable-names.mjs）
-  integrations: [phraseBreak(), stableNames()],
+  integrations: [cardPages(), phraseBreak(), stableNames()],
   // CSP：ページで使うスクリプト・スタイルだけを許可（GitHub Pages はヘッダーを設定できないので meta で出す）
   security: {
     csp: {
@@ -33,7 +40,7 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
-        `connect-src 'self'${spotsApiOrigin ? ' ' + spotsApiOrigin : ''}${SITE.cfBeacon ? ' ' + CF_RUM : ''}`,
+        `connect-src 'self'${spotsApiOrigin ? ' ' + spotsApiOrigin : ''}${SITE.cardApi ? ' ' + new URL(SITE.cardApi).origin : ''}${SITE.cfBeacon ? ' ' + CF_RUM : ''}`,
         `frame-src ${TURNSTILE}`,
         "object-src 'none'",
         "base-uri 'self'",

@@ -94,7 +94,7 @@
 ## セキュリティ
 
 - **外部リンク・外部の読み込み・部品（npm）の追加・`worker/`・CSP・GitHub Actions・改行処理を触るときは、先に `docs/security.md` を読む**
-- いつも守る：サーバー側の仕組みは置かない（例外は `worker/` の投稿受付とハートだけ）／HTML に `style="..."` やインラインのイベント属性を書かない（CSP で止まる。クラスで指定）／外部からフォント・スクリプトを読み込まない／外部リンクは `rel="noopener noreferrer"` と `safeUrl` などで行き先をしぼる
+- いつも守る：サーバー側の仕組みは置かない（例外は `worker/` の投稿受付・予想・ハートと、`worker-card/` のテゲサポカードだけ）／HTML に `style="..."` やインラインのイベント属性を書かない（CSP で止まる。クラスで指定）／外部からフォント・スクリプトを読み込まない／外部リンクは `rel="noopener noreferrer"` と `safeUrl` などで行き先をしぼる
 
 ## くわしい手順（必要なときだけ読む）
 
@@ -103,6 +103,7 @@
 - おすすめスポットの掲載 → `docs/spots.md`
 - ほしい機能（匿名の要望。サイトには載せない）の受付 → `docs/wants.md`
 - テスト用サイト → `docs/test-site.md`
+- テゲサポカード（いまはテスト用サイトだけ）→ `docs/card.md`
 - ダッシュボード版（確認用・頼まれたときだけ更新）→ `docs/dashboard.md`
 - 公開URL・検索（SEO）・Football LAB の切り替え → `docs/publish.md`
 - ファイルの構成 → `docs/structure.md`

@@ -29,6 +29,8 @@ export function readJson(f) { try { return JSON.parse(fs.readFileSync(path.join(
 export function i18nData() {
   const dict = {};
   for (const f of fs.readdirSync(DIR).filter(f => /^dict-.*\.json$/.test(f)).sort()) Object.assign(dict, readJson(f));
+  // テゲサポカードの文は、テスト用サイトのときだけ入れる（本番の辞書には、公開するときに入れる。docs/card.md）
+  if (process.env.PUBLIC_TEGESTA_TEST === '1') Object.assign(dict, JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/card/dict.json'), 'utf8')));
   const names = { ...readJson('names.json'), ...playerNames() };
   return { dict, names };
 }

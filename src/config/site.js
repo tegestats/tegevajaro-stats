@@ -7,6 +7,8 @@ const TEST = ENV.PUBLIC_TEGESTA_TEST === '1';
 export const SITE = {
   name: 'テゲスタ！',
   test: TEST,
+  // テゲサポカードの受付（投稿受付とは別の Worker。worker-card/・docs/card.md）。本番はまだ空。手元で試すときは PUBLIC_CARD_API で変えられる
+  cardApi: TEST ? process.env.PUBLIC_CARD_API || 'https://test-tegesta-card.tegestats.workers.dev/api/card/' : '',
   tagline: 'テゲバのスタッツ',
   short: 'テゲスタ！',
   // テゲスタ！のURL（まだ仮）。ポストに付くリンクとポスト用画像のページに使う。

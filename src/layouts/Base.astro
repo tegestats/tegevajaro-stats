@@ -16,8 +16,8 @@ import { OG_PAGES } from '../lib/og.js';
 import { LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, SWEEP_EARLY, HEARTS_EARLY, BALL_SVG, VT_STYLE } from '../config/inline.js';
 import { NAV, TIPS, isNew, isWide, navSvg } from '../config/nav.js';
 
-interface Props { title?: string; h1?: string; description?: string; image?: string; path?: string; current?: string; ld?: object[]; noindex?: boolean }
-const { title, h1, description, image: imageProp, path = '', current = '', ld: extraLd = [], noindex = false } = Astro.props;
+interface Props { title?: string; h1?: string; description?: string; image?: string; path?: string; current?: string; ld?: object[]; noindex?: boolean; noBeacon?: boolean }
+const { title, h1, description, image: imageProp, path = '', current = '', ld: extraLd = [], noindex = false, noBeacon = false } = Astro.props;
 // 検索結果のタイトル：ページ名｜テゲバジャーロ宮崎｜テゲスタ！（トップはサイト名＋説明）
 const fullTitle = title ? `${title}｜${SITE.team}｜${SITE.short}` : `${SITE.name} ${SITE.team}のスタッツ・ランキング（非公式サポーターサイト）`;
 const desc = description || `${SITE.rank ? `J2で${SITE.rankPending ? "暫定" : ""}${SITE.rank}位（${SITE.roundLabel}時点）。` : ''}${SITE.team}の今季の記録から作った、テゲサポが語りたくなるランキングと注目トピック。直近5試合の成績・選手名鑑・試合ハイライトも（非公式サポーターサイト）。${SITE.rank ? '' : `${SITE.roundLabel}時点。`}`;
@@ -106,7 +106,8 @@ const tileSee = wideFirst(NAV.filter(n => !n.join)), tileJoin = NAV.filter(n => 
   <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
   <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
   {/* アクセス解析（Cloudflare Web Analytics。Cookie を使わず、個人を追わない） */}
-  {SITE.cfBeacon && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cfBeacon })}></script>}
+  {/* noBeacon：URL の # より後ろに中身が入るページ（テゲサポカード）では読み込まない */}
+  {SITE.cfBeacon && !noBeacon && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cfBeacon })}></script>}
 </head>
 <body>
   {SITE.test && <p class="test-band">テスト用サイトです（公開前の確認用）。ここで送った声・予想・いいね！は本番には載りません。</p>}
