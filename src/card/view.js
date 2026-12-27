@@ -52,7 +52,7 @@ export function cardEl(m, { enter = false } = {}) {
     h('p', { class: 'cdc-k' }, 'テゲサポカード'),
     m.hp ? h('div', { class: 'cdc-hero' }, glints(), h('div', { class: 'cdc-shirt' }, shirt({ no: m.hp.no, back: m.hp.back, hp: true }))) : h('div', { class: 'cdc-hero cdc-me' }, glints(), title, name),
     m.hp && [title, name],
-    m.oshi && h('p', { class: 'cdc-oshi' }, shirt(m.oshi, 'cd-mini'), h('span', { class: 'cdc-tag' }, '推し'), h('span', {}, m.oshi.name)),
+    m.oshi && h('p', { class: 'cdc-oshi' }, h('span', { class: 'cdc-tag' }, '推し'), shirt(m.oshi, 'cd-mini'), h('span', {}, m.oshi.name)),
     m.stat && h('div', { class: 'cdc-since' }, h('p', { class: 'cdc-first' }, m.firstLine), h('p', { class: 'cdc-from' }, m.stat.from),
       h('ul', { class: 'cdc-stat' }, STATS.map(([k, n]) => h('li', {}, h('b', { 'data-n': String(m.stat[k]), 'data-noi18n': '' }, String(m.stat[k])), h('span', {}, n))))),
     m.style && h('ul', { class: 'cdc-chips' }, h('li', { class: 'cdc-style' }, m.style)),
@@ -105,9 +105,9 @@ export async function cardImage(m, logoUrl) {
   mid(m.title, CX, ry + 43, rw - 60, 800, 34, hp ? PINK : '#FFFFFF');
   mid('テゲサポカード', NX, hp ? 86 + dy : 118 + up, R, 800, 24, INK); mid(m.name, NX, hp ? 172 + dy : 312 + up, NW, 800, hp ? 72 : 92, FG);
   if (m.oshi) {
-    const oy = hp ? dy : 160; g.font = `800 32px ${F}`; const tw = Math.min(hp ? 400 : NW - 170, g.measureText(m.oshi.name).width), w = 84 + 14 + tw, x0 = NX - w / 2 + 32;
-    draw(m.oshi, x0 - 68, 186 + oy, 60);
-    g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, 196 + oy, 84, 40, 20); g.fill(); mid('推し', x0 + 42, 225 + oy, 70, 800, 24, hp ? PINK : '#FFFFFF'); fit(m.oshi.name, x0 + 98, 228 + oy, tw + 2, 800, 32, FG);
+    const oy = hp ? dy : 160; g.font = `800 32px ${F}`; const tw = Math.min(hp ? 400 : NW - 170, g.measureText(m.oshi.name).width), w = 84 + 10 + 60 + 8 + tw, x0 = NX - w / 2;   // 推し → シャツ → 名前
+    draw(m.oshi, x0 + 94, 186 + oy, 60);
+    g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, 196 + oy, 84, 40, 20); g.fill(); mid('推し', x0 + 42, 225 + oy, 70, 800, 24, hp ? PINK : '#FFFFFF'); fit(m.oshi.name, x0 + 162, 228 + oy, tw + 2, 800, 32, FG);
   }
   if (m.stat) {
     g.fillStyle = hp ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.82)'; box(X, 254 + sy, R, 160, 26); g.fill();
