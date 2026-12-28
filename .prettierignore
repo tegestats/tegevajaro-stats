@@ -11,6 +11,13 @@ src/lib/cardnames.js
 src/lib/carddays.js
 src/card/shirtart.js
 
+# テゲサポカード：開発中（テスト用サイトだけ）。落ちついたらこのまとまりを消して npm run format をかける
+src/card/
+src/lib/card*.js
+worker-card/
+tests/card*.js
+tools/card_*.mjs
+
 # 文章・データ・控え
 *.md
 *.json

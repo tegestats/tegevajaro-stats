@@ -9,60 +9,25 @@ import { isReportNo } from '../src/lib/cardcore.js';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
 
 const TARGET = ['test-tegesta-card-db', '--env', 'test'];
-const lit = v =>
-  `'${String(v)
-    .replace(/[\u0000-\u001f\u007f]/g, ' ')
-    .replace(/'/g, "''")}'`;
+const lit = v => `'${String(v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/'/g, "''")}'`;
 const run = (sql, ...args) => {
   const q = sql.replace(/\?(\d)/g, (_, i) => lit(args[i - 1]));
-  const out = execFileSync(
-    'npx',
-    ['--yes', 'wrangler@4.150.0', 'd1', 'execute', ...TARGET, '--remote', '--json', '--command', q],
-    { cwd: 'worker-card', encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] },
-  );
+  const out = execFileSync('npx', ['--yes', 'wrangler@4.150.0', 'd1', 'execute', ...TARGET, '--remote', '--json', '--command', q], { cwd: 'worker-card', encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
   return JSON.parse(out.slice(out.indexOf('[')))[0].results;
 };
-const [cmd, no, ...why] = process.argv.slice(2),
-  rid = String(no || '')
-    .trim()
-    .toUpperCase(),
-  reason = why.join(' ').trim();
+const [cmd, no, ...why] = process.argv.slice(2), rid = String(no || '').trim().toUpperCase(), reason = why.join(' ').trim();
 if (cmd === 'stats') {
   const [d7, d30] = statDays();
   console.log(statLines(run(STAT_SQL.now, d7, d30)[0], run(STAT_SQL.daily, d30), MATCH_DAYS, d30).join('\n'));
 } else if (['show', 'stop', 'start'].includes(cmd)) {
-  if (!isReportNo(rid) || !reason) {
-    console.error(`使い方：npm run card:${cmd} ABCDE-FGHIJ 理由（理由は記録に残ります）`);
-    process.exit(1);
-  }
-  run(
-    'INSERT INTO card_views (at, rid, what, reason) VALUES (?1, ?2, ?3, ?4)',
-    new Date().toISOString(),
-    rid,
-    cmd,
-    reason.slice(0, 200),
-  );
+  if (!isReportNo(rid) || !reason) { console.error(`使い方：npm run card:${cmd} ABCDE-FGHIJ 理由（理由は記録に残ります）`); process.exit(1); }
+  run('INSERT INTO card_views (at, rid, what, reason) VALUES (?1, ?2, ?3, ?4)', new Date().toISOString(), rid, cmd, reason.slice(0, 200));
   if (cmd !== 'show') run('UPDATE cards SET status = ?1 WHERE rid = ?2', cmd === 'stop' ? 'stopped' : 'ok', rid);
   // 鍵・行った試合・友達・メモは取り出さない
-  const [c] = run(
-    "SELECT status, created_day, used_day, json_extract(data, '$.name') AS name, json_extract(data, '$.bio') AS bio, json_extract(data, '$.oshi.no') AS oshi, json_extract(data, '$.hp.no') AS hp_no, json_extract(data, '$.hp.back') AS hp_back, json_extract(data, '$.style') AS style FROM cards WHERE rid = ?1 LIMIT 1",
-    rid,
-  );
-  if (!c) {
-    console.log('この報告番号のカードは見つかりませんでした（まだ保存していないか、消したカードです）');
-    process.exit(0);
-  }
+  const [c] = run("SELECT status, created_day, used_day, json_extract(data, '$.name') AS name, json_extract(data, '$.bio') AS bio, json_extract(data, '$.oshi.no') AS oshi, json_extract(data, '$.hp.no') AS hp_no, json_extract(data, '$.hp.back') AS hp_back, json_extract(data, '$.style') AS style FROM cards WHERE rid = ?1 LIMIT 1", rid);
+  if (!c) { console.log('この報告番号のカードは見つかりませんでした（まだ保存していないか、消したカードです）'); process.exit(0); }
   const O = JSON.parse(fs.readFileSync('src/card/options.json', 'utf8'));
   const name = (l, id) => l.find(x => x.id === id)?.name || 'なし';
-  console.log(
-    [
-      `状態：${c.status === 'ok' ? '使える' : '止めている'}`,
-      `作った日：${c.created_day}／最後に使った日：${c.used_day}`,
-      `名前：${c.name}`,
-      `自己紹介：${c.bio || 'なし'}`,
-      `推しの背番号：${c.oshi === 0 ? '箱推し' : (c.oshi ?? 'なし')}`,
-      `ひなたプレーヤー：${c.hp_no ? `${c.hp_no} ${c.hp_back || ''}` : 'なし'}`,
-      `応援スタイル：${typeof c.style === 'string' ? c.style : name(O.styles, c.style)}`,
-    ].join('\n'),
-  );
+  console.log([`状態：${c.status === 'ok' ? '使える' : '止めている'}`, `作った日：${c.created_day}／最後に使った日：${c.used_day}`, `名前：${c.name}`, `自己紹介：${c.bio || 'なし'}`, `推しの背番号：${c.oshi === 0 ? '箱推し' : c.oshi ?? 'なし'}`,
+    `ひなたプレーヤー：${c.hp_no ? `${c.hp_no} ${c.hp_back || ''}` : 'なし'}`, `応援スタイル：${typeof c.style === 'string' ? c.style : name(O.styles, c.style)}`].join('\n'));
 }
