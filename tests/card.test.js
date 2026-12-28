@@ -12,7 +12,7 @@ import { newCard, freshKeys, pubOf, reportNo, normalizeCard, publicView, qrBody,
 import { readCsv } from '../src/lib/data.js';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
 import { sign } from '../src/lib/cardsign.js';
-import { checkName, checkBio, checkHinata } from '../src/lib/cardtext.js';
+import { checkName, checkBio, checkStyle, checkHinata } from '../src/lib/cardtext.js';
 
 const FIX = JSON.parse(fs.readFileSync('tests/fixtures/card-v1.json', 'utf8'));   // テスト専用の鍵
 const D = cardData(), { key: KEY } = FIX.card, PUB = pubOf(KEY), NOW = Date.UTC(2026, 11, 27, 3);
@@ -75,8 +75,16 @@ test('壊れた QR・作りかえた QR で止まらない', async () => {
   for (let i = 0; i < x.length - 1; i += 9) await no(x.slice(0, i) + (x[i] === 'Q' ? 'R' : 'Q') + x.slice(i + 1));
   // 正しく署名した QR でも、中身の点検で止まる・文字のままになる
   const evil = async v => { const b = qrBody(v, PUB, NOW); return decodeQr(b32([...b, ...await sign(KEY, b)]), PLAYERS); };
-  for (const v of [{ name: 'あ'.repeat(13) }, { name: 'テゲ', bio: 'い'.repeat(41) }, { name: 'テゲ', bio: 'https://evil.example' }, { name: '運営' }, { name: 'テゲ', hp: { no: 1000, back: '', s: 2026 } }]) assert.equal((await evil(v)).why, 'bad');
+  for (const v of [{ name: 'あ'.repeat(13) }, { name: 'テゲ', bio: 'い'.repeat(41) }, { name: 'テゲ', bio: 'https://evil.example' }, { name: 'テゲ', style: 'う'.repeat(16) }, { name: 'テゲ', style: 'www.example.com' }, { name: '運営' }, { name: 'テゲ', hp: { no: 1000, back: '', s: 2026 } }]) assert.equal((await evil(v)).why, 'bad');
   assert.equal((await evil({ name: '<b>a</b>' })).view.name, '<b>a</b>');   // 文字として出す（HTML にしない）
+});
+test('応援スタイル：自分の言葉でも書ける。QR でも同じ文字で届き、称号は次のもの（推し）になる', async () => {
+  const c = full({ style: '太鼓に合わせて応援', first: null }), r = await decodeQr(await encodeQr(c, NOW), PLAYERS);
+  assert.equal(r.view.style, '太鼓に合わせて応援'); assert.equal(titleKey(r.view), 'o:oshi'); assert.equal(titleKey({ ...r.view, style: 2 }), 's:2');
+  assert.equal((await decodeQr(await encodeQr(full({ style: 2 }), NOW), PLAYERS)).view.style, 2);
+  assert.equal(normalizeCard({ ...c, style: '  ' }, PLAYERS).value.style, 0); assert.equal(normalizeCard({ ...c, style: 300 }, PLAYERS).value.style, 0);
+  assert.ok(checkStyle('あ'.repeat(15)).ok); assert.ok(!checkStyle('あ'.repeat(16)).ok); assert.ok(!checkStyle('死ね').ok); assert.ok(!checkStyle('090 1234 5678').ok);
+  assert.ok(!normalizeCard({ ...c, style: 'https://evil.example' }, PLAYERS).ok);
 });
 test('名前・自己紹介・背ネームの点検', () => {
   for (const s of ['テゲ太', 'みやざき🌺', 'よしねこ', 'sunshine', 'shine', 'badminton部', '公式戦だいすき', '在日のテゲサポ', '大麻町から', '車いすテゲサポ', 'ゲイのテゲ太', '韓国から応援', 'grape', '2025年から', '橋本']) assert.ok(checkName(s, PLAYERS).ok, s);
@@ -119,7 +127,7 @@ test('称号：どの時期にもあり、数や順位の言葉を使わない',
 });
 test('いちばん大きいカードでも、スマホで読める細かさ（81マス以下）', async () => {
   const days = D.matches.filter(m => m.gf !== null).map(m => m.day);
-  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), m: days, ms: days, hp: { no: 999, back: 'ABCDEFGHIJKL', s: 2026 } });
+  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), style: '応'.repeat(15), m: days, ms: days, hp: { no: 999, back: 'ABCDEFGHIJKL', s: 2026 } });
   const q = makeQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', await encodeQr(c, NOW)), size = async o => makeQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', await encodeQr(full({ ...c, ...o }), NOW)).n;
   const mid = days.slice(-75);
   console.log(`  全${days.length}試合：${q.n}マス／75試合：${await size({ m: mid, ms: mid })}マス／自己紹介20文字：${await size({ bio: '崎'.repeat(20) })}マス`);

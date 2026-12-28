@@ -1,7 +1,7 @@
 // テゲサポカードの画面（/card/）。計算は src/lib/cardcore.js、保存と顔認証は store.js、カードの絵は view.js
 import qrcode from 'qrcode-generator';
 import { SHOW, PRE, normalizeCard, publicView, sameOshi, titleKey, titleText, statsSince, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, todayNo, QR_MINUTES, FRIEND_MAX } from '../lib/cardcore.js';
-import { checkName, checkBio, checkHinata } from '../lib/cardtext.js';
+import { checkName, checkBio, checkStyle, checkHinata, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
 import { stage } from './stage.js';
@@ -15,7 +15,7 @@ const root = document.getElementById('cardApp'), D = JSON.parse(document.getElem
 setApi(root.dataset.api);
 const ts = mountTs(document.getElementById('cardTs'), 'card');
 const byDay = new Map(D.matches.map(m => [m.day, m])), byId = new Map(D.players.map(p => [p.id, p]));
-const optName = (list, id) => list.find(x => x.id === id)?.name || '';
+const styleName = v => (typeof v === 'string' ? v : O.styles.find(x => x.id === v)?.name || '');   // 一覧の番号か、自分の言葉
 const jpDate = day => { const [y, m, d] = dateOf(day).split('-').map(Number); return `${y}/${m}/${d}`; };
 const played = m => m.gf !== null;
 const PAGE = location.origin + location.pathname;
@@ -60,10 +60,11 @@ addEventListener('popstate', e => {
 });
 /** 「もどる」：どの画面でも左上のここだけ。下に別の「おわる」「やめる」は置かない */
 const bar = (fn = () => go(stack.at(-2) || 'home')) => h('div', { class: 'cd-back' }, btn('もどる', fn, 'cd-bk'));
+// 開いたときは見出しに合わせる（入力欄に合うと、スマホでキーボードが出て見づらい）
 /** back: false … 直す窓。「もどる」は出さず、中の「保存する」で閉じる */
 function dialog(title, build, { back = true } = {}) {
   const d = h('dialog', { class: 'cd-dlg', 'aria-label': title }), close = () => d.close();
-  d.append(h('div', { class: 'cd-dlg-h' }, back && btn('もどる', close, 'cd-bk'), h('h2', { class: 'links-h' }, title)), ...[build(close)].flat().filter(Boolean));
+  d.append(h('div', { class: 'cd-dlg-h' }, back && btn('もどる', close, 'cd-bk'), h('h2', { class: 'links-h', tabindex: '-1', autofocus: true }, title)), ...[build(close)].flat().filter(Boolean));
   d.addEventListener('close', () => { d.remove(); render(); });
   d.addEventListener('click', e => { if (e.target === d) close(); });
   document.body.append(d); d.showModal(); return d;
@@ -87,7 +88,7 @@ function model(v, { stats, title, sample = false } = {}) {
     oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}` } : { no: 0, pos: '', name: '箱推し' },
     firstLine: !first ? '' : v.first === PRE ? 'J参入の前から見ています' : `はじめての試合：${jpDate(v.first)}${m ? ` ${m.opp}戦` : ''}`,
     stat: st ? { from: v.first === PRE ? 'J参入から' : 'あの日から', p: st.p, w: st.w, g: st.g } : null,
-    style: v.style ? optName(O.styles, v.style) : '', bio: v.bio || '' };
+    style: styleName(v.style), own: typeof v.style === 'string', bio: v.bio || '' };
 }
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
 const liveEl = (m, o = {}) => alive(cardEl(m, o), { enter: o.enter, delay: o.enter && m.hp ? 1400 : 0 });
@@ -197,7 +198,7 @@ function takeView() {
 // ---- 後から足す項目 ----
 const ITEMS = { oshi: '推し', first: 'はじめての試合', m: '行った試合', style: '応援スタイル', bio: '自己紹介', hp: 'ひなたプレーヤー' };
 const EXTRA = ['first', 'm', 'style', 'bio', 'hp'];   // 「プロフィールを直す」に並べる順
-const filled = { oshi: c => c.oshi !== null, first: c => c.first !== null, m: c => c.m.length > 0, style: c => c.style > 0, bio: c => !!c.bio, hp: c => !!c.hp };
+const filled = { oshi: c => c.oshi !== null, first: c => c.first !== null, m: c => c.m.length > 0, style: c => !!c.style, bio: c => !!c.bio, hp: c => !!c.hp };
 const showBox = (k, text = '交換するときに見せる') => { const i = h('input', { type: 'checkbox', checked: S.card.show[k] }); return { on: () => i.checked, el: h('label', { class: 'cd-check' }, i, h('span', {}, text)) }; };
 
 function addDays(c, days, yes) { const m = new Set(c.m), ms = new Set(c.ms); for (const d of days) { if (!m.has(d)) { m.add(d); if (yes) ms.add(d); } } c.m = [...m].sort((a, b) => a - b); c.ms = [...ms].sort((a, b) => a - b); }
@@ -211,6 +212,15 @@ async function went(days) {
 }
 const seasonSel = (cur, extra = []) => h('select', { 'aria-label': 'シーズン' }, [...extra, ...D.seasons.map(x => [x.id, x.label])].map(([v, l]) => h('option', { value: v, selected: v === cur }, l)));
 
+/** 縦のリストから1つ選ぶか、「自分の言葉で書く」。rows：[値, 文字]、sel：選んである値（null＝自分の言葉）。書く欄は、タップしたときだけキーボードが出る */
+function pickOrWrite(label, rows, sel, value, max, msg) {
+  const i = h('input', { type: 'text', id: 'cdOwn', autocomplete: 'off', enterkeyhint: 'done', value, on: { input: () => paint() } }), count = h('span', { class: 'cd-count', 'data-noi18n': '' });
+  const write = h('div', { class: 'cd-own' }, h('label', { for: 'cdOwn' }, '自分の言葉で', count), i, h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください'));
+  const list = [...rows, [null, '自分の言葉で書く']].map(([v, t]) => [v, h('button', { type: 'button', class: 'cd-num cd-num-t', on: { click: () => { sel = v; msg.textContent = ''; paint(); if (v === null) write.scrollIntoView({ block: 'center' }); } } }, t)]);
+  const paint = () => { list.forEach(([v, b]) => b.setAttribute('aria-pressed', String(v === sel))); write.hidden = sel !== null; count.textContent = `${[...i.value.trim()].length}/${max}`; };
+  paint();
+  return { els: [h('div', { class: 'cd-nums cd-nums-all', role: 'group', 'aria-label': label }, list.map(x => x[1])), write], picked: () => sel, text: () => i.value };
+}
 function editor(k, done) {
   const c = S.card, msg = msgEl(), box = k === 'm' ? null : showBox(k);
   const save = fn => () => { try { fn(); } catch (e) { msg.textContent = e.message; } };
@@ -225,22 +235,16 @@ function editor(k, done) {
     }), c.first !== null && btn('消す', () => commit(x => { x.first = null; })))];
   }
   if (k === 'style') {
-    const sel = new Set(c.style ? [c.style] : []);
-    const chips = h('div', { class: 'cd-chips', role: 'group', 'aria-label': ITEMS[k] }, O.styles.filter(o => !o.off || sel.has(o.id)).map(o => h('button', { type: 'button', 'aria-pressed': String(sel.has(o.id)), on: { click: e => {
-      const on = sel.has(o.id); sel.clear(); chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
-      if (!on) sel.add(o.id); e.currentTarget.setAttribute('aria-pressed', String(!on));
-    } } }, o.name)));
-    return [chips, box.el, msg, saveRow(() => commit(x => { x.style = [...sel][0] || 0; }))];
+    const own = typeof c.style === 'string', w = pickOrWrite(ITEMS[k], [[0, 'まだ決めていない'], ...O.styles.filter(o => !o.off || o.id === c.style).map(o => [o.id, o.name])], own ? null : c.style, own ? c.style : '', STYLE_MAX, msg);
+    return [...w.els, box.el, msg, saveRow(save(() => {
+      if (w.picked() !== null) { commit(x => { x.style = w.picked(); }); return; }
+      const r = checkStyle(w.text()); if (!r.ok) throw new Error(r.error);
+      commit(x => { x.style = O.styles.find(o => !o.off && o.name === r.value)?.id || r.value || 0; });   // 一覧と同じ言葉なら、一覧から選んだのと同じに
+    }))];
   }
   if (k === 'bio') {
-    const i = h('input', { type: 'text', autocomplete: 'off', value: c.bio, 'aria-label': '自己紹介', on: { input: () => paint() } });
-    // 例文は、欄が空のときと例文を選んでいるあいだだけ押せる。自分で書いた文は上書きしない
-    const count = h('p', { class: 'cd-hint', 'data-noi18n': '' }), head = h('p', { class: 'cd-lab' }, '例文から選ぶ'), keep = h('p', { class: 'cd-hint' }, '例文を使うときは、書いた文を先に消してください');
-    const exs = O.bios.map(b => h('button', { type: 'button', on: { click: () => { i.value = i.value === b ? '' : b; msg.textContent = ''; paint(); } } }, b)), chips = h('div', { class: 'cd-chips', role: 'group', 'aria-label': '例文から選ぶ' }, exs);
-    const paint = () => { const v = i.value.trim(), own = !!v && !O.bios.includes(v); count.textContent = `${[...v].length}/40`; head.hidden = chips.hidden = own; keep.hidden = !own; exs.forEach((e, k) => e.setAttribute('aria-pressed', String(O.bios[k] === v))); };
-    paint();
-    return [i, count, h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください'), head, chips, keep, box.el, msg,
-      saveRow(save(() => { const r = checkBio(i.value); if (!r.ok) throw new Error(r.error); commit(x => { x.bio = r.value; }); }))];
+    const own = !!c.bio && !O.bios.includes(c.bio), w = pickOrWrite(ITEMS[k], [['', 'まだ決めていない'], ...O.bios.map(b => [b, b])], own ? null : c.bio, own ? c.bio : '', BIO_MAX, msg);
+    return [...w.els, box.el, msg, saveRow(save(() => { const r = checkBio(w.picked() ?? w.text()); if (!r.ok) throw new Error(r.error); commit(x => { x.bio = r.value; }); }))];
   }
   if (k === 'hp') {
     const n = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', value: c.hp ? String(c.hp.no) : '', id: 'cdHpNo' }), b = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', value: c.hp?.back || '', id: 'cdHpBack' });
@@ -492,9 +496,9 @@ const rowsEl = l => h('ul', { class: 'cd-rows' }, l.filter(Boolean).map(([t, fn,
 let fixFrom = null, saved = false;
 const fixOf = c => JSON.stringify([c.name, c.oshi, c.first, c.m, c.ms, c.style, c.bio, c.hp, SHOW.map(k => c.show[k])]), fixed = () => fixFrom !== null && fixFrom !== fixOf(S.card);
 function fixView() {
-  const c = S.card, now = { first: c.first === null ? '' : c.first === PRE ? '2020年以前から' : jpDate(c.first), m: c.m.length ? `${c.m.length}試合` : '', style: c.style ? optName(O.styles, c.style) : '', bio: c.bio, hp: c.hp ? `背番号${c.hp.no}` : '' };
+  const c = S.card, now = { first: c.first === null ? '' : c.first === PRE ? '2020年以前から' : jpDate(c.first), m: c.m.length ? `${c.m.length}試合` : '', style: styleName(c.style), bio: c.bio, hp: c.hp ? `背番号${c.hp.no}` : '' };
   fixFrom ??= fixOf(c);
-  return [panel('プロフィールを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio'])]),
+  return [panel('プロフィールを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio' || (k === 'style' && typeof c.style === 'string')])]),
     saveRow(() => { saved = fixed(); fixFrom = null; go('home'); })), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
 }
 function settingsView() {

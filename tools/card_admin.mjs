@@ -29,5 +29,5 @@ if (cmd === 'stats') {
   const O = JSON.parse(fs.readFileSync('src/card/options.json', 'utf8'));
   const name = (l, id) => l.find(x => x.id === id)?.name || 'なし';
   console.log([`状態：${c.status === 'ok' ? '使える' : '止めている'}`, `作った日：${c.created_day}／最後に使った日：${c.used_day}`, `名前：${c.name}`, `自己紹介：${c.bio || 'なし'}`, `推しの背番号：${c.oshi === 0 ? '箱推し' : c.oshi ?? 'なし'}`,
-    `ひなたプレーヤー：${c.hp_no ? `${c.hp_no} ${c.hp_back || ''}` : 'なし'}`, `応援スタイル：${name(O.styles, c.style)}`].join('\n'));
+    `ひなたプレーヤー：${c.hp_no ? `${c.hp_no} ${c.hp_back || ''}` : 'なし'}`, `応援スタイル：${typeof c.style === 'string' ? c.style : name(O.styles, c.style)}`].join('\n'));
 }

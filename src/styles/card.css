@@ -222,3 +222,9 @@
 .cd-flip .cdc-b:not(:has(> .cdc-since)) > .cdc-ray { top: 42%; }
 .cd-flip .cdc-back .cdc-b { align-content: space-between; }
 button.cdc-tap { display: block; justify-self: center; align-self: center; border: 0; padding: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; }
+/* 応援スタイル・自己紹介：文字だけの縦のリスト。全部を一度に見せる（窓のほうがスクロールする） */
+.cd-nums-all { max-height: none; }
+.cd-num-t { grid-template-columns: minmax(0, 1fr); }
+.cd-own { display: grid; gap: 6px; margin-top: 12px; }
+.cd-own[hidden] { display: none; }
+.cd-dlg-h h2:focus { outline: none; }

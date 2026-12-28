@@ -1,5 +1,5 @@
 // テゲサポカード：文字の点検（ブラウザ・Worker・テストで共用。QR を読む側でも同じ点検をもう一度する）
-export const NAME_MAX = 12, BIO_MAX = 40, BACK_MAX = 12, MEMO_MAX = 200;
+export const NAME_MAX = 12, BIO_MAX = 40, STYLE_MAX = 15, BACK_MAX = 12, MEMO_MAX = 200;
 
 export const len = s => [...String(s)].length;
 /** 見えない文字・制御文字・重ねすぎた記号を取り除き、空白をまとめる。文字としてだけ扱う（HTML にはしない） */
@@ -57,6 +57,13 @@ const fullNames = p => {
 export function checkBio(raw) {
   const v = cleanText(raw);
   if (len(v) > BIO_MAX) return { ok: false, error: `自己紹介は${BIO_MAX}文字までです` };
+  const bad = v && badText(v);
+  return bad ? { ok: false, error: bad } : { ok: true, value: v };
+}
+/** 自分の言葉で書いた応援スタイル */
+export function checkStyle(raw) {
+  const v = cleanText(raw);
+  if (len(v) > STYLE_MAX) return { ok: false, error: `応援スタイルは${STYLE_MAX}文字までです` };
   const bad = v && badText(v);
   return bad ? { ok: false, error: bad } : { ok: true, value: v };
 }

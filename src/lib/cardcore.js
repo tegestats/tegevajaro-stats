@@ -5,7 +5,7 @@
 // ・QR に入れるのは publicView で、見せる項目だけ。見せない項目は「未入力」とまったく同じ中身になる
 // ・QR には電子署名を付ける（cardsign.js）。同じ人かどうかは、署名を確かめた公開鍵（pub）だけで決める
 import { makeKeys, goodKeys, pubOf, pubBytes, sign, verify } from './cardsign.js';
-import { checkName, checkBio, checkHinata, cleanMemo, cleanText } from './cardtext.js';
+import { checkName, checkBio, checkStyle, checkHinata, cleanMemo, cleanText } from './cardtext.js';
 
 export { makeKeys, pubOf } from './cardsign.js';
 export const CARD_V = 1, QR_V = 1;
@@ -48,6 +48,8 @@ function fields(d, players, prev = null) {
   const same = (k, v) => !!prev && typeof v === 'string' && v === prev[k];
   const name = same('name', d.name) ? { ok: true, value: d.name } : checkName(d.name, players); if (!name.ok) return name;
   const bio = same('bio', d.bio) ? { ok: true, value: d.bio } : checkBio(d.bio || ''); if (!bio.ok) return bio;
+  // 応援スタイル：一覧の番号か、自分の言葉（文字）
+  const own = typeof d.style === 'string', style = !own || same('style', d.style) ? { ok: true, value: own || int(d.style, 1, 255) ? d.style : 0 } : checkStyle(d.style); if (!style.ok) return style;
   let hp = null;
   if (d.hp) {
     const old = prev?.hp && d.hp.no === prev.hp.no && (d.hp.back || '') === prev.hp.back;
@@ -56,7 +58,7 @@ function fields(d, players, prev = null) {
     hp = { ...r.value, s: d.hp.s };
   }
   return { ok: true, value: { name: name.value, oshi: oshiOf(d.oshi), first: d.first === PRE || int(d.first, 1, DAY_MAX) ? d.first : null,
-    style: int(d.style, 1, 255) ? d.style : 0, bio: bio.value, hp } };
+    style: style.value || 0, bio: bio.value, hp } };
 }
 /** 自分のカードの点検。だめなら { ok:false, error }。決めた項目だけを取り出す（知らない項目は捨てる） */
 export function normalizeCard(raw, players = [], prev = null) {
@@ -102,7 +104,7 @@ export const OTHER_TITLES = { box: 'まるごと愛する人', oshi: '推しに�
 export function titleKey(view) {
   if (view.first === PRE) return 'e:pre';
   if (view.first) { const e = ERAS.find(([d]) => view.first < d); return e ? 'e:' + e[1] : 'y:' + (Number(dateOf(view.first).slice(0, 4)) - (Number(dateOf(view.first).slice(5, 7)) < 8 ? 1 : 0)); }
-  if (view.style) return 's:' + view.style;
+  if (typeof view.style === 'number' && view.style) return 's:' + view.style;   // 自分の言葉で書いた人は、次の「推し」の称号に
   return view.oshi ? (view.oshi.id ? 'o:oshi' : 'o:box') : 'o:none';
 }
 export function titleText(key, styles = []) {
@@ -160,7 +162,7 @@ function bytesDays(b) {
   return out;
 }
 const T0 = Date.UTC(2026, 0, 1) / 60000;
-const T = { name: 1, first: 2, style: 3, bio: 5, hp: 6, ms: 7, oshi: 8 };   // 4・10・11 は やめたグッズ、9 は やめた SNS用QR の項目。別のものに使わない（読んでも飛ばす）
+const T = { name: 1, first: 2, style: 3, bio: 5, hp: 6, ms: 7, oshi: 8, own: 12 };   // 4・10・11 は やめたグッズ、9 は やめた SNS用QR の項目。別のものに使わない（読んでも飛ばす）
 const SIG = 64, MEET = 1, OLD_SNS = 2;   // 2 は、やめた SNS用QR。別のものに使わない
 
 /** 署名する前の中身（出した時刻つき） */
@@ -171,7 +173,7 @@ export function qrBody(view, pub, now = Date.now()) {
   put(T.name, textBytes(view.name));
   if (view.oshi) put(T.oshi, [view.oshi.id >> 16, (view.oshi.id >> 8) & 255, view.oshi.id & 255, view.oshi.no >> 8, view.oshi.no & 255]);
   if (view.first !== undefined) put(T.first, [view.first >> 8, view.first & 255]);
-  if (view.style) put(T.style, [view.style]);
+  if (typeof view.style === 'string' && view.style) put(T.own, textBytes(view.style)); else if (view.style) put(T.style, [view.style]);
   if (view.bio) put(T.bio, textBytes(view.bio));
   if (view.hp) put(T.hp, [view.hp.no >> 8, view.hp.no & 255, view.hp.s - 2000, ...new TextEncoder().encode(view.hp.back)]);
   if (view.ms?.length) put(T.ms, daysBytes(view.ms));
@@ -211,6 +213,7 @@ export async function decodeQr(s, players = []) {
       else if (t === T.oshi && n === 5) raw.oshi = { id: x[0] << 16 | x[1] << 8 | x[2], no: x[3] << 8 | x[4] };
       else if (t === T.first && n === 2) raw.first = x[0] << 8 | x[1];
       else if (t === T.style && n === 1) raw.style = x[0];
+      else if (t === T.own) raw.style = bytesText(x);
       else if (t === T.bio) raw.bio = bytesText(x);
       else if (t === T.hp && n >= 3) raw.hp = { no: x[0] << 8 | x[1], s: 2000 + x[2], back: String.fromCharCode(...x.slice(3)) };
       else if (t === T.ms) raw.ms = bytesDays(x);
