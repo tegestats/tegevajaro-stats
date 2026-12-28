@@ -58,9 +58,10 @@
 .cd-dlg[open] { display: grid; grid-auto-rows: max-content; gap: 10px; }   /* 行を中身の高さのままにする（窓の高さの上限で、カードの行がつぶれて重ならないように） */
 .cd-dlg::backdrop { background: rgb(58 50 54 / .45); }
 .cd-dlg-h { display: flex; align-items: center; gap: 12px; position: sticky; top: -16px; z-index: 3; margin: -16px -16px 0 !important; padding: 12px 16px 8px; background: #fff; }
-/* 「もどる」：どの画面・小さな窓でも、左上の同じ形 */
-.cd-back { position: sticky; top: calc(var(--navh, 0px) + 8px); z-index: 8; justify-self: start; }
-.cd-bk { min-height: 40px; padding: 6px 18px; font-size: .88rem; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--brand); flex: none; }
+/* 「もどる」：どの画面・小さな窓でも、親指の届く左下に同じ形で。長い画面でも、いつも見えるように下に付けておく（右下はサイトの「メニュー」） */
+.cd-back { position: sticky; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 8; justify-self: start; width: max-content; margin-top: 14px; }
+.cd-dlg-f { position: sticky; bottom: -16px; z-index: 3; margin: 0 -16px -16px !important; padding: 10px 16px 16px; background: #fff; }
+.cd-bk { min-height: 44px; padding: 8px 24px; font-size: .92rem; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--brand); flex: none; }
 .cd-back .cd-bk { box-shadow: inset 0 0 0 1.5px var(--brand), 0 2px 10px rgba(230, 46, 139, .16); }
 .cd-safety { display: grid; gap: 14px; }
 .cd-safety h3 { margin: 18px 0 6px; font-size: 1rem; }

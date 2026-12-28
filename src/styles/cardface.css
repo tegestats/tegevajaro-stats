@@ -71,8 +71,7 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
 .cdc-enter { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 1.6em; font-weight: 800; opacity: 0; pointer-events: none; }
 /* 裏：交換用のQR。読み取りやすいように、QR は白い地のまま、上に何も重ねない（光は面の下だけ） */
 .cdc-back { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cdc-back-h { align-self: stretch; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-.cdc-back-h .cd-bk { justify-self: start; min-height: 36px; padding: 4px 14px; }
+.cdc-back .cd-bk { min-height: 40px; padding: 6px 28px; }
 .cdc-say { font-size: .84em; font-weight: 700; line-height: 1.45; }
 .cdc-qr { width: 89cqw; aspect-ratio: 1; display: grid; place-content: center; justify-items: center; gap: 12px; }
 .cdc-qr:has(.cd-qr) { place-content: stretch; }

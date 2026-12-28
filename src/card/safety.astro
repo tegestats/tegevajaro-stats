@@ -14,7 +14,6 @@ const parts = [
 ---
 <Base current="card" title="安心して使うために" noBeacon description="テゲサポカードを安心して使うための説明です。渡る内容、交換のときの注意、お子さんと使うとき、預かるもの、困ったときの連絡先（非公式サポーターサイト）。">
   <div class="cd-safety">
-    <div class="cd-back"><a class="cd-btn cd-bk" href={href('card/')}>もどる</a></div>
     {parts.map(([t, l]) => <section class="card"><h2 class="links-h">{t}</h2><ul>{l.map(x => <li>{x}</li>)}</ul></section>)}
     <section class="card" id="delete"><h2 class="links-h">カードと顔認証を消したいとき</h2>
       <p>先にカードを消して、そのあとスマホに残る顔認証を消します。順番が逆だと、カードを開けなくなることがあります。</p>
@@ -40,5 +39,6 @@ const parts = [
       <li>テゲスタ！では、直接会ったときのトラブルの解決や、相手の身元を調べることはできません。</li>
       <li>つきまといなどで不安なときは、警察の相談電話「#9110」へ。危険がせまっているときは、すぐに110番してください。</li>
     </ul></section>
+    <div class="cd-back"><a class="cd-btn cd-bk" href={href('card/')}>もどる</a></div>
   </div>
 </Base>

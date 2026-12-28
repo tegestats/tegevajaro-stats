@@ -60,13 +60,14 @@ addEventListener('popstate', e => {
   if (d === stack.length) stack.push(e.state.v); else stack.length = Math.min(d + 1, stack.length);
   arg = null; open(stack.at(-1));
 });
-/** 「もどる」：どの画面でも左上のここだけ。下に別の「おわる」「やめる」は置かない */
+/** 「もどる」：どの画面でも、親指の届く左下のここだけ（画面のいちばん最後に入れる）。下に別の「おわる」「やめる」は置かない */
 const bar = (fn = () => go(stack.at(-2) || 'home')) => h('div', { class: 'cd-back' }, btn('もどる', fn, 'cd-bk'));
 // 開いたときは見出しに合わせる（入力欄に合うと、スマホでキーボードが出て見づらい）
 /** back: false … 直す窓。「もどる」は出さず、中の「保存する」で閉じる */
 function dialog(title, build, { back = true } = {}) {
   const d = h('dialog', { class: 'cd-dlg', 'aria-label': title }), close = () => d.close();
-  d.append(h('div', { class: 'cd-dlg-h' }, back && btn('もどる', close, 'cd-bk'), h('h2', { class: 'links-h', tabindex: '-1', autofocus: true }, title)), ...[build(close)].flat().filter(Boolean));
+  d.append(h('div', { class: 'cd-dlg-h' }, h('h2', { class: 'links-h', tabindex: '-1', autofocus: true }, title)), ...[build(close)].flat().filter(Boolean));
+  if (back) d.append(h('div', { class: 'cd-dlg-f' }, btn('もどる', close, 'cd-bk')));
   d.addEventListener('close', () => { d.remove(); render(); });
   d.addEventListener('click', e => { if (e.target === d) close(); });
   document.body.append(d); d.showModal(); return d;
@@ -362,9 +363,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && vie
 const backEl = toFront => {
   const box = h('div', { class: 'cdc-qr' });
   return { box, el: fitCard(h('article', { class: 'cdc cdc-back' }, h('div', { class: 'cdc-b' }, h('span', { class: 'cdc-holo', 'aria-hidden': 'true' }),
-    h('div', { class: 'cdc-c' }, h('div', { class: 'cdc-back-h' }, btn('もどる', toFront, 'cd-bk'), h('p', { class: 'cdc-k' }, 'テゲサポカード')),
+    h('div', { class: 'cdc-c' }, h('p', { class: 'cdc-k' }, 'テゲサポカード'),
       h('p', { class: 'cdc-say' }, '相手のスマホのカメラで読んでもらってください'), box,
-      h('p', { class: 'cdc-say' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), h('p', { class: 'cdc-tap' }, 'タップすると表にもどります'))))) };
+      h('p', { class: 'cdc-say' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), btn('もどる', toFront, 'cd-bk'))))) };
 };
 /** カードの裏：交換用のQR。どこかを押すと表にもどる */
 function qrSide() {
@@ -403,7 +404,7 @@ function scanView() {
     return [h('p', { class: 'cd-p' }, 'カードを確かめています…')];
   }
   const { r } = dec, end = () => { change(x => { x.scan = null; }); go('home'); };
-  const stop = (title, t) => [bar(end), panel(title, h('p', { class: 'cd-p' }, t))];
+  const stop = (title, t) => [panel(title, h('p', { class: 'cd-p' }, t)), bar(end)];
   if (r.why === 'old') return stop('このQRは、もう使えません', 'QRは、会って交換するものだけになりました。会ったときに、相手のカードのQRを読んでください');
   if (!r.ok) return r.why === 'new' ? stop('ページが新しくなっています', '一度閉じて、もう一度QRを読んでください') : stop('このQRは使えません', r.why === 'bad' ? 'カードに使えない文字や言葉が入っています' : 'QRが途中で切れているか、本物のカードではありません');
   if (!qrAlive(r.at, S.scan.at)) return stop('このQRは期限が切れています', 'QRは1分ごとに新しくなります。相手の画面のQRを、もう一度読んでください。何度も出るときは、スマホの時計が合っているか確かめてください');
@@ -421,7 +422,7 @@ function scanView() {
     if (f.common) await stage(next => [h('div', { class: 'cd-st-box' }, commonEl(f), pairEl(f), main('次へ', next))], 'cd-st-plain');
     go('next');
   }));
-  return [bar(end), h('p', { class: 'cd-lab' }, '届いたカード'), friendEl(make(null), { enter: true }), panel('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row' }, ok), m, h('p', { class: 'cd-links' }, safety()))];
+  return [h('p', { class: 'cd-lab' }, '届いたカード'), friendEl(make(null), { enter: true }), panel('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row' }, ok), m, h('p', { class: 'cd-links' }, safety())), bar(end)];
 }
 // 推しが同じ：シャツがぶつかって背番号が飛び散る → 並べて写真を撮る画面（名前・自己紹介・QR は出さない）
 async function pairStage(f) {
@@ -598,7 +599,7 @@ function render() {
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
     : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
-  if (!off && (view === 'next' || view === 'move' || view === 'moved' || (S.card && ['settings', 'friends'].includes(view)) || (view === 'show' && arg))) parts.unshift(bar());
+  if (!off && (view === 'next' || view === 'move' || view === 'moved' || (S.card && ['settings', 'friends'].includes(view)) || (view === 'show' && arg))) parts.push(bar());
   root.replaceChildren(...parts.flat().filter(Boolean));
 }
 
