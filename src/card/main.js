@@ -60,13 +60,16 @@ addEventListener('popstate', e => {
 });
 /** 「もどる」：どの画面でも左上のここだけ。下に別の「おわる」「やめる」は置かない */
 const bar = (fn = () => go(stack.at(-2) || 'home')) => h('div', { class: 'cd-back' }, btn('もどる', fn, 'cd-bk'));
-function dialog(title, build) {
+/** back: false … 直す窓。「もどる」は出さず、中の「保存する」で閉じる */
+function dialog(title, build, { back = true } = {}) {
   const d = h('dialog', { class: 'cd-dlg', 'aria-label': title }), close = () => d.close();
-  d.append(h('div', { class: 'cd-dlg-h' }, btn('もどる', close, 'cd-bk'), h('h2', { class: 'links-h' }, title)), ...[build(close)].flat().filter(Boolean));
+  d.append(h('div', { class: 'cd-dlg-h' }, back && btn('もどる', close, 'cd-bk'), h('h2', { class: 'links-h' }, title)), ...[build(close)].flat().filter(Boolean));
   d.addEventListener('close', () => { d.remove(); render(); });
   d.addEventListener('click', e => { if (e.target === d) close(); });
   document.body.append(d); d.showModal(); return d;
 }
+/** 直す画面の終わり：ピンクの「保存する」を幅いっぱいに。どの直す画面でも同じ */
+const saveRow = (fn, ...more) => h('div', { class: 'cd-row cd-save' }, main('保存する', fn), ...more);
 /** はい・いいえを聞く。答えずに閉じたら null */
 const ask = (title, text, yes, no) => new Promise(ok => {
   let v = null;
@@ -129,7 +132,7 @@ function maker(mode) {
   } } }, shirt(o || { no: null }), h('span', {}, label));
   const nums = h('div', { class: 'cd-nums', role: 'group', 'aria-label': '推し' }, pick(null, 'まだ決めていない'), pick({ id: 0, no: 0 }, '箱推し'), D.players.filter(p => !p.off || p.id === d.oshi?.id).map(p => pick(p, p.name)));
   requestAnimationFrame(() => { const b = nums.querySelector('[aria-pressed="true"]'); if (b) nums.scrollTop = b.offsetTop - nums.offsetTop - 60; });   // 選んである人が見えるところから
-  const ok = main(edit ? 'これにする' : mode === 'guest' ? 'このカードで交換する' : 'このカードに決めた！', () => busy(ok, msg, async () => {
+  const ok = main(edit ? '保存する' : mode === 'guest' ? 'このカードで交換する' : 'このカードに決めた！', () => busy(ok, msg, async () => {
     const r = normalizeCard({ ...src, name: d.name, oshi: d.oshi }, PLAYERS);
     if (!r.ok) { input.focus(); throw new Error(r.error); }
     if (edit) { setCard(c => { c.name = r.value.name; c.oshi = r.value.oshi; }); go('fix'); return; }
@@ -145,7 +148,7 @@ function maker(mode) {
     h('div', { class: 'card cd-panel cd-form' },
       h('label', { for: 'cdName' }, '名前', count), input, h('p', { class: 'cd-hint', id: 'cdNameHint' }, 'ニックネームで。本名は書かないでください'),
       h('p', { class: 'cd-lab' }, '推し'), nums, msg,
-      h('div', { class: 'cd-row' }, ok),
+      h('div', { class: 'cd-row' + (edit ? ' cd-save' : '') }, ok),
       mode === 'first' && h('p', { class: 'cd-hint' }, '最後に顔認証を1回だけ。残りは、あとから少しずつ足せます'),
       mode === 'first' && h('p', { class: 'cd-hint' }, '中学生以下の方は、保護者と一緒に使ってください'),
       mode === 'first' && canPasskey() && backBtn()));
@@ -216,11 +219,10 @@ function editor(k, done) {
     const cur = c.first ? byDay.get(c.first)?.s : c.first === PRE ? 'pre' : '', sea = seasonSel(cur || '', [['', '時期を選ぶ'], ['pre', '2020年以前から']]), list = h('select', { 'aria-label': '試合' });
     const fill = () => { const l = D.matches.filter(m => m.s === sea.value && played(m)); list.hidden = !l.length; list.replaceChildren(...l.map(m => h('option', { value: String(m.day), selected: m.day === c.first }, `${jpDate(m.day)} ${m.opp}戦（${m.ha === 'H' ? 'ホーム' : 'アウェイ'}）`))); };
     sea.addEventListener('change', fill); fill();
-    return [h('p', { class: 'cd-hint' }, 'だいたいで大丈夫。いちばん近い試合を選んでください'), sea, list, box.el, msg, h('div', { class: 'cd-row' }, main('これにする', save(() => {
-      if (!sea.value) throw new Error('時期を選んでください');
-      const day = sea.value === 'pre' ? PRE : Number(list.value);
-      commit(x => { x.first = day; }); if (day) went([day]);
-    })), c.first !== null && btn('消す', () => commit(x => { x.first = null; })))];
+    return [h('p', { class: 'cd-hint' }, 'だいたいで大丈夫。いちばん近い試合を選んでください'), sea, list, box.el, msg, saveRow(save(() => {
+      const day = !sea.value ? null : sea.value === 'pre' ? PRE : Number(list.value);
+      const moved = day !== c.first; commit(x => { x.first = day; }); if (day && moved) went([day]);   // 変えずに保存したときは、行った試合に足さない
+    }), c.first !== null && btn('消す', () => commit(x => { x.first = null; })))];
   }
   if (k === 'style') {
     const sel = new Set(c.style ? [c.style] : []);
@@ -228,7 +230,7 @@ function editor(k, done) {
       const on = sel.has(o.id); sel.clear(); chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
       if (!on) sel.add(o.id); e.currentTarget.setAttribute('aria-pressed', String(!on));
     } } }, o.name)));
-    return [chips, box.el, msg, h('div', { class: 'cd-row' }, main('これにする', () => commit(x => { x.style = [...sel][0] || 0; })))];
+    return [chips, box.el, msg, saveRow(() => commit(x => { x.style = [...sel][0] || 0; }))];
   }
   if (k === 'bio') {
     const i = h('input', { type: 'text', autocomplete: 'off', value: c.bio, 'aria-label': '自己紹介', on: { input: () => paint() } });
@@ -238,13 +240,13 @@ function editor(k, done) {
     const paint = () => { const v = i.value.trim(), own = !!v && !O.bios.includes(v); count.textContent = `${[...v].length}/40`; head.hidden = chips.hidden = own; keep.hidden = !own; exs.forEach((e, k) => e.setAttribute('aria-pressed', String(O.bios[k] === v))); };
     paint();
     return [i, count, h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください'), head, chips, keep, box.el, msg,
-      h('div', { class: 'cd-row' }, main('これにする', save(() => { const r = checkBio(i.value); if (!r.ok) throw new Error(r.error); commit(x => { x.bio = r.value; }); })))];
+      saveRow(save(() => { const r = checkBio(i.value); if (!r.ok) throw new Error(r.error); commit(x => { x.bio = r.value; }); }))];
   }
   if (k === 'hp') {
     const n = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', value: c.hp ? String(c.hp.no) : '', id: 'cdHpNo' }), b = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', value: c.hp?.back || '', id: 'cdHpBack' });
     return [h('p', { class: 'cd-hint' }, `クラブのひなたプレーヤーで自分の背番号がある人は、${D.seasonLabel}の番号を入れると、カードが自分の背番号のシャツになります`),
       h('label', { for: 'cdHpNo' }, '背番号（1〜999）'), n, h('label', { for: 'cdHpBack' }, '背ネーム（ローマ字の大文字・なくてもOK）'), b, box.el, msg,
-      h('div', { class: 'cd-row' }, main('これにする', save(() => { const r = checkHinata(n.value, b.value, PLAYERS); if (!r.ok) throw new Error(r.error); commit(x => { x.hp = { ...r.value, s: D.season }; x.hpAsk = D.season; }); })), c.hp && btn('消す', () => commit(x => { x.hp = null; })))];
+      saveRow(save(() => { if (!n.value.trim() && !b.value.trim()) { commit(x => { x.hp = null; }); return; } const r = checkHinata(n.value, b.value, PLAYERS); if (!r.ok) throw new Error(r.error); commit(x => { x.hp = { ...r.value, s: D.season }; x.hpAsk = D.season; }); }), c.hp && btn('消す', () => commit(x => { x.hp = null; })))];
   }
   return picker(done);
 }
@@ -270,9 +272,9 @@ function picker(done) {
   sea.addEventListener('change', paint); paint();
   return [sea, h('div', { class: 'cd-row' }, home, away), h('p', { class: 'cd-hint' }, '行っていない試合だけ、印を外してください'),
     h('p', { class: 'cd-hint' }, '「見せる」にすると、いつどこにいたかが相手に伝わります'), list, sum,
-    h('div', { class: 'cd-row' }, main('これにする', done), eyes)];
+    h('div', { class: 'cd-row' }, eyes), saveRow(done)];
 }
-const edit = k => dialog(ITEMS[k], close => editor(k, close));
+const edit = k => dialog(ITEMS[k], close => editor(k, close), { back: false });
 
 // 新しいシーズンに1回だけ、ひなたプレーヤーの番号を確かめる
 function seasonBox() {
@@ -303,7 +305,7 @@ function showView() {
   const rows = SHOW.filter(k => filled[k](c)).map(k => h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: c.show[k] === true, on: { change: e => { setCard(x => { x.show[k] = e.target.checked; }); paint(); } } }), h('span', {}, ITEMS[k]))));
   return [panel('見せる項目', h('p', { class: 'cd-hint' }, '名前は、いつも相手に渡ります'), rows.length > 0 && h('ul', { class: 'cd-ms' }, rows),
     c.m.length > 0 && h('div', { class: 'cd-row' }, btn('試合ごとに選ぶ', () => edit('m'))),
-    arg ? h('div', { class: 'cd-row' }, main('QRを出す', startExchange)) : h('div', { class: 'cd-row' }, main('これにする', () => go(stack.at(-2) || 'home')))),
+    arg ? h('div', { class: 'cd-row' }, main('QRを出す', startExchange)) : saveRow(() => go(stack.at(-2) || 'home'))),
     h('p', { class: 'cd-lab' }, '相手に渡るカード'), preview, h('p', { class: 'cd-links' }, safety())];
 }
 const qrEl = q => s('svg', { viewBox: `0 0 ${q.n + 8} ${q.n + 8}`, class: 'cd-qr', role: 'img', 'aria-label': 'QRコード', 'shape-rendering': 'crispEdges' }, s('rect', { width: q.n + 8, height: q.n + 8, fill: '#FFFFFF' }), s('path', { d: q.d, fill: '#000000' }));
@@ -486,14 +488,14 @@ function othersDialog() {
 }
 // 1行に1つずつ並べる：項目の名前と、いまの中身
 const rowsEl = l => h('ul', { class: 'cd-rows' }, l.filter(Boolean).map(([t, fn, v, own]) => h('li', {}, h('button', { type: 'button', on: { click: fn } }, h('span', { class: 'cd-rows-t' }, t), v !== undefined && h('span', { class: 'cd-rows-v' + (v ? '' : ' cd-rows-0'), 'data-noi18n': own && v ? '' : false }, v || 'まだ')))));
-// 直したら、「もどる」のかわりに「保存する」を出す（中身は、項目ごとに「これにする」を押したときに保存してある）
+// 直す画面は「もどる」ではなく、いつも「保存する」で終わる（中身は、項目ごとに「保存する」を押したときに保存してある）
 let fixFrom = null, saved = false;
 const fixOf = c => JSON.stringify([c.name, c.oshi, c.first, c.m, c.ms, c.style, c.bio, c.hp, SHOW.map(k => c.show[k])]), fixed = () => fixFrom !== null && fixFrom !== fixOf(S.card);
 function fixView() {
   const c = S.card, now = { first: c.first === null ? '' : c.first === PRE ? '2020年以前から' : jpDate(c.first), m: c.m.length ? `${c.m.length}試合` : '', style: c.style ? optName(O.styles, c.style) : '', bio: c.bio, hp: c.hp ? `背番号${c.hp.no}` : '' };
   fixFrom ??= fixOf(c);
   return [panel('プロフィールを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio'])]),
-    fixed() && h('div', { class: 'cd-row cd-save' }, main('保存する', () => { fixFrom = null; saved = true; go('home'); }))), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
+    saveRow(() => { saved = fixed(); fixFrom = null; go('home'); })), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
 }
 function settingsView() {
   const m = msgEl(), addPass = async () => { m.textContent = ''; m.classList.remove('ok'); try { await addKey(); m.classList.add('ok'); m.textContent = '足しました'; } catch (e) { m.textContent = e.message; } };
@@ -532,7 +534,7 @@ function render() {
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
     : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
-  if (!off && (view === 'next' || view === 'move' || view === 'moved' || (S.card && ['edit', 'show', 'fix', 'settings', 'friends'].includes(view))) && !(view === 'fix' && fixed())) parts.unshift(bar());
+  if (!off && (view === 'next' || view === 'move' || view === 'moved' || (S.card && ['settings', 'friends'].includes(view)) || (view === 'show' && arg))) parts.unshift(bar());
   root.replaceChildren(...parts.flat().filter(Boolean));
 }
 
