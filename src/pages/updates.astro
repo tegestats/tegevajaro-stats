@@ -7,10 +7,18 @@ import { updatePost } from '../lib/updates.js';
 import updates from '../data/updates.json';
 // 更新履歴：src/data/updates.json（新しい順）。日付ごとに X でポストできる
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
-const long = s => { const [y, m, d] = s.split('-').map(Number); return `${y}年${m}月${d}日（${WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}）`; };
+const long = s => {
+  const [y, m, d] = s.split('-').map(Number);
+  return `${y}年${m}月${d}日（${WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}）`;
+};
 const list = [...updates].sort((a, b) => b.date.localeCompare(a.date));
 ---
-<Base current="updates" title="更新履歴" description="テゲバジャーロ宮崎の非公式サポーターサイト「テゲスタ！」の更新履歴。試合結果の反映や新しいページ・おすすめスポットの追加など、いつ何を変えたかをまとめています。">
+
+<Base
+  current="updates"
+  title="更新履歴"
+  description="テゲバジャーロ宮崎の非公式サポーターサイト「テゲスタ！」の更新履歴。試合結果の反映や新しいページ・おすすめスポットの追加など、いつ何を変えたかをまとめています。"
+>
   <Fragment slot="lead">テゲスタ！の更新のお知らせです。</Fragment>
   <section class="card upd-card">
     {list.map(u => {
@@ -19,7 +27,9 @@ const list = [...updates].sort((a, b) => b.date.localeCompare(a.date));
         <section class="upd" id={`u-${u.date}`}>
           <h2 class="upd-h">{long(u.date)}</h2>
           <ul class="upd-list">
-            {u.items.map(i => <li>{i.path != null ? <a href={href(i.path)}>{i.text}</a> : i.text}</li>)}
+            {u.items.map(i => (
+              <li>{i.path != null ? <a href={href(i.path)}>{i.text}</a> : i.text}</li>
+            ))}
           </ul>
           <PostBox what={p.what} text={p.text} url={`${SITE.url}/updates/#u-${u.date}`} asOf="" />
         </section>

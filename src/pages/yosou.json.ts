@@ -4,6 +4,17 @@ import { yosouData } from '../lib/yosou.js';
 import { clubFull } from '../config/clubs.js';
 import { todayJst } from '../lib/bday.js';
 
-export const GET = () => new Response(JSON.stringify(yosouData({ fixtures: readCsv('fixtures'), matches: readCsv('matches'), clubFull, today: todayJst().toISOString().slice(0, 10) })), {
-  headers: { 'Content-Type': 'application/json; charset=utf-8' },
-});
+export const GET = () =>
+  new Response(
+    JSON.stringify(
+      yosouData({
+        fixtures: readCsv('fixtures'),
+        matches: readCsv('matches'),
+        clubFull,
+        today: todayJst().toISOString().slice(0, 10),
+      }),
+    ),
+    {
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    },
+  );

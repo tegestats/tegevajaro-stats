@@ -12,6 +12,8 @@ export async function GET({ props }) {
     return new Response(await renderCardJpg(props.item), { headers: { 'Content-Type': 'image/jpeg' } });
   } catch (e) {
     console.warn(`share/${props.item.kind}-${props.item.id}.jpg を作れなかった：${e.message}`);
-    return new Response(fs.readFileSync(path.resolve(process.cwd(), 'public/apple-touch-icon.png')), { headers: { 'Content-Type': 'image/png' } });
+    return new Response(fs.readFileSync(path.resolve(process.cwd(), 'public/apple-touch-icon.png')), {
+      headers: { 'Content-Type': 'image/png' },
+    });
   }
 }

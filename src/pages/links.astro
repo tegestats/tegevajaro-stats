@@ -5,7 +5,6 @@ import LinkItem from '../components/LinkItem.astro';
 import LinkForm from '../components/LinkForm.astro';
 import { readCsv } from '../lib/data.js';
 import { siteUrl } from '../lib/util.js';
-import { SITE } from '../config/site.js';
 import { linksLd } from '../lib/seo.js';
 // リンク集：src/data/links.csv。テゲバを応援・発信している人たちのチャンネルを中心に（公式はクラブ公式サイトのトップとパートナー・スポンサー一覧だけ）
 const GROUPS = [
@@ -15,7 +14,9 @@ const GROUPS = [
   ['youtube', 'YouTube', 'play'],
   ['read', '読みもの', 'gift'],
 ];
-const rows = readCsv('links').map(r => ({ ...r, url: siteUrl(r.url) })).filter(r => r.name && r.url);
+const rows = readCsv('links')
+  .map(r => ({ ...r, url: siteUrl(r.url) }))
+  .filter(r => r.name && r.url);
 // 情報提供の受付は、このページの下（src/components/LinkForm.astro）
 import Hint from '../components/Hint.astro';
 ---
@@ -55,7 +56,11 @@ import Hint from '../components/Hint.astro';
   const none = document.getElementById('linkNone');
   if (q && none) {
     const groups = [...document.querySelectorAll<HTMLDetailsElement>('details[id^="links-"]')].map(box => ({
-      box, items: [...box.querySelectorAll<HTMLElement>('.link-list > li')].map(li => ({ li, keys: shopKeys({ name: li.dataset.name, kana: li.dataset.kana, alias: '' }) })),
+      box,
+      items: [...box.querySelectorAll<HTMLElement>('.link-list > li')].map(li => ({
+        li,
+        keys: shopKeys({ name: li.dataset.name, kana: li.dataset.kana, alias: '' }),
+      })),
     }));
     let was: boolean[] | null = null;
     const draw = () => {
@@ -64,15 +69,20 @@ import Hint from '../components/Hint.astro';
       let shown = 0;
       groups.forEach(({ box, items }, i) => {
         let n = 0;
-        for (const { li, keys } of items) { li.hidden = !matchShop(keys, s); if (!li.hidden) n++; }
+        for (const { li, keys } of items) {
+          li.hidden = !matchShop(keys, s);
+          if (!li.hidden) n++;
+        }
         box.hidden = n === 0;
-        if (s) { if (n) box.open = true; } else if (was) box.open = was[i];
+        if (s) {
+          if (n) box.open = true;
+        } else if (was) box.open = was[i];
         shown += n;
       });
       if (!s) was = null;
       none.hidden = shown > 0;
     };
     q.addEventListener('input', draw);
-    if (q.value) draw();   // 「戻る」で、打った文字だけが残っているとき
+    if (q.value) draw(); // 「戻る」で、打った文字だけが残っているとき
   }
 </script>

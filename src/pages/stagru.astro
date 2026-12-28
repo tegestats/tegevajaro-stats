@@ -9,7 +9,15 @@ import { jstDate } from '../lib/nextmatch.js';
 
 const { matches, games, shops } = stagruData(readCsv('stagru'), readCsv('stagru_shops'));
 // 最新節の案内のリンク先（クラブ公式サイトのお知らせ「スタジアムグルメ」の一覧）
-const newsUrl = stagruNewsUrl([...games.map(g => g.date), ...readCsv('fixtures').filter(f => f.ha === 'H').map(f => f.date)], jstDate(new Date()));
+const newsUrl = stagruNewsUrl(
+  [
+    ...games.map(g => g.date),
+    ...readCsv('fixtures')
+      .filter(f => f.ha === 'H')
+      .map(f => f.date),
+  ],
+  jstDate(new Date()),
+);
 import Hint from '../components/Hint.astro';
 // しぼりこみの選択肢（お店の数つき。0店のものは出さない）
 const genres = STAGRU_GENRES.map(g => ({ g, n: shops.filter(s => s.genres.includes(g)).length })).filter(x => x.n);
@@ -77,11 +85,22 @@ const freqs = STAGRU_FREQ.map(([v, l]) => ({ v, l, n: shops.filter(s => s.freq =
   import { shopKeys, matchShop, matchItem, genresOf } from '../lib/stagru.js';
   // お店の検索（名前は選手名と同じ：漢字・ひらがな・カタカナ・ローマ字。メニューの言葉でも）・ジャンルと出店回数のしぼりこみ・並べかえ
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const ul = $('stgUl'), q = $<HTMLInputElement>('stgq'), sort = $<HTMLSelectElement>('stgSort'), freq = $<HTMLSelectElement>('stgFreq'), seg = $('stgGenre');
+  const ul = $('stgUl'),
+    q = $<HTMLInputElement>('stgq'),
+    sort = $<HTMLSelectElement>('stgSort'),
+    freq = $<HTMLSelectElement>('stgFreq'),
+    seg = $('stgGenre');
   const shops = [...ul.querySelectorAll<HTMLElement>(':scope > tr')].map((li, i) => {
     const items: string[] = JSON.parse(li.dataset.items || '[]');
     return {
-      li, i, items, shown: items[0], menu: li.querySelector<HTMLElement>('.stg-menu'), date: li.dataset.date || '', freq: li.dataset.freq, genres: (li.dataset.genres || '').split(' '),
+      li,
+      i,
+      items,
+      shown: items[0],
+      menu: li.querySelector<HTMLElement>('.stg-menu'),
+      date: li.dataset.date || '',
+      freq: li.dataset.freq,
+      genres: (li.dataset.genres || '').split(' '),
       keys: shopKeys({ name: li.dataset.name, kana: li.dataset.kana, alias: li.dataset.alias }),
     };
   });
@@ -91,12 +110,18 @@ const freqs = STAGRU_FREQ.map(([v, l]) => ({ v, l, n: shops.filter(s => s.freq =
     let n = 0;
     for (const x of shops) {
       const hit = s ? matchItem(x.items, s) : undefined;
-      const ok = (!s || !!hit || matchShop(x.keys, s)) && (!genre || x.genres.includes(genre)) && (!freq.value || x.freq === freq.value);
+      const ok =
+        (!s || !!hit || matchShop(x.keys, s)) &&
+        (!genre || x.genres.includes(genre)) &&
+        (!freq.value || x.freq === freq.value);
       x.li.hidden = !ok;
       if (ok) n++;
       // 検索やジャンルに合ったメニューを見せる（なぜ出てきたかがわかるように）。ふだんは最近のメニュー
       const item = hit || (genre && x.items.find(i => genresOf([i]).includes(genre))) || x.items[0];
-      if (x.menu && item && item !== x.shown) { x.menu.textContent = item; x.shown = item; }
+      if (x.menu && item && item !== x.shown) {
+        x.menu.textContent = item;
+        x.shown = item;
+      }
     }
     $('stgN').textContent = `${n}店`;
     $('stgNone').hidden = n > 0;
@@ -118,5 +143,8 @@ const freqs = STAGRU_FREQ.map(([v, l]) => ({ v, l, n: shops.filter(s => s.freq =
     draw();
   });
   // 「戻る」で端末が入力欄だけ前の値に戻しても、一覧とずれないように
-  addEventListener('pageshow', () => { order(); draw(); });
+  addEventListener('pageshow', () => {
+    order();
+    draw();
+  });
 </script>

@@ -5,16 +5,44 @@ import { SITE } from '../config/site.js';
 const api = SITE.spots.api ? new URL('/api/want', SITE.spots.api).href : '';
 const ready = !!(api && SITE.spots.turnstileSiteKey);
 ---
+
 {ready ? (
-  <form class="spot-form want-form" id="wantForm" novalidate data-want-form data-api={api} data-sitekey={SITE.spots.turnstileSiteKey}>
-    <label>あったらうれしい機能<span class="req">必須</span><textarea name="body" required maxlength="400" rows="4" placeholder="例：相手チームとの、これまでの対戦成績がわかるページ"></textarea></label>
-    <p class="note field-hint"><span data-len>0</span>／400字。ひとことでOK。名前は送られません。</p>
-    <div class="hp" aria-hidden="true"><label>ウェブサイト<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <form
+    class="spot-form want-form"
+    id="wantForm"
+    novalidate
+    data-want-form
+    data-api={api}
+    data-sitekey={SITE.spots.turnstileSiteKey}
+  >
+    <label>
+      あったらうれしい機能<span class="req">必須</span>
+      <textarea
+        name="body"
+        required
+        maxlength="400"
+        rows="4"
+        placeholder="例：相手チームとの、これまでの対戦成績がわかるページ"
+      ></textarea>
+    </label>
+    <p class="note field-hint">
+      <span data-len>0</span>／400字。ひとことでOK。名前は送られません。
+    </p>
+    <div class="hp" aria-hidden="true">
+      <label>
+        ウェブサイト
+        <input name="website" tabindex="-1" autocomplete="off" />
+      </label>
+    </div>
     <div class="ts"></div>
-    <button class="spot-send" type="submit">送る</button>
+    <button class="spot-send" type="submit">
+      送る
+    </button>
     <p class="spot-msg" role="status" aria-live="polite"></p>
   </form>
 ) : (
   <p class="spot-wait">受付は準備中です。</p>
 )}
-<script>import '../scripts/wantform.js';</script>
+<script>
+  import '../scripts/wantform.js';
+</script>

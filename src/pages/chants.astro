@@ -15,7 +15,8 @@ const of = k => rows.filter(r => r.kind === k);
 // 選手名・背番号は選手データから（チャントの表に名前の区切りがないので、空白を除いて照らし合わせる）
 const key = s => String(s).replace(/\s/g, '');
 const roster = new Map(readCsv('players').map(p => [key(p.name), p]));
-const players = of('player').map(r => ({ ...r, p: roster.get(key(r.name)) }))
+const players = of('player')
+  .map(r => ({ ...r, p: roster.get(key(r.name)) }))
   .sort((a, b) => Number(a.p?.no ?? 999) - Number(b.p?.no ?? 999));
 const staff = of('staff');
 const mascot = of('mascot');
@@ -31,9 +32,11 @@ if (likesApi) {
     const r = await fetch(likesApi, { headers: { Origin: SITE.url }, signal: AbortSignal.timeout(5000) });
     const d = r.ok ? await r.json() : null;
     if (d?.counts && typeof d.counts === 'object') likeCount = d.counts;
-  } catch { /* 取れなくても作れる */ }
+  } catch {
+    /* 取れなくても作れる */
+  }
 }
-const lk = (id: string) => likesApi && /^c\d+$/.test(id) ? { like: id, likes: Number(likeCount[id]) || 0 } : {};
+const lk = (id: string) => (likesApi && /^c\d+$/.test(id) ? { like: id, likes: Number(likeCount[id]) || 0 } : {});
 const group = readCsv('links').filter(r => /ブーゲンビリーバー/.test(r.name));
 import Hint from '../components/Hint.astro';
 ---
@@ -104,32 +107,66 @@ import Hint from '../components/Hint.astro';
   const btns = [...document.querySelectorAll<HTMLButtonElement>('.chant-like[data-like]')];
   if (api && btns.length) {
     const KEY = 'tg:chantLikes';
-    const mine = (() => { try { return new Set<string>(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set<string>(); } })();
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...mine])); } catch { /* 覚えられなくても押せる */ } };
-    const counts = new Map<string, number>(btns.map(b => [b.dataset.like!, Number(b.querySelector('[data-n]')?.textContent) || 0]));
-    const paint = () => btns.forEach(b => {
-      const id = b.dataset.like!, n = counts.get(id) || 0;
-      b.setAttribute('aria-pressed', String(mine.has(id)));
-      b.querySelector('[data-n]')!.textContent = n > 0 ? String(n) : '';
-    });
+    const mine = (() => {
+      try {
+        return new Set<string>(JSON.parse(localStorage.getItem(KEY) || '[]'));
+      } catch {
+        return new Set<string>();
+      }
+    })();
+    const save = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify([...mine]));
+      } catch {
+        /* 覚えられなくても押せる */
+      }
+    };
+    const counts = new Map<string, number>(
+      btns.map(b => [b.dataset.like!, Number(b.querySelector('[data-n]')?.textContent) || 0]),
+    );
+    const paint = () =>
+      btns.forEach(b => {
+        const id = b.dataset.like!,
+          n = counts.get(id) || 0;
+        b.setAttribute('aria-pressed', String(mine.has(id)));
+        b.querySelector('[data-n]')!.textContent = n > 0 ? String(n) : '';
+      });
     paint();
-    fetch(api, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
-      if (!d?.counts) return;
-      for (const b of btns) counts.set(b.dataset.like!, Number(d.counts[b.dataset.like!]) || 0);
-      paint();
-    }).catch(() => {});
+    fetch(api, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!d?.counts) return;
+        for (const b of btns) counts.set(b.dataset.like!, Number(d.counts[b.dataset.like!]) || 0);
+        paint();
+      })
+      .catch(() => {});
     document.addEventListener('click', async e => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.chant-like[data-like]');
       if (!b) return;
-      const id = b.dataset.like!, on = !mine.has(id);
-      if (on) mine.add(id); else mine.delete(id);
-      counts.set(id, Math.max(0, (counts.get(id) || 0) + (on ? 1 : -1))); save(); paint();
-      b.classList.remove('pop'); void b.offsetWidth; if (on) b.classList.add('pop');
+      const id = b.dataset.like!,
+        on = !mine.has(id);
+      if (on) mine.add(id);
+      else mine.delete(id);
+      counts.set(id, Math.max(0, (counts.get(id) || 0) + (on ? 1 : -1)));
+      save();
+      paint();
+      b.classList.remove('pop');
+      void b.offsetWidth;
+      if (on) b.classList.add('pop');
       try {
-        const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on }) });
+        const r = await fetch(api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, on }),
+        });
         const d = await r.json().catch(() => null);
-        if (d && typeof d.n === 'number') { counts.set(id, d.n); paint(); }
-      } catch { /* 数は次に開いたときにそろう */ }
+        if (d && typeof d.n === 'number') {
+          counts.set(id, d.n);
+          paint();
+        }
+      } catch {
+        /* 数は次に開いたときにそろう */
+      }
     });
   }
 </script>

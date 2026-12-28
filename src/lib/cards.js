@@ -19,27 +19,45 @@ export const cardImg = item => `share/${cardSlug(item)}.jpg`;
 
 /** スコア予想：次の試合について、選べるスコア（負け予想なし）の分だけ。節を名前に入れ、次の節の予想と混ざらないようにする */
 export function yosouCards() {
-  const { open } = yosouData({ fixtures: readCsv('fixtures'), matches: readCsv('matches'), clubFull, today: todayJst().toISOString().slice(0, 10) });
+  const { open } = yosouData({
+    fixtures: readCsv('fixtures'),
+    matches: readCsv('matches'),
+    clubFull,
+    today: todayJst().toISOString().slice(0, 10),
+  });
   if (!open) return [];
   const out = [];
-  for (let gf = 0; gf <= YOSOU_UI_MAX; gf++) for (let ga = 0; ga <= gf; ga++) {
-    out.push({
-      kind: 'y', id: `${open.round}-${gf}-${ga}`, tag: 'YOSOU', icon: 'target', label: 'わたしのスコア予想', timeless: true,
-      headline: `第${open.round}節 ${open.oppFull}戦`, big: `${gf}-${ga}`, sub: verdict(gf, ga),
-      credit: [`${open.day} ${open.kickoffLabel}・${open.ha === 'H' ? 'ホーム' : 'アウェイ'}`, '予想は tegestats.com/yosou/'],
-      cheer: 'みんなもスコアを予想しよう！',
-      title: `第${open.round}節 ${open.oppFull}戦のスコア予想は「${gf}-${ga}」`,
-      text: `第${open.round}節 ${open.oppFull}戦のスコア予想は「${gf}-${ga}」！ ${verdict(gf, ga)}`,
-      target: 'yosou/',
-    });
-  }
+  for (let gf = 0; gf <= YOSOU_UI_MAX; gf++)
+    for (let ga = 0; ga <= gf; ga++) {
+      out.push({
+        kind: 'y',
+        id: `${open.round}-${gf}-${ga}`,
+        tag: 'YOSOU',
+        icon: 'target',
+        label: 'わたしのスコア予想',
+        timeless: true,
+        headline: `第${open.round}節 ${open.oppFull}戦`,
+        big: `${gf}-${ga}`,
+        sub: verdict(gf, ga),
+        credit: [
+          `${open.day} ${open.kickoffLabel}・${open.ha === 'H' ? 'ホーム' : 'アウェイ'}`,
+          '予想は tegestats.com/yosou/',
+        ],
+        cheer: 'みんなもスコアを予想しよう！',
+        title: `第${open.round}節 ${open.oppFull}戦のスコア予想は「${gf}-${ga}」`,
+        text: `第${open.round}節 ${open.oppFull}戦のスコア予想は「${gf}-${ga}」！ ${verdict(gf, ga)}`,
+        target: 'yosou/',
+      });
+    }
   return out;
 }
 
 /** リンクカードを作るものすべて（注目トピック・ランキング・スコア予想） */
 export function cardItems() {
   return [
-    ...getShareables().filter(s => s.kind === 't' || s.kind === 'r').map(s => ({ ...s, title: s.headline.split('\n')[0], target: sharePath(s) })),
+    ...getShareables()
+      .filter(s => s.kind === 't' || s.kind === 'r')
+      .map(s => ({ ...s, title: s.headline.split('\n')[0], target: sharePath(s) })),
     ...yosouCards(),
   ];
 }

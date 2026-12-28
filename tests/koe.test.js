@@ -18,7 +18,9 @@ test('出るのは suki.json にある声だけ。文は本文の先頭そのま
 });
 
 test('短くしかた：文の終わりで切る・「でも」の前では切らない・切れない声は出さない', () => {
-  const a = 'あ'.repeat(28) + '。', b = 'い'.repeat(28) + '。', c = 'う'.repeat(28) + '。';
+  const a = 'あ'.repeat(28) + '。',
+    b = 'い'.repeat(28) + '。',
+    c = 'う'.repeat(28) + '。';
   assert.deepEqual(koeShort(a + b), { t: a + b, more: false });
   assert.deepEqual(koeShort(a + b + c), { t: a + b, more: true });
   assert.deepEqual(koeShort(`${a}でも${b}${c}`), { t: `${a}でも${b}`, more: true });
@@ -26,6 +28,9 @@ test('短くしかた：文の終わりで切る・「でも」の前では切�
   assert.equal(koeShort('あ'.repeat(90)), null);
   assert.deepEqual(koeShort(`最高！！🔥🔥${'え'.repeat(60)}。`), { t: '最高！！🔥🔥', more: true });
   // かぎかっこの中の「。！」では切らない
-  assert.equal(koeShort(`「最高！」と叫んだ${'え'.repeat(40)}。${'お'.repeat(40)}。`).t, `「最高！」と叫んだ${'え'.repeat(40)}。`);
+  assert.equal(
+    koeShort(`「最高！」と叫んだ${'え'.repeat(40)}。${'お'.repeat(40)}。`).t,
+    `「最高！」と叫んだ${'え'.repeat(40)}。`,
+  );
   assert.equal(koeShort('  \n '), null);
 });

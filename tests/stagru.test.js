@@ -6,8 +6,8 @@ import { readCsv } from '../src/lib/data.js';
 test('最新節のスタグルの案内：ホームゲームのある年の一覧へ', () => {
   const year = today => stagruNewsUrl(['2026-11-29', '2027-02-21'], today).slice(-4);
   assert.equal(year('2026-12-25'), '2026');
-  assert.equal(year('2027-01-10'), '2026');   // オフの間は、記事のある前の年
-  assert.equal(year('2027-02-14'), '2027');   // 7日前から新しい年
+  assert.equal(year('2027-01-10'), '2026'); // オフの間は、記事のある前の年
+  assert.equal(year('2027-02-14'), '2027'); // 7日前から新しい年
   assert.equal(year('2027-03-01'), '2027');
 });
 
@@ -20,9 +20,12 @@ test('スタグルのジャンル：メニューの言葉から決める', () =>
 });
 
 test('スタグルのジャンル：メニューのあるお店は、どれかのジャンルに入る（新しいメニューの言葉の足し忘れに気づくため）', () => {
-  const OK = ['cozy farm'];   // みかんの加工品：あてはまるジャンルがない
+  const OK = ['cozy farm']; // みかんの加工品：あてはまるジャンルがない
   const { shops } = stagruData(readCsv('stagru'), readCsv('stagru_shops'));
-  assert.deepEqual(shops.filter(s => s.items.length && !s.genres.length && !OK.includes(s.name)).map(s => s.name), []);
+  assert.deepEqual(
+    shops.filter(s => s.items.length && !s.genres.length && !OK.includes(s.name)).map(s => s.name),
+    [],
+  );
 });
 
 test('スタグルの出店回数の分け方とメニューの検索', () => {

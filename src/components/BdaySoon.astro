@@ -4,4 +4,5 @@ import { getData } from '../lib/data.js';
 import { bdayPeople, bdayState, bdayKey, soonHtml } from '../lib/bday.js';
 const { soon } = bdayState(bdayPeople(getData().profiles));
 ---
-<section class="bday" data-bday hidden={!soon.length} data-key={bdayKey(soon)} set:html={soonHtml(soon)}></section>
+
+<section class="bday" data-bday hidden={!soon.length} data-key={bdayKey(soon)} set:html={soonHtml(soon)} />

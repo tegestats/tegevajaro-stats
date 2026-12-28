@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import { readCsv } from '../src/lib/data.js';
 
 test('背番号は重ならず、画像がある', () => {
-  const nos = readCsv('profiles').map(p => p.no).filter(Boolean);
+  const nos = readCsv('profiles')
+    .map(p => p.no)
+    .filter(Boolean);
   assert.equal(new Set(nos).size, nos.length);
   for (const n of nos) assert.ok(fs.existsSync(`public/chars/numbers-s/${n}.png`), `背番号${n}の画像がない`);
 });

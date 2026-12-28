@@ -18,14 +18,18 @@ test('英語の型：日本語の型にない {n}・<n> を使っていない', 
   for (const [k, v] of Object.entries(dict)) {
     const kv = new Set([...k.matchAll(/\{(\d+)\}/g)].map(m => m[1]));
     const kk = new Set([...k.matchAll(/<(\d+)>/g)].map(m => m[1]));
-    for (const m of v.matchAll(/\{(\d+)(?:\|[^}]*)?\}/g)) assert.ok(kv.has(m[1]), `「${k}」の英語に {${m[1]}} がない値`);
+    for (const m of v.matchAll(/\{(\d+)(?:\|[^}]*)?\}/g))
+      assert.ok(kv.has(m[1]), `「${k}」の英語に {${m[1]}} がない値`);
     for (const m of v.matchAll(/<(\d+)>/g)) assert.ok(kk.has(m[1]), `「${k}」の英語に <${m[1]}> がない要素`);
     assert.ok(!JP.test(v.replace(/日本語/g, '')), `「${k}」の英語に日本語が残っている：${v}`);
   }
 });
 
 test('はめこみ：数・序数・月・固有名詞', () => {
-  const r = (ja, en) => { const { key, vals } = makeKey([ja], namer); return render(en, vals, namer).join(''); };
+  const r = (ja, en) => {
+    const { key, vals } = makeKey([ja], namer);
+    return render(en, vals, namer).join('');
+  };
   assert.equal(r('1試合', '{0} {0|game|games}'), '1 game');
   assert.equal(r('3試合', '{0} {0|game|games}'), '3 games');
   assert.equal(r('22位', '{0|ord}'), '22nd');
@@ -46,7 +50,8 @@ test('応援のひとこと（cheers.csv）はすべて英語がある', () => {
 });
 
 test('更新履歴（updates.json）はすべて英語がある', () => {
-  for (const d of JSON.parse(fs.readFileSync('src/data/updates.json', 'utf8'))) for (const it of d.items) assert.ok(has(it.text), `更新履歴「${it.text}」の英語がない`);
+  for (const d of JSON.parse(fs.readFileSync('src/data/updates.json', 'utf8')))
+    for (const it of d.items) assert.ok(has(it.text), `更新履歴「${it.text}」の英語がない`);
 });
 
 test('おすすめスポット（spots.csv）の名前・ひとことに英語がある', () => {
@@ -67,7 +72,10 @@ test('声の打ち上げ：短くした声にも英語がある', () => {
 test('てげ好き（suki.json）の声に英語がある', () => {
   for (const s of JSON.parse(fs.readFileSync('src/data/suki.json', 'utf8'))) {
     assert.ok(has(String(s.body).replace(/\s+/g, ' ')), `てげ好き ${s.id} の本文の英語がない`);
-    assert.ok(!JP.test(s.nickname) || has(`${s.nickname}さん`), `てげ好き ${s.id} の名前「${s.nickname}さん」の英語がない`);
+    assert.ok(
+      !JP.test(s.nickname) || has(`${s.nickname}さん`),
+      `てげ好き ${s.id} の名前「${s.nickname}さん」の英語がない`,
+    );
   }
 });
 

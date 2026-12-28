@@ -9,9 +9,17 @@ export const stillMode = () => matchMedia('(prefers-reduced-motion: reduce)').ma
  *   start＝はじめの形に戻す、frame＝経った時間の形にする、end＝終わりの形にする
  */
 export function makePlayer({ btn, total, start, frame, end }) {
-  let raf = 0, t0 = 0;
-  const label = t => { btn.textContent = t; };
-  const finish = () => { cancelAnimationFrame(raf); raf = 0; end(); label('もう一度'); };
+  let raf = 0,
+    t0 = 0;
+  const label = t => {
+    btn.textContent = t;
+  };
+  const finish = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    end();
+    label('もう一度');
+  };
   const tick = now => {
     const t = now - t0;
     if (t >= total) return finish();
@@ -20,7 +28,10 @@ export function makePlayer({ btn, total, start, frame, end }) {
   };
   return {
     press() {
-      if (raf) { if (performance.now() - t0 > GUARD) finish(); return; }
+      if (raf) {
+        if (performance.now() - t0 > GUARD) finish();
+        return;
+      }
       start();
       if (stillMode()) return finish();
       label('スキップ');

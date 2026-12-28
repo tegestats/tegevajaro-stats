@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { BALL_SVG } from '../config/inline.js';
+import { BALL_SVG } from '../config/art.js';
 import SukiForm from '../components/SukiForm.astro';
 import Koe from '../components/Koe.astro';
 import { SITE } from '../config/site.js';
@@ -15,8 +15,20 @@ const tags = tagCounts(rows);
 const pageUrl = `${SITE.url}/tegesuki/`;
 const likesApi = SITE.spots.api ? new URL('/api/likes', SITE.spots.api).href : '';
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
-const stamp = (d: string, t = '') => { const [y, m, dd] = d.split('-').map(Number); return `${y}/${String(m).padStart(2, '0')}/${String(dd).padStart(2, '0')}(${WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]})${t ? ' ' + t : ''}`; };
-const summary = rows.length ? `${rows.length}件の声${tags.length ? `（${tags.slice(0, 4).map(t => `${t.tag} ${t.n}件`).join('・')}）` : ''}` : '';
+const stamp = (d: string, t = '') => {
+  const [y, m, dd] = d.split('-').map(Number);
+  return `${y}/${String(m).padStart(2, '0')}/${String(dd).padStart(2, '0')}(${WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]})${t ? ' ' + t : ''}`;
+};
+const summary = rows.length
+  ? `${rows.length}件の声${
+      tags.length
+        ? `（${tags
+            .slice(0, 4)
+            .map(t => `${t.tag} ${t.n}件`)
+            .join('・')}）`
+        : ''
+    }`
+  : '';
 import Hint from '../components/Hint.astro';
 ---
 <Base current="tegesuki" ld={[sukiLd(rows, pageUrl)]} title="てげ好き テゲバの好きなところを語るスレ"
@@ -110,34 +122,75 @@ import Hint from '../components/Hint.astro';
   list.addEventListener('click', e => {
     const t = e.target as HTMLElement;
     const tp = t.closest<HTMLButtonElement>('[data-tagpick]');
-    if (tp) { pickTag(tp.dataset.tagpick!); document.querySelector('.bbs')?.scrollIntoView({ block: 'start' }); }
+    if (tp) {
+      pickTag(tp.dataset.tagpick!);
+      document.querySelector('.bbs')?.scrollIntoView({ block: 'start' });
+    }
   });
 
   // ---- いいね！：数は Worker から。押したかどうかはこの端末に覚えておく ----
   const api = (document.querySelector('.bbs') as HTMLElement).dataset.likesApi;
   const likes = new Map<string, number>();
-  const mine = (() => { try { return new Set<string>(JSON.parse(localStorage.getItem('tg:likes') || '[]')); } catch { return new Set<string>(); } })();
-  const save = () => { try { localStorage.setItem('tg:likes', JSON.stringify([...mine])); } catch { /* 覚えられなくても続ける */ } };
-  const paint = () => list.querySelectorAll<HTMLButtonElement>('[data-like]').forEach(b => {
-    const id = b.dataset.like!, n = likes.get(id) || 0;
-    b.setAttribute('aria-pressed', String(mine.has(id)));
-    b.querySelector('[data-n]')!.textContent = n ? String(n) : '';
-  });
+  const mine = (() => {
+    try {
+      return new Set<string>(JSON.parse(localStorage.getItem('tg:likes') || '[]'));
+    } catch {
+      return new Set<string>();
+    }
+  })();
+  const save = () => {
+    try {
+      localStorage.setItem('tg:likes', JSON.stringify([...mine]));
+    } catch {
+      /* 覚えられなくても続ける */
+    }
+  };
+  const paint = () =>
+    list.querySelectorAll<HTMLButtonElement>('[data-like]').forEach(b => {
+      const id = b.dataset.like!,
+        n = likes.get(id) || 0;
+      b.setAttribute('aria-pressed', String(mine.has(id)));
+      b.querySelector('[data-n]')!.textContent = n ? String(n) : '';
+    });
   paint();
   if (api && items.length) {
-    fetch(api, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d?.counts) { for (const [k, v] of Object.entries(d.counts)) likes.set(k, Number(v)); paint(); if (sort?.value === 'like') order(); } }).catch(() => {});
+    fetch(api, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (d?.counts) {
+          for (const [k, v] of Object.entries(d.counts)) likes.set(k, Number(v));
+          paint();
+          if (sort?.value === 'like') order();
+        }
+      })
+      .catch(() => {});
     list.addEventListener('click', async e => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-like]');
       if (!b) return;
-      const id = b.dataset.like!, on = !mine.has(id);
-      if (on) mine.add(id); else mine.delete(id);
-      likes.set(id, Math.max(0, (likes.get(id) || 0) + (on ? 1 : -1))); save(); paint();
-      b.classList.remove('pop'); void b.offsetWidth; if (on) b.classList.add('pop');
+      const id = b.dataset.like!,
+        on = !mine.has(id);
+      if (on) mine.add(id);
+      else mine.delete(id);
+      likes.set(id, Math.max(0, (likes.get(id) || 0) + (on ? 1 : -1)));
+      save();
+      paint();
+      b.classList.remove('pop');
+      void b.offsetWidth;
+      if (on) b.classList.add('pop');
       try {
-        const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, on }) });
+        const r = await fetch(api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, on }),
+        });
         const d = await r.json().catch(() => null);
-        if (d && typeof d.n === 'number') { likes.set(id, d.n); paint(); }
-      } catch { /* 数は次に開いたときにそろう */ }
+        if (d && typeof d.n === 'number') {
+          likes.set(id, d.n);
+          paint();
+        }
+      } catch {
+        /* 数は次に開いたときにそろう */
+      }
     });
   }
 
@@ -148,13 +201,27 @@ import Hint from '../components/Hint.astro';
   const count = document.querySelector('[data-suki-n]')!;
   const tagBtns = [...document.querySelectorAll<HTMLButtonElement>('.suki-tags [data-tag]')];
   const norm = (s: string) => toHiragana(s).toLowerCase().replace(/\s+/g, '');
-  const text = new Map(items.map(li => [li, norm(li.querySelector('.res-h')!.textContent! + li.querySelector('.res-body')!.textContent! + (li.dataset.tags || ''))]));
+  const text = new Map(
+    items.map(li => [
+      li,
+      norm(
+        li.querySelector('.res-h')!.textContent! + li.querySelector('.res-body')!.textContent! + (li.dataset.tags || ''),
+      ),
+    ]),
+  );
   const per = document.getElementById('sukiPer') as HTMLSelectElement | null;
   const pager = document.getElementById('sukiPager')!;
   const range = document.getElementById('sukiRange')!;
   const nums = document.getElementById('sukiNums')!;
-  let tag = '', page = 0, matched: HTMLLIElement[] = [];
-  try { const v = localStorage.getItem('tg:sukiPer'); if (per && v && [...per.options].some(o => o.value === v)) per.value = v; } catch { /* 覚えていなくてもよい */ }
+  let tag = '',
+    page = 0,
+    matched: HTMLLIElement[] = [];
+  try {
+    const v = localStorage.getItem('tg:sukiPer');
+    if (per && v && [...per.options].some(o => o.value === v)) per.value = v;
+  } catch {
+    /* 覚えていなくてもよい */
+  }
   const size = () => Number(per?.value) || 20;
   const pages = () => Math.max(1, Math.ceil(matched.length / size()));
 
@@ -162,15 +229,22 @@ import Hint from '../components/Hint.astro';
   const by: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
     old: (a, b) => Number(a.dataset.no) - Number(b.dataset.no),
     new: (a, b) => Number(b.dataset.no) - Number(a.dataset.no),
-    like: (a, b) => (likes.get(b.dataset.key!) || 0) - (likes.get(a.dataset.key!) || 0) || Number(a.dataset.no) - Number(b.dataset.no),
+    like: (a, b) =>
+      (likes.get(b.dataset.key!) || 0) - (likes.get(a.dataset.key!) || 0) || Number(a.dataset.no) - Number(b.dataset.no),
     long: (a, b) => Number(b.dataset.len) - Number(a.dataset.len),
   };
-  const terms = () => (q?.value || '').split(/[\s　]+/).map(norm).filter(Boolean);
+  const terms = () =>
+    (q?.value || '')
+      .split(/[\s　]+/)
+      .map(norm)
+      .filter(Boolean);
   const filtering = () => !!(tag || terms().length);
   function compute() {
     const ts = terms();
     const sorted = [...items].sort(by[sort?.value || 'new'] || by.new);
-    matched = sorted.filter(li => (!tag || (li.dataset.tags || '').split('|').includes(tag)) && ts.every(t => text.get(li)!.includes(t)));
+    matched = sorted.filter(
+      li => (!tag || (li.dataset.tags || '').split('|').includes(tag)) && ts.every(t => text.get(li)!.includes(t)),
+    );
     list.append(...sorted);
   }
   // 検索した言葉に色を付ける（CSS Custom Highlight API。ページの文字には手を加えないので、リンクや折り返しに影響しない。
@@ -178,36 +252,45 @@ import Hint from '../components/Hint.astro';
   const canMark = typeof CSS !== 'undefined' && 'highlights' in CSS;
   function mark(shown: Iterable<HTMLLIElement>) {
     if (!canMark) return;
-    const ts = terms(), ranges: Range[] = [];
-    if (ts.length) for (const li of shown) for (const el of li.querySelectorAll('.res-nm, .res-body')) {
-      // 文字ごとに「探す用の文字」と「元の場所」を対応させる（文が細かい span に分かれていても、つなげて探す）
-      let flat = '';
-      const at: [Text, number, number][] = [];
-      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      for (let n = walk.nextNode() as Text | null; n; n = walk.nextNode() as Text | null) {
-        let i = 0;
-        for (const ch of n.data) {
-          const c = norm(ch);
-          for (const x of c) { flat += x; at.push([n, i, ch.length]); }
-          i += ch.length;
+    const ts = terms(),
+      ranges: Range[] = [];
+    if (ts.length)
+      for (const li of shown)
+        for (const el of li.querySelectorAll('.res-nm, .res-body')) {
+          // 文字ごとに「探す用の文字」と「元の場所」を対応させる（文が細かい span に分かれていても、つなげて探す）
+          let flat = '';
+          const at: [Text, number, number][] = [];
+          const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode() as Text | null; n; n = walk.nextNode() as Text | null) {
+            let i = 0;
+            for (const ch of n.data) {
+              const c = norm(ch);
+              for (const x of c) {
+                flat += x;
+                at.push([n, i, ch.length]);
+              }
+              i += ch.length;
+            }
+          }
+          for (const t of ts) {
+            for (let k = flat.indexOf(t); k >= 0; k = flat.indexOf(t, k + t.length)) {
+              const [sn, so] = at[k],
+                [en, eo, el2] = at[k + t.length - 1];
+              const r = document.createRange();
+              r.setStart(sn, so);
+              r.setEnd(en, eo + el2);
+              ranges.push(r);
+            }
+          }
         }
-      }
-      for (const t of ts) {
-        for (let k = flat.indexOf(t); k >= 0; k = flat.indexOf(t, k + t.length)) {
-          const [sn, so] = at[k], [en, eo, el2] = at[k + t.length - 1];
-          const r = document.createRange();
-          r.setStart(sn, so); r.setEnd(en, eo + el2);
-          ranges.push(r);
-        }
-      }
-    }
     // @ts-ignore Highlight は新しめの API
     CSS.highlights.set('suki-q', new Highlight(...ranges));
   }
 
   function render() {
     page = Math.min(Math.max(0, page), pages() - 1);
-    const from = page * size(), show = new Set(matched.slice(from, from + size()));
+    const from = page * size(),
+      show = new Set(matched.slice(from, from + size()));
     for (const li of items) li.hidden = !show.has(li);
     mark(show);
     const f = filtering();
@@ -217,23 +300,34 @@ import Hint from '../components/Hint.astro';
     pager.hidden = !many;
     if (many) {
       range.textContent = `${from + 1}〜${Math.min(from + size(), matched.length)}件目（${matched.length}件中）`;
-      const n = pages(), want = new Set([0, n - 1, page - 1, page, page + 1].filter(i => i >= 0 && i < n));
+      const n = pages(),
+        want = new Set([0, n - 1, page - 1, page, page + 1].filter(i => i >= 0 && i < n));
       const out: (HTMLElement | Text)[] = [];
       let last = -1;
       for (const i of [...want].sort((a, b) => a - b)) {
         if (i - last > 1) out.push(document.createTextNode('…'));
         const b = document.createElement('button');
-        b.type = 'button'; b.dataset.page = String(i); b.textContent = String(i + 1);
+        b.type = 'button';
+        b.dataset.page = String(i);
+        b.textContent = String(i + 1);
         if (i === page) b.setAttribute('aria-current', 'page');
-        out.push(b); last = i;
+        out.push(b);
+        last = i;
       }
       nums.replaceChildren(...out);
       pager.querySelector<HTMLButtonElement>('[data-page="prev"]')!.disabled = page === 0;
       pager.querySelector<HTMLButtonElement>('[data-page="next"]')!.disabled = page >= n - 1;
     }
   }
-  const apply = () => { page = 0; compute(); render(); };
-  function order() { compute(); render(); }
+  const apply = () => {
+    page = 0;
+    compute();
+    render();
+  };
+  function order() {
+    compute();
+    render();
+  }
   function pickTag(t: string) {
     tag = t;
     for (const b of tagBtns) b.setAttribute('aria-pressed', String((b.dataset.tag || '') === t));
@@ -243,14 +337,26 @@ import Hint from '../components/Hint.astro';
   function reveal(no: string) {
     const li = byNo.get(no);
     if (!li) return;
-    if (!matched.includes(li)) { if (q) q.value = ''; tag = ''; for (const b of tagBtns) b.setAttribute('aria-pressed', String(!b.dataset.tag)); compute(); }
+    if (!matched.includes(li)) {
+      if (q) q.value = '';
+      tag = '';
+      for (const b of tagBtns) b.setAttribute('aria-pressed', String(!b.dataset.tag));
+      compute();
+    }
     page = Math.floor(matched.indexOf(li) / size());
     render();
     all.forEach(x => x.classList.toggle('hit', x === li));
   }
   q?.addEventListener('input', apply);
   sort?.addEventListener('change', apply);
-  per?.addEventListener('change', () => { try { localStorage.setItem('tg:sukiPer', per.value); } catch { /* 覚えなくてもよい */ } apply(); });
+  per?.addEventListener('change', () => {
+    try {
+      localStorage.setItem('tg:sukiPer', per.value);
+    } catch {
+      /* 覚えなくてもよい */
+    }
+    apply();
+  });
   for (const b of tagBtns) b.addEventListener('click', () => pickTag(b.dataset.tag || ''));
   pager.addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-page]');
@@ -271,12 +377,29 @@ import Hint from '../components/Hint.astro';
     const listBottom = list.getBoundingClientRect().bottom;
     toTop.hidden = !(tools.getBoundingClientRect().bottom < -innerHeight * 0.5 && listBottom > innerHeight * 0.4);
   };
-  addEventListener('scroll', () => { if (!rqTop) rqTop = requestAnimationFrame(updTop); }, { passive: true });
-  toTop.addEventListener('click', () => { tools.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  addEventListener(
+    'scroll',
+    () => {
+      if (!rqTop) rqTop = requestAnimationFrame(updTop);
+    },
+    { passive: true },
+  );
+  toTop.addEventListener('click', () => {
+    tools.scrollIntoView({
+      block: 'start',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  });
   updTop();
 
   // #r12 で来たら、そのレスのあるページを開いて目立たせる
-  const go = () => { const h = location.hash.match(/^#r(\d+)$/); if (h) { reveal(h[1]); byNo.get(h[1])?.scrollIntoView({ block: 'start' }); } };
+  const go = () => {
+    const h = location.hash.match(/^#r(\d+)$/);
+    if (h) {
+      reveal(h[1]);
+      byNo.get(h[1])?.scrollIntoView({ block: 'start' });
+    }
+  };
   go();
   addEventListener('hashchange', go);
 </script>

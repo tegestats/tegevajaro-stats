@@ -1,4 +1,5 @@
 ---
+// ランキング：種類（ゴール・出場・貢献・プレー・トリビア・歴代）ごとにまとめて並べる
 import { SITE } from '../config/site.js';
 import Base from '../layouts/Base.astro';
 import RankCard from '../components/RankCard.astro';
@@ -8,18 +9,43 @@ import Ask from '../components/Ask.astro';
 import Toc from '../components/Toc.astro';
 import { getData, getShareables } from '../lib/data.js';
 const d = getData();
-const share = new Map(getShareables().filter(s => s.kind === 'r').map(s => [s.id, s]));
+const share = new Map(
+  getShareables()
+    .filter(s => s.kind === 'r')
+    .map(s => [s.id, s]),
+);
 // 大項目（アコーディオン）：ランキングの種類ごと
 const CAT_ICON = { goal: 'ball', time: 'stopwatch', team: 'flag', play: 'network', trivia: 'star' };
-const cats = [['goal', 'ゴール'], ['time', '出場'], ['team', '貢献'], ['play', 'プレー'], ['trivia', 'トリビア'], ['history', '歴代']]
-  .filter(([c]) => c && d.rankings.some(r => r.meta.cat === c && r.rows.length));
+const cats = [
+  ['goal', 'ゴール'],
+  ['time', '出場'],
+  ['team', '貢献'],
+  ['play', 'プレー'],
+  ['trivia', 'トリビア'],
+  ['history', '歴代'],
+].filter(([c]) => c && d.rankings.some(r => r.meta.cat === c && r.rows.length));
 // 検索結果に出る説明の先頭に、いくつかのランキングの1位（「テゲバジャーロ宮崎 ランキング」で探した人が中身をつかめるように）
-const lead = id => { const r = d.rankings.find(x => x.meta.id === id); const f = r?.rows.filter(x => x._rank === 1) || []; return f.length && f.length <= 2 ? `${r.meta.title.replace(/^\S+\s/, '')}1位は${f.map(x => x.name).join('・')}` : ''; };
+const lead = id => {
+  const r = d.rankings.find(x => x.meta.id === id);
+  const f = r?.rows.filter(x => x._rank === 1) || [];
+  return f.length && f.length <= 2 ? `${r.meta.title.replace(/^\S+\s/, '')}1位は${f.map(x => x.name).join('・')}` : '';
+};
 const leads = ['share', 'winner', 'iron'].map(lead).filter(Boolean);
 const leadText = leads.length ? `${leads.join('、')}。` : '';
 const nRank = d.rankings.filter(r => r.rows.length).length;
 // データ元：カードごとには書かず、ページの上の「データ元」に1か所でまとめる（同じ元は、いちばん新しい節だけ）
-const srcs = (() => { const m = new Map<string, number>(); for (const r of d.rankings) { if (!r.rows.length || !r.meta.src) continue; const u = Number(r.meta.upto) || 0; m.set(r.meta.src, Math.max(m.get(r.meta.src) ?? 0, u)); } return [...m].map(([s, u]) => `${s === 'Football LAB' ? 'Football LAB（©DataStadium Inc.）' : s}${u ? `（第${u}節まで）` : s === 'Jリーグ記録から集計' ? `（${SITE.roundLabel}まで）` : ''}`); })();
+const srcs = (() => {
+  const m = new Map<string, number>();
+  for (const r of d.rankings) {
+    if (!r.rows.length || !r.meta.src) continue;
+    const u = Number(r.meta.upto) || 0;
+    m.set(r.meta.src, Math.max(m.get(r.meta.src) ?? 0, u));
+  }
+  return [...m].map(
+    ([s, u]) =>
+      `${s === 'Football LAB' ? 'Football LAB（©DataStadium Inc.）' : s}${u ? `（第${u}節まで）` : s === 'Jリーグ記録から集計' ? `（${SITE.roundLabel}まで）` : ''}`,
+  );
+})();
 import Hint from '../components/Hint.astro';
 // 背番号 → 選手ページの同じ背番号へ
 const nos = new Map<string, string>(d.profiles.filter(p => p.no).map(p => [p.name, String(p.no)]));
@@ -45,15 +71,21 @@ const nos = new Map<string, string>(d.profiles.filter(p => p.no).map(p => [p.nam
 <script>
   // 行をタップすると内訳（「ピッチにいる間 得点18・失点13」など）を開く
   const toggleRow = (li: HTMLElement) => {
-    const det = li.querySelector<HTMLElement>('.det'); if (!det) return;
-    det.hidden = !det.hidden; li.setAttribute('aria-expanded', String(!det.hidden));
+    const det = li.querySelector<HTMLElement>('.det');
+    if (!det) return;
+    det.hidden = !det.hidden;
+    li.setAttribute('aria-expanded', String(!det.hidden));
   };
   document.getElementById('recGrid')?.addEventListener('click', e => {
     if ((e.target as HTMLElement).closest('a')) return;
-    const li = (e.target as HTMLElement).closest<HTMLElement>('li.has-det'); if (li) toggleRow(li);
+    const li = (e.target as HTMLElement).closest<HTMLElement>('li.has-det');
+    if (li) toggleRow(li);
   });
   document.getElementById('recGrid')?.addEventListener('keydown', e => {
     const li = (e.target as HTMLElement).closest<HTMLElement>('li.has-det');
-    if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleRow(li); }
+    if (li && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      toggleRow(li);
+    }
   });
 </script>

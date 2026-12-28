@@ -1,11 +1,32 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateSubmission, validateLink, validateRemoval, REMOVAL_REASONS, validateContact, CONTACT_KINDS, jstDay, ipHash, contentKey, sha256 } from '../src/validate.js';
+import {
+  validateSubmission,
+  validateLink,
+  validateRemoval,
+  REMOVAL_REASONS,
+  validateContact,
+  CONTACT_KINDS,
+  jstDay,
+  ipHash,
+  contentKey,
+  sha256,
+} from '../src/validate.js';
 
 test('ふつうの投稿は通る', () => {
-  const r = validateSubmission({ name: '道の駅 日向', area: '日向市', info: '試合前の腹ごしらえに', x_handle: '@tegesapo_1' });
+  const r = validateSubmission({
+    name: '道の駅 日向',
+    area: '日向市',
+    info: '試合前の腹ごしらえに',
+    x_handle: '@tegesapo_1',
+  });
   assert.equal(r.ok, true);
-  assert.deepEqual(r.value, { name: '道の駅 日向', area: '日向市', info: '試合前の腹ごしらえに', x_handle: 'tegesapo_1' });
+  assert.deepEqual(r.value, {
+    name: '道の駅 日向',
+    area: '日向市',
+    info: '試合前の腹ごしらえに',
+    x_handle: 'tegesapo_1',
+  });
 });
 test('必須・長さ・URL・X アカウントの形', () => {
   assert.equal(validateSubmission({ name: '', info: 'a' }).ok, false);
@@ -33,7 +54,10 @@ test('IP のハッシュは日が変わると別の値になり、元の IP は�
 });
 
 test('同じ内容の判定：空白・記号・大文字小文字・全角半角のちがいは同じとみなす', async () => {
-  assert.equal(contentKey('テゲバ食堂', 'チキン南蛮が おいしい！'), contentKey(' テゲバ食堂 ', 'チキン南蛮がおいしい!!'));
+  assert.equal(
+    contentKey('テゲバ食堂', 'チキン南蛮が おいしい！'),
+    contentKey(' テゲバ食堂 ', 'チキン南蛮がおいしい!!'),
+  );
   assert.equal(contentKey('Cafe ABC', 'Good'), contentKey('ｃａｆｅ　abc', 'good.'));
   assert.notEqual(contentKey('テゲバ食堂', 'チキン南蛮'), contentKey('テゲバ食堂', 'からあげ'));
   assert.match(await sha256('x'), /^[0-9a-f]{64}$/);
@@ -48,7 +72,10 @@ test('ハート：スポットの id と押した・外したの形', () => {
 });
 
 test('リンク集の情報提供：URL の形だけ受け、https:// がなければ補う', () => {
-  assert.deepEqual(validateLink({ url: 'https://www.youtube.com/@tatsu51' }), { ok: true, value: { url: 'https://www.youtube.com/@tatsu51' } });
+  assert.deepEqual(validateLink({ url: 'https://www.youtube.com/@tatsu51' }), {
+    ok: true,
+    value: { url: 'https://www.youtube.com/@tatsu51' },
+  });
   assert.equal(validateLink({ url: 'note.com/someone' }).value.url, 'https://note.com/someone');
   assert.equal(validateLink({ url: '' }).ok, false);
   assert.equal(validateLink({ url: 'テゲバ最高' }).ok, false);
@@ -59,7 +86,10 @@ test('リンク集の情報提供：URL の形だけ受け、https:// がなけ�
 });
 
 test('掲載をやめる依頼：対象は s〇・l〇、理由は決めた中から、ひとことは200文字まで', () => {
-  assert.deepEqual(validateRemoval({ item: 's5', reason: REMOVAL_REASONS[1], note: '' }), { ok: true, value: { item: 's5', reason: REMOVAL_REASONS[1], note: '' } });
+  assert.deepEqual(validateRemoval({ item: 's5', reason: REMOVAL_REASONS[1], note: '' }), {
+    ok: true,
+    value: { item: 's5', reason: REMOVAL_REASONS[1], note: '' },
+  });
   assert.equal(validateRemoval({ item: 'l12', reason: 'その他', note: 'お願いします' }).ok, true);
   assert.equal(validateRemoval({ item: 'x1', reason: 'その他' }).ok, false);
   assert.equal(validateRemoval({ item: 's1', reason: 'なんとなく' }).ok, false);
@@ -68,7 +98,12 @@ test('掲載をやめる依頼：対象は s〇・l〇、理由は決めた中�
 });
 
 test('お問い合わせ：種類と内容は必須・返信先とお名前は任意・URL は書ける', () => {
-  const ok = validateContact({ kind: CONTACT_KINDS[0], org: '　〇〇株式会社 ', reply: 'info@example.com', body: '掲載について確認させてください。\nhttps://example.com/page' });
+  const ok = validateContact({
+    kind: CONTACT_KINDS[0],
+    org: '　〇〇株式会社 ',
+    reply: 'info@example.com',
+    body: '掲載について確認させてください。\nhttps://example.com/page',
+  });
   assert.equal(ok.ok, true);
   assert.equal(ok.value.org, '〇〇株式会社');
   assert.equal(validateContact({ kind: 'ほか', body: 'あいうえおか' }).ok, false);

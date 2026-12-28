@@ -8,7 +8,15 @@ import { SITE } from '../config/site.js';
 
 /** 日本時間の今日（UTC の 0 時にそろえた Date） */
 export function todayJst(now = new Date()) {
-  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).split('-').map(Number);
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+    .format(now)
+    .split('-')
+    .map(Number);
   return new Date(Date.UTC(y, m - 1, d));
 }
 
@@ -18,7 +26,8 @@ export function bdayInfo(birth, t = todayJst()) {
   const [y, m, d] = birth.split('-').map(Number);
   let next = new Date(Date.UTC(t.getUTCFullYear(), m - 1, d));
   if (next < t) next = new Date(Date.UTC(t.getUTCFullYear() + 1, m - 1, d));
-  const age = t.getUTCFullYear() - y - ((t.getUTCMonth() + 1 < m || (t.getUTCMonth() + 1 === m && t.getUTCDate() < d)) ? 1 : 0);
+  const age =
+    t.getUTCFullYear() - y - (t.getUTCMonth() + 1 < m || (t.getUTCMonth() + 1 === m && t.getUTCDate() < d) ? 1 : 0);
   return { days: Math.round((next - t) / 86400000), turning: next.getUTCFullYear() - y, age, m, d };
 }
 
@@ -30,29 +39,39 @@ export const bdayPeople = (profiles, mascots = SITE.mascots || []) => [
 
 /** 今日の誕生日と、これから31日以内の誕生日（近い順）。今日の人はページ上の「お誕生日おめでとう！」で祝うので、「もうすぐ誕生日」には入れない */
 export function bdayState(people, t = todayJst()) {
-  const all = people.map(p => ({ p, b: bdayInfo(p.birth, t) })).filter(x => x.b && x.b.days <= 31).sort((a, b) => a.b.days - b.b.days);
+  const all = people
+    .map(p => ({ p, b: bdayInfo(p.birth, t) }))
+    .filter(x => x.b && x.b.days <= 31)
+    .sort((a, b) => a.b.days - b.b.days);
   return { soon: all.filter(x => x.b.days > 0), today: all.filter(x => x.b.days === 0) };
 }
 /** 表示が同じかどうかを見分ける印（名前と日数） */
 export const bdayKey = list => list.map(({ p, b }) => `${p.name}:${b.days}`).join('|');
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const callName = p => p.mascot ? p.name : `${p.name}選手`;
-const ageText = (p, b) => p.mascot ? '' : `${b.turning}歳`;
-const post = (text, label, cls = 'bpost') => `<a class="${cls} xbtn sm" href="${esc(xIntent(text, SITE.url + '/', ''))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}" title="${esc(label)}">${X_MARK}</a>`;
-const shirt = p => p.mascot
-  ? `<span class="bmascot">${icon('party')}</span>`
-  : `<img class="jersey jersey-sm on-color" src="${esc(href(`chars/numbers-s/${p.no}.png`))}" alt="背番号${esc(p.no)}" width="44" height="44" decoding="async" />`;
+const esc = s =>
+  String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const callName = p => (p.mascot ? p.name : `${p.name}選手`);
+const ageText = (p, b) => (p.mascot ? '' : `${b.turning}歳`);
+const post = (text, label, cls = 'bpost') =>
+  `<a class="${cls} xbtn sm" href="${esc(xIntent(text, SITE.url + '/', ''))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label)}" title="${esc(label)}">${X_MARK}</a>`;
+const shirt = p =>
+  p.mascot
+    ? `<span class="bmascot">${icon('party')}</span>`
+    : `<img class="jersey jersey-sm on-color" src="${esc(href(`chars/numbers-s/${p.no}.png`))}" alt="背番号${esc(p.no)}" width="44" height="44" decoding="async" />`;
 
 /** ページ上の「お誕生日おめでとう！」の中身（今日の誕生日がなければ空） */
 export function hbdHtml(today, plUrls = {}) {
   if (!today.length) return '';
   const names = today.map(({ p }) => callName(p)).join('・');
-  const who = today.map(({ p, b }) => {
-    const url = !p.mascot && plUrls[p.name];
-    const nm = url ? `<a class="pl-link hbd-nm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}選手</a>` : `<span class="hbd-nm">${esc(callName(p))}</span>`;
-    return `<span class="hbd-p">${shirt(p)}${nm}<span class="hbd-age">${p.mascot ? 'おめでとう！' : `${b.turning}歳`}</span></span>`;
-  }).join('');
+  const who = today
+    .map(({ p, b }) => {
+      const url = !p.mascot && plUrls[p.name];
+      const nm = url
+        ? `<a class="pl-link hbd-nm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}選手</a>`
+        : `<span class="hbd-nm">${esc(callName(p))}</span>`;
+      return `<span class="hbd-p">${shirt(p)}${nm}<span class="hbd-age">${p.mascot ? 'おめでとう！' : `${b.turning}歳`}</span></span>`;
+    })
+    .join('');
   const text = `今日は${names}の誕生日！${today.length === 1 && !today[0].p.mascot ? `${today[0].b.turning}歳、` : ''}おめでとうございます🎂🎉 テゲサポみんなでお祝いしよう！\n${SITE.hashtags}`;
   return `<div class="msg"><img class="hbd-title" src="${esc(href('otanjoubi.svg'))}" alt="お誕生日おめでとう！" width="2076" height="263" decoding="async" /></div><div class="hbd-row"><div class="who">${who}</div>${post(text, 'お祝いをXでポスト')}</div>`;
 }
@@ -60,12 +79,14 @@ export function hbdHtml(today, plUrls = {}) {
 /** 「もうすぐ誕生日」の中身（31日以内に誕生日がなければ空） */
 export function soonHtml(soon) {
   if (!soon.length) return '';
-  const cards = soon.map(({ p, b }) => {
-    const nm = `<span class="nm">${shirt(p)}<span>${esc(p.name)}</span></span>`;
-    const text = `${b.m}月${b.d}日は${callName(p)}の${ageText(p, b)}${p.mascot ? '' : 'の'}誕生日🎂 あと${b.days}日！ みんなでお祝いしよう\n${SITE.hashtags}`;
-    const inner = `<span class="cd">あと${b.days}日</span>${nm}<button class="bdbtn" type="button" data-bday-open="${esc(p.birth)}">${icon('cake')}${b.m}月${b.d}日${p.mascot ? '' : 'で'}</button><span class="bg2">${p.mascot ? 'お誕生日' : `${b.turning}歳`}</span>`;
-    return `<div class="bcard">${inner}${post(text, `${p.name}の誕生日をXでポスト`)}</div>`;
-  }).join('');
+  const cards = soon
+    .map(({ p, b }) => {
+      const nm = `<span class="nm">${shirt(p)}<span>${esc(p.name)}</span></span>`;
+      const text = `${b.m}月${b.d}日は${callName(p)}の${ageText(p, b)}${p.mascot ? '' : 'の'}誕生日🎂 あと${b.days}日！ みんなでお祝いしよう\n${SITE.hashtags}`;
+      const inner = `<span class="cd">あと${b.days}日</span>${nm}<button class="bdbtn" type="button" data-bday-open="${esc(p.birth)}">${icon('cake')}${b.m}月${b.d}日${p.mascot ? '' : 'で'}</button><span class="bg2">${p.mascot ? 'お誕生日' : `${b.turning}歳`}</span>`;
+      return `<div class="bcard">${inner}${post(text, `${p.name}の誕生日をXでポスト`)}</div>`;
+    })
+    .join('');
   return `<h2>${icon('cake')}もうすぐ誕生日</h2><div class="row">${cards}</div>`;
 }
 
@@ -73,7 +94,7 @@ export function soonHtml(soon) {
  * リンクカードは tools/postcards.mjs が誕生日ごとに作る（/s/b-1218/） */
 export function sameBdayText(same, md, hashtags) {
   const [m, d] = md.split('-').map(Number);
-  const call = p => p.mascot ? p.name : `${p.name}選手`;
+  const call = p => (p.mascot ? p.name : `${p.name}選手`);
   const who = same.map(call).join('・');
   return `私も${who}と同じ${m}月${d}日生まれ！🎂\n同じ誕生日の${same.every(p => p.mascot) ? who : '選手'}を応援しよう！\n${hashtags}`;
 }

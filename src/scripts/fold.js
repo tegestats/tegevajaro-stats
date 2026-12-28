@@ -5,7 +5,11 @@ const openFor = () => {
   const id = location.hash.slice(1);
   for (const d of folds) {
     const box = d.closest('[id]');
-    if ((id && box && box.id === id) || (d.dataset.odai !== undefined && new URLSearchParams(location.search).has('odai'))) d.open = true;
+    if (
+      (id && box && box.id === id) ||
+      (d.dataset.odai !== undefined && new URLSearchParams(location.search).has('odai'))
+    )
+      d.open = true;
   }
 };
 openFor();

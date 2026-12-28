@@ -22,5 +22,10 @@ if (i > 0) {
   hist[latest] = ranksOf(computeAll(D, SITE.asOf));
   console.log(`第${latest}節：${Object.keys(hist[latest]).length}件のランキングを記録しました`);
 }
-const sorted = Object.fromEntries(Object.keys(hist).map(Number).sort((a, b) => a - b).map(k => [k, hist[k]]));
+const sorted = Object.fromEntries(
+  Object.keys(hist)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .map(k => [k, hist[k]]),
+);
 fs.writeFileSync(FILE, JSON.stringify(sorted) + '\n');

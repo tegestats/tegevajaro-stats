@@ -20,7 +20,9 @@ const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** 固有名詞の表（{ 日本語: 英語 }）から、長い名前を先に探す正規表現を作る */
 export function makeNamer(names) {
-  const list = Object.keys(names).filter(Boolean).sort((a, b) => b.length - a.length);
+  const list = Object.keys(names)
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
   const re = list.length ? new RegExp(list.map(esc).join('|'), 'g') : null;
   return { names, re };
 }
@@ -34,16 +36,24 @@ export function makeKey(parts, namer) {
   const vals = [];
   let key = '';
   for (const p of parts) {
-    if (p === null) { key += `<${el++}>`; continue; }
+    if (p === null) {
+      key += `<${el++}>`;
+      continue;
+    }
     // 固有名詞と数字を、出てきた順に {n} にする
     const re = namer.re ? new RegExp(`${namer.re.source}|${NUM.source}`, 'g') : new RegExp(NUM.source, 'g');
-    key += p.replace(/[{}<>]/g, c => ({ '{': '｛', '}': '｝', '<': '＜', '>': '＞' }[c])).replace(re, m => `{${vals.push(m) - 1}}`);
+    key += p
+      .replace(/[{}<>]/g, c => ({ '{': '｛', '}': '｝', '<': '＜', '>': '＞' })[c])
+      .replace(re, m => `{${vals.push(m) - 1}}`);
   }
   key = key.replace(/\s+/g, ' ').trim();
   return { key, vals };
 }
 
-const ORD = n => { const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')); };
+const ORD = n => {
+  const v = n % 100;
+  return n + (v >= 11 && v <= 13 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+};
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** 値1つを英語に（固有名詞は表から。数字はそのまま） */
@@ -65,14 +75,20 @@ export function valueEn(v, fmt, namer) {
 export function render(tpl, vals, namer) {
   const out = [];
   const re = /\{(\d+)(?:\|([^}]*))?\}|<(\d+)>/g;
-  let i = 0, m, buf = '';
+  let i = 0,
+    m,
+    buf = '';
   while ((m = re.exec(tpl))) {
     buf += tpl.slice(i, m.index);
-    if (m[3] !== undefined) { if (buf) out.push(buf); buf = ''; out.push(+m[3]); }
-    else {
+    if (m[3] !== undefined) {
+      if (buf) out.push(buf);
+      buf = '';
+      out.push(+m[3]);
+    } else {
       const v = vals[+m[1]];
       // {0|goal|goals} は単語だけを返す（数そのものは {0} で書く）
-      buf += m[2] && m[2].includes('|') ? valueEn(v, '|' + m[2], namer).replace(/^\|/, '') : valueEn(v ?? '', m[2], namer);
+      buf +=
+        m[2] && m[2].includes('|') ? valueEn(v, '|' + m[2], namer).replace(/^\|/, '') : valueEn(v ?? '', m[2], namer);
     }
     i = re.lastIndex;
   }
@@ -83,15 +99,34 @@ export function render(tpl, vals, namer) {
 
 /** 辞書の * つきの型を、引ける形（正規表現）にしておく */
 export function makePatterns(dict) {
-  return Object.keys(dict).filter(k => k.includes('*')).map(k => {
-    const [a, b] = k.split('*');
-    return { re: new RegExp(`^${esc(a)}(.+)${esc(b)}$`), tpl: dict[k] };
-  });
+  return Object.keys(dict)
+    .filter(k => k.includes('*'))
+    .map(k => {
+      const [a, b] = k.split('*');
+      return { re: new RegExp(`^${esc(a)}(.+)${esc(b)}$`), tpl: dict[k] };
+    });
 }
 
 // 記号だけが日本語の型（「{0}・{1}」など）は、英語の記号に置きかえるだけで訳せる
-const PUNCT = { '・': ' · ', '、': ', ', '（': ' (', '）': ')', '：': ': ', '／': ' / ', '〜': '–', '！': '!', '？': '?', '　': ' ', '＆': ' & ' };
-const punctEn = k => k.replace(/[・、（）：／〜！？　＆]/g, c => PUNCT[c]).replace(/\( /g, '(').replace(/ {2,}/g, ' ').trim();
+const PUNCT = {
+  '・': ' · ',
+  '、': ', ',
+  '（': ' (',
+  '）': ')',
+  '：': ': ',
+  '／': ' / ',
+  '〜': '–',
+  '！': '!',
+  '？': '?',
+  '　': ' ',
+  '＆': ' & ',
+};
+const punctEn = k =>
+  k
+    .replace(/[・、（）：／〜！？　＆]/g, c => PUNCT[c])
+    .replace(/\( /g, '(')
+    .replace(/ {2,}/g, ' ')
+    .trim();
 
 /** 型 → 英語の型（そのまま辞書にあるか、* つきの型にあてはまるか。固有名詞と数字だけの型はそのまま）。見つからなければ undefined */
 export function lookup(key, dict, pats, depth = 0) {
@@ -114,5 +149,7 @@ export function translateText(text, dict, namer, pats) {
   const { key, vals } = makeKey([text], namer);
   const tpl = lookup(key, dict, pats);
   if (tpl === undefined) return null;
-  return render(tpl, vals, namer).filter(x => typeof x === 'string').join('');
+  return render(tpl, vals, namer)
+    .filter(x => typeof x === 'string')
+    .join('');
 }

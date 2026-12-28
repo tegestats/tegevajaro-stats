@@ -3,9 +3,21 @@
 import Base from '../layouts/Base.astro';
 import { href } from '../lib/util.js';
 ---
-<Base current="removal" noindex title="掲載をやめる依頼" description="掲載をやめる依頼の受付は「テゲスタ！への連絡」に移りました。">
+
+<Base
+  current="removal"
+  noindex
+  title="掲載をやめる依頼"
+  description="掲載をやめる依頼の受付は「テゲスタ！への連絡」に移りました。"
+>
   <section class="card">
-    <p class="page-lead">掲載をやめる依頼の受付は、<a id="rmGo" href={href('contact/#removal')}>テゲスタ！への連絡</a>に移りました。</p>
+    <p class="page-lead">
+      掲載をやめる依頼の受付は、
+      <a id="rmGo" href={href('contact/#removal')}>
+        テゲスタ！への連絡
+      </a>
+      に移りました。
+    </p>
   </section>
 </Base>
 <script>

@@ -22,7 +22,13 @@ test('過去の試合：大会・ホーム/アウェイ・日付の形がそろ�
 
 // Football LAB のシーズン比較（https://www.football-lab.jp/myzk/season/）と同じ成績になるか
 test('J3 のシーズン成績が公式の値と一致する', () => {
-  const want = { 2021: [16, 5, 7, 44, 31], 2022: [12, 10, 12, 45, 47], 2023: [9, 12, 17, 31, 52], 2024: [12, 10, 16, 46, 50], 2025: [19, 10, 9, 61, 45] };
+  const want = {
+    2021: [16, 5, 7, 44, 31],
+    2022: [12, 10, 12, 45, 47],
+    2023: [9, 12, 17, 31, 52],
+    2024: [12, 10, 16, 46, 50],
+    2025: [19, 10, 9, 61, 45],
+  };
   for (const [y, v] of Object.entries(want)) {
     const r = record(matches.filter(m => m.season === y && m.comp === 'j3'));
     assert.deepEqual([r.w, r.d, r.l, r.gf, r.ga], v, `${y}年`);
@@ -58,7 +64,10 @@ test('対戦相手：どのクラブにも、よみ（検索用）といまの�
     assert.ok(clubKana(full), `${full} のよみがない`);
     assert.ok(categoryOf(full), `${full} のカテゴリがない`);
   }
-  const k = nameKeys({ name: '鹿児島ユナイテッドFC 鹿児島 鹿児島ユナイテッドfc', kana: clubKana('鹿児島ユナイテッドFC') });
+  const k = nameKeys({
+    name: '鹿児島ユナイテッドFC 鹿児島 鹿児島ユナイテッドfc',
+    kana: clubKana('鹿児島ユナイテッドFC'),
+  });
   for (const q of ['鹿児島', 'かごしま', 'カゴシマ', 'kagoshima', 'fc']) assert.ok(matchName(k, q), q);
   assert.ok(!matchName(k, 'くまもと'));
 });
@@ -68,7 +77,13 @@ test('歴史のポスト：選んだ範囲の成績と得点王（同点4人以�
   const all = recPost(matches);
   assert.match(all.text, /公式戦通算成績/);
   assert.match(all.text, new RegExp(`${matches.length}試合`));
-  const o25 = recPost(pickKind(matches.filter(m => m.season === '2025'), 'other'), { kind: 'other', seasonLabel: '2025シーズン' });
+  const o25 = recPost(
+    pickKind(
+      matches.filter(m => m.season === '2025'),
+      'other',
+    ),
+    { kind: 'other', seasonLabel: '2025シーズン' },
+  );
   assert.match(o25.text, /2025シーズン・リーグ戦以外の公式戦の成績。?\n?3試合2勝0分1敗/);
   assert.match(o25.text, /得点王は5人（各1点）/);
 });

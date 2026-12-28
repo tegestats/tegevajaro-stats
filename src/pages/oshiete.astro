@@ -10,12 +10,33 @@ const nSpots = readCsv('spots').filter(s => s.name).length;
 const nLinks = readCsv('links').filter(l => l.url && l.group !== 'official').length;
 const nSuki = readSuki().length;
 const dests = [
-  { k: 'spot', page: 'みやざき', to: 'spots/#post', btn: 'みやざきに教える', n: `${nSpots}か所`,
-    what: '宮崎のおすすめの場所', ex: 'ごはん・カフェ、海や山の景色、温泉、お土産のお店、試合の前後に寄れる場所など' },
-  { k: 'site', page: 'リンク', to: 'links/#post', btn: 'リンクに教える', n: `${nLinks}件`,
-    what: 'テゲバの情報を発信しているチャンネル・サイト', ex: 'YouTube・ブログ・note・ポッドキャストなど。自分のチャンネルもどうぞ' },
-  { k: 'suki', page: 'てげ好き', to: 'tegesuki/#write', btn: 'てげ好きに書く', n: `${nSuki}件`,
-    what: 'テゲバの好きなところ', ex: '選手のこと、ゴール裏の熱さ、忘れられない試合。ひとことでもOK' },
+  {
+    k: 'spot',
+    page: 'みやざき',
+    to: 'spots/#post',
+    btn: 'みやざきに教える',
+    n: `${nSpots}か所`,
+    what: '宮崎のおすすめの場所',
+    ex: 'ごはん・カフェ、海や山の景色、温泉、お土産のお店、試合の前後に寄れる場所など',
+  },
+  {
+    k: 'site',
+    page: 'リンク',
+    to: 'links/#post',
+    btn: 'リンクに教える',
+    n: `${nLinks}件`,
+    what: 'テゲバの情報を発信しているチャンネル・サイト',
+    ex: 'YouTube・ブログ・note・ポッドキャストなど。自分のチャンネルもどうぞ',
+  },
+  {
+    k: 'suki',
+    page: 'てげ好き',
+    to: 'tegesuki/#write',
+    btn: 'てげ好きに書く',
+    n: `${nSuki}件`,
+    what: 'テゲバの好きなところ',
+    ex: '選手のこと、ゴール裏の熱さ、忘れられない試合。ひとことでもOK',
+  },
 ];
 ---
 <Base current="oshiete" title="教えて！" description="テゲスタ！は、テゲサポのみなさんが教えてくれた情報でできています。宮崎のおすすめの場所（みやざき）、テゲバの情報を発信しているチャンネル・サイト（リンク）、テゲバの好きなところ（てげ好き）を教えてください（非公式サポーターサイト）。">
@@ -35,7 +56,12 @@ const dests = [
 
 <script>
   // 前の URL の転送：#spot → みやざき、#site → リンク、#suki → てげ好き、#want → テゲスタ！への連絡
-  const MOVED: Record<string, string> = { spot: 'spots/#post', site: 'links/#post', suki: 'tegesuki/#write', want: 'contact/#want' };
+  const MOVED: Record<string, string> = {
+    spot: 'spots/#post',
+    site: 'links/#post',
+    suki: 'tegesuki/#write',
+    want: 'contact/#want',
+  };
   const to = MOVED[location.hash.slice(1)];
   if (to) location.replace(new URL(`../${to}`, location.href).href);
 </script>

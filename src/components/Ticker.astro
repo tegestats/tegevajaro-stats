@@ -9,11 +9,31 @@ import { dayNo } from '../lib/cheers.js';
 import { href, icon } from '../lib/util.js';
 const items = tickerItems(getShareables(), dayNo());
 ---
-{items.length > 0 && <aside class="tk" aria-label="いまの1位">
-  <div class="tk-view"><div class="tk-run"><ul class="tk-set">
-    {items.map(s => <li><a href={href(sharePath(s))}><Fragment set:html={icon(s.icon)} /><span class="tk-t">{s.label}</span><b><Name name={s.big} /></b></a></li>)}
-  </ul></div></div>
-  <button type="button" class="tk-stop" aria-pressed="false" aria-label="動きを止める" hidden>
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="tk-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /><path class="tk-play" d="M8 5l11 7-11 7z" /></svg>
-  </button>
-</aside>}
+
+{items.length > 0 && (
+  <aside class="tk" aria-label="いまの1位">
+    <div class="tk-view">
+      <div class="tk-run">
+        <ul class="tk-set">
+          {items.map(s => (
+            <li>
+              <a href={href(sharePath(s))}>
+                <Fragment set:html={icon(s.icon)} />
+                <span class="tk-t">{s.label}</span>
+                <b>
+                  <Name name={s.big} />
+                </b>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <button type="button" class="tk-stop" aria-pressed="false" aria-label="動きを止める" hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="tk-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" />
+        <path class="tk-play" d="M8 5l11 7-11 7z" />
+      </svg>
+    </button>
+  </aside>
+)}

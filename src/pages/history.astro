@@ -12,51 +12,90 @@ import PostBox from '../components/PostBox.astro';
 const d = getData();
 const { matches, seasons } = loadHistory();
 const urlOf = new Map(d.players.map(p => [p.name, playerUrl(p.jl_url)]));
-const md = s => { const [, m, dd] = s.split('-').map(Number); return `${m}/${dd}`; };
+const md = s => {
+  const [, m, dd] = s.split('-').map(Number);
+  return `${m}/${dd}`;
+};
 const resCls = { 勝: 'win', 分: 'draw', 負: 'lose' };
 const haWord = h => (h === 'H' ? 'ホーム' : 'アウェイ');
 const score = m => `${m.gf}-${m.ga}${m.pk ? `（PK ${m.pk[0]}-${m.pk[1]}）` : m.et ? '（延長）' : ''}`;
 const label = m => (COMP[m.comp].league ? `第${m.round}節` : `${COMP[m.comp].name} ${m.round}`);
 // シーズンごと（新しい順）。順位は history_seasons.csv、今季の順位は site.js
-const bySeason = seasons.map(s => {
-  const ms = matches.filter(m => m.season === s.season);
-  const lg = ms.filter(m => m.season === '2026特別' ? m.comp === 'j2j3' && /WEST-B/.test(m.round) : m.league);
-  const rank = s.season === '2026/27' ? String(SITE.rank) : s.rank;
-  // 試合は新しい順（上がいちばん新しい）
-  return { ...s, rank, ms: [...ms].reverse(), rec: record(lg), top: scorers(lg)[0], cups: ms.filter(m => !lg.includes(m)) };
-}).reverse();
+const bySeason = seasons
+  .map(s => {
+    const ms = matches.filter(m => m.season === s.season);
+    const lg = ms.filter(m => (m.season === '2026特別' ? m.comp === 'j2j3' && /WEST-B/.test(m.round) : m.league));
+    const rank = s.season === '2026/27' ? String(SITE.rank) : s.rank;
+    // 試合は新しい順（上がいちばん新しい）
+    return {
+      ...s,
+      rank,
+      ms: [...ms].reverse(),
+      rec: record(lg),
+      top: scorers(lg)[0],
+      cups: ms.filter(m => !lg.includes(m)),
+    };
+  })
+  .reverse();
 // Xでポスト：シーズンごと・通算。得点王が同点のときは全員の名前を書く。4位までのシーズンは「！」
-const kings = ms => { const sc = scorers(ms); return sc.filter(x => x.goals === sc[0]?.goals); };
-const kingText = ms => { const k = kings(ms); return k.length ? kingWord(k) : ''; };
+const kings = ms => {
+  const sc = scorers(ms);
+  return sc.filter(x => x.goals === sc[0]?.goals);
+};
+const kingText = ms => {
+  const k = kings(ms);
+  return k.length ? kingWord(k) : '';
+};
 const seasonId = s => `s-${s.season === '2026特別' ? '2026-special' : s.season.replace('/', '-')}`;
-const seasonName = s => (s.season === '2026特別' ? '2026 百年構想リーグ（WEST-B）' : `${s.label}シーズン（${s.league}）`);
+const seasonName = s =>
+  s.season === '2026特別' ? '2026 百年構想リーグ（WEST-B）' : `${s.label}シーズン（${s.league}）`;
 const current = s => s.season === '2026/27';
 const seasonPost = s => {
-  const lg = s.ms.filter(m => s.season === '2026特別' ? m.comp === 'j2j3' && /WEST-B/.test(m.round) : m.league);
+  const lg = s.ms.filter(m => (s.season === '2026特別' ? m.comp === 'j2j3' && /WEST-B/.test(m.round) : m.league));
   const k = kingText(lg);
   const head = `テゲバジャーロ宮崎の${seasonName(s)}は${s.rank}位${!current(s) && Number(s.rank) <= 4 ? '！' : ''}`;
   const sub = `${s.season === '2026特別' ? 'グループ' : 'リーグ戦'}${s.rec.w}勝${s.rec.d}分${s.rec.l}敗・${s.rec.gf}得点${s.rec.ga}失点${k ? `、チーム得点王は${k}` : ''}`;
-  return postText(head, sub, s.season === '2026/27' ? '' : s.note && s.note !== 'シーズン移行前の特別大会' ? s.note : '');
+  return postText(
+    head,
+    sub,
+    s.season === '2026/27' ? '' : s.note && s.note !== 'シーズン移行前の特別大会' ? s.note : '',
+  );
 };
 const rp = recPost(matches);
 // 年表：1行ずつ
 const timeline = [
   { y: '2021', t: 'J3リーグに参入。1年目で3位' },
   { y: '2025', t: 'J3リーグ4位からJ2昇格プレーオフへ。準決勝で鹿児島に2-0、決勝でFC大阪に4-0で勝ち、クラブ初のJ2昇格' },
-  { y: '2026', t: 'シーズン移行前の特別大会「百年構想リーグ」で地域リーグラウンド WEST-B 1位。プレーオフラウンドを経て最終3位' },
+  {
+    y: '2026',
+    t: 'シーズン移行前の特別大会「百年構想リーグ」で地域リーグラウンド WEST-B 1位。プレーオフラウンドを経て最終3位',
+  },
   { y: '2026/27', t: `J2リーグ1年目。${SITE.roundLabel}時点で${SITE.rank}位` },
 ];
-const timelinePost = postText('テゲバジャーロ宮崎の歩み', `2021 J3参入1年目で3位／2025 J2昇格プレーオフ優勝でクラブ初のJ2昇格／2026 百年構想リーグ WEST-B 1位／2026/27 J2で${SITE.rank}位（${SITE.roundLabel}時点）`, '');
+const timelinePost = postText(
+  'テゲバジャーロ宮崎の歩み',
+  `2021 J3参入1年目で3位／2025 J2昇格プレーオフ優勝でクラブ初のJ2昇格／2026 百年構想リーグ WEST-B 1位／2026/27 J2で${SITE.rank}位（${SITE.roundLabel}時点）`,
+  '',
+);
 // 得点者（行には出さず「得点者」ボタンで開く。PC はマウスを乗せる、スマホは押す）
 const goalText = m => m.goals.map(g => `${g.og ? 'オウンゴール' : g.scorer}${g.minute}'`).join('・');
 // 試合ごとのポスト
 const resWord = { 勝: '勝利！', 分: '分け', 負: '敗戦' };
 // スコアの札の言葉（勝ち・分け・負けの2字）
 const chipWord = { 勝: '勝ち', 分: '分け', 負: '負け' };
-const matchPost = m => postText(`${m.date.slice(0, 4)}年${m.date.slice(5, 7).replace(/^0/, '')}月${m.date.slice(8).replace(/^0/, '')}日 ${label(m)} ${m.oppFull}戦（${haWord(m.ha)}）は${score(m)}で${resWord[m.result]}`,
-  m.goals.length ? `得点：${m.goals.map(g => `${g.og ? 'オウンゴール' : g.scorer}${g.minute}'`).join('・')}` : '', '');
+const matchPost = m =>
+  postText(
+    `${m.date.slice(0, 4)}年${m.date.slice(5, 7).replace(/^0/, '')}月${m.date.slice(8).replace(/^0/, '')}日 ${label(m)} ${m.oppFull}戦（${haWord(m.ha)}）は${score(m)}で${resWord[m.result]}`,
+    m.goals.length ? `得点：${m.goals.map(g => `${g.og ? 'オウンゴール' : g.scorer}${g.minute}'`).join('・')}` : '',
+    '',
+  );
 // ポスト文が長すぎないか（X は280。URLは23）。通算は長いもの（全シーズンのすべて）だけ確かめる
-for (const [t, asOf] of [...bySeason.map(s => [seasonPost(s), current(s) ? SITE.roundLabel : '']), [rp.text, SITE.roundLabel], [timelinePost, ''], ...matches.map(m => [matchPost(m), ''])])
+for (const [t, asOf] of [
+  ...bySeason.map(s => [seasonPost(s), current(s) ? SITE.roundLabel : '']),
+  [rp.text, SITE.roundLabel],
+  [timelinePost, ''],
+  ...matches.map(m => [matchPost(m), '']),
+])
   if (xLength(flatPost(t, asOf), 'u') > 280) throw new Error(`歴史のポスト文が長すぎます：${t}`);
 // 最終順位表のチーム名から、クラブ公式サイトへ（試合データの正式名とリンクを使う）
 const clubUrlOf = new Map(matches.map(m => [m.oppFull.normalize('NFKC'), m.oppUrl]));
@@ -64,12 +103,34 @@ const gd = n => (n > 0 ? `+${n}` : String(n));
 // 通算の記録：どの試合で数えるか（シーズン × 種類）を選ぶ。はじめは全シーズンのすべての公式戦（リーグ戦以外も含める）
 // ブラウザで選びなおせるよう、試合の要点を JSON にしてページに入れる（計算と表示は hsrecords.js を共用）
 const playerUrls = Object.fromEntries([...urlOf].filter(([, u]) => u));
-const slim = matches.map(m => ({ date: m.date, season: m.season, comp: m.comp, round: m.round, ha: m.ha, opponent: m.opponent, oppFull: m.oppFull, oppUrl: m.oppUrl,
-  gf: m.gf, ga: m.ga, att: m.att, result: m.result, league: m.league, goals: m.goals.map(g => ({ scorer: g.og ? '' : g.scorer, og: g.og })) }));
+const slim = matches.map(m => ({
+  date: m.date,
+  season: m.season,
+  comp: m.comp,
+  round: m.round,
+  ha: m.ha,
+  opponent: m.opponent,
+  oppFull: m.oppFull,
+  oppUrl: m.oppUrl,
+  gf: m.gf,
+  ga: m.ga,
+  att: m.att,
+  result: m.result,
+  league: m.league,
+  goals: m.goals.map(g => ({ scorer: g.og ? '' : g.scorer, og: g.og })),
+}));
 const hsJson = JSON.stringify({ m: slim, p: playerUrls }).replace(/</g, '\\u003c');
-const KINDS = [['all', 'すべて'], ['league', 'リーグ戦（J3・J2）'], ['other', 'リーグ戦以外']];
+const KINDS = [
+  ['all', 'すべて'],
+  ['league', 'リーグ戦（J3・J2）'],
+  ['other', 'リーグ戦以外'],
+];
 const recUrl = `${SITE.url}/history/#records`;
-const firstHtml = renderRecords(pickKind(matches, 'all'), { playerUrl: playerUrls, url: recUrl, asOf: SITE.roundLabel });
+const firstHtml = renderRecords(pickKind(matches, 'all'), {
+  playerUrl: playerUrls,
+  url: recUrl,
+  asOf: SITE.roundLabel,
+});
 import Hint from '../components/Hint.astro';
 ---
 <Base current="history" title="歴史・全試合の記録" description={`テゲバジャーロ宮崎の歴史。Jリーグに入った2021年からの全試合の結果・得点者と、シーズンごとの最終順位表、相手ごとの対戦成績、通算得点ランキング（非公式）。${SITE.roundLabel}時点。`}>
@@ -163,18 +224,26 @@ import Hint from '../components/Hint.astro';
   import { nameKeys, matchName } from '../lib/namesearch.js';
   import { SITE } from '../config/site.js';
   const data = JSON.parse(document.getElementById('hsData')!.textContent || '{}');
-  const box = document.getElementById('hsRec')!, sel = document.getElementById('hsSeason') as HTMLSelectElement, kseg = document.getElementById('hsKind')!;
+  const box = document.getElementById('hsRec')!,
+    sel = document.getElementById('hsSeason') as HTMLSelectElement,
+    kseg = document.getElementById('hsKind')!;
   let kind = 'all';
   const draw = () => {
     const ms = data.m.filter((m: any) => !sel.value || m.season === sel.value);
     // ポストの文も、選んだシーズン × 種類で（過去のシーズンは「第〇節時点」を付けない）
     const label = sel.value ? sel.selectedOptions[0].textContent!.replace(/^(\d{4}(?:\/\d{2})?)$/, '$1シーズン') : '';
-    box.innerHTML = renderRecords(pickKind(ms, kind), { playerUrl: data.p, kind, seasonLabel: label, url: `${SITE.url}/history/#records`,
-      asOf: !sel.value || sel.value === '2026/27' ? SITE.roundLabel : '' });
+    box.innerHTML = renderRecords(pickKind(ms, kind), {
+      playerUrl: data.p,
+      kind,
+      seasonLabel: label,
+      url: `${SITE.url}/history/#records`,
+      asOf: !sel.value || sel.value === '2026/27' ? SITE.roundLabel : '',
+    });
   };
   sel.addEventListener('change', draw);
   kseg.addEventListener('click', e => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]'); if (!b) return;
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
+    if (!b) return;
     kind = b.dataset.kind!;
     kseg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     draw();
@@ -183,31 +252,73 @@ import Hint from '../components/Hint.astro';
   {
     const wrap = document.getElementById('hsSeasons')!;
     const hover = matchMedia('(hover: hover) and (pointer: fine)');
-    const set = (b: HTMLButtonElement, on: boolean) => { b.setAttribute('aria-expanded', String(on)); (b.nextElementSibling as HTMLElement).hidden = !on; };
-    const closeAll = (except?: Element) => wrap.querySelectorAll<HTMLButtonElement>('.hs-gb[aria-expanded="true"]').forEach(b => { if (b !== except) set(b, false); });
+    const set = (b: HTMLButtonElement, on: boolean) => {
+      b.setAttribute('aria-expanded', String(on));
+      (b.nextElementSibling as HTMLElement).hidden = !on;
+    };
+    const closeAll = (except?: Element) =>
+      wrap.querySelectorAll<HTMLButtonElement>('.hs-gb[aria-expanded="true"]').forEach(b => {
+        if (b !== except) set(b, false);
+      });
     wrap.addEventListener('click', e => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.hs-gb');
-      if (!b) { closeAll(); return; }
+      if (!b) {
+        closeAll();
+        return;
+      }
       const on = b.dataset.pin !== '1' || b.getAttribute('aria-expanded') !== 'true';
-      closeAll(b); b.dataset.pin = on ? '1' : ''; set(b, on);
+      closeAll(b);
+      b.dataset.pin = on ? '1' : '';
+      set(b, on);
     });
-    wrap.addEventListener('mouseover', e => { if (!hover.matches) return; const b = (e.target as HTMLElement).closest('.hs-gw')?.querySelector<HTMLButtonElement>('.hs-gb'); if (b && b.getAttribute('aria-expanded') !== 'true') { closeAll(); set(b, true); } });
-    wrap.addEventListener('mouseout', e => { if (!hover.matches) return; const w = (e.target as HTMLElement).closest('.hs-gw'); if (w && !w.contains(e.relatedTarget as Node)) { const b = w.querySelector<HTMLButtonElement>('.hs-gb')!; if (b.dataset.pin !== '1') set(b, false); } });
-    document.addEventListener('click', e => { if (!wrap.contains(e.target as Node)) { closeAll(); wrap.querySelectorAll<HTMLElement>('.hs-gb').forEach(b => { b.dataset.pin = ''; }); } });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); wrap.querySelectorAll<HTMLElement>('.hs-gb').forEach(b => { b.dataset.pin = ''; }); } });
+    wrap.addEventListener('mouseover', e => {
+      if (!hover.matches) return;
+      const b = (e.target as HTMLElement).closest('.hs-gw')?.querySelector<HTMLButtonElement>('.hs-gb');
+      if (b && b.getAttribute('aria-expanded') !== 'true') {
+        closeAll();
+        set(b, true);
+      }
+    });
+    wrap.addEventListener('mouseout', e => {
+      if (!hover.matches) return;
+      const w = (e.target as HTMLElement).closest('.hs-gw');
+      if (w && !w.contains(e.relatedTarget as Node)) {
+        const b = w.querySelector<HTMLButtonElement>('.hs-gb')!;
+        if (b.dataset.pin !== '1') set(b, false);
+      }
+    });
+    document.addEventListener('click', e => {
+      if (!wrap.contains(e.target as Node)) {
+        closeAll();
+        wrap.querySelectorAll<HTMLElement>('.hs-gb').forEach(b => {
+          b.dataset.pin = '';
+        });
+      }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeAll();
+        wrap.querySelectorAll<HTMLElement>('.hs-gb').forEach(b => {
+          b.dataset.pin = '';
+        });
+      }
+    });
   }
   // シーズンごとの全試合：すべて・リーグ戦（J3・J2）・リーグ戦以外で絞り込む
   {
-    const mseg = document.getElementById('hsMKind')!, wrap = document.getElementById('hsSeasons')!;
+    const mseg = document.getElementById('hsMKind')!,
+      wrap = document.getElementById('hsSeasons')!;
     mseg.addEventListener('click', e => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]'); if (!b) return;
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-kind]');
+      if (!b) return;
       const k = b.dataset.kind;
       mseg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       wrap.querySelectorAll<HTMLElement>('.hs-season').forEach(sec => {
         let n = 0;
         sec.querySelectorAll<HTMLElement>('.hs-row').forEach(li => {
           const show = k === 'all' || (k === 'league') === (li.dataset.lg === '1');
-          li.hidden = !show; if (show) n++;
+          li.hidden = !show;
+          if (show) n++;
         });
         sec.querySelector<HTMLElement>('.hs-none')!.hidden = n > 0;
       });
@@ -224,21 +335,32 @@ import Hint from '../components/Hint.astro';
       li.hidden = (!!q && !matchName(keys, q)) || (!!tilt && li.dataset.tilt !== tilt);
     });
   };
-  box.addEventListener('input', e => { if ((e.target as HTMLElement).matches('.hs-search')) apply(); });
+  box.addEventListener('input', e => {
+    if ((e.target as HTMLElement).matches('.hs-search')) apply();
+  });
   box.addEventListener('click', e => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.hs-tilt button[data-tilt]'); if (!b) return;
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.hs-tilt button[data-tilt]');
+    if (!b) return;
     tilt = b.dataset.tilt || '';
     b.parentElement!.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     apply();
   });
   // 対戦成績の並び順（多い順。同じ数なら試合数の多い順のまま）
   box.addEventListener('change', e => {
-    const sel = e.target as HTMLSelectElement; if (!sel.matches('.hs-sort')) return;
-    const ul = box.querySelector<HTMLElement>('.hs-h2h')!, k = sel.value;
+    const sel = e.target as HTMLSelectElement;
+    if (!sel.matches('.hs-sort')) return;
+    const ul = box.querySelector<HTMLElement>('.hs-h2h')!,
+      k = sel.value;
     const lis = [...ul.querySelectorAll<HTMLElement>('li[data-name]')];
-    lis.forEach((li, i) => { if (!li.dataset.i) li.dataset.i = String(i); });
-    lis.sort((a, b) => Number(b.dataset[k]) - Number(a.dataset[k]) || Number(a.dataset.i) - Number(b.dataset.i)).forEach(li => ul.append(li));
+    lis.forEach((li, i) => {
+      if (!li.dataset.i) li.dataset.i = String(i);
+    });
+    lis
+      .sort((a, b) => Number(b.dataset[k]) - Number(a.dataset[k]) || Number(a.dataset.i) - Number(b.dataset.i))
+      .forEach(li => ul.append(li));
   });
   // 作りなおしたら、絞り込みは「すべて」に戻す
-  new MutationObserver(() => { tilt = ''; }).observe(box, { childList: true });
+  new MutationObserver(() => {
+    tilt = '';
+  }).observe(box, { childList: true });
 </script>

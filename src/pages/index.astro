@@ -1,4 +1,5 @@
 ---
+// トップ（注目トピック）：今日の話題・スコア予想・直近5試合・順位・今季の話題・みんなでつくる
 import BdaySoon from '../components/BdaySoon.astro';
 import Base from '../layouts/Base.astro';
 import { clubUrl, clubFull, nameParts } from '../config/clubs.js';
@@ -33,36 +34,92 @@ const replay = !!replayMatch({ matches: readCsv('matches'), goals: readCsv('goal
 // よくある質問：今の順位・得点王・次の試合など、サイトの数字から作る（検索や AI の要約で、いつ時点の答えかが伝わるように）
 const faq = faqItems(getData(), readCsv('fixtures'));
 ---
+
 <Base current="topics" ld={[faqLd(faq)]}>
   {/* 目次：長いトップの中のまとまりへすぐ飛べる。ランキング・選手のページと同じ形 */}
-  <Toc label="トップの目次" items={[['yosou', '予想'], ...(replay ? [['replay', 'リプレイ']] : []), ['form', '直近5試合'], ['rank-chart', '順位'], ['milestones', '記録'], ['minna', 'みんな'], ['topics', '今季の話題'], ...(hist.length ? [['history-topics', 'J参入から']] : []), ['faq', 'よくある質問']] as [string, string][]} />
+  <Toc
+    label="トップの目次"
+    items={
+      [
+        ['yosou', '予想'],
+        ...(replay ? [['replay', 'リプレイ']] : []),
+        ['form', '直近5試合'],
+        ['rank-chart', '順位'],
+        ['milestones', '記録'],
+        ['minna', 'みんな'],
+        ['topics', '今季の話題'],
+        ...(hist.length ? [['history-topics', 'J参入から']] : []),
+        ['faq', 'よくある質問'],
+      ] as [string, string][]
+    }
+  />
   <Matchday />
   {/* パソコンでは「次の試合」のまとまり（次の相手との通算成績・この日のテゲバ＋スコア予想）と、
       「今の調子」のまとまり（直近5試合＋J2順位の推移）を、それぞれ左右に並べる（横に長い余白を作らない） */}
-  <div class="top-pair top-next">{todayItems.map(item => <ShareCard item={item} />)}<Yosou id="yosou" /></div>
+  <div class="top-pair top-next">
+    {todayItems.map(item => (
+      <ShareCard item={item} />
+    ))}
+    <Yosou id="yosou" />
+  </div>
   {replay && <Replay />}
   <div class="top-pair">
-  <section class="card formcard reveal" id="form">
-    <div class="label"><Fragment set:html={icon('chartup')} />直近5試合</div>
-    <div class="ftitle">{fs.show}</div>
-    {fs.badges.length > 0 && <div class="fbadges">{fs.badges.map(b => <span class="fbadge"><Fragment set:html={icon('flame')} />{b}</span>)}</div>}
-    <div class="sub">{fs.sub}</div>
-    <div class="form">
-      {fs.last.map((m, i) => (
-        <div class={m.result === '勝' ? 'w' : m.result === '負' ? 'l' : 'd'}>
-          {i === fs.last.length - 1 && <span class="newtag">最新</span>}
-          <span class="res">{RES_WORD[m.result] || m.result}</span>
-          <span class="sc">{m.gf}-{m.ga}</span>
-          {/* 相手は正式名。狭い箱では、かなと漢字の切れ目で2行まで折り返す */}
-          {(() => { const nm = nameParts(clubFull(m.opponent)).map((p, k) => <Fragment>{k > 0 && <wbr />}{p}</Fragment>); return <span class="op">{clubUrl(m.opponent) ? <a class="club-link" href={clubUrl(m.opponent)} target="_blank" rel="noopener noreferrer">{nm}</a> : nm}</span>; })()}
-          <span class="meta"><span class="rd">第{m.round}節</span><span class="rd">{m.ha === 'H' ? 'ホーム' : 'アウェイ'}</span></span>
+    <section class="card formcard reveal" id="form">
+      <div class="label">
+        <Fragment set:html={icon('chartup')} />
+        直近5試合
+      </div>
+      <div class="ftitle">{fs.show}</div>
+      {fs.badges.length > 0 && (
+        <div class="fbadges">
+          {fs.badges.map(b => (
+            <span class="fbadge">
+              <Fragment set:html={icon('flame')} />
+              {b}
+            </span>
+          ))}
         </div>
-      ))}
-    </div>
-    <p class="cheer">{fs.cheer}</p>
-    <PostBox what="直近5試合" text={fs.text} url={`${SITE.url}/`} />
-  </section>
-  <RankChart />
+      )}
+      <div class="sub">{fs.sub}</div>
+      <div class="form">
+        {fs.last.map((m, i) => (
+          <div class={m.result === '勝' ? 'w' : m.result === '負' ? 'l' : 'd'}>
+            {i === fs.last.length - 1 && <span class="newtag">最新</span>}
+            <span class="res">{RES_WORD[m.result] || m.result}</span>
+            <span class="sc">
+              {m.gf}-{m.ga}
+            </span>
+            {/* 相手は正式名。狭い箱では、かなと漢字の切れ目で2行まで折り返す */}
+            {(() => {
+              const nm = nameParts(clubFull(m.opponent)).map((p, k) => (
+                <Fragment>
+                  {k > 0 && <wbr />}
+                  {p}
+                </Fragment>
+              ));
+              return (
+                <span class="op">
+                  {clubUrl(m.opponent) ? (
+                    <a class="club-link" href={clubUrl(m.opponent)} target="_blank" rel="noopener noreferrer">
+                      {nm}
+                    </a>
+                  ) : (
+                    nm
+                  )}
+                </span>
+              );
+            })()}
+            <span class="meta">
+              <span class="rd">第{m.round}節</span>
+              <span class="rd">{m.ha === 'H' ? 'ホーム' : 'アウェイ'}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <p class="cheer">{fs.cheer}</p>
+      <PostBox what="直近5試合" text={fs.text} url={`${SITE.url}/`} />
+    </section>
+    <RankChart />
   </div>
   <BdaySoon />
   <div class="top-pair top-pair-ms">
@@ -73,13 +130,17 @@ const faq = faqItems(getData(), readCsv('fixtures'));
   </div>
   <Acc id="topics" title="今季の話題" icon="sparkle" count={items.length}>
     <div class="grid">
-      {items.map(item => <ShareCard item={item} />)}
+      {items.map(item => (
+        <ShareCard item={item} />
+      ))}
     </div>
   </Acc>
   {hist.length > 0 && (
     <Acc id="history-topics" title="J参入からの話題" icon="flag" count={hist.length}>
       <div class="grid">
-        {hist.map(item => <ShareCard item={item} />)}
+        {hist.map(item => (
+          <ShareCard item={item} />
+        ))}
       </div>
     </Acc>
   )}

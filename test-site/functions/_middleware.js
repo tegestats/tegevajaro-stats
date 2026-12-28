@@ -16,7 +16,11 @@ const NOINDEX = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private
 
 export async function onRequest({ request, env, next }) {
   const pass = env.TEST_SITE_PASSWORD;
-  if (!pass) return new Response('テスト用サイトのパスワードがまだ設定されていません（docs/test-site.md）', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NOINDEX } });
+  if (!pass)
+    return new Response('テスト用サイトのパスワードがまだ設定されていません（docs/test-site.md）', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NOINDEX },
+    });
   let ok = false;
   const [scheme, enc] = (request.headers.get('Authorization') || '').split(' ');
   if (scheme === 'Basic' && enc) {
@@ -25,11 +29,19 @@ export async function onRequest({ request, env, next }) {
       const i = raw.indexOf(':');
       const [u, p] = await Promise.all([same(raw.slice(0, i), USER), same(raw.slice(i + 1), pass)]);
       ok = i > 0 && u && p;
-    } catch { ok = false; }
+    } catch {
+      ok = false;
+    }
   }
   if (!ok) {
-    return new Response('テスト用サイトです。ID とパスワードを入れてください。', { status: 401, headers: {
-      'WWW-Authenticate': 'Basic realm="tegesta test", charset="UTF-8"', 'Content-Type': 'text/plain; charset=utf-8', ...NOINDEX } });
+    return new Response('テスト用サイトです。ID とパスワードを入れてください。', {
+      status: 401,
+      headers: {
+        'WWW-Authenticate': 'Basic realm="tegesta test", charset="UTF-8"',
+        'Content-Type': 'text/plain; charset=utf-8',
+        ...NOINDEX,
+      },
+    });
   }
   const res = await next();
   const out = new Response(res.body, res);

@@ -11,7 +11,10 @@ const LIST = {
   大学: '東海大学熊本',
   社会人: '川副クラブ',
 };
-const norm = s => String(s || '').normalize('NFKC').replace(/\s/g, '');
+const norm = s =>
+  String(s || '')
+    .normalize('NFKC')
+    .replace(/\s/g, '');
 const MAP = new Map(Object.entries(LIST).flatMap(([cat, names]) => names.split('、').map(n => [norm(n), cat])));
 /** 正式名 → 'J1' | 'J2' | 'J3' | 'JFL' | '大学' | '社会人' | '' */
 export const categoryOf = name => MAP.get(norm(name)) || '';

@@ -19,7 +19,7 @@ export const SUKI_TAGS = [
   ['未来', 'これからのテゲバへの期待'],
 ];
 export const NICK_DEFAULT = 'テゲサポさん';
-export const QUOTE_LEN = 50;   // X でポストするときに引用する長さ（越えたら文の切れ目で切り、「（続きは「てげ好き」で）」を付ける）
+export const QUOTE_LEN = 50; // X でポストするときに引用する長さ（越えたら文の切れ目で切り、「（続きは「てげ好き」で）」を付ける）
 export const MORE = '（続きは「てげ好き」で）';
 
 // 書くときのお題：押すと本文の欄に書き出しが入る（書き出しのあとを自由に）
@@ -46,24 +46,46 @@ export const SUKI_THEMES = [
 export function matchTheme(today, matchDates) {
   const prev = new Date(Date.parse(today + 'T00:00:00Z') - 86400e3).toISOString().slice(0, 10);
   if (matchDates.includes(today)) return { t: '今日の試合', s: '今日の試合でグッときたのは、', live: '試合の日のお題' };
-  if (matchDates.includes(prev)) return { t: '昨日の試合', s: '昨日の試合でグッときたのは、', live: '試合のあとのお題' };
+  if (matchDates.includes(prev))
+    return { t: '昨日の試合', s: '昨日の試合でグッときたのは、', live: '試合のあとのお題' };
   return null;
 }
 
 export function readSuki() {
   let rows = [];
-  const load = f => { try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/data', f), 'utf8')); } catch { return []; } };
+  const load = f => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/data', f), 'utf8'));
+    } catch {
+      return [];
+    }
+  };
   rows = load('suki.json');
   // テスト用サイトで、まだ声が1件もないときは見本（src/data/suki-sample.json）を並べて見た目を確かめる。本番では使わない
   if (SITE.test && !rows.length) rows = load('suki-sample.json');
   const tagSet = new Set(SUKI_TAGS.map(t => t[0]));
   return rows
-    .filter(r => r && /^k\d+$/.test(r.id) && Number.isInteger(r.no) && r.no >= 1 && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && typeof r.body === 'string' && r.body.trim())
-    .map(r => ({ ...r, nickname: String(r.nickname || '').trim(), time: /^\d{1,2}:\d{2}$/.test(r.time || '') ? r.time : '', body: r.body.trim(), tags: (r.tags || []).filter(t => tagSet.has(t)) }))
+    .filter(
+      r =>
+        r &&
+        /^k\d+$/.test(r.id) &&
+        Number.isInteger(r.no) &&
+        r.no >= 1 &&
+        /^\d{4}-\d{2}-\d{2}$/.test(r.date) &&
+        typeof r.body === 'string' &&
+        r.body.trim(),
+    )
+    .map(r => ({
+      ...r,
+      nickname: String(r.nickname || '').trim(),
+      time: /^\d{1,2}:\d{2}$/.test(r.time || '') ? r.time : '',
+      body: r.body.trim(),
+      tags: (r.tags || []).filter(t => tagSet.has(t)),
+    }))
     .sort((a, b) => a.no - b.no);
 }
 
-export const nickOf = r => r.nickname ? `${r.nickname}さん`.replace(/さんさん$/, 'さん') : NICK_DEFAULT;
+export const nickOf = r => (r.nickname ? `${r.nickname}さん`.replace(/さんさん$/, 'さん') : NICK_DEFAULT);
 
 /** 長い本文を、続きがあるとわかる形で短くする。
  *  50字までに文の終わり（。！？）があればそこまで、なければ読点（、）の前で「…」、どちらもなければ50字で「…」。
@@ -72,7 +94,7 @@ export function sukiQuote(text) {
   const chars = [...text];
   if (chars.length <= QUOTE_LEN) return text;
   const head = chars.slice(0, QUOTE_LEN).join('');
-  const min = Math.floor(QUOTE_LEN * 0.3);   // 短すぎる切り方（最初の数文字だけ）はしない
+  const min = Math.floor(QUOTE_LEN * 0.3); // 短すぎる切り方（最初の数文字だけ）はしない
   const lastEnd = Math.max(...[...head.matchAll(/[。！？!?]/gu)].map(m => [...head.slice(0, m.index)].length + 1), 0);
   if (lastEnd >= min) return [...head].slice(0, lastEnd).join('') + MORE;
   const lastComma = Math.max(...[...head.matchAll(/[、，,]/gu)].map(m => [...head.slice(0, m.index)].length), 0);
@@ -83,11 +105,17 @@ export function sukiQuote(text) {
 /** X でポストする文：本文（長いときは sukiQuote で短く）＋ #てげ好き ＋いつものハッシュタグ。かぎかっこ・名前は付けない。>>12 は外す */
 export function sukiPost(r) {
   // 改行は、句読点のあとならそのままつなぎ、それ以外は空白1つに
-  const flat = r.body.replace(/(?:>>|＞＞)\d{1,5}\s*/g, '').replace(/([。！？!?、])\s*\n+\s*/gu, '$1').replace(/\s*\n+\s*/g, ' ').trim();
+  const flat = r.body
+    .replace(/(?:>>|＞＞)\d{1,5}\s*/g, '')
+    .replace(/([。！？!?、])\s*\n+\s*/gu, '$1')
+    .replace(/\s*\n+\s*/g, ' ')
+    .trim();
   return `${sukiQuote(flat)}\n#てげ好き ${SITE.hashtags}`;
 }
 
 /** タグごとの数（多い順。0件のタグは出さない） */
 export function tagCounts(rows) {
-  return SUKI_TAGS.map(([t, d]) => ({ tag: t, desc: d, n: rows.filter(r => r.tags.includes(t)).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+  return SUKI_TAGS.map(([t, d]) => ({ tag: t, desc: d, n: rows.filter(r => r.tags.includes(t)).length }))
+    .filter(x => x.n)
+    .sort((a, b) => b.n - a.n);
 }

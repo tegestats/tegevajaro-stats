@@ -13,26 +13,77 @@ import { readCsv } from '../lib/data.js';
 import { nextMatch } from '../lib/nextmatch.js';
 import { TEAM } from '../lib/seo.js';
 import { OG_PAGES } from '../lib/og.js';
-import { LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, SWEEP_EARLY, HEARTS_EARLY, BALL_SVG, VT_STYLE } from '../config/inline.js';
+import { LANG_EARLY, NAV_EARLY, NAV_END, PNO_EARLY, SWEEP_EARLY, HEARTS_EARLY, VT_STYLE } from '../config/inline.js';
+import { BALL_SVG } from '../config/art.js';
 import { NAV, TIPS, isNew, isWide, navSvg } from '../config/nav.js';
 
-interface Props { title?: string; h1?: string; description?: string; image?: string; path?: string; current?: string; ld?: object[]; noindex?: boolean; noBeacon?: boolean }
-const { title, h1, description, image: imageProp, path = '', current = '', ld: extraLd = [], noindex = false, noBeacon = false } = Astro.props;
+interface Props {
+  title?: string;
+  h1?: string;
+  description?: string;
+  image?: string;
+  path?: string;
+  current?: string;
+  ld?: object[];
+  noindex?: boolean;
+  noBeacon?: boolean;
+}
+const {
+  title,
+  h1,
+  description,
+  image: imageProp,
+  path = '',
+  current = '',
+  ld: extraLd = [],
+  noindex = false,
+  noBeacon = false,
+} = Astro.props;
 // 検索結果のタイトル：ページ名｜テゲバジャーロ宮崎｜テゲスタ！（トップはサイト名＋説明）
-const fullTitle = title ? `${title}｜${SITE.team}｜${SITE.short}` : `${SITE.name} ${SITE.team}のスタッツ・ランキング（非公式サポーターサイト）`;
-const desc = description || `${SITE.rank ? `J2で${SITE.rankPending ? "暫定" : ""}${SITE.rank}位（${SITE.roundLabel}時点）。` : ''}${SITE.team}の今季の記録から作った、テゲサポが語りたくなるランキングと注目トピック。直近5試合の成績・選手名鑑・試合ハイライトも（非公式サポーターサイト）。${SITE.rank ? '' : `${SITE.roundLabel}時点。`}`;
+const fullTitle = title
+  ? `${title}｜${SITE.team}｜${SITE.short}`
+  : `${SITE.name} ${SITE.team}のスタッツ・ランキング（非公式サポーターサイト）`;
+const desc =
+  description ||
+  `${SITE.rank ? `J2で${SITE.rankPending ? '暫定' : ''}${SITE.rank}位（${SITE.roundLabel}時点）。` : ''}${SITE.team}の今季の記録から作った、テゲサポが語りたくなるランキングと注目トピック。直近5試合の成績・選手名鑑・試合ハイライトも（非公式サポーターサイト）。${SITE.rank ? '' : `${SITE.roundLabel}時点。`}`;
 // canonical は各ページ自身の URL（path を渡さないページは、開いている URL から決める）
 const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const selfPath = path || Astro.url.pathname.slice(base.length).replace(/^\//, '');
 const pageUrl = SITE.url + '/' + selfPath;
 // 構造化データ（検索エンジン向けのサイト名・パンくず）
-const ld: object[] = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, alternateName: [`${SITE.name} ${SITE.tagline}`, 'テゲスタ', SITE.tagline], url: SITE.url + '/', inLanguage: 'ja', description: `${SITE.team}の非公式サポーターサイト`, about: TEAM }];
+const ld: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    alternateName: [`${SITE.name} ${SITE.tagline}`, 'テゲスタ', SITE.tagline],
+    url: SITE.url + '/',
+    inLanguage: 'ja',
+    description: `${SITE.team}の非公式サポーターサイト`,
+    about: TEAM,
+  },
+];
 // このページ自体（いつのデータか・何についてのページか）。AI の要約でも「いつ時点か」が伝わるように
-ld.push({ '@context': 'https://schema.org', '@type': 'WebPage', name: fullTitle, url: pageUrl, description: desc, inLanguage: 'ja', dateModified: SITE.asOf,
-  isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url + '/' }, about: TEAM });
-if (title) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-  { '@type': 'ListItem', position: 1, name: SITE.name, item: SITE.url + '/' },
-  { '@type': 'ListItem', position: 2, name: title, item: pageUrl } ] });
+ld.push({
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: fullTitle,
+  url: pageUrl,
+  description: desc,
+  inLanguage: 'ja',
+  dateModified: SITE.asOf,
+  isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url + '/' },
+  about: TEAM,
+});
+if (title)
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: SITE.url + '/' },
+      { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
+    ],
+  });
 // リンクのサムネイル：ページごとの画像（ロゴ＋ページの名前）があればそれ、なければロゴだけ
 const pageKey = selfPath.replace(/\/.*$/, '');
 const image = imageProp || (OG_PAGES[pageKey] ? `og/p-${pageKey}.png` : 'og/site.png');
@@ -66,202 +117,473 @@ const JOIN = NAV.filter(n => n.join).map(n => n.id);
 // 「メニュー」の一覧を、アイコン＋名前＋ひとことのタイルにする。中身の多いページはチップでページの中へ直接飛べる
 // 横いっぱいのタイル（チップつきなど）を先に並べ、残りを2列に詰める（2列の穴をあけない）
 const wideFirst = (l: typeof NAV) => [...l.filter(isWide), ...l.filter(n => !isWide(n))];
-const tileSee = wideFirst(NAV.filter(n => !n.join)), tileJoin = NAV.filter(n => n.join);
+const tileSee = wideFirst(NAV.filter(n => !n.join)),
+  tileJoin = NAV.filter(n => n.join);
 ---
+
 <!doctype html>
 <html lang="ja" class="ui2">
-<head>
-  <meta charset="utf-8" />
-  {/* 英語表示を選んでいる端末では、訳し終わるまで隠す（src/scripts/i18n.js） */}
-  <script is:inline set:html={LANG_EARLY}></script>
-  {/* メニューで移ったときは、位置を合わせ終わるまで最初の表示を待たせる（下の NAV_END。src/config/inline.js） */}
-  <script is:inline set:html={NAV_EARLY}></script>
-  {/* ランキングの背番号から選手ページの背番号へ、つながって移る */}
-  {['ranking', 'players'].includes(current) && <script is:inline set:html={PNO_EARLY}></script>}
-  {/* ページの切りかえの宣言と向き */}
-  <style is:inline set:html={VT_STYLE}></style>
-  <script is:inline set:html={SWEEP_EARLY}></script>
-  {/* 押したときのハートの続きを、次のページでも舞わせる */}
-  <script is:inline set:html={HEARTS_EARLY}></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>{fullTitle}</title>
-  <meta name="description" content={desc} />
-  <link rel="canonical" href={pageUrl} />
-  <meta name="theme-color" content="#E62E8B" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  {SITE.googleSiteVerification && <meta name="google-site-verification" content={SITE.googleSiteVerification} />}
-  {SITE.bingSiteVerification && <meta name="msvalidate.01" content={SITE.bingSiteVerification} />}
-  <meta name="robots" content={noindex || SITE.test ? 'noindex, nofollow' : 'max-snippet:-1, max-image-preview:large'} />
-  <script type="application/ld+json" is:inline set:html={JSON.stringify([...ld, ...extraLd]).replace(/</g, '\\u003c')}></script>
-  <meta property="og:type" content="website" />
-  <meta property="og:locale" content="ja_JP" />
-  <meta property="og:site_name" content={`${SITE.name} ${SITE.tagline}`} />
-  <meta property="og:title" content={fullTitle} />
-  <meta property="og:description" content={desc} />
-  <meta property="og:url" content={pageUrl} />
-  <meta property="og:image" content={imageUrl} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
-  <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
-  {/* アクセス解析（Cloudflare Web Analytics。Cookie を使わず、個人を追わない） */}
-  {/* noBeacon：URL の # より後ろに中身が入るページ（テゲサポカード）では読み込まない */}
-  {SITE.cfBeacon && !noBeacon && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cfBeacon })}></script>}
-</head>
-<body>
-  {SITE.test && <p class="test-band">テスト用サイトです（公開前の確認用）。ここで送った声・予想・いいね！は本番には載りません。</p>}
-  <script type="application/json" id="pl-urls" is:inline set:html={JSON.stringify(plUrls).replace(/</g, '\\u003c')}></script>
-  <header class="site-head">
-    <div class="wrap">
-      <HeadTag class="site-title"><a href={href('')} class="logo-link"><img class="logo" src={href('logo-tegesta.svg')} alt={SITE.name} width="1731" height="388" /></a><span class="head-sub"><span class="tagline">{SITE.tagline}</span><span class="unofficial">非公式サポーターサイト</span></span></HeadTag>
-      {/* 英語・日本語の切りかえ（src/scripts/i18n.js。英語のときは「日本語」と出す） */}
-      <button type="button" class="lang-btn" data-noi18n lang="en" aria-label="English">EN</button>
-      <SeasonWrap class={foldSeason ? 'season-fold' : 'season-wrap'}>
-      {foldSeason && (
-        <summary class="season-mini">
-          {SITE.rank && <span class="sm-rank">J2<b>{SITE.rank}</b>位{SITE.rankPending && <small>暫定</small>}</span>}
-          <span class="sm-wdl"><b>{sr.w}</b>勝<b>{sr.d}</b>分<b>{sr.l}</b>敗</span>
-          {nx && <span class="sm-next" data-sm="next"><span class="sm-k">次の試合</span><b data-sm="big">{nx.big}</b></span>}
-          <span class="sm-x" aria-hidden="true"><span class="sm-xo">くわしく</span><span class="sm-xc">閉じる</span></span>
-        </summary>
-      )}
-      <section class="season" aria-label="今季の成績">
-        <div class="season-h"><span class="season-k">今季の成績</span><span class="season-when">J2 {SITE.roundLabel}時点（{SITE.lastMatch}まで）</span></div>
-        <div class="season-rec">
-          {SITE.rank && <a class="rank rank-link" href="https://www.jleague.jp/standings/j2/" target="_blank" rel="noopener noreferrer" aria-label={`J2 ${SITE.rank}位${SITE.rankPending ? '（暫定）' : ''}（Jリーグ公式のJ2順位表を開く）`}>J2<b>{SITE.rank}</b>位{SITE.rankPending && <small class="rank-tmp">暫定</small>}</a>}
-          <span class="wdl"><b>{sr.w}</b>勝<b>{sr.d}</b>分<b>{sr.l}</b>敗</span>
-          <span class="pts">勝ち点<b>{sr.pts}</b></span>
-          <span class="gl">{sr.gf}得点・{sr.ga}失点（{sr.gd > 0 ? '+' : ''}{sr.gd}）</span>
-        </div>
-        {nx && (
-          <div class={`season-next${nx.count ? ' is-count' : ''}`} id="seasonNext" data-mode={nx.mode}>
-            <script type="application/json" id="next-data" is:inline set:html={JSON.stringify({ fixtures, matches: lite }).replace(/</g, '\\u003c')}></script>
-            <div class="season-h"><span class="season-k">次の試合</span><span class="season-when" data-sn="when">{nxWhen}</span></div>
-            <div class="sn-row">
-              <span class="sn-match"><span class="sn-vs"><span class={`sn-ha ${nx.fx.ha === 'H' ? 'h' : 'a'}`} data-sn="ha">{nx.fx.ha === 'H' ? 'ホーム' : 'アウェイ'}</span><span>vs <a class="club-link" data-sn="club" href={clubUrl(nx.fx.opponent_full) || clubUrl(nx.fx.opponent) || undefined} target="_blank" rel="noopener noreferrer">{nx.vs.replace(/戦$/, '')}</a></span></span><a class="sn-venue" data-sn="venue" href={venueMapUrl(nx.fx.venue) || undefined} hidden={!nx.fx.venue} target="_blank" rel="noopener noreferrer" aria-label={`${nx.fx.venue}（Google マップで開く）`}>{nx.fx.venue}</a></span>
-              <span class="sn-count">
-                {/* ブラウザで書きかえたあとと同じ形で書き出す（ページを移るたびに「あと〇日」や高さがチラつかないように）。得点板は空の枠だけ先に置き、数字は site.js が入れる */}
-                <span class="sn-big" data-sn="big">{nx.count ? (nx.mode === 'today' ? '今日！キックオフまで' : 'キックオフまで') : nx.big}</span>
-                <span class="sn-board" data-sn="board" hidden={!nx.count}>{nx.count && <div class="fb fb-wait" role="timer">{['日', '時間', '分', '秒'].map(u => <div class="fb-g"><div class="fb-ds">{[0, 1].map(() => <span class="fl" data-v="0"><span class="fl-t">0</span><span class="fl-b">0</span><span class="fl-ft">0</span><span class="fl-fb">0</span></span>)}</div><span class="fb-u">{u}</span></div>)}</div>}</span>
+  <head>
+    <meta charset="utf-8" />
+    {/* 英語表示を選んでいる端末では、訳し終わるまで隠す（src/scripts/i18n.js） */}
+    <script is:inline set:html={LANG_EARLY}></script>
+    {/* メニューで移ったときは、位置を合わせ終わるまで最初の表示を待たせる（下の NAV_END。src/config/inline.js） */}
+    <script is:inline set:html={NAV_EARLY}></script>
+    {/* ランキングの背番号から選手ページの背番号へ、つながって移る */}
+    {['ranking', 'players'].includes(current) && <script is:inline set:html={PNO_EARLY}></script>}
+    {/* ページの切りかえの宣言と向き */}
+    <style is:inline set:html={VT_STYLE}></style>
+    <script is:inline set:html={SWEEP_EARLY}></script>
+    {/* 押したときのハートの続きを、次のページでも舞わせる */}
+    <script is:inline set:html={HEARTS_EARLY}></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={pageUrl} />
+    <meta name="theme-color" content="#E62E8B" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {SITE.googleSiteVerification && <meta name="google-site-verification" content={SITE.googleSiteVerification} />}
+    {SITE.bingSiteVerification && <meta name="msvalidate.01" content={SITE.bingSiteVerification} />}
+    <meta
+      name="robots"
+      content={noindex || SITE.test ? 'noindex, nofollow' : 'max-snippet:-1, max-image-preview:large'}
+    />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify([...ld, ...extraLd]).replace(/</g, '\\u003c')}
+    ></script>
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:site_name" content={`${SITE.name} ${SITE.tagline}`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
+    {/* アクセス解析（Cloudflare Web Analytics。Cookie を使わず、個人を追わない） */}
+    {/* noBeacon：URL の # より後ろに中身が入るページ（テゲサポカード）では読み込まない */}
+    {SITE.cfBeacon && !noBeacon && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: SITE.cfBeacon })}
+      ></script>
+    )}
+  </head>
+  <body>
+    {SITE.test && (
+      <p class="test-band">
+        テスト用サイトです（公開前の確認用）。ここで送った声・予想・いいね！は本番には載りません。
+      </p>
+    )}
+    <script
+      type="application/json"
+      id="pl-urls"
+      is:inline
+      set:html={JSON.stringify(plUrls).replace(/</g, '\\u003c')}
+    ></script>
+    <header class="site-head">
+      <div class="wrap">
+        <HeadTag class="site-title">
+          <a href={href('')} class="logo-link">
+            <img class="logo" src={href('logo-tegesta.svg')} alt={SITE.name} width="1731" height="388" />
+          </a>
+          <span class="head-sub">
+            <span class="tagline">{SITE.tagline}</span>
+            <span class="unofficial">非公式サポーターサイト</span>
+          </span>
+        </HeadTag>
+        {/* 英語・日本語の切りかえ（src/scripts/i18n.js。英語のときは「日本語」と出す） */}
+        <button type="button" class="lang-btn" data-noi18n lang="en" aria-label="English">
+          EN
+        </button>
+        <SeasonWrap class={foldSeason ? 'season-fold' : 'season-wrap'}>
+          {foldSeason && (
+            <summary class="season-mini">
+              {SITE.rank && (
+                <span class="sm-rank">
+                  J2<b>{SITE.rank}</b>位{SITE.rankPending && <small>暫定</small>}
+                </span>
+              )}
+              <span class="sm-wdl">
+                <b>{sr.w}</b>勝<b>{sr.d}</b>分<b>{sr.l}</b>敗
+              </span>
+              {nx && (
+                <span class="sm-next" data-sm="next">
+                  <span class="sm-k">次の試合</span>
+                  <b data-sm="big">{nx.big}</b>
+                </span>
+              )}
+              <span class="sm-x" aria-hidden="true">
+                <span class="sm-xo">くわしく</span>
+                <span class="sm-xc">閉じる</span>
+              </span>
+            </summary>
+          )}
+          <section class="season" aria-label="今季の成績">
+            <div class="season-h">
+              <span class="season-k">今季の成績</span>
+              <span class="season-when">
+                J2 {SITE.roundLabel}時点（{SITE.lastMatch}まで）
               </span>
             </div>
-          </div>
-        )}
-      </section>
-      </SeasonWrap>
-    </div>
-  </header>
-  <span class="navtop" aria-hidden="true"></span>
-  <nav class="site-nav" aria-label="ページ">
-    <ul>
-      {nav.map(([p, id, label]) => <li class={id === JOIN[0] ? 'nav-join' : undefined}><a class="nw" href={href(p)} data-astro-prefetch="viewport" aria-current={current === id ? 'page' : undefined}>{label}</a></li>)}
-      {/* 入りきらない幅では、うしろの項目をここにまとめる（src/scripts/site.js の「メニューのその他」） */}
-      <li class="nav-more" hidden><button type="button" class="nav-more-btn" popovertarget="navMore" aria-haspopup="true">その他</button></li>
-    </ul>
-    <div class="nav-more-pop" id="navMore" popover><ul></ul></div>
-  </nav>
-  {/* 流れる帯：いろいろなランキングの1位 */}
-  <Ticker />
-  {/* スマホのメニュー：右下の「メニュー」ボタン1つ（画面を広く使う） */}
-  <button type="button" class="navfab" id="navOpen" aria-haspopup="dialog" aria-controls="navSheet"><Fragment set:html={navSvg('menu')} /><span>メニュー</span></button>
-  <dialog class="navsheet" id="navSheet" aria-labelledby="navSheetH">{/* 開いたときは中身の箱に注目を置く（最初のタイルに太い枠が出ないように） */}<div class="navsheet-in" tabindex="-1" autofocus>
-    {/* 上は「つまみ」とページ名だけ。閉じるボタンは指の届く下に置き、下に引っぱっても閉じる（src/scripts/site.js） */}
-    <div class="navsheet-h"><span class="navsheet-grip" aria-hidden="true"></span><h2 id="navSheetH" class="vh">メニュー</h2></div>
-    <p class="navsheet-g">見る</p>
-    <ul class="navtiles">
-      {tileSee.map(n => (
-        <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
-          <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
-            <Fragment set:html={navSvg(n.icon)} />
-            <span class="nt-n">{n.label}{isNew(n) && <span class="nt-new">NEW</span>}</span>
-            <span class="nt-d">{n.desc}</span>
-          </a>
-          {n.chips && <p class="nt-chips">{n.chips.map(([h, l]) => <a href={`${href(n.path)}#${h}`}>{l}</a>)}</p>}
+            <div class="season-rec">
+              {SITE.rank && (
+                <a
+                  class="rank rank-link"
+                  href="https://www.jleague.jp/standings/j2/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`J2 ${SITE.rank}位${SITE.rankPending ? '（暫定）' : ''}（Jリーグ公式のJ2順位表を開く）`}
+                >
+                  J2<b>{SITE.rank}</b>位{SITE.rankPending && <small class="rank-tmp">暫定</small>}
+                </a>
+              )}
+              <span class="wdl">
+                <b>{sr.w}</b>勝<b>{sr.d}</b>分<b>{sr.l}</b>敗
+              </span>
+              <span class="pts">
+                勝ち点<b>{sr.pts}</b>
+              </span>
+              <span class="gl">
+                {sr.gf}得点・{sr.ga}失点（{sr.gd > 0 ? '+' : ''}
+                {sr.gd}）
+              </span>
+            </div>
+            {nx && (
+              <div class={`season-next${nx.count ? ' is-count' : ''}`} id="seasonNext" data-mode={nx.mode}>
+                <script
+                  type="application/json"
+                  id="next-data"
+                  is:inline
+                  set:html={JSON.stringify({ fixtures, matches: lite }).replace(/</g, '\\u003c')}
+                ></script>
+                <div class="season-h">
+                  <span class="season-k">次の試合</span>
+                  <span class="season-when" data-sn="when">
+                    {nxWhen}
+                  </span>
+                </div>
+                <div class="sn-row">
+                  <span class="sn-match">
+                    <span class="sn-vs">
+                      <span class={`sn-ha ${nx.fx.ha === 'H' ? 'h' : 'a'}`} data-sn="ha">
+                        {nx.fx.ha === 'H' ? 'ホーム' : 'アウェイ'}
+                      </span>
+                      <span>
+                        vs{' '}
+                        <a
+                          class="club-link"
+                          data-sn="club"
+                          href={clubUrl(nx.fx.opponent_full) || clubUrl(nx.fx.opponent) || undefined}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {nx.vs.replace(/戦$/, '')}
+                        </a>
+                      </span>
+                    </span>
+                    <a
+                      class="sn-venue"
+                      data-sn="venue"
+                      href={venueMapUrl(nx.fx.venue) || undefined}
+                      hidden={!nx.fx.venue}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${nx.fx.venue}（Google マップで開く）`}
+                    >
+                      {nx.fx.venue}
+                    </a>
+                  </span>
+                  <span class="sn-count">
+                    {/* ブラウザで書きかえたあとと同じ形で書き出す（ページを移るたびに「あと〇日」や高さがチラつかないように）。得点板は空の枠だけ先に置き、数字は site.js が入れる */}
+                    <span class="sn-big" data-sn="big">
+                      {nx.count ? (nx.mode === 'today' ? '今日！キックオフまで' : 'キックオフまで') : nx.big}
+                    </span>
+                    <span class="sn-board" data-sn="board" hidden={!nx.count}>
+                      {nx.count && (
+                        <div class="fb fb-wait" role="timer">
+                          {['日', '時間', '分', '秒'].map(u => (
+                            <div class="fb-g">
+                              <div class="fb-ds">
+                                {[0, 1].map(() => (
+                                  <span class="fl" data-v="0">
+                                    <span class="fl-t">0</span>
+                                    <span class="fl-b">0</span>
+                                    <span class="fl-ft">0</span>
+                                    <span class="fl-fb">0</span>
+                                  </span>
+                                ))}
+                              </div>
+                              <span class="fb-u">{u}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            )}
+          </section>
+        </SeasonWrap>
+      </div>
+    </header>
+    <span class="navtop" aria-hidden="true"></span>
+    <nav class="site-nav" aria-label="ページ">
+      <ul>
+        {nav.map(([p, id, label]) => (
+          <li class={id === JOIN[0] ? 'nav-join' : undefined}>
+            <a
+              class="nw"
+              href={href(p)}
+              data-astro-prefetch="viewport"
+              aria-current={current === id ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+        {/* 入りきらない幅では、うしろの項目をここにまとめる（src/scripts/site.js の「メニューのその他」） */}
+        <li class="nav-more" hidden>
+          <button type="button" class="nav-more-btn" popovertarget="navMore" aria-haspopup="true">
+            その他
+          </button>
         </li>
-      ))}
-    </ul>
-    <p class="navsheet-g">みんなでつくる</p>
-    <ul class="navtiles">
-      {tileJoin.map(n => (
-        <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
-          <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
-            <Fragment set:html={navSvg(n.icon)} />
-            <span class="nt-n">{n.label}{isNew(n) && <span class="nt-new">NEW</span>}</span>
-            <span class="nt-d">{n.desc}</span>
+      </ul>
+      <div class="nav-more-pop" id="navMore" popover>
+        <ul></ul>
+      </div>
+    </nav>
+    {/* 流れる帯：いろいろなランキングの1位 */}
+    <Ticker />
+    {/* スマホのメニュー：右下の「メニュー」ボタン1つ（画面を広く使う） */}
+    <button type="button" class="navfab" id="navOpen" aria-haspopup="dialog" aria-controls="navSheet">
+      <Fragment set:html={navSvg('menu')} />
+      <span>メニュー</span>
+    </button>
+    <dialog class="navsheet" id="navSheet" aria-labelledby="navSheetH">
+      {/* 開いたときは中身の箱に注目を置く（最初のタイルに太い枠が出ないように） */}
+      <div class="navsheet-in" tabindex="-1" autofocus>
+        {/* 上は「つまみ」とページ名だけ。閉じるボタンは指の届く下に置き、下に引っぱっても閉じる（src/scripts/site.js） */}
+        <div class="navsheet-h">
+          <span class="navsheet-grip" aria-hidden="true"></span>
+          <h2 id="navSheetH" class="vh">
+            メニュー
+          </h2>
+        </div>
+        <p class="navsheet-g">見る</p>
+        <ul class="navtiles">
+          {tileSee.map(n => (
+            <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
+              <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
+                <Fragment set:html={navSvg(n.icon)} />
+                <span class="nt-n">
+                  {n.label}
+                  {isNew(n) && <span class="nt-new">NEW</span>}
+                </span>
+                <span class="nt-d">{n.desc}</span>
+              </a>
+              {n.chips && (
+                <p class="nt-chips">
+                  {n.chips.map(([h, l]) => (
+                    <a href={`${href(n.path)}#${h}`}>{l}</a>
+                  ))}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p class="navsheet-g">みんなでつくる</p>
+        <ul class="navtiles">
+          {tileJoin.map(n => (
+            <li class={isWide(n) ? 'nt nt-wide' : 'nt'}>
+              <a class="nt-a" href={href(n.path)} aria-current={current === n.id ? 'page' : undefined}>
+                <Fragment set:html={navSvg(n.icon)} />
+                <span class="nt-n">
+                  {n.label}
+                  {isNew(n) && <span class="nt-new">NEW</span>}
+                </span>
+                <span class="nt-d">{n.desc}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="navsheet-g">知ってると便利</p>
+        <ul class="navtips">
+          {TIPS.map(t => (
+            <li>
+              {t.lang ? (
+                <button type="button" class="nt-tip" data-navlang>
+                  <Fragment set:html={navSvg(t.icon)} />
+                  <span class="nt-lang" data-noi18n>
+                    {t.label}
+                  </span>
+                </button>
+              ) : (
+                <a class="nt-tip" href={href(t.href)}>
+                  <Fragment set:html={navSvg(t.icon)} />
+                  <span>{t.label}</span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p class="navsheet-ask">
+          <a href={href('contact/')} aria-current={current === 'contact' ? 'page' : undefined}>
+            テゲスタ！への連絡（ほしい機能・お問い合わせ）
           </a>
-        </li>
-      ))}
-    </ul>
-    <p class="navsheet-g">知ってると便利</p>
-    <ul class="navtips">
-      {TIPS.map(t => <li>{t.lang
-        ? <button type="button" class="nt-tip" data-navlang><Fragment set:html={navSvg(t.icon)} /><span class="nt-lang" data-noi18n>{t.label}</span></button>
-        : <a class="nt-tip" href={href(t.href)}><Fragment set:html={navSvg(t.icon)} /><span>{t.label}</span></a>}</li>)}
-    </ul>
-    <p class="navsheet-ask"><a href={href('contact/')} aria-current={current === 'contact' ? 'page' : undefined}>テゲスタ！への連絡（ほしい機能・お問い合わせ）</a></p>
-    <div class="navsheet-foot"><button type="button" class="navsheet-x navsheet-xb" id="navClose">閉じる</button></div>
-  </div></dialog>
-  {/* トップでは「おたんじょうび」を main の先頭の「今日のテゲバ」の列に入れる */}
-  {!isTop && <div class="wrap">
-    <section class="hbd" id="hbd" hidden={!bdToday.length} aria-live="polite" data-key={bdayKey(bdToday)} set:html={hbdHtml(bdToday, plUrls)}></section>
-  </div>}
-  <main class="wrap">
-    {isTop && (
-      <div class="top-today">
-        <section class="hbd" id="hbd" hidden={!bdToday.length} aria-live="polite" data-key={bdayKey(bdToday)} set:html={hbdHtml(bdToday, plUrls)}></section>
-        <div class="top-today-cards"><slot name="today" /></div>
+        </p>
+        <div class="navsheet-foot">
+          <button type="button" class="navsheet-x navsheet-xb" id="navClose">
+            閉じる
+          </button>
+        </div>
+      </div>
+    </dialog>
+    {/* トップでは「おたんじょうび」を main の先頭の「今日のテゲバ」の列に入れる */}
+    {!isTop && (
+      <div class="wrap">
+        <section
+          class="hbd"
+          id="hbd"
+          hidden={!bdToday.length}
+          aria-live="polite"
+          data-key={bdayKey(bdToday)}
+          set:html={hbdHtml(bdToday, plUrls)}
+        />
       </div>
     )}
-    {!isTop && <div class="crumbs"><a href={href('')}>{SITE.name}</a><span class="crumbs-sep" aria-hidden="true">／</span><h1 class="page-h1">{h1 || title}</h1>{leadHtml && <button class="info page-info" type="button" popovertarget="pageLead" aria-label="このページについて">?</button>}</div>}
-    {/* ページの説明：どのページも、見出し（パンくず）のすぐ下に、枠なしの1〜2文で（slot="lead"）
+    <main class="wrap">
+      {isTop && (
+        <div class="top-today">
+          <section
+            class="hbd"
+            id="hbd"
+            hidden={!bdToday.length}
+            aria-live="polite"
+            data-key={bdayKey(bdToday)}
+            set:html={hbdHtml(bdToday, plUrls)}
+          />
+          <div class="top-today-cards">
+            <slot name="today" />
+          </div>
+        </div>
+      )}
+      {!isTop && (
+        <div class="crumbs">
+          <a href={href('')}>{SITE.name}</a>
+          <span class="crumbs-sep" aria-hidden="true">
+            ／
+          </span>
+          <h1 class="page-h1">{h1 || title}</h1>
+          {leadHtml && (
+            <button class="info page-info" type="button" popovertarget="pageLead" aria-label="このページについて">
+              ?
+            </button>
+          )}
+        </div>
+      )}
+      {/* ページの説明：どのページも、見出し（パンくず）のすぐ下に、枠なしの1〜2文で（slot="lead"）
         トップ以外では、見出しの横の「?」を押すと出る（説明を限りなく少なく。ランキングのカードの「?」と同じ形） */}
-    {leadHtml && (!isTop
-      ? <div class="pop page-pop" id="pageLead" popover set:html={leadHtml} />
-      : <p class="page-intro" set:html={leadHtml} />)}
-    <slot />
-    {/* ページの下の「教えて」は1つだけ：ページが slot="ask" で問いかけを渡したらそれ、なければ「教えて！」への案内（同じ見た目の .ask） */}
-    {Astro.slots.has('ask') ? <slot name="ask" /> : !['topics', 'oshiete', 'spots', 'links', 'tegesuki', 'contact', 'removal'].includes(current) && (
-      <aside class="ask ask-site osh-foot" aria-label="教えて！">
-        <p class="ask-q">宮崎のおすすめ、テゲバのチャンネル、テゲバの好きなところ。テゲスタ！に教えてください</p>
-        <a class="ask-btn" href={href('oshiete/')}>教えて！</a>
-      </aside>
-    )}
-  </main>
-  <!-- 開いているまとまりを、このページでまとめて閉じる（スクロールしたときだけ、画面の下に出る。src/scripts/site.js） -->
-  <button type="button" class="close-all" hidden>すべて閉じる</button>
-  <footer class="site-foot">
-    {/* 最後まで読んだお礼（1日1回だけ。動かすのは src/scripts/lively.js の thanks） */}
-    <div class="bye" aria-hidden="true"><span>最後まで、ありがとう！</span><i class="ball" set:html={BALL_SVG} /></div>
-    <div class="wrap">
-      <p>このサイトは個人が運営する<b>非公式のサポーターサイト</b>です。テゲバジャーロ宮崎、Jリーグ、各データ提供元とは関係ありません。ランキングは公開データをもとに独自に集計したもので、公式記録ではありません。広告・収益化はしていません。</p>
-      <p>選手の写真・クラブのエンブレムは使用していません。選手名からJリーグ公式の選手ページへリンクしています。</p>
-      {SITE.cfBeacon && <p>見られているページの数を、Cookie を使わないアクセス解析（Cloudflare Web Analytics）で数えています。個人を特定する情報は集めていません。</p>}
-      <p>スコア予想・いいね！・投稿フォームでは、同じ人の重ねての送信を防ぐため、IPアドレスをそのまま保存せず、元に戻せない形（ハッシュ）に変えて記録しています。投稿のニックネームと本文は、確認してから載せます。</p>
-      <p>出典</p>
-      <ul>
-        <li><a href="https://www.jleague.jp/" rel="noopener noreferrer" target="_blank">Jリーグ公式サイト</a>（試合結果・出場記録・選手情報・スタメンとフォーメーション・Jリーグ公式ランキングの順位）。ランキングはこの記録をもとにテゲスタ！が集計しています</li>
-        <li>試合ハイライト：DAZN Japan の YouTube チャンネルの動画へのリンク（埋め込み・転載はしていません）</li>
-        {SITE.footballLab && <li><a href="https://www.football-lab.jp/" rel="noopener noreferrer" target="_blank">Football LAB</a> ©DataStadium Inc.（シュート・ラストパス・ゴール期待値・プレー指標・パス交換）</li>}
-        <li>各メディア・クラブ公式サイト（得点時間・経歴の補足、スポーツナビの選手名のよみ、観戦ガイド・アクセス、試合日程）</li>
-        <li>クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー）</li>
-        <li>テゲサポのみなさん（おすすめスポットの情報）</li>
-        <li>国土数値情報（行政区域データ）（国土交通省）を加工して作成（みやざき情報のおすすめスポットの地図）</li>
-        <li>Geolonia 住所データ（CC BY 4.0。国土交通省 位置参照情報をもとに作成）を加工して作成（地図の町名）</li>
-      </ul>
-      <p>データ時点：{SITE.roundLabel}（{SITE.asOf}）・<a href={href('updates/')}>更新履歴</a>・<a href={href('about/')}>このサイトについて</a>・<a href={href('contact/')}>テゲスタ！への連絡</a></p>
-    </div>
-  </footer>
-  {/* メニューで移ったとき：表示の前に位置を合わせる（上の NAV_EARLY が、ここまで最初の表示を待たせる） */}
-  <script is:inline set:html={NAV_END}></script>
-  <span id="navend" aria-hidden="true"></span>
-  <script type="application/json" id="bday-data" is:inline set:html={JSON.stringify(bdays).replace(/</g, '\\u003c')}></script>
-  <script>
-    import '../scripts/site.js';
-    import { initI18n } from '../scripts/i18n.js';
-    initI18n();
-    import('../scripts/lively.js');   // サイト全体の動き
-    import('../scripts/hover.js');   // マウスを乗せたときの動き
-  </script>
-</body>
+      {leadHtml &&
+        (!isTop ? (
+          <div class="pop page-pop" id="pageLead" popover set:html={leadHtml} />
+        ) : (
+          <p class="page-intro" set:html={leadHtml} />
+        ))}
+      <slot />
+      {/* ページの下の「教えて」は1つだけ：ページが slot="ask" で問いかけを渡したらそれ、なければ「教えて！」への案内（同じ見た目の .ask） */}
+      {Astro.slots.has('ask') ? (
+        <slot name="ask" />
+      ) : (
+        !['topics', 'oshiete', 'spots', 'links', 'tegesuki', 'contact', 'removal'].includes(current) && (
+          <aside class="ask ask-site osh-foot" aria-label="教えて！">
+            <p class="ask-q">宮崎のおすすめ、テゲバのチャンネル、テゲバの好きなところ。テゲスタ！に教えてください</p>
+            <a class="ask-btn" href={href('oshiete/')}>
+              教えて！
+            </a>
+          </aside>
+        )
+      )}
+    </main>
+    <!-- 開いているまとまりを、このページでまとめて閉じる（スクロールしたときだけ、画面の下に出る。src/scripts/site.js） -->
+    <button type="button" class="close-all" hidden>
+      すべて閉じる
+    </button>
+    <footer class="site-foot">
+      {/* 最後まで読んだお礼（1日1回だけ。動かすのは src/scripts/lively.js の thanks） */}
+      <div class="bye" aria-hidden="true">
+        <span>最後まで、ありがとう！</span>
+        <i class="ball" set:html={BALL_SVG} />
+      </div>
+      <div class="wrap">
+        <p>
+          このサイトは個人が運営する<b>非公式のサポーターサイト</b>
+          です。テゲバジャーロ宮崎、Jリーグ、各データ提供元とは関係ありません。ランキングは公開データをもとに独自に集計したもので、公式記録ではありません。広告・収益化はしていません。
+        </p>
+        <p>選手の写真・クラブのエンブレムは使用していません。選手名からJリーグ公式の選手ページへリンクしています。</p>
+        {SITE.cfBeacon && (
+          <p>
+            見られているページの数を、Cookie を使わないアクセス解析（Cloudflare Web
+            Analytics）で数えています。個人を特定する情報は集めていません。
+          </p>
+        )}
+        <p>
+          スコア予想・いいね！・投稿フォームでは、同じ人の重ねての送信を防ぐため、IPアドレスをそのまま保存せず、元に戻せない形（ハッシュ）に変えて記録しています。投稿のニックネームと本文は、確認してから載せます。
+        </p>
+        <p>出典</p>
+        <ul>
+          <li>
+            <a href="https://www.jleague.jp/" rel="noopener noreferrer" target="_blank">
+              Jリーグ公式サイト
+            </a>
+            （試合結果・出場記録・選手情報・スタメンとフォーメーション・Jリーグ公式ランキングの順位）。ランキングはこの記録をもとにテゲスタ！が集計しています
+          </li>
+          <li>試合ハイライト：DAZN Japan の YouTube チャンネルの動画へのリンク（埋め込み・転載はしていません）</li>
+          {SITE.footballLab && (
+            <li>
+              <a href="https://www.football-lab.jp/" rel="noopener noreferrer" target="_blank">
+                Football LAB
+              </a>{' '}
+              ©DataStadium Inc.（シュート・ラストパス・ゴール期待値・プレー指標・パス交換）
+            </li>
+          )}
+          <li>
+            各メディア・クラブ公式サイト（得点時間・経歴の補足、スポーツナビの選手名のよみ、観戦ガイド・アクセス、試合日程）
+          </li>
+          <li>クラブ公式サイトのお知らせ「スタジアムグルメ情報」（スタグルの出店店舗・おすすめメニュー）</li>
+          <li>テゲサポのみなさん（おすすめスポットの情報）</li>
+          <li>国土数値情報（行政区域データ）（国土交通省）を加工して作成（みやざき情報のおすすめスポットの地図）</li>
+          <li>Geolonia 住所データ（CC BY 4.0。国土交通省 位置参照情報をもとに作成）を加工して作成（地図の町名）</li>
+        </ul>
+        <p>
+          データ時点：{SITE.roundLabel}（{SITE.asOf}）・<a href={href('updates/')}>更新履歴</a>・
+          <a href={href('about/')}>このサイトについて</a>・<a href={href('contact/')}>テゲスタ！への連絡</a>
+        </p>
+      </div>
+    </footer>
+    {/* メニューで移ったとき：表示の前に位置を合わせる（上の NAV_EARLY が、ここまで最初の表示を待たせる） */}
+    <script is:inline set:html={NAV_END}></script>
+    <span id="navend" aria-hidden="true"></span>
+    <script
+      type="application/json"
+      id="bday-data"
+      is:inline
+      set:html={JSON.stringify(bdays).replace(/</g, '\\u003c')}
+    ></script>
+    <script>
+      import '../scripts/site.js';
+      import { initI18n } from '../scripts/i18n.js';
+      initI18n();
+      import('../scripts/lively.js'); // サイト全体の動き
+      import('../scripts/hover.js'); // マウスを乗せたときの動き
+    </script>
+  </body>
 </html>

@@ -1,9 +1,12 @@
 // みんなのスコア予想：次の試合（予想を受け付ける試合）と、これまでの試合の結果。ビルドとブラウザで共用（ブラウザ側は判定の文だけ）
 // 受け付ける試合とキックオフの時刻は /yosou.json に出し、Worker（worker/src/index.js の /api/yosou）もそれを見て締め切る
-export const YOSOU_UI_MAX = 6;   // ＋−で選べる点の上限（画像もこの範囲で作る）
+export const YOSOU_UI_MAX = 6; // ＋−で選べる点の上限（画像もこの範囲で作る）
 
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
-export const jpDay = d => { const [y, m, dd] = d.split('-').map(Number); return `${m}/${dd}（${WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]}）`; };
+export const jpDay = d => {
+  const [y, m, dd] = d.split('-').map(Number);
+  return `${m}/${dd}（${WD[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()]}）`;
+};
 
 /** 予想のスコアにひとこと（負け予想はない） */
 export function verdict(gf, ga) {
@@ -20,18 +23,34 @@ export function verdict(gf, ga) {
 /** 予想を受け付ける試合（まだ結果のない、いちばん近い試合）と、これまでの試合（新しい順） */
 export function yosouData({ fixtures, matches, clubFull, today }) {
   const played = new Set(matches.map(m => String(m.round)));
-  const next = fixtures.filter(f => !played.has(String(f.round)) && f.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
-  const open = next ? {
-    key: next.date,
-    // キックオフ未定のときは、その日の11時で締め切る
-    kickoff: `${next.date}T${/^\d{1,2}:\d{2}$/.test(next.kickoff || '') ? next.kickoff.padStart(5, '0') : '11:00'}:00+09:00`,
-    kickoffLabel: next.kickoff || '時刻未定',
-    round: Number(next.round), opp: next.opponent, oppFull: next.opponent_full || clubFull(next.opponent),
-    ha: next.ha, venue: next.venue, day: jpDay(next.date),
-  } : null;
-  const past = [...matches].sort((a, b) => b.date.localeCompare(a.date)).map(m => ({
-    key: m.date, round: Number(m.round), opp: m.opponent, oppFull: clubFull(m.opponent), ha: m.ha,
-    gf: Number(m.gf), ga: Number(m.ga), day: jpDay(m.date),
-  }));
+  const next = fixtures
+    .filter(f => !played.has(String(f.round)) && f.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const open = next
+    ? {
+        key: next.date,
+        // キックオフ未定のときは、その日の11時で締め切る
+        kickoff: `${next.date}T${/^\d{1,2}:\d{2}$/.test(next.kickoff || '') ? next.kickoff.padStart(5, '0') : '11:00'}:00+09:00`,
+        kickoffLabel: next.kickoff || '時刻未定',
+        round: Number(next.round),
+        opp: next.opponent,
+        oppFull: next.opponent_full || clubFull(next.opponent),
+        ha: next.ha,
+        venue: next.venue,
+        day: jpDay(next.date),
+      }
+    : null;
+  const past = [...matches]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(m => ({
+      key: m.date,
+      round: Number(m.round),
+      opp: m.opponent,
+      oppFull: clubFull(m.opponent),
+      ha: m.ha,
+      gf: Number(m.gf),
+      ga: Number(m.ga),
+      day: jpDay(m.date),
+    }));
   return { open, past };
 }

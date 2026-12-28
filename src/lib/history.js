@@ -23,17 +23,32 @@ export function ranksOf(all) {
  */
 export function dataUntil(D, R, keep = true) {
   const upto = rows => rows.filter(r => n(r.round) <= R);
-  const ap = upto(D.appearances), gl = upto(D.goals);
+  const ap = upto(D.appearances),
+    gl = upto(D.goals);
   const players = D.players.map(p => {
     const mine = ap.filter(a => a.name === p.name);
     const starts = mine.filter(a => n(a.started) === 1).length;
-    return { ...p, apps: String(mine.length), starts: String(starts), subs: String(mine.length - starts),
-      minutes: String(mine.reduce((s, a) => s + n(a.minutes), 0)), goals: String(gl.filter(g => g.scorer === p.name).length),
-      yellow: String(mine.reduce((s, a) => s + n(a.yellow), 0)), red: String(mine.reduce((s, a) => s + n(a.red), 0)),
-      ...(keep ? {} : { assists: '0', shots: '0', last_passes: '' }) };
+    return {
+      ...p,
+      apps: String(mine.length),
+      starts: String(starts),
+      subs: String(mine.length - starts),
+      minutes: String(mine.reduce((s, a) => s + n(a.minutes), 0)),
+      goals: String(gl.filter(g => g.scorer === p.name).length),
+      yellow: String(mine.reduce((s, a) => s + n(a.yellow), 0)),
+      red: String(mine.reduce((s, a) => s + n(a.red), 0)),
+      ...(keep ? {} : { assists: '0', shots: '0', last_passes: '' }),
+    };
   });
-  return { ...D, players, matches: upto(D.matches), appearances: ap, goals: gl, goals_all: upto(D.goals_all),
-    ...(keep ? {} : { xg: [], cbp: [], pass_pairs: [], suspension: [] }) };
+  return {
+    ...D,
+    players,
+    matches: upto(D.matches),
+    appearances: ap,
+    goals: gl,
+    goals_all: upto(D.goals_all),
+    ...(keep ? {} : { xg: [], cbp: [], pass_pairs: [], suspension: [] }),
+  };
 }
 
 /** 第R節までの順位。節ごとにわからない値で順位が変わる記録は入れない（まちがった矢印を出さないため） */
@@ -53,7 +68,12 @@ export function movesOf(now, prev) {
   for (const [id, cur] of Object.entries(now)) {
     const p = prev && prev[id];
     if (!p) continue;
-    out[id] = Object.fromEntries(Object.entries(cur).map(([name, rk]) => [name, name in p ? { move: p[name] - rk, isNew: false } : { move: 0, isNew: true }]));
+    out[id] = Object.fromEntries(
+      Object.entries(cur).map(([name, rk]) => [
+        name,
+        name in p ? { move: p[name] - rk, isNew: false } : { move: 0, isNew: true },
+      ]),
+    );
   }
   return out;
 }
@@ -64,7 +84,8 @@ export function newLeaders(now, prev) {
   for (const [id, cur] of Object.entries(now)) {
     const p = prev && prev[id];
     if (!p) continue;
-    for (const [name, rk] of Object.entries(cur)) if (rk === 1 && p[name] !== 1) out.push({ id, name, from: p[name] || null });
+    for (const [name, rk] of Object.entries(cur))
+      if (rk === 1 && p[name] !== 1) out.push({ id, name, from: p[name] || null });
   }
   return out;
 }

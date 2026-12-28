@@ -18,13 +18,19 @@ export function stabilize(root) {
   for (const f of fs.readdirSync(dir)) {
     const n = stableName(f);
     if (n === f) continue;
-    if (map.has(n) || [...map.values()].includes(n) || fs.existsSync(path.join(dir, n))) throw new Error(`stable-names：同じ名前になるファイルがある（${f} → ${n}）`);
+    if (map.has(n) || [...map.values()].includes(n) || fs.existsSync(path.join(dir, n)))
+      throw new Error(`stable-names：同じ名前になるファイルがある（${f} → ${n}）`);
     map.set(f, n);
   }
   if (!map.size) return 0;
   const re = new RegExp([...map.keys()].map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-  for (const f of fs.readdirSync(root, { recursive: true }).map(String).filter(f => /\.(html|js|css)$/.test(f))) {
-    const p = path.join(root, f), s = fs.readFileSync(p, 'utf8'), t = s.replace(re, m => map.get(m));
+  for (const f of fs
+    .readdirSync(root, { recursive: true })
+    .map(String)
+    .filter(f => /\.(html|js|css)$/.test(f))) {
+    const p = path.join(root, f),
+      s = fs.readFileSync(p, 'utf8'),
+      t = s.replace(re, m => map.get(m));
     if (t !== s) fs.writeFileSync(p, t);
   }
   for (const [a, b] of map) fs.renameSync(path.join(dir, a), path.join(dir, b));
@@ -35,7 +41,10 @@ export function stabilize(root) {
 /** _astro/ の中身全体から作った記号（8文字） */
 export function buildVersion(dir) {
   const h = createHash('sha256');
-  for (const f of fs.readdirSync(dir).sort()) { h.update(f); h.update(fs.readFileSync(path.join(dir, f))); }
+  for (const f of fs.readdirSync(dir).sort()) {
+    h.update(f);
+    h.update(fs.readFileSync(path.join(dir, f)));
+  }
   return h.digest('hex').slice(0, 8);
 }
 
@@ -48,13 +57,24 @@ export function withVersion(text, v, inAstro) {
 function addVersion(root) {
   const dir = path.join(root, '_astro');
   const v = buildVersion(dir);
-  for (const f of fs.readdirSync(root, { recursive: true }).map(String).filter(f => /\.(html|js)$/.test(f))) {
-    const p = path.join(root, f), s = fs.readFileSync(p, 'utf8');
+  for (const f of fs
+    .readdirSync(root, { recursive: true })
+    .map(String)
+    .filter(f => /\.(html|js)$/.test(f))) {
+    const p = path.join(root, f),
+      s = fs.readFileSync(p, 'utf8');
     const t = withVersion(s, v, f.startsWith('_astro' + path.sep));
     if (t !== s) fs.writeFileSync(p, t);
   }
 }
 
 export default function stableNames() {
-  return { name: 'stable-names', hooks: { 'astro:build:done': ({ dir }) => { stabilize(fileURLToPath(dir)); } } };
+  return {
+    name: 'stable-names',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        stabilize(fileURLToPath(dir));
+      },
+    },
+  };
 }

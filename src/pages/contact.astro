@@ -8,11 +8,21 @@ import { readCsv } from '../lib/data.js';
 import { href } from '../lib/util.js';
 import { SITE } from '../config/site.js';
 
-const REASONS = ['自分が投稿した', 'お店・施設・場所の関係者', 'リンク先の運営者', '情報が古い・まちがっている', 'その他'];
+const REASONS = [
+  '自分が投稿した',
+  'お店・施設・場所の関係者',
+  'リンク先の運営者',
+  '情報が古い・まちがっている',
+  'その他',
+];
 const KINDS = ['権利者の方からのご連絡', '内容のまちがい', '掲載をやめてほしい（てげ好きの声もこちら）', 'その他'];
 const items = [
-  ...readCsv('spots').filter(s => s.id && s.name).map(s => ({ id: s.id, name: s.name, kana: s.kana, kind: 'spot' })),
-  ...readCsv('links').filter(l => l.id && l.name).map(l => ({ id: l.id, name: l.name, kana: '', kind: 'link' })),
+  ...readCsv('spots')
+    .filter(s => s.id && s.name)
+    .map(s => ({ id: s.id, name: s.name, kana: s.kana, kind: 'spot' })),
+  ...readCsv('links')
+    .filter(l => l.id && l.name)
+    .map(l => ({ id: l.id, name: l.name, kana: '', kind: 'link' })),
 ];
 const rmApi = SITE.spots.api ? new URL('/api/removal', SITE.spots.api).href : '';
 const ctApi = SITE.spots.api ? new URL('/api/contact', SITE.spots.api).href : '';
@@ -123,7 +133,11 @@ import Hint from '../components/Hint.astro';
     // 見えたフォームのボット対策を作る（隠れているあいだは作らない）
     document.getElementById(k)?.querySelector('form')?.dispatchEvent(new FocusEvent('focusin'));
   };
-  for (const b of tabs) b.addEventListener('click', () => { history.replaceState(null, '', `${location.search}#${b.dataset.topic}`); show(b.dataset.topic!); });
+  for (const b of tabs)
+    b.addEventListener('click', () => {
+      history.replaceState(null, '', `${location.search}#${b.dataset.topic}`);
+      show(b.dataset.topic!);
+    });
   addEventListener('hashchange', () => show(location.hash.slice(1)));
   // ?item=s5 で来たら（みやざき・リンクの「掲載をやめる」から）、掲載をやめる依頼を開く
   show(new URLSearchParams(location.search).get('item') ? 'removal' : location.hash.slice(1));

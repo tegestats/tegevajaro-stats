@@ -14,7 +14,10 @@ test('スポットの名前の対応表：spots.csv の全スポットが入り�
 });
 
 test("スポットの名前の対応表：' を含む名前も SQL を壊さない", () => {
-  const sql = buildSpotNamesSql([{ id: 's9', name: "Bob's 珈琲", area: '宮崎市' }, { id: '', name: 'x' }]);
+  const sql = buildSpotNamesSql([
+    { id: 's9', name: "Bob's 珈琲", area: '宮崎市' },
+    { id: '', name: 'x' },
+  ]);
   assert.ok(sql.includes("'Bob''s 珈琲'"));
   assert.equal((sql.match(/INSERT/g) || []).length, 1);
 });

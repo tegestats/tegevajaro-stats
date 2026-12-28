@@ -8,7 +8,11 @@ import { loadDefaultJapaneseParser } from 'budoux';
 const parser = loadDefaultJapaneseParser();
 const JP = /[぀-ヿ㐀-鿿！-｠]/;
 const SKIP = /^(script|style|title|textarea|pre|code|svg)$/i;
-const dec = s => s.replace(/&(amp|lt|gt|quot|#39|#x27);/g, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" }[e]));
+const dec = s =>
+  s.replace(
+    /&(amp|lt|gt|quot|#39|#x27);/g,
+    (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" })[e],
+  );
 const enc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // 文（。！？／ で終わる）ごとに <span class="ss">（inline-block）で包み、文の中は文節の切れ目に <wbr>。
@@ -18,13 +22,15 @@ export const splitSentences = t => t.split(/(?<=[。！？!?／])/).filter(Boole
 export const splitClauses = t => t.split(/(?<=[、，：])/).filter(Boolean);
 export function breakText(text) {
   const phr = s => enc(parser.parse(s).join('\u0000')).replace(/\u0000/g, '<wbr>');
-  const group = (parts, f) => parts.length < 2 ? f(parts[0] ?? '') : parts.map(p => `<span class="ss">${f(p)}</span>`).join('<wbr>');
+  const group = (parts, f) =>
+    parts.length < 2 ? f(parts[0] ?? '') : parts.map(p => `<span class="ss">${f(p)}</span>`).join('<wbr>');
   return group(splitSentences(text), s => group(splitClauses(s), phr));
 }
 
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
 export function addPhraseBreaks(html) {
-  let out = '', i = 0;
+  let out = '',
+    i = 0;
   const stack = []; // 開いている要素ごとに「中を処理しないか」を積む（script・style や class="nw" の中は触らない）
   const re = /<(\/?)([a-zA-Z][\w-]*)([^>]*)>|<!--[\s\S]*?-->|<!doctype[^>]*>/gi;
   let m;
@@ -47,7 +53,10 @@ export default function phraseBreak() {
     hooks: {
       'astro:build:done': ({ dir }) => {
         const root = fileURLToPath(dir);
-        for (const f of fs.readdirSync(root, { recursive: true }).map(String).filter(f => f.endsWith('.html'))) {
+        for (const f of fs
+          .readdirSync(root, { recursive: true })
+          .map(String)
+          .filter(f => f.endsWith('.html'))) {
           const p = path.join(root, f);
           fs.writeFileSync(p, addPhraseBreaks(fs.readFileSync(p, 'utf8')));
         }

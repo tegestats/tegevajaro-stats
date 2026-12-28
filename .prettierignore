@@ -1,0 +1,23 @@
+# 自動の整形（npm run format）をかけないもの
+
+# ページ・部品：本文の途中に改行が入ると、日本語の文に空白ができ、英語の辞書（src/i18n/）とも合わなくなる
+*.astro
+
+# CSS：1つの規則を1行で書くきまり（src/styles/global.css のはじめを参照）
+*.css
+
+# 道具が作るファイル（手で直さない）
+src/lib/cardnames.js
+src/lib/carddays.js
+src/card/shirtart.js
+
+# 文章・データ・控え
+*.md
+*.json
+*.html
+*.yml
+dashboard/
+public/
+private/
+dist/
+dist-test/

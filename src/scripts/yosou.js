@@ -5,14 +5,29 @@
 import { verdict } from '../lib/yosou.js';
 
 const ls = {
-  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 保存できなくても続ける */ } },
+  get(k) {
+    try {
+      return JSON.parse(localStorage.getItem(k) || 'null');
+    } catch {
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {
+      /* 保存できなくても続ける */
+    }
+  },
 };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0);
 
 function left(ms) {
-  const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  const m = Math.floor(ms / 60000),
+    d = Math.floor(m / 1440),
+    h = Math.floor((m % 1440) / 60),
+    mm = m % 60;
   return d ? `あと${d}日${h}時間` : h ? `あと${h}時間${mm}分` : `あと${Math.max(1, mm)}分`;
 }
 
@@ -37,7 +52,10 @@ function bars(ol, data, mine, label = 'あなた') {
   ol.replaceChildren();
   const top = data.scores.slice(0, 5);
   // 自分の予想が5番人気より下なら、いちばん下に足す
-  const mineRow = mine && !top.some(s => s.gf === mine.gf && s.ga === mine.ga) && data.scores.find(s => s.gf === mine.gf && s.ga === mine.ga);
+  const mineRow =
+    mine &&
+    !top.some(s => s.gf === mine.gf && s.ga === mine.ga) &&
+    data.scores.find(s => s.gf === mine.gf && s.ga === mine.ga);
   if (mineRow) top.push(mineRow);
   const max = Math.max(1, ...top.map(s => s.n));
   top.forEach((s, i) => {
@@ -46,12 +64,24 @@ function bars(ol, data, mine, label = 'あなた') {
     if (me) li.className = 'me';
     if (i === 0) li.classList.add('top');
     // 「あなた」「結果」の印はスコアの下に小さく置く（バーの長さに影響させない）
-    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = `${s.gf}-${s.ga}`;
-    if (me) { const t = document.createElement('span'); t.className = 'you'; t.textContent = label; sc.append(t); }
-    const bar = document.createElement('span'); bar.className = 'bar';
+    const sc = document.createElement('span');
+    sc.className = 'sc';
+    sc.textContent = `${s.gf}-${s.ga}`;
+    if (me) {
+      const t = document.createElement('span');
+      t.className = 'you';
+      t.textContent = label;
+      sc.append(t);
+    }
+    const bar = document.createElement('span');
+    bar.className = 'bar';
     bar.style.setProperty('--w', `${Math.max(4, Math.round((s.n / max) * 100))}%`);
-    const n = document.createElement('span'); n.className = 'n'; n.textContent = `${s.n}票`;
-    const p = document.createElement('span'); p.className = 'p'; p.textContent = `${pct(s.n, data.total)}%`;
+    const n = document.createElement('span');
+    n.className = 'n';
+    n.textContent = `${s.n}票`;
+    const p = document.createElement('span');
+    p.className = 'p';
+    p.textContent = `${pct(s.n, data.total)}%`;
     li.append(sc, bar, n, p);
     ol.append(li);
   });
@@ -59,42 +89,63 @@ function bars(ol, data, mine, label = 'あなた') {
 
 function setupCard(card) {
   const $ = s => card.querySelector(s);
-  const api = card.dataset.api, key = card.dataset.key, kickoff = Date.parse(card.dataset.kickoff), MAX = Number(card.dataset.max) || 6;
+  const api = card.dataset.api,
+    key = card.dataset.key,
+    kickoff = Date.parse(card.dataset.kickoff),
+    MAX = Number(card.dataset.max) || 6;
   const store = `tg:yosou:${key}`;
   const st = { gf: Number($('[data-gf]').textContent), ga: Number($('[data-ga]').textContent) };
   const closed = () => Date.now() >= kickoff;
 
   const draw = () => {
-    $('[data-gf]').textContent = st.gf; $('[data-ga]').textContent = st.ga;
+    $('[data-gf]').textContent = st.gf;
+    $('[data-ga]').textContent = st.ga;
     $('[data-verdict]').textContent = verdict(st.gf, st.ga);
     card.querySelectorAll('[data-step]').forEach(b => {
-      const k = b.dataset.step, by = Number(b.dataset.by);
+      const k = b.dataset.step,
+        by = Number(b.dataset.by);
       b.disabled = by < 0 ? st[k] <= 0 : st[k] >= MAX;
     });
   };
   const nope = () => {
     const board = $('[data-board]');
-    board.classList.remove('ys-nope'); void board.offsetWidth; board.classList.add('ys-nope');
+    board.classList.remove('ys-nope');
+    void board.offsetWidth;
+    board.classList.add('ys-nope');
     $('[data-verdict]').textContent = '負け予想はなし！テゲバを信じよう';
   };
   card.addEventListener('click', e => {
     const b = e.target.closest('[data-step]');
     if (!b) return;
-    const k = b.dataset.step, by = Number(b.dataset.by);
+    const k = b.dataset.step,
+      by = Number(b.dataset.by);
     const next = { ...st, [k]: st[k] + by };
     if (next.gf < 0 || next.ga < 0 || next.gf > MAX || next.ga > MAX) return;
     // テゲバの点をへらして相手を下回るときは、相手もいっしょにへらす。相手の点をテゲバより上にはできない
     if (k === 'gf' && next.ga > next.gf) next.ga = next.gf;
     if (k === 'ga' && next.ga > next.gf) return nope();
-    Object.assign(st, next); draw();
+    Object.assign(st, next);
+    draw();
     // テゲバの点をふやしたとき：点が多いほど高くはずむ
     if (k === 'gf' && by > 0 && !reduce) {
       const h = 6 + st.gf * 4;
-      $('[data-gf]').animate([{ transform: 'scale(1.15, .8)' }, { transform: `translateY(-${h}px) scale(.95, 1.1)`, offset: 0.4 }, { transform: 'scale(1.1, .88)', offset: 0.75 }, { transform: 'none' }], { duration: 320 + st.gf * 30, easing: 'ease-out' });
+      $('[data-gf]').animate(
+        [
+          { transform: 'scale(1.15, .8)' },
+          { transform: `translateY(-${h}px) scale(.95, 1.1)`, offset: 0.4 },
+          { transform: 'scale(1.1, .88)', offset: 0.75 },
+          { transform: 'none' },
+        ],
+        { duration: 320 + st.gf * 30, easing: 'ease-out' },
+      );
     }
   });
 
-  const msg = (t) => { const m = $('[data-msg]'); m.textContent = t || ''; m.hidden = !t; };
+  const msg = t => {
+    const m = $('[data-msg]');
+    m.textContent = t || '';
+    m.hidden = !t;
+  };
   const showRes = (data, mine) => {
     $('[data-form]').hidden = !!mine || closed() ? true : false;
     $('[data-res]').hidden = false;
@@ -119,14 +170,25 @@ function setupCard(card) {
   };
 
   // いつも最新の数を読む（ブラウザに残った少し前の数だと、自分の予想がまだ入っていないことがある）
-  const load = () => fetch(`${api}?match=${encodeURIComponent(key)}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+  const load = () =>
+    fetch(`${api}?match=${encodeURIComponent(key)}`, { cache: 'no-store' }).then(r =>
+      r.ok ? r.json() : Promise.reject(r.status),
+    );
 
   $('[data-go]').addEventListener('click', async () => {
     const go = $('[data-go]');
-    if (closed()) { msg('キックオフを過ぎたので、予想は締め切りました'); return; }
-    go.disabled = true; msg('');
+    if (closed()) {
+      msg('キックオフを過ぎたので、予想は締め切りました');
+      return;
+    }
+    go.disabled = true;
+    msg('');
     try {
-      const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ match: key, gf: st.gf, ga: st.ga }) });
+      const r = await fetch(api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ match: key, gf: st.gf, ga: st.ga }),
+      });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error(d.error || '送信できませんでした。少し時間をおいてお試しください');
       const mine = { gf: st.gf, ga: st.ga };
@@ -134,11 +196,16 @@ function setupCard(card) {
       showRes(d, mine);
       burst($('[data-res]'));
       $('[data-res]').scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-    } catch (err) { msg(err.message); }
-    finally { go.disabled = false; }
+    } catch (err) {
+      msg(err.message);
+    } finally {
+      go.disabled = false;
+    }
   });
   $('[data-change]').addEventListener('click', () => {
-    $('[data-res]').hidden = true; $('[data-form]').hidden = false; draw();
+    $('[data-res]').hidden = true;
+    $('[data-form]').hidden = false;
+    draw();
   });
 
   // 締め切りまでの時間
@@ -148,40 +215,73 @@ function setupCard(card) {
     dl.textContent = ms > 0 ? `締め切りまで ${left(ms)}` : '締め切りました';
     dl.classList.toggle('soon', ms > 0 && ms < 3 * 3600e3);
   };
-  tick(); setInterval(tick, 30000);
+  tick();
+  setInterval(tick, 30000);
 
   // はじめに：予想ずみ・締め切りなら、みんなの予想を見せる
   const mine = ls.get(store);
-  if (mine && Number.isInteger(mine.gf)) { st.gf = mine.gf; st.ga = mine.ga; $('[data-mine]').textContent = `${mine.gf}-${mine.ga}`; }
+  if (mine && Number.isInteger(mine.gf)) {
+    st.gf = mine.gf;
+    st.ga = mine.ga;
+    $('[data-mine]').textContent = `${mine.gf}-${mine.ga}`;
+  }
   draw();
   // ここからはスクリプトが hidden で切りかえる（表示前に決めた data-state の見せ方はやめる）
-  if (mine || closed()) { $('[data-form]').hidden = true; $('[data-res]').hidden = false; }
+  if (mine || closed()) {
+    $('[data-form]').hidden = true;
+    $('[data-res]').hidden = false;
+  }
   card.classList.add('ys-ready');
   if (mine || closed()) {
     // 前に見た数があれば、まずそれで描いておく（読み込みを待つあいだに枠の高さが変わって、ちらつかないように）。届いたら新しい数に描きかえる
     const seen = ls.get(`tg:yosouSeen:${key}`);
     if (seen && Array.isArray(seen.scores)) showRes(seen, mine);
-    load().then(d => { ls.set(`tg:yosouSeen:${key}`, { total: d.total, scores: d.scores }); showRes(d, mine); })
-      .catch(() => { if (!seen) msg('みんなの予想を読み込めませんでした'); });
+    load()
+      .then(d => {
+        ls.set(`tg:yosouSeen:${key}`, { total: d.total, scores: d.scores });
+        showRes(d, mine);
+      })
+      .catch(() => {
+        if (!seen) msg('みんなの予想を読み込めませんでした');
+      });
   }
 
   // 前節の予想の答え合わせ（勝ち・分けのときだけ）。カードが見えてきてから読む（読まれないページで受付に問い合わせない）
   const last = card.dataset.last ? JSON.parse(card.dataset.last) : null;
   // 答え合わせの1行は、前に見たものがあればすぐ出しておく（あとから行が増えて、まわりがずれないように）
   const lastKey = last && `tg:yosouLast:${last.key}`;
-  const showLast = t => { const el = $('[data-lastline]'); el.textContent = t; el.hidden = !t; };
-  if (lastKey) { const t = ls.get(lastKey); if (typeof t === 'string') showLast(t); }
+  const showLast = t => {
+    const el = $('[data-lastline]');
+    el.textContent = t;
+    el.hidden = !t;
+  };
+  if (lastKey) {
+    const t = ls.get(lastKey);
+    if (typeof t === 'string') showLast(t);
+  }
   const answer = () => {
-    fetch(`${api}?match=${encodeURIComponent(last.key)}`).then(r => r.ok ? r.json() : null).then(d => {
-      if (!d || !d.total) return;
-      const exact = d.scores.filter(s => s.gf === last.gf && s.ga === last.ga).reduce((t, s) => t + s.n, 0);
-      const t = `前節 ${last.opp}戦 ${last.gf}-${last.ga}：ぴったり的中 ${pct(exact, d.total)}%（${d.total}人）`;
-      ls.set(lastKey, t); showLast(t);
-    }).catch(() => {});
+    fetch(`${api}?match=${encodeURIComponent(last.key)}`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!d || !d.total) return;
+        const exact = d.scores.filter(s => s.gf === last.gf && s.ga === last.ga).reduce((t, s) => t + s.n, 0);
+        const t = `前節 ${last.opp}戦 ${last.gf}-${last.ga}：ぴったり的中 ${pct(exact, d.total)}%（${d.total}人）`;
+        ls.set(lastKey, t);
+        showLast(t);
+      })
+      .catch(() => {});
   };
   if (last && last.gf >= last.ga) {
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); answer(); } }, { rootMargin: '200px' });
+      const io = new IntersectionObserver(
+        es => {
+          if (es.some(e => e.isIntersecting)) {
+            io.disconnect();
+            answer();
+          }
+        },
+        { rootMargin: '200px' },
+      );
       io.observe(card);
     } else answer();
   }
@@ -193,24 +293,36 @@ document.querySelectorAll('[data-yosou]').forEach(setupCard);
 {
   const list = document.querySelector('[data-yosou-history]');
   if (list) {
-    fetch(`${list.dataset.api}?all=1`).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(({ matches }) => {
-      let shown = 0;
-      for (const li of list.querySelectorAll('[data-key]')) {
-        const d = matches[li.dataset.key];
-        if (!d || !d.total) { li.remove(); continue; }
-        const gf = Number(li.dataset.gf), ga = Number(li.dataset.ga);
-        const exact = d.scores.filter(s => s.gf === gf && s.ga === ga).reduce((t, s) => t + s.n, 0);
-        const top = d.scores[0];
-        li.querySelector('.yh-top').textContent = `1番人気 ${top.gf}-${top.ga}（${pct(top.n, d.total)}%）`;
-        li.querySelector('.yh-hit').textContent = gf >= ga
-          ? `ぴったり的中 ${pct(exact, d.total)}%`
-          : 'つぎこそ！';
-        li.querySelector('.yh-n').textContent = `${d.total}人が予想`;
-        bars(li.querySelector('.ys-bars'), d, { gf, ga }, '結果');
-        li.hidden = false; shown++;
-      }
-      const empty = document.querySelector('[data-yosou-empty]');
-      if (empty) empty.hidden = shown > 0;
-    }).catch(() => { const e = document.querySelector('[data-yosou-empty]'); if (e) { e.textContent = 'これまでの予想を読み込めませんでした'; e.hidden = false; } });
+    fetch(`${list.dataset.api}?all=1`)
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(({ matches }) => {
+        let shown = 0;
+        for (const li of list.querySelectorAll('[data-key]')) {
+          const d = matches[li.dataset.key];
+          if (!d || !d.total) {
+            li.remove();
+            continue;
+          }
+          const gf = Number(li.dataset.gf),
+            ga = Number(li.dataset.ga);
+          const exact = d.scores.filter(s => s.gf === gf && s.ga === ga).reduce((t, s) => t + s.n, 0);
+          const top = d.scores[0];
+          li.querySelector('.yh-top').textContent = `1番人気 ${top.gf}-${top.ga}（${pct(top.n, d.total)}%）`;
+          li.querySelector('.yh-hit').textContent = gf >= ga ? `ぴったり的中 ${pct(exact, d.total)}%` : 'つぎこそ！';
+          li.querySelector('.yh-n').textContent = `${d.total}人が予想`;
+          bars(li.querySelector('.ys-bars'), d, { gf, ga }, '結果');
+          li.hidden = false;
+          shown++;
+        }
+        const empty = document.querySelector('[data-yosou-empty]');
+        if (empty) empty.hidden = shown > 0;
+      })
+      .catch(() => {
+        const e = document.querySelector('[data-yosou-empty]');
+        if (e) {
+          e.textContent = 'これまでの予想を読み込めませんでした';
+          e.hidden = false;
+        }
+      });
   }
 }

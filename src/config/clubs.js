@@ -22,7 +22,12 @@ const C = [
   ['鳥栖', 'サガン鳥栖', 'https://www.sagan-tosu.net/'],
   ['大分', '大分トリニータ', 'https://www.oita-trinita.co.jp/'],
 ];
-const MAP = new Map(C.flatMap(([s, f, u]) => [[s, u], [f, u]]));
+const MAP = new Map(
+  C.flatMap(([s, f, u]) => [
+    [s, u],
+    [f, u],
+  ]),
+);
 const FULL = new Map(C.map(([s, f]) => [s, f]));
 /** 略称 → 正式名（ないときはそのまま） */
 export const clubFull = name => FULL.get(String(name || '').trim()) || String(name || '');

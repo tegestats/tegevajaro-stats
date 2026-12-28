@@ -3,17 +3,39 @@
 // card（リンクカードの受け口の URL。src/lib/cards.js）を渡すと、文は短く（short）、URL は受け口になる。
 // 中身はリンクカードの画像（/share/〇〇.jpg）で伝わるので、ポストの文はほとんど書かない
 import { xIntent, X_MARK } from '../lib/util.js';
-interface Props { what: string; text: string; url?: string; asOf?: string; card?: string; short?: string }
+interface Props {
+  what: string;
+  text: string;
+  url?: string;
+  asOf?: string;
+  card?: string;
+  short?: string;
+}
 const { what, text, url, card, short } = Astro.props;
 // チームデータ（/players/#b-〇〇）のポストには「（第〇節時点）」を付けない。asOf="" を渡したときも付けない（更新履歴など）
 const asOf = Astro.props.asOf ?? (/#b-/.test(url || '') ? '' : undefined);
 ---
+
 <div class="post">
   {card ? (
-    <a class="postbtn xbtn" href={xIntent(short ?? text, card, '')} target="_blank" rel="noopener noreferrer"
-      aria-label={`「${what}」をXでポスト`} title={`「${what}」をXでポスト`} set:html={X_MARK} />
+    <a
+      class="postbtn xbtn"
+      href={xIntent(short ?? text, card, '')}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`「${what}」をXでポスト`}
+      title={`「${what}」をXでポスト`}
+      set:html={X_MARK}
+    />
   ) : (
-    <a class="postbtn xbtn" href={xIntent(text, url, asOf)} target="_blank" rel="noopener noreferrer"
-      aria-label={`「${what}」をXでポスト`} title={`「${what}」をXでポスト`} set:html={X_MARK} />
+    <a
+      class="postbtn xbtn"
+      href={xIntent(text, url, asOf)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`「${what}」をXでポスト`}
+      title={`「${what}」をXでポスト`}
+      set:html={X_MARK}
+    />
   )}
 </div>

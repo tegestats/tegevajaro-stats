@@ -10,6 +10,8 @@
     "test:pull": "sh tools/pull_test.sh",
     "preview": "astro preview",
     "test": "node --test tests/*.test.js worker/test/*.test.js worker-card/test/*.test.js",
+    "format": "npx --yes prettier@3.10.2 --write .",
+    "format:check": "npx --yes prettier@3.10.2 --check .",
     "roster": "node tools/check_roster.mjs",
     "spots:pull": "sh tools/pull_spots.sh",
     "links:pull": "sh tools/pull_links.sh",

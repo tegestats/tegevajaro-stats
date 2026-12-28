@@ -3,12 +3,13 @@
 export const LIMITS = { name: 60, area: 30, info: 300, url: 300, body: 4096 };
 
 // 制御文字・見えない文字（ゼロ幅・方向制御）を取り除き、空白をまとめる
-const clean = (s, max) => String(s ?? '')
-  .normalize('NFKC')
-  .replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g, ' ')
-  .replace(/\s+/g, ' ')
-  .trim()
-  .slice(0, max + 1);
+const clean = (s, max) =>
+  String(s ?? '')
+    .normalize('NFKC')
+    .replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max + 1);
 
 const URL_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|jp|io|xyz|info|org|ly|me)\b)/i;
 
@@ -28,15 +29,23 @@ export function validateSubmission(input) {
   if (area.length > LIMITS.area) return { ok: false, error: `エリアは${LIMITS.area}文字までです` };
   if (!info) return { ok: false, error: 'ひとこと情報を入れてください' };
   if (info.length > LIMITS.info) return { ok: false, error: `ひとこと情報は${LIMITS.info}文字までです` };
-  if ([name, area, info].some(s => URL_RE.test(s))) return { ok: false, error: 'URL は入れられません（場所の名前で探して載せます）' };
-  if (x && !/^[A-Za-z0-9_]{1,15}$/.test(x)) return { ok: false, error: 'X のユーザー名は「@」のあとの英数字（と _）を15文字まで入れてください' };
+  if ([name, area, info].some(s => URL_RE.test(s)))
+    return { ok: false, error: 'URL は入れられません（場所の名前で探して載せます）' };
+  if (x && !/^[A-Za-z0-9_]{1,15}$/.test(x))
+    return { ok: false, error: 'X のユーザー名は「@」のあとの英数字（と _）を15文字まで入れてください' };
   return { ok: true, value: { name, area, info, x_handle: x } };
 }
 
 /** 同じ内容かどうかを比べるためのキー（大文字小文字・空白・記号のちがいは同じとみなす） */
-export const contentKey = (name, info) => [name, info]
-  .map(s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}ー〜～]/gu, ''))
-  .join('|');
+export const contentKey = (name, info) =>
+  [name, info]
+    .map(s =>
+      String(s || '')
+        .normalize('NFKC')
+        .toLowerCase()
+        .replace(/[\s\p{P}\p{S}ー〜～]/gu, ''),
+    )
+    .join('|');
 
 /** 文字列の SHA-256（16進） */
 export async function sha256(s) {
@@ -50,7 +59,13 @@ export const jstDay = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toI
 /** IP を、その日だけ有効な鍵で HMAC-SHA256 にする（元の IP には戻せない。日が変わると別の値になる） */
 export async function ipHash(ip, secret, day) {
   const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', enc.encode(`${secret}:${day}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(`${secret}:${day}`),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
   const sig = await crypto.subtle.sign('HMAC', key, enc.encode(String(ip)));
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
@@ -69,7 +84,8 @@ export function validateYosou(input) {
   if (!input || typeof input !== 'object') return { ok: false };
   const { match, gf, ga } = input;
   if (typeof match !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(match)) return { ok: false };
-  if (!Number.isInteger(gf) || !Number.isInteger(ga) || gf < 0 || ga < 0 || gf > YOSOU_MAX || ga > YOSOU_MAX) return { ok: false };
+  if (!Number.isInteger(gf) || !Number.isInteger(ga) || gf < 0 || ga < 0 || gf > YOSOU_MAX || ga > YOSOU_MAX)
+    return { ok: false };
   if (ga > gf) return { ok: false };
   return { ok: true, value: { match, gf, ga } };
 }
@@ -82,8 +98,18 @@ export function validateLink(input) {
   if (!raw) return { ok: false, error: 'URL を入れてください' };
   if (raw.length > LIMITS.url) return { ok: false, error: `URL は${LIMITS.url}文字までです` };
   let u;
-  try { u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`); } catch { return { ok: false, error: 'URL の形になっていないようです（https:// から始まるアドレスを入れてください）' }; }
-  if (!/^https?:$/.test(u.protocol) || u.username || u.password || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname) || /\s/.test(raw)) {
+  try {
+    u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return { ok: false, error: 'URL の形になっていないようです（https:// から始まるアドレスを入れてください）' };
+  }
+  if (
+    !/^https?:$/.test(u.protocol) ||
+    u.username ||
+    u.password ||
+    !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname) ||
+    /\s/.test(raw)
+  ) {
     return { ok: false, error: 'URL の形になっていないようです（https:// から始まるアドレスを入れてください）' };
   }
   return { ok: true, value: { url: u.href } };
@@ -93,15 +119,18 @@ export function validateLink(input) {
 // URL は受け付けない（宣伝よけ）。サイトに載せること・表現を整えることへの同意（agree: true）が必要
 export const SUKI = { nick: 20, body: 600, min: 5 };
 // 本文は全角の「！」「？」などをそのまま残すため NFC（NFKC だと半角になる）
-const cleanText = (s, max) => String(s ?? '')
-  .normalize('NFC')
-  .replace(/\r\n?/g, '\n')
-  .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g, ' ')
-  .replace(/[ \t\u3000]+/g, m => (m.includes('\u3000') ? '\u3000' : ' '))
-  .split('\n').map(l => l.trim()).join('\n')
-  .replace(/\n{3,}/g, '\n\n')
-  .trim()
-  .slice(0, max + 1);
+const cleanText = (s, max) =>
+  String(s ?? '')
+    .normalize('NFC')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g, ' ')
+    .replace(/[ \t\u3000]+/g, m => (m.includes('\u3000') ? '\u3000' : ' '))
+    .split('\n')
+    .map(l => l.trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, max + 1);
 export function validateSuki(input) {
   if (!input || typeof input !== 'object') return { ok: false, error: '送信内容を読み取れませんでした' };
   if (String(input.website ?? '').trim() !== '') return { ok: false, error: '送信できませんでした' };
@@ -109,7 +138,8 @@ export function validateSuki(input) {
   const nickname = clean(input.nickname, SUKI.nick);
   const body = cleanText(input.body, SUKI.body);
   if (nickname.length > SUKI.nick) return { ok: false, error: `ニックネームは${SUKI.nick}文字までです` };
-  if ([...body].length < SUKI.min) return { ok: false, error: 'テゲバの好きなところを、もう少しくわしく書いてください' };
+  if ([...body].length < SUKI.min)
+    return { ok: false, error: 'テゲバの好きなところを、もう少しくわしく書いてください' };
   if ([...body].length > SUKI.body) return { ok: false, error: `${SUKI.body}文字までで書いてください` };
   if (URL_RE.test(body) || URL_RE.test(nickname)) return { ok: false, error: 'URL は入れられません' };
   return { ok: true, value: { nickname, body } };
@@ -128,7 +158,13 @@ export function validateWant(input) {
 }
 
 // 掲載をやめる依頼：対象（おすすめスポット s〇・リンク集 l〇）と理由。連絡先は受け取らない（てげ好きの声は記録として残すので対象外）
-export const REMOVAL_REASONS = ['自分が投稿した', 'お店・施設・場所の関係者', 'リンク先の運営者', '情報が古い・まちがっている', 'その他'];
+export const REMOVAL_REASONS = [
+  '自分が投稿した',
+  'お店・施設・場所の関係者',
+  'リンク先の運営者',
+  '情報が古い・まちがっている',
+  'その他',
+];
 export function validateRemoval(input) {
   if (!input || typeof input !== 'object') return { ok: false, error: '送信内容を読み取れませんでした' };
   if (String(input.website ?? '').trim() !== '') return { ok: false, error: '送信できませんでした' };
@@ -143,7 +179,12 @@ export function validateRemoval(input) {
 
 // お問い合わせ（権利者の方・内容のまちがい・掲載をやめる依頼など）：種類・お名前や団体名（任意）・返信先（任意）・内容。
 // 権利者の方が出典の URL を書けるよう、内容の URL は受け付ける。返信先はメールアドレスや X のアカウントなど（書いた人にだけ返信する）
-export const CONTACT_KINDS = ['権利者の方からのご連絡', '内容のまちがい', '掲載をやめてほしい（てげ好きの声もこちら）', 'その他'];
+export const CONTACT_KINDS = [
+  '権利者の方からのご連絡',
+  '内容のまちがい',
+  '掲載をやめてほしい（てげ好きの声もこちら）',
+  'その他',
+];
 export const CONTACT = { org: 60, reply: 120, body: 1000, min: 5 };
 export function validateContact(input) {
   if (!input || typeof input !== 'object') return { ok: false, error: '送信内容を読み取れませんでした' };

@@ -1,4 +1,5 @@
 ---
+// 話題1つ分のカード（大きな数字の Shot ＋「Xでポスト」）。item は src/lib/data.js の getShareables() の1件
 import Shot from './Shot.astro';
 import PostBox from './PostBox.astro';
 import { SITE } from '../config/site.js';
@@ -6,11 +7,21 @@ import { CHAR_OF_TOPIC, CHAR_OF_RECORD } from '../lib/meta.js';
 import { sharePath } from '../lib/data.js';
 import { shortPost } from '../lib/shareimg.js';
 import { cardUrl } from '../lib/cards.js';
-interface Props { item: any }
+interface Props {
+  item: any;
+}
 const { item } = Astro.props;
 const char = item.kind === 'r' ? CHAR_OF_RECORD[item.id] : CHAR_OF_TOPIC[item.id];
 ---
+
 <article class="share reveal" id={`${item.kind}-${item.id}`}>
   <Shot item={item} char={char} />
-  <PostBox what={item.label} text={item.text} url={`${SITE.url}/${sharePath(item)}`} card={cardUrl(item)} short={shortPost(item)} asOf={item.timeless ? '' : undefined} />
+  <PostBox
+    what={item.label}
+    text={item.text}
+    url={`${SITE.url}/${sharePath(item)}`}
+    card={cardUrl(item)}
+    short={shortPost(item)}
+    asOf={item.timeless ? '' : undefined}
+  />
 </article>

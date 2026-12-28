@@ -10,6 +10,7 @@ const bar = Astro.slots.has('default');
 // トップには「新しく載った声」がすぐ上に出ているので、いちばん新しい声は外して次の3つ
 const first = koeList().slice(1, 4);
 ---
+
 {first.length > 0 && (
   <div class="koe" data-move="koe" data-src={href('koe.json')}>
     <div class:list={['koe-bar', bar && 'bbs-sub']}>
@@ -23,7 +24,10 @@ const first = koeList().slice(1, 4);
             <rect class="kh-back" x="6" y="16.5" width="10" height="18" rx="4" />
             <ellipse class="kh-mouth" cx="43" cy="25" rx="5.5" ry="20" />
           </g>
-          <g class="kh-wave"><path d="M53 17q4 8 0 16" /><path d="M58 11q7 14 0 28" /></g>
+          <g class="kh-wave">
+            <path d="M53 17q4 8 0 16" />
+            <path d="M58 11q7 14 0 28" />
+          </g>
         </svg>
         <span class="koe-say">鳴らして！</span>
       </button>
@@ -32,11 +36,26 @@ const first = koeList().slice(1, 4);
     <div class="koe-box" data-box aria-live="polite">
       <div class="koe-set">
         {first.map(k => (
-          <a class="koe-b" href={href(`tegesuki/#r${k.n}`)}><span class="koe-t">{k.t}</span><span class="koe-by"><span class="koe-nm">{k.by}</span><span class="koe-m" hidden={!k.m}>続きを読む</span></span></a>
+          <a class="koe-b" href={href(`tegesuki/#r${k.n}`)}>
+            <span class="koe-t">{k.t}</span>
+            <span class="koe-by">
+              <span class="koe-nm">{k.by}</span>
+              <span class="koe-m" hidden={!k.m}>
+                続きを読む
+              </span>
+            </span>
+          </a>
         ))}
       </div>
     </div>
   </div>
 )}
-{first.length === 0 && bar && <div class="bbs-sub"><slot /><slot name="end" /></div>}
-<script>import '../scripts/moves.js';</script>
+{first.length === 0 && bar && (
+  <div class="bbs-sub">
+    <slot />
+    <slot name="end" />
+  </div>
+)}
+<script>
+  import '../scripts/moves.js';
+</script>

@@ -7,7 +7,20 @@ import { readCsv } from '../src/lib/data.js';
 const o = { url: 'https://tegestats.com', stamp: '2026-11-07', team: 'テゲバジャーロ宮崎' };
 
 test('カレンダー：日本時間のキックオフを UTC にし、2時間の予定にする', () => {
-  const s = buildIcs([{ round: '17', date: '2026-11-14', kickoff: '14:00', opponent: '新潟', opponent_full: 'アルビレックス新潟', ha: 'A', venue: 'デンカビッグスワンスタジアム' }], o);
+  const s = buildIcs(
+    [
+      {
+        round: '17',
+        date: '2026-11-14',
+        kickoff: '14:00',
+        opponent: '新潟',
+        opponent_full: 'アルビレックス新潟',
+        ha: 'A',
+        venue: 'デンカビッグスワンスタジアム',
+      },
+    ],
+    o,
+  );
   assert.match(s, /DTSTART:20261114T050000Z\r\n/);
   assert.match(s, /DTEND:20261114T070000Z\r\n/);
   assert.match(s, /UID:j2-2026-r17@tegestats\.com/);

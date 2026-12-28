@@ -3,4 +3,7 @@ import { koeList } from '../lib/koe.js';
 import { loadDefaultJapaneseParser } from 'budoux';
 // 文節の切れ目に見えない印（U+200B）を入れて渡す（言葉の途中で改行しないように。ブラウザで <wbr> にする）
 const parser = loadDefaultJapaneseParser();
-export const GET = () => new Response(JSON.stringify(koeList().map(k => ({ ...k, t: parser.parse(k.t).join('\u200B') }))), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+export const GET = () =>
+  new Response(JSON.stringify(koeList().map(k => ({ ...k, t: parser.parse(k.t).join('\u200B') }))), {
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+  });
