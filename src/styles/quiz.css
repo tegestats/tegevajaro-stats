@@ -50,19 +50,22 @@
 
 .qz-q { font-size: 1.15rem; font-weight: 800; line-height: 1.6; }
 .qz-again { justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: .78rem; font-weight: 700; }
-.qz-choices { display: grid; gap: 8px; }
-.qz-c { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 54px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--fg); font: inherit; font-weight: 700; text-align: left; }
+/* 選択肢はいつも2×2。答えた前後で、大きさも場所も変えない（印は上のふちに重ねる） */
+.qz-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
+.qz-c { box-sizing: border-box; position: relative; display: grid; place-items: center; width: 100%; min-height: 64px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--fg); font: inherit; font-weight: 700; line-height: 1.4; text-align: center; }
 button.qz-c { cursor: pointer; }
 button.qz-c[aria-pressed='true'] { border-color: var(--brand); background: var(--soft); color: var(--ink); }
-.qz-c small { flex: none; font-size: .74rem; }
-div.qz-c { min-height: 44px; color: var(--muted); font-weight: 500; }
-.qz-c.ok { border-color: var(--brand); background: var(--brand); color: #fff; font-weight: 700; }
+.qz-c small { position: absolute; top: -9px; left: 50%; translate: -50%; padding: 0 9px; border: 1px solid var(--brand); border-radius: 999px; background: #fff; color: var(--ink); font-size: .68rem; line-height: 1.5; white-space: nowrap; }
+div.qz-c { color: var(--muted); }
+.qz-c.ok { border-color: var(--brand); background: var(--brand); color: #fff; }
 .qz-c.mine:not(.ok) { background: var(--soft); }
 .qz-hint { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: var(--soft); text-align: center; font-size: .92rem; }
 .qz-hint p { margin: 0; }
 .qz-hint b { color: var(--ink); font-size: .8rem; }
 
-.qz-result { display: grid; gap: 12px; }
+/* ボタン・ヒント・結果が入れかわる場所。先に高さを取っておき、下にあるものも動かさない */
+.qz-after { display: grid; gap: 12px; align-content: start; min-height: 272px; }
+.qz-result { display: grid; gap: 10px; }
 .qz-result > * { margin: 0; }
 .qz-say { font-size: 1.25rem; font-weight: 800; color: var(--ink); line-height: 1.5; text-align: center; outline: none; }
 .qz-say + .qz-small { text-align: center; }
@@ -136,6 +139,8 @@ div.qz-c { min-height: 44px; color: var(--muted); font-weight: 500; }
 .qz-top-n > [hidden] { display: none; }
 .qz-top .qz-btn { flex: none; min-height: 44px; font-size: .9rem; }
 
+/* 超難問がある日（4問）の小さい画面：「答えた」の字で道が伸びないよう、丸の色だけで見せる（読み上げには残す） */
+@media (max-width: 400px) { .qz-steps:has(li:nth-child(5)) small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 640px) { .qz-bar { grid-template-columns: 1fr 1fr; gap: 8px; } .qz .qz-find { padding-inline: 12px; font-size: 16px; } .qz-chips select { text-overflow: ellipsis; } }
 @media (min-width: 641px) { .qz-sheet { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qz-dlg { margin: auto; border-radius: 22px; } }
 @media (min-width: 1024px) {
@@ -143,15 +148,10 @@ div.qz-c { min-height: 44px; color: var(--muted); font-weight: 500; }
   .qz-play { grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
   .qz-main-col > .qz-card { padding: 26px 30px; gap: 18px; }
   .qz-q { font-size: 1.45rem; }
-  .qz-choices { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .qz-choices { gap: 14px 12px; }
   .qz-c { min-height: 72px; font-size: 1.05rem; }
   .qz-main-col .qz-main { justify-self: center; min-width: 280px; }
   .qz-main-col .qz-text { justify-self: center; }
-  /* 答えたあと：左に選択肢、右に結果と豆知識 */
-  .qz-done { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 28px; align-items: start; }
-  .qz-done > :is(.qz-q, .qz-again) { grid-column: 1 / -1; }
-  .qz-done .qz-choices { grid-template-columns: 1fr; gap: 8px; }
-  .qz-done .qz-c { min-height: 52px; font-size: .98rem; }
   .qz-bar { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; }
   .qz-album { grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
   .qz-album > .qz-keep { grid-column: 1 / -1; }
@@ -167,6 +167,7 @@ div.qz-c { min-height: 44px; color: var(--muted); font-weight: 500; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .qz-result { animation: qz-show .25s ease-out both; }
   html:not(.still) .qz-ball.roll { animation: qz-roll .6s ease-out both; }
   html:not(.still) .qz-sheet.fwd { animation: qz-turn .28s ease-out both; }
   html:not(.still) .qz-sheet.back { animation: qz-turn-back .28s ease-out both; }
@@ -178,3 +179,4 @@ div.qz-c { min-height: 44px; color: var(--muted); font-weight: 500; }
 @keyframes qz-roll { from { transform: translateX(-90px) rotate(-360deg); } to { transform: none; } }
 @keyframes qz-turn { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes qz-turn-back { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes qz-show { from { opacity: 0; } }

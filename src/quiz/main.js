@@ -154,11 +154,12 @@ function playing(rec) {
     h('p', { class: 'qz-small' }, '次の問題は、0時に出ます'),
     btn('図鑑を見る', 'qz-main', () => go('zukan')))];
   const { k } = list[at], q = full(list[at].q), l = findLog(rec, k, q.id);
-  return [steps(rec), h('section', { class: `card qz-card${l ? ' qz-done' : ''}` },
+  return [steps(rec), h('section', { class: 'card qz-card' },
     isAgain(rec, k, q.id) && h('p', { class: 'qz-again' }, 'おさらい'),
     tx('h2', 'qz-q', q.q, q.en.q),
     choices(q, l),
-    l ? result(rec, q, l) : [btn('これで答える', 'qz-main', decide, { disabled: ui.pick < 0 }), hintBox(q)])];
+// 答える前のボタンと、答えたあとの結果は、同じ場所に出す（問題と選択肢を動かさない）
+    h('div', { class: 'qz-after' }, l ? result(rec, q, l) : [btn('これで答える', 'qz-main', decide, { disabled: ui.pick < 0 }), hintBox(q)]))];
 }
 
 // 図鑑：シール帳のように、1ページずつめくる。どれだけたまっても、ページの長さは変わらない
@@ -296,7 +297,9 @@ function draw(focus) {
     ...(TEST ? [testTools(rec)] : []));
   if (!focus || need.length) return;
   const say = document.getElementById('qzSay');
-  if (say && note) { say.focus({ preventScroll: true }); say.scrollIntoView({ block: 'center' }); }
+  // 答えたときは、画面を動かさない（結果は、押したボタンの場所に出る）
+  if (say && note) say.focus({ preventScroll: true });
+  // 次の問題・別の画面へ進んだときだけ、上が隠れていたら戻す
   else if (app.getBoundingClientRect().top < 0) app.scrollIntoView();
 }
 
