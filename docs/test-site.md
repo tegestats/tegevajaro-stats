@@ -4,7 +4,7 @@
 
 ## しくみ
 - 本番と同じ全ページを、テスト用の設定で作る（`npm run build:test` → `dist-test/`。`SITE.test` が true）。
-- **入るには ID とパスワードが要る**（Basic 認証。`test-site/functions/_middleware.js`）。ID は `tegesta`、パスワードは Cloudflare Pages の秘密の値 `TEST_SITE_PASSWORD`。URL を知っているだけでは見られない。
+- **入るには ID とパスワードが要る**（Basic 認証。`test-site/functions/_middleware.js`）。ID は `tegesta`、パスワードは Cloudflare Pages の秘密の値 `TEST_SITE_PASSWORD`。URL を知っているだけでは見られない。例外は `/yosou.json`（試合の日時と結果だけ。本番でも公開している）で、予想の受付 Worker が締め切りを確かめるために読む。
 - ページの上に「テスト用サイトです」の帯。検索には出さない（全ページ noindex・X-Robots-Tag・robots.txt で全部お断り）。アクセス解析も数えない。
 - 投稿・予想・いいね！・ハート・掲載をやめる依頼など、**送る部分はすべてテスト用**に送る。本番のデータには入らない。
 

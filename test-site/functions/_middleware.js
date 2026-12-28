@@ -2,6 +2,9 @@
 // ID は tegesta。パスワードは Cloudflare Pages の秘密の値 TEST_SITE_PASSWORD（docs/test-site.md）
 // 本番（GitHub Pages）では使わない。npm run deploy:test のときだけ、このフォルダから一緒に送られる
 const USER = 'tegesta';
+// パスワードなしで返すのは、これから試合の日時と結果だけの /yosou.json だけ（本番でも公開している内容）。
+// 予想の受付（test-tegesta-api）がこれを読んで締め切りを決めるため。ほかのページを足さない
+const OPEN_PATH = '/yosou.json';
 
 const digest = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 // 長さや一致した文字数から推測されないよう、ハッシュどうしを全部くらべる
@@ -21,9 +24,9 @@ export async function onRequest({ request, env, next }) {
       status: 503,
       headers: { 'Content-Type': 'text/plain; charset=utf-8', ...NOINDEX },
     });
-  let ok = false;
+  let ok = request.method === 'GET' && new URL(request.url).pathname === OPEN_PATH;
   const [scheme, enc] = (request.headers.get('Authorization') || '').split(' ');
-  if (scheme === 'Basic' && enc) {
+  if (!ok && scheme === 'Basic' && enc) {
     try {
       const raw = new TextDecoder().decode(Uint8Array.from(atob(enc), c => c.charCodeAt(0)));
       const i = raw.indexOf(':');
