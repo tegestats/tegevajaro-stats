@@ -236,6 +236,7 @@ button.cdc-tap { display: block; justify-self: center; align-self: center; borde
 .cd-num-t { grid-template-columns: minmax(0, 1fr); }
 .cd-own { display: grid; gap: 6px; margin-top: 12px; }
 .cd-own[hidden] { display: none; }
+.cd-or { margin: 14px 0 6px; font-size: .88rem; font-weight: 700; color: var(--ink); }
 .cd-dlg-h h2:focus { outline: none; }
 .cdc-swaps { margin-top: 10px !important; font-size: .82rem; font-weight: 700; color: var(--muted); }
 .cdc-hp .cdc-swaps { color: #fff; }

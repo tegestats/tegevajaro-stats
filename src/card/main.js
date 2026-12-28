@@ -214,14 +214,15 @@ async function went(days) {
 }
 const seasonSel = (cur, extra = []) => h('select', { 'aria-label': 'シーズン' }, [...extra, ...D.seasons.map(x => [x.id, x.label])].map(([v, l]) => h('option', { value: v, selected: v === cur }, l)));
 
-/** 縦のリストから1つ選ぶか、「自分の言葉で書く」。rows：[値, 文字]、sel：選んである値（null＝自分の言葉）。書く欄は、タップしたときだけキーボードが出る */
+/** 「自分の言葉で書く」（いちばん上）か、縦のリストから1つ選ぶ。rows：[値, 文字]、sel：選んである値（null＝自分の言葉）。書く欄は、タップしたときだけキーボードが出る */
 function pickOrWrite(label, rows, sel, value, max, msg) {
   const i = h('input', { type: 'text', id: 'cdOwn', autocomplete: 'off', enterkeyhint: 'done', value, on: { input: () => paint() } }), count = h('span', { class: 'cd-count', 'data-noi18n': '' });
   const write = h('div', { class: 'cd-own' }, h('label', { for: 'cdOwn' }, '自分の言葉で', count), i, h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください'));
-  const list = [...rows, [null, '自分の言葉で書く']].map(([v, t]) => [v, h('button', { type: 'button', class: 'cd-num cd-num-t', on: { click: () => { sel = v; msg.textContent = ''; paint(); if (v === null) write.scrollIntoView({ block: 'center' }); } } }, t)]);
+  const list = [[null, '自分の言葉で書く'], ...rows].map(([v, t]) => [v, h('button', { type: 'button', class: 'cd-num cd-num-t', on: { click: () => { sel = v; msg.textContent = ''; paint(); if (v === null) write.scrollIntoView({ block: 'center' }); } } }, t)]);
   const paint = () => { list.forEach(([v, b]) => b.setAttribute('aria-pressed', String(v === sel))); write.hidden = sel !== null; count.textContent = `${[...i.value.trim()].length}/${max}`; };
   paint();
-  return { els: [h('div', { class: 'cd-nums cd-nums-all', role: 'group', 'aria-label': label }, list.map(x => x[1])), write], picked: () => sel, text: () => i.value };
+  const [own, ...rest] = list.map(x => x[1]);
+  return { els: [h('div', { class: 'cd-nums cd-nums-all' }, own), write, h('p', { class: 'cd-or' }, 'リストから選ぶ'), h('div', { class: 'cd-nums cd-nums-all', role: 'group', 'aria-label': label }, rest)], picked: () => sel, text: () => i.value };
 }
 function editor(k, done) {
   const c = S.card, msg = msgEl(), box = k === 'm' ? null : showBox(k);
