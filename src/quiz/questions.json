@@ -78,7 +78,7 @@
   "id": "q0003",
   "level": "normal",
   "genre": "試合の記録",
-  "type": "scorer",
+  "type": "old",
   "cheer": true,
   "fact": {
    "match": "j2playoff/2025/121401",
@@ -281,6 +281,3610 @@
    "hint": "Below Niigata's average at the time (17,647)",
    "title": "The crowd at Big Swan",
    "trivia": "The exact figure was 14,945. Tegeva won the match 3-1."
+  }
+ },
+ {
+  "id": "q0008",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "name",
+  "q": "クラブ名の「テゲ」は宮崎弁。どんな意味？",
+  "choices": [
+   "すごい",
+   "速い",
+   "強い",
+   "明るい"
+  ],
+  "answer": 0,
+  "hint": "ほめ言葉です",
+  "title": "テゲ",
+  "trivia": "「てげ」は「すごい」。クラブ名の頭に、宮崎のことばが入っています。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   },
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "\"Tege\" in the club name is Miyazaki dialect. What does it mean?",
+   "choices": [
+    "Amazing",
+    "Fast",
+    "Strong",
+    "Bright"
+   ],
+   "hint": "It is a compliment",
+   "title": "Tege",
+   "trivia": "\"Tege\" means \"amazing\". The club name starts with a word from Miyazaki."
+  }
+ },
+ {
+  "id": "q0009",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "name",
+  "q": "クラブ名のもとになったスペイン語「Vaca」。どんな動物？",
+  "choices": [
+   "牛",
+   "馬",
+   "犬",
+   "鹿"
+  ],
+  "answer": 0,
+  "hint": "宮崎の名産でもあります",
+  "title": "バ＝牛",
+  "trivia": "牛のように勇猛果敢に突き進む、という願いがこめられています。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   },
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "The Spanish word \"Vaca\" is part of the club name. Which animal is it?",
+   "choices": [
+    "Cow",
+    "Horse",
+    "Dog",
+    "Deer"
+   ],
+   "hint": "Miyazaki is famous for it",
+   "title": "Vaca, the cow",
+   "trivia": "It carries the wish to charge forward as bravely as a bull."
+  }
+ },
+ {
+  "id": "q0010",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "name",
+  "q": "クラブ名のもとになったスペイン語「Pájaro」。どんな生き物？",
+  "choices": [
+   "鳥",
+   "魚",
+   "虎",
+   "馬"
+  ],
+  "answer": 0,
+  "hint": "空にいます",
+  "title": "ジャーロ＝鳥",
+  "trivia": "鳥のように空高く羽ばたく、という願いがこめられています。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   },
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "The Spanish word \"Pájaro\" is part of the club name. Which creature is it?",
+   "choices": [
+    "Bird",
+    "Fish",
+    "Tiger",
+    "Horse"
+   ],
+   "hint": "Look up at the sky",
+   "title": "Pájaro, the bird",
+   "trivia": "It carries the wish to soar high like a bird."
+  }
+ },
+ {
+  "id": "q0011",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "language",
+  "q": "「テゲバジャーロ」は、宮崎弁と何語を合わせた名前？",
+  "choices": [
+   "スペイン語",
+   "イタリア語",
+   "ポルトガル語",
+   "フランス語"
+  ],
+  "answer": 0,
+  "hint": "「オレ！」の国のことば",
+  "title": "テゲバジャーロの名前",
+  "trivia": "「てげ」に、牛のVacaと鳥のPájaroを組み合わせた造語です。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   },
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "\"Tegevajaro\" combines Miyazaki dialect with which language?",
+   "choices": [
+    "Spanish",
+    "Italian",
+    "Portuguese",
+    "French"
+   ],
+   "hint": "The language of \"¡Olé!\"",
+   "title": "The name Tegevajaro",
+   "trivia": "It blends \"tege\" with vaca (cow) and pájaro (bird)."
+  }
+ },
+ {
+  "id": "q0012",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "crest",
+  "q": "エンブレムの右上に描かれているものは？",
+  "choices": [
+   "太陽",
+   "海",
+   "星",
+   "山"
+  ],
+  "answer": 0,
+  "hint": "宮崎の空といえば",
+  "title": "エンブレムの太陽",
+  "trivia": "右上は宮崎の太陽。4つの絵で宮崎らしさを表しています。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What is shown at the top right of the crest?",
+   "choices": [
+    "The sun",
+    "The sea",
+    "A star",
+    "A mountain"
+   ],
+   "hint": "Think of the Miyazaki sky",
+   "title": "The sun on the crest",
+   "trivia": "The top right is the Miyazaki sun. Four pictures express the spirit of Miyazaki."
+  }
+ },
+ {
+  "id": "q0013",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "crest",
+  "q": "エンブレムの左下に描かれているものは？",
+  "choices": [
+   "鳥居",
+   "城",
+   "灯台",
+   "橋"
+  ],
+  "answer": 0,
+  "hint": "宮崎は神話のふるさと",
+  "title": "エンブレムの鳥居",
+  "trivia": "左下の鳥居は「神話のふるさと宮崎」のしるしです。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What is shown at the bottom left of the crest?",
+   "choices": [
+    "A torii gate",
+    "A castle",
+    "A lighthouse",
+    "A bridge"
+   ],
+   "hint": "Miyazaki is the home of Japanese myths",
+   "title": "The torii on the crest",
+   "trivia": "The torii stands for Miyazaki, the home of myths."
+  }
+ },
+ {
+  "id": "q0014",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "crest",
+  "q": "エンブレムの右下のシルエット。何がモデル？",
+  "choices": [
+   "宮崎地鶏",
+   "ツバメ",
+   "フクロウ",
+   "ワシ"
+  ],
+  "answer": 0,
+  "hint": "食べてもおいしい",
+  "title": "エンブレムの鳥",
+  "trivia": "「鳥」をイメージした宮崎地鶏。名前の「ジャーロ（鳥）」ともつながります。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What is the silhouette at the bottom right of the crest based on?",
+   "choices": [
+    "Miyazaki free-range chicken",
+    "A swallow",
+    "An owl",
+    "An eagle"
+   ],
+   "hint": "It is tasty, too",
+   "title": "The bird on the crest",
+   "trivia": "A Miyazaki chicken, which also links to \"Jaro\" (bird) in the name."
+  }
+ },
+ {
+  "id": "q0015",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "crest",
+  "q": "エンブレムの左上のシルエット。何がモデル？",
+  "choices": [
+   "宮崎牛",
+   "野生馬",
+   "イノシシ",
+   "みやざき犬"
+  ],
+  "answer": 0,
+  "hint": "クラブ名にも入っている動物",
+  "title": "エンブレムの牛",
+  "trivia": "「牛」をイメージした宮崎牛。クラブ名の「バ（Vaca）」と同じ動物です。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What is the silhouette at the top left of the crest based on?",
+   "choices": [
+    "Miyazaki beef cattle",
+    "A wild horse",
+    "A wild boar",
+    "A Miyazaki-ken dog"
+   ],
+   "hint": "The animal is also in the club name",
+   "title": "The cow on the crest",
+   "trivia": "Miyazaki cattle, the same animal as \"Va\" (vaca) in the club name."
+  }
+ },
+ {
+  "id": "q0016",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "color",
+  "q": "テゲバのクラブカラーは、ピンクと何色？",
+  "choices": [
+   "ホワイト",
+   "ブルー",
+   "イエロー",
+   "ブラック"
+  ],
+  "answer": 0,
+  "hint": "雲の色",
+  "title": "クラブカラー",
+  "trivia": "クラブカラーはホワイトとピンクの2色です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Tegeva's club colours are pink and what?",
+   "choices": [
+    "White",
+    "Blue",
+    "Yellow",
+    "Black"
+   ],
+   "hint": "The colour of clouds",
+   "title": "Club colours",
+   "trivia": "The club colours are white and pink."
+  }
+ },
+ {
+  "id": "q0017",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "slogan",
+  "q": "テゲバのクラブスローガンは？",
+  "choices": [
+   "Respect",
+   "Challenge",
+   "Passion",
+   "Unity"
+  ],
+  "answer": 0,
+  "hint": "相手を大切に思う気持ち",
+  "title": "クラブスローガン",
+  "trivia": "目の前のことすべてに真摯に向き合う姿勢を、チームの文化にする。その思いのことばです。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What is Tegeva's club slogan?",
+   "choices": [
+    "Respect",
+    "Challenge",
+    "Passion",
+    "Unity"
+   ],
+   "hint": "Caring about others",
+   "title": "The club slogan",
+   "trivia": "It stands for facing everything sincerely and making that the team's culture."
+  }
+ },
+ {
+  "id": "q0018",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "home",
+  "q": "ホームの「いちご宮崎新富サッカー場」がある町は？",
+  "choices": [
+   "新富町",
+   "高鍋町",
+   "国富町",
+   "川南町"
+  ],
+  "answer": 0,
+  "hint": "スタジアムの名前をよく見ると",
+  "title": "いちご宮崎新富サッカー場",
+  "trivia": "住所は児湯郡新富町大字三納代。ホームタウンの1つです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブページ",
+    "url": "https://www.jleague.jp/club/miyazaki/stadium/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which town is home to Ichigo Miyazaki Shintomi Soccer Stadium?",
+   "choices": [
+    "Shintomi",
+    "Takanabe",
+    "Kunitomi",
+    "Kawaminami"
+   ],
+   "hint": "Look closely at the stadium name",
+   "title": "The home stadium",
+   "trivia": "It is in Minashiro, Shintomi, one of the club's hometowns."
+  }
+ },
+ {
+  "id": "q0019",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "station",
+  "cheer": true,
+  "q": "スタジアムに電車で行くとき、歩いて向かう駅は？",
+  "choices": [
+   "日向新富駅",
+   "高鍋駅",
+   "佐土原駅",
+   "宮崎空港駅"
+  ],
+  "answer": 0,
+  "hint": "町の名前が入っている",
+  "title": "日向新富駅",
+  "trivia": "日豊本線の駅。IC乗車券は使えないので、帰りのきっぷも先に買っておくと安心です。",
+  "sources": [
+   {
+    "name": "クラブ公式 アクセス",
+    "url": "https://tegevajaro.com/club/stadium/access"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which station do you walk from to reach the stadium?",
+   "choices": [
+    "Hyuga-Shintomi",
+    "Takanabe",
+    "Sadowara",
+    "Miyazaki Airport"
+   ],
+   "hint": "It has the town's name in it",
+   "title": "Hyuga-Shintomi Station",
+   "trivia": "It is on the Nippo Main Line. IC cards do not work here, so buy your return ticket early."
+  }
+ },
+ {
+  "id": "q0020",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "office",
+  "q": "クラブの事務所が入っている建物は？",
+  "choices": [
+   "宮交シティ",
+   "アミュプラザみやざき",
+   "イオンモール宮崎",
+   "宮崎山形屋"
+  ],
+  "answer": 0,
+  "hint": "バスでおなじみの名前",
+  "title": "クラブの事務所",
+  "trivia": "宮崎市大淀の宮交シティ3階にあります。",
+  "sources": [
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   },
+   {
+    "name": "Jリーグ公式 クラブページ",
+    "url": "https://www.jleague.jp/club/miyazaki/stadium/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which building houses the club office?",
+   "choices": [
+    "Miyako City",
+    "Amu Plaza Miyazaki",
+    "Aeon Mall Miyazaki",
+    "Miyazaki Yamakataya"
+   ],
+   "hint": "A name you know from the buses",
+   "title": "The club office",
+   "trivia": "It is on the third floor of Miyako City in Oyodo, Miyazaki City."
+  }
+ },
+ {
+  "id": "q0021",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "mascot2",
+  "cheer": true,
+  "q": "ジャーロくんの性格は？",
+  "choices": [
+   "少し恥ずかしがり屋",
+   "とても負けずぎらい",
+   "いつもねむたがり",
+   "なんでも一番のり"
+  ],
+  "answer": 0,
+  "hint": "目が合ったら、そっと手をふろう",
+  "title": "ジャーロくんの性格",
+  "trivia": "Jリーグ公式の紹介にも「少し恥ずかしがり屋」とあります。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブページ",
+    "url": "https://www.jleague.jp/club/miyazaki/stadium/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What is Jaro-kun's personality like?",
+   "choices": [
+    "A little shy",
+    "Very competitive",
+    "Always sleepy",
+    "Always first in line"
+   ],
+   "hint": "Give him a gentle wave",
+   "title": "Jaro-kun's personality",
+   "trivia": "The official J.League page also calls him a little shy."
+  }
+ },
+ {
+  "id": "q0022",
+  "level": "easy",
+  "genre": "歴史",
+  "type": "j2year",
+  "q": "テゲバがJ2で戦いはじめた年は？",
+  "choices": [
+   "2026年",
+   "2025年",
+   "2024年",
+   "2023年"
+  ],
+  "answer": 0,
+  "hint": "昇格を決めたのは、その前の年の12月",
+  "title": "J2のはじまり",
+  "trivia": "2021年から2025年までのJ3をへて、2026年にJ2へ。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "In which year did Tegeva start playing in J2?",
+   "choices": [
+    "2026",
+    "2025",
+    "2024",
+    "2023"
+   ],
+   "hint": "They sealed promotion the December before",
+   "title": "The start of J2",
+   "trivia": "After J3 from 2021 to 2025, they moved up to J2 in 2026."
+  }
+ },
+ {
+  "id": "q0023",
+  "level": "easy",
+  "genre": "選手",
+  "type": "number",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "no": "10"
+   }
+  },
+  "q": "2026/27シーズン、背番号10の選手は？",
+  "choices": [
+   "井上 怜",
+   "阿野 真拓",
+   "村越 凱光",
+   "奥村 晃司"
+  ],
+  "answer": 0,
+  "hint": "千葉県出身のMF",
+  "title": "背番号10",
+  "trivia": "井上は千葉県出身。1月18日生まれのMFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who wears No. 10 in the 2026/27 season?",
+   "choices": [
+    "Ren Inoue",
+    "Mahiro Ano",
+    "Kaiga Murakoshi",
+    "Koji Okumura"
+   ],
+   "hint": "A midfielder from Chiba",
+   "title": "No. 10",
+   "trivia": "Inoue is a midfielder from Chiba, born on 18 January."
+  }
+ },
+ {
+  "id": "q0024",
+  "level": "easy",
+  "genre": "選手",
+  "type": "number",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "no": "47"
+   }
+  },
+  "q": "2026/27シーズン、背番号47の選手は？",
+  "choices": [
+   "奥村 晃司",
+   "井上 怜",
+   "山内 陸",
+   "渡邉 英祐"
+  ],
+  "answer": 0,
+  "hint": "埼玉県出身のMF",
+  "title": "背番号47",
+  "trivia": "奥村は埼玉県出身。7月29日生まれのMFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who wears No. 47 in the 2026/27 season?",
+   "choices": [
+    "Koji Okumura",
+    "Ren Inoue",
+    "Riku Yamauchi",
+    "Eisuke Watanabe"
+   ],
+   "hint": "A midfielder from Saitama",
+   "title": "No. 47",
+   "trivia": "Okumura is a midfielder from Saitama, born on 29 July."
+  }
+ },
+ {
+  "id": "q0025",
+  "level": "easy",
+  "genre": "選手",
+  "type": "number",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "no": "99"
+   }
+  },
+  "q": "2026/27シーズン、背番号99の選手は？",
+  "choices": [
+   "村越 凱光",
+   "阿野 真拓",
+   "坂井 駿也",
+   "井上 怜"
+  ],
+  "answer": 0,
+  "hint": "神奈川県出身のMF",
+  "title": "背番号99",
+  "trivia": "いちばん大きな背番号99は、神奈川県出身の村越です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who wears No. 99 in the 2026/27 season?",
+   "choices": [
+    "Kaiga Murakoshi",
+    "Mahiro Ano",
+    "Shunya Sakai",
+    "Ren Inoue"
+   ],
+   "hint": "A midfielder from Kanagawa",
+   "title": "No. 99",
+   "trivia": "The biggest number, 99, belongs to Murakoshi from Kanagawa."
+  }
+ },
+ {
+  "id": "q0026",
+  "level": "easy",
+  "genre": "選手",
+  "type": "number",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "no": "9"
+   }
+  },
+  "q": "2026/27シーズン、背番号9の選手は？",
+  "choices": [
+   "橋本 啓吾",
+   "佐藤 遼",
+   "小林 俊瑛",
+   "松本 ケン チザンガ"
+  ],
+  "answer": 0,
+  "hint": "大阪府出身のFW",
+  "title": "背番号9",
+  "trivia": "橋本は大阪府出身。身長191cmのFWです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who wears No. 9 in the 2026/27 season?",
+   "choices": [
+    "Keigo Hashimoto",
+    "Ryo Sato",
+    "Shunei Kobayashi",
+    "Ken Chizanga Matsumoto"
+   ],
+   "hint": "A forward from Osaka",
+   "title": "No. 9",
+   "trivia": "Hashimoto is a 191 cm forward from Osaka."
+  }
+ },
+ {
+  "id": "q0027",
+  "level": "easy",
+  "genre": "選手",
+  "type": "number",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "no": "1"
+   }
+  },
+  "q": "2026/27シーズン、背番号1の選手は？",
+  "choices": [
+   "茂木 秀",
+   "徳若 碧都",
+   "松山 健太",
+   "木村 凌也"
+  ],
+  "answer": 0,
+  "hint": "神奈川県出身のGK",
+  "title": "背番号1",
+  "trivia": "背番号1は、神奈川県出身のGK茂木です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who wears No. 1 in the 2026/27 season?",
+   "choices": [
+    "Shu Mogi",
+    "Aoto Tokuwaka",
+    "Kenta Matsuyama",
+    "Ryoya Kimura"
+   ],
+   "hint": "A goalkeeper from Kanagawa",
+   "title": "No. 1",
+   "trivia": "No. 1 is goalkeeper Mogi from Kanagawa."
+  }
+ },
+ {
+  "id": "q0028",
+  "level": "easy",
+  "genre": "選手",
+  "type": "number",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "no": "7"
+   }
+  },
+  "q": "2026/27シーズン、背番号7の選手は？",
+  "choices": [
+   "阿野 真拓",
+   "井上 怜",
+   "山内 陸",
+   "田中 雄大"
+  ],
+  "answer": 0,
+  "hint": "栃木県出身のMF",
+  "title": "背番号7",
+  "trivia": "阿野は8月30日生まれ。栃木県出身のMFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who wears No. 7 in the 2026/27 season?",
+   "choices": [
+    "Mahiro Ano",
+    "Ren Inoue",
+    "Riku Yamauchi",
+    "Yudai Tanaka"
+   ],
+   "hint": "A midfielder from Tochigi",
+   "title": "No. 7",
+   "trivia": "Ano is a midfielder from Tochigi, born on 30 August."
+  }
+ },
+ {
+  "id": "q0029",
+  "level": "easy",
+  "genre": "選手",
+  "type": "number",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "no": "8"
+   }
+  },
+  "q": "2026/27シーズン、背番号8の選手は？",
+  "choices": [
+   "山内 陸",
+   "奥村 晃司",
+   "渡邉 英祐",
+   "大熊 健太"
+  ],
+  "answer": 0,
+  "hint": "北の大地からやってきた",
+  "title": "背番号8",
+  "trivia": "山内は8月2日生まれ。北海道出身のMFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who wears No. 8 in the 2026/27 season?",
+   "choices": [
+    "Riku Yamauchi",
+    "Koji Okumura",
+    "Eisuke Watanabe",
+    "Kenta Okuma"
+   ],
+   "hint": "He comes from the far north",
+   "title": "No. 8",
+   "trivia": "Yamauchi is a midfielder from Hokkaido, born on 2 August."
+  }
+ },
+ {
+  "id": "q0030",
+  "level": "easy",
+  "genre": "選手",
+  "type": "number",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "no": "42"
+   }
+  },
+  "q": "2026/27シーズン、背番号42の選手は？",
+  "choices": [
+   "松本 ケン チザンガ",
+   "橋本 啓吾",
+   "佐藤 遼",
+   "小林 俊瑛"
+  ],
+  "answer": 0,
+  "hint": "身長192cmのFW",
+  "title": "背番号42",
+  "trivia": "松本は埼玉県出身。身長192cmのFWです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who wears No. 42 in the 2026/27 season?",
+   "choices": [
+    "Ken Chizanga Matsumoto",
+    "Keigo Hashimoto",
+    "Ryo Sato",
+    "Shunei Kobayashi"
+   ],
+   "hint": "A 192 cm forward",
+   "title": "No. 42",
+   "trivia": "Matsumoto is a 192 cm forward from Saitama."
+  }
+ },
+ {
+  "id": "q0031",
+  "level": "easy",
+  "genre": "選手",
+  "type": "pos",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "pos": "GK"
+   }
+  },
+  "q": "2026/27シーズン、この中でGKとして登録されている選手は？",
+  "choices": [
+   "木村 凌也",
+   "下川 陽太",
+   "大熊 健太",
+   "佐藤 遼"
+  ],
+  "answer": 0,
+  "hint": "手を使える人",
+  "title": "GK 木村",
+  "trivia": "木村は背番号31。身長188cmのGKです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which of these players is registered as a goalkeeper in the 2026/27 season?",
+   "choices": [
+    "Ryoya Kimura",
+    "Yota Shimokawa",
+    "Kenta Okuma",
+    "Ryo Sato"
+   ],
+   "hint": "He can use his hands",
+   "title": "Goalkeeper Kimura",
+   "trivia": "Kimura wears No. 31 and stands 188 cm tall."
+  }
+ },
+ {
+  "id": "q0032",
+  "level": "easy",
+  "genre": "選手",
+  "type": "pos",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "pos": "DF"
+   }
+  },
+  "q": "2026/27シーズン、この中でDFとして登録されている選手は？",
+  "choices": [
+   "黒木 謙吾",
+   "渡邉 英祐",
+   "山内 陸",
+   "橋本 啓吾"
+  ],
+  "answer": 0,
+  "hint": "背番号は33",
+  "title": "DF 黒木",
+  "trivia": "黒木は埼玉県出身。身長185cmのDFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which of these players is registered as a defender in the 2026/27 season?",
+   "choices": [
+    "Kengo Kuroki",
+    "Eisuke Watanabe",
+    "Riku Yamauchi",
+    "Keigo Hashimoto"
+   ],
+   "hint": "He wears No. 33",
+   "title": "Defender Kuroki",
+   "trivia": "Kuroki is a 185 cm defender from Saitama."
+  }
+ },
+ {
+  "id": "q0033",
+  "level": "easy",
+  "genre": "選手",
+  "type": "pos",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "pos": "FW"
+   }
+  },
+  "q": "2026/27シーズン、この中でFWとして登録されている選手は？",
+  "choices": [
+   "佐藤 遼",
+   "眞鍋 旭輝",
+   "田中 雄大",
+   "奥村 晃司"
+  ],
+  "answer": 0,
+  "hint": "背番号は18",
+  "title": "FW 佐藤",
+  "trivia": "佐藤は1月8日生まれ。東京都出身のFWです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which of these players is registered as a forward in the 2026/27 season?",
+   "choices": [
+    "Ryo Sato",
+    "Hikaru Manabe",
+    "Yudai Tanaka",
+    "Koji Okumura"
+   ],
+   "hint": "He wears No. 18",
+   "title": "Forward Sato",
+   "trivia": "Sato is a forward from Tokyo, born on 8 January."
+  }
+ },
+ {
+  "id": "q0034",
+  "level": "easy",
+  "genre": "選手",
+  "type": "local",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "birthplace": "宮崎"
+   }
+  },
+  "q": "地元・宮崎県出身のテゲバの選手は？",
+  "choices": [
+   "長友 海翔",
+   "田中 誠太郎",
+   "河合 駿樹",
+   "徳若 碧都"
+  ],
+  "answer": 0,
+  "hint": "背番号2のDF",
+  "title": "地元出身の背番号2",
+  "trivia": "長友は宮崎県出身。4月5日生まれのDFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which Tegeva player comes from Miyazaki itself?",
+   "choices": [
+    "Kaito Nagatomo",
+    "Seitaro Tanaka",
+    "Toshiki Kawai",
+    "Aoto Tokuwaka"
+   ],
+   "hint": "A defender wearing No. 2",
+   "title": "The hometown No. 2",
+   "trivia": "Nagatomo is a defender from Miyazaki, born on 5 April."
+  }
+ },
+ {
+  "id": "q0035",
+  "level": "easy",
+  "genre": "試合の記録",
+  "type": "score",
+  "cheer": true,
+  "fact": {
+   "match": "j2playoff/2025/121401",
+   "score": true
+  },
+  "q": "J2昇格を決めた2025年12月14日のFC大阪戦。スコアは？",
+  "choices": [
+   "4-0",
+   "3-0",
+   "2-0",
+   "1-0"
+  ],
+  "answer": 0,
+  "hint": "大勝でした",
+  "title": "昇格を決めたスコア",
+  "trivia": "J2昇格プレーオフの決勝。4つのゴールを重ねて、J2への扉を開きました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月14日 FC大阪戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/121401/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What was the score against FC Osaka on 14 December 2025, when Tegeva sealed promotion to J2?",
+   "choices": [
+    "4-0",
+    "3-0",
+    "2-0",
+    "1-0"
+   ],
+   "hint": "It was a big win",
+   "title": "The promotion score",
+   "trivia": "It was the promotion play-off final, and Tegeva struck four times."
+  }
+ },
+ {
+  "id": "q0036",
+  "level": "normal",
+  "genre": "歴史",
+  "type": "join",
+  "q": "テゲバがJリーグに加盟した年は？",
+  "choices": [
+   "2021年",
+   "2020年",
+   "2019年",
+   "2022年"
+  ],
+  "answer": 0,
+  "hint": "J3で5シーズン戦って、2026年にJ2へ",
+  "title": "Jリーグの仲間入り",
+  "trivia": "加盟は2021年。その年からJ3で戦いました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "In which year did Tegeva join the J.League?",
+   "choices": [
+    "2021",
+    "2020",
+    "2019",
+    "2022"
+   ],
+   "hint": "Five seasons in J3, then J2 in 2026",
+   "title": "Joining the J.League",
+   "trivia": "They joined in 2021 and started out in J3 that year."
+  }
+ },
+ {
+  "id": "q0037",
+  "level": "normal",
+  "genre": "歴史",
+  "type": "jfl",
+  "q": "2018年から2020年まで、テゲバが戦っていたリーグは？",
+  "choices": [
+   "日本フットボールリーグ（JFL）",
+   "九州サッカーリーグ",
+   "J3リーグ",
+   "関西サッカーリーグ"
+  ],
+  "answer": 0,
+  "hint": "JリーグとJのつく仲間",
+  "title": "JFL時代",
+  "trivia": "九州リーグの次の舞台がJFL。3シーズン戦い、2021年にJ3へ進みました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   },
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which league did Tegeva play in from 2018 to 2020?",
+   "choices": [
+    "Japan Football League (JFL)",
+    "Kyushu Soccer League",
+    "J3 League",
+    "Kansai Soccer League"
+   ],
+   "hint": "Its name also starts with a J",
+   "title": "The JFL years",
+   "trivia": "The JFL came after the Kyushu League. After three seasons they moved on to J3 in 2021."
+  }
+ },
+ {
+  "id": "q0038",
+  "level": "normal",
+  "genre": "歴史",
+  "type": "pref",
+  "q": "天皇杯の宮崎県予選で優勝したのは、2018年と、もう1回はいつ？",
+  "choices": [
+   "2020年",
+   "2015年",
+   "2016年",
+   "2017年"
+  ],
+  "answer": 0,
+  "hint": "JFLで戦った最後の年",
+  "title": "天皇杯の宮崎県予選",
+  "trivia": "2018年と2020年に優勝。どちらもJFLで戦っていたころです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   },
+   {
+    "name": "クラブ公式 クラブプロフィール",
+    "url": "https://tegevajaro.com/club"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Tegeva won the Miyazaki qualifiers for the Emperor's Cup in 2018 and in which other year?",
+   "choices": [
+    "2020",
+    "2015",
+    "2016",
+    "2017"
+   ],
+   "hint": "Their last year in the JFL",
+   "title": "Emperor's Cup qualifiers",
+   "trivia": "They won in 2018 and 2020, both while playing in the JFL."
+  }
+ },
+ {
+  "id": "q0039",
+  "level": "normal",
+  "genre": "クラブ",
+  "type": "walk",
+  "cheer": true,
+  "q": "日向新富駅からスタジアムまで、歩いて何分？（クラブ公式の案内）",
+  "choices": [
+   "12分",
+   "5分",
+   "20分",
+   "30分"
+  ],
+  "answer": 0,
+  "hint": "チャントを何曲か口ずさめば到着",
+  "title": "駅から歩いて12分",
+  "trivia": "「日向新富」駅から歩いて12分。試合の日は駐車場や道が混むので、電車も便利です。",
+  "sources": [
+   {
+    "name": "クラブ公式 アクセス",
+    "url": "https://tegevajaro.com/club/stadium/access"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "How long is the walk from Hyuga-Shintomi Station to the stadium, according to the club?",
+   "choices": [
+    "12 minutes",
+    "5 minutes",
+    "20 minutes",
+    "30 minutes"
+   ],
+   "hint": "A few chants and you are there",
+   "title": "A 12-minute walk",
+   "trivia": "It is 12 minutes on foot. Roads get busy on match days, so the train is handy."
+  }
+ },
+ {
+  "id": "q0040",
+  "level": "normal",
+  "genre": "クラブ",
+  "type": "line",
+  "cheer": true,
+  "q": "スタジアムの最寄り「日向新富駅」を通る路線は？",
+  "choices": [
+   "日豊本線",
+   "日南線",
+   "吉都線",
+   "鹿児島本線"
+  ],
+  "answer": 0,
+  "hint": "大分や延岡ともつながっている",
+  "title": "日豊本線",
+  "trivia": "宮崎空港駅からは「延岡行」か「高鍋行」に乗ると着きます。",
+  "sources": [
+   {
+    "name": "クラブ公式 アクセス",
+    "url": "https://tegevajaro.com/club/stadium/access"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which railway line runs through Hyuga-Shintomi Station?",
+   "choices": [
+    "Nippo Main Line",
+    "Nichinan Line",
+    "Kitto Line",
+    "Kagoshima Main Line"
+   ],
+   "hint": "It also links Oita and Nobeoka",
+   "title": "The Nippo Main Line",
+   "trivia": "From Miyazaki Airport, take a train bound for Nobeoka or Takanabe."
+  }
+ },
+ {
+  "id": "q0041",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "scorer",
+  "cheer": true,
+  "fact": {
+   "goal": 1,
+   "round": "21"
+  },
+  "q": "2026年12月5日の栃木シティ戦（1-0）で、決勝ゴールを決めたのは？",
+  "choices": [
+   "松本 雄真",
+   "黒木 謙吾",
+   "安部 崇士",
+   "田中 誠太郎"
+  ],
+  "answer": 0,
+  "hint": "背番号24のDF",
+  "title": "栃木での決勝ゴール",
+  "trivia": "後半9分のゴール。DF松本の一発で1-0の勝利です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年12月5日 栃木シティ戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/120509/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the winner on 5 December 2026 against Tochigi City (1-0)?",
+   "choices": [
+    "Yuma Matsumoto",
+    "Kengo Kuroki",
+    "Takashi Abe",
+    "Seitaro Tanaka"
+   ],
+   "hint": "A defender wearing No. 24",
+   "title": "The winner in Tochigi",
+   "trivia": "It came in the 54th minute. Defender Matsumoto's goal won it 1-0."
+  }
+ },
+ {
+  "id": "q0042",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "scorer",
+  "cheer": true,
+  "fact": {
+   "goal": 3,
+   "round": "8"
+  },
+  "q": "2026年9月26日の札幌戦（3-2）で、3点目を決めたのは？",
+  "choices": [
+   "黒木 謙吾",
+   "松本 雄真",
+   "下川 陽太",
+   "眞鍋 旭輝"
+  ],
+  "answer": 0,
+  "hint": "1点目は村越、2点目は奥村",
+  "title": "札幌戦の3点目",
+  "trivia": "後半33分のゴール。3-2で勝ったので、この3点目が大きかったのです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年9月26日 札幌戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/092616/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored Tegeva's third goal on 26 September 2026 against Sapporo (3-2)?",
+   "choices": [
+    "Kengo Kuroki",
+    "Yuma Matsumoto",
+    "Yota Shimokawa",
+    "Hikaru Manabe"
+   ],
+   "hint": "Murakoshi scored the first, Okumura the second",
+   "title": "The third against Sapporo",
+   "trivia": "It came in the 78th minute, and it proved vital in a 3-2 win."
+  }
+ },
+ {
+  "id": "q0043",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "scorer",
+  "cheer": true,
+  "fact": {
+   "goal": 3,
+   "round": "15"
+  },
+  "q": "2026年11月3日の栃木シティ戦（3-0）で、3点目を決めたのは？",
+  "choices": [
+   "安部 崇士",
+   "黒木 謙吾",
+   "松本 雄真",
+   "田中 誠太郎"
+  ],
+  "answer": 0,
+  "hint": "背番号15のDF",
+  "title": "DFのダメ押し弾",
+  "trivia": "後半39分のゴール。1点目は松本ケン、2点目は村越でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年11月3日 栃木シティ戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/110315/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the third goal on 3 November 2026 against Tochigi City (3-0)?",
+   "choices": [
+    "Takashi Abe",
+    "Kengo Kuroki",
+    "Yuma Matsumoto",
+    "Seitaro Tanaka"
+   ],
+   "hint": "A defender wearing No. 15",
+   "title": "A defender seals it",
+   "trivia": "It came in the 84th minute. Ken Matsumoto got the first and Murakoshi the second."
+  }
+ },
+ {
+  "id": "q0044",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "scorer",
+  "cheer": true,
+  "fact": {
+   "goal": 1,
+   "round": "6"
+  },
+  "q": "2026年9月12日の藤枝戦（3-2）で、前半に2ゴールを決めたのは？",
+  "choices": [
+   "阿野 真拓",
+   "奥村 晃司",
+   "村越 凱光",
+   "井上 怜"
+  ],
+  "answer": 0,
+  "hint": "背番号7",
+  "title": "阿野の2ゴール",
+  "trivia": "前半22分と36分に決めた2ゴール。3点目は奥村でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年9月12日 藤枝戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/091216/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored twice in the first half on 12 September 2026 against Fujieda (3-2)?",
+   "choices": [
+    "Mahiro Ano",
+    "Koji Okumura",
+    "Kaiga Murakoshi",
+    "Ren Inoue"
+   ],
+   "hint": "He wears No. 7",
+   "title": "Ano's double",
+   "trivia": "He struck in the 22nd and 36th minutes. Okumura added the third."
+  }
+ },
+ {
+  "id": "q0045",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "scorer",
+  "cheer": true,
+  "fact": {
+   "goal": 2,
+   "round": "17"
+  },
+  "q": "2026年11月14日の新潟戦（3-1）で、後半に2ゴールを決めたのは？",
+  "choices": [
+   "村越 凱光",
+   "奥村 晃司",
+   "阿野 真拓",
+   "松本 ケン チザンガ"
+  ],
+  "answer": 0,
+  "hint": "背番号99",
+  "title": "ビッグスワンの2ゴール",
+  "trivia": "後半25分と31分に連続ゴール。1点目は奥村でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年11月14日 新潟戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/111403/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored twice in the second half on 14 November 2026 against Niigata (3-1)?",
+   "choices": [
+    "Kaiga Murakoshi",
+    "Koji Okumura",
+    "Mahiro Ano",
+    "Ken Chizanga Matsumoto"
+   ],
+   "hint": "He wears No. 99",
+   "title": "A double at Big Swan",
+   "trivia": "He struck in the 70th and 76th minutes. Okumura had scored the first."
+  }
+ },
+ {
+  "id": "q0046",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "scorer",
+  "cheer": true,
+  "fact": {
+   "goal": 2,
+   "round": "12"
+  },
+  "q": "2026年10月21日の秋田戦（2-1）で、後半アディショナルタイムに決勝ゴールを決めたのは？",
+  "choices": [
+   "奥村 晃司",
+   "村越 凱光",
+   "阿野 真拓",
+   "井上 怜"
+  ],
+  "answer": 0,
+  "hint": "背番号47",
+  "title": "最後の最後の決勝弾",
+  "trivia": "後半45+3分のゴール。最後まであきらめない勝利でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年10月21日 秋田戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/102126/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the stoppage-time winner on 21 October 2026 against Akita (2-1)?",
+   "choices": [
+    "Koji Okumura",
+    "Kaiga Murakoshi",
+    "Mahiro Ano",
+    "Ren Inoue"
+   ],
+   "hint": "He wears No. 47",
+   "title": "The last-gasp winner",
+   "trivia": "It came at 90+3. They never gave up."
+  }
+ },
+ {
+  "id": "q0047",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "scorer",
+  "cheer": true,
+  "fact": {
+   "goal": 1,
+   "round": "13"
+  },
+  "q": "2026年10月25日の山形戦（2-0）で、先制ゴールを決めたのは？",
+  "choices": [
+   "奥村 晃司",
+   "松本 ケン チザンガ",
+   "橋本 啓吾",
+   "村越 凱光"
+  ],
+  "answer": 0,
+  "hint": "MFの選手",
+  "title": "山形での先制弾",
+  "trivia": "開始5分の先制ゴール。14分には松本ケンが続きました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年10月25日 山形戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/102508/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who opened the scoring on 25 October 2026 against Yamagata (2-0)?",
+   "choices": [
+    "Koji Okumura",
+    "Ken Chizanga Matsumoto",
+    "Keigo Hashimoto",
+    "Kaiga Murakoshi"
+   ],
+   "hint": "He is a midfielder",
+   "title": "The opener in Yamagata",
+   "trivia": "It came in the 5th minute. Ken Matsumoto followed in the 14th."
+  }
+ },
+ {
+  "id": "q0048",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "scorer",
+  "cheer": true,
+  "fact": {
+   "goal": 1,
+   "round": "16"
+  },
+  "q": "2026年11月7日の徳島戦（2-1）で、同点ゴールを決めたのは？",
+  "choices": [
+   "橋本 啓吾",
+   "松本 ケン チザンガ",
+   "佐藤 遼",
+   "村越 凱光"
+  ],
+  "answer": 0,
+  "hint": "背番号9",
+  "title": "逆転のはじまり",
+  "trivia": "後半6分に追いつき、15分に阿野が決めて逆転勝ちしました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年11月7日 徳島戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/110716/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the equaliser on 7 November 2026 against Tokushima (2-1)?",
+   "choices": [
+    "Keigo Hashimoto",
+    "Ken Chizanga Matsumoto",
+    "Ryo Sato",
+    "Kaiga Murakoshi"
+   ],
+   "hint": "He wears No. 9",
+   "title": "The start of the comeback",
+   "trivia": "He levelled it in the 51st minute, and Ano completed the comeback in the 60th."
+  }
+ },
+ {
+  "id": "q0049",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "score",
+  "fact": {
+   "match": "j2j3/2026/041217",
+   "score": true
+  },
+  "q": "2026年4月12日の熊本戦。テゲバが勝ったスコアは？",
+  "choices": [
+   "5-0",
+   "4-0",
+   "3-0",
+   "2-0"
+  ],
+  "answer": 0,
+  "hint": "片手の指をぜんぶ使う",
+  "title": "熊本での大勝",
+  "trivia": "前半に1点、後半に4点。百年構想リーグでの快勝です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年4月12日 熊本戦）",
+    "url": "https://www.jleague.jp/match/j2j3/2026/041217/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What was the score in Tegeva's win on 12 April 2026 against Kumamoto?",
+   "choices": [
+    "5-0",
+    "4-0",
+    "3-0",
+    "2-0"
+   ],
+   "hint": "You need all the fingers of one hand",
+   "title": "The big win in Kumamoto",
+   "trivia": "One in the first half and four in the second, in the special 2026 tournament."
+  }
+ },
+ {
+  "id": "q0050",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "score",
+  "fact": {
+   "match": "j3/2025/100509",
+   "score": true
+  },
+  "q": "2025年10月5日の讃岐戦。テゲバが勝ったスコアは？",
+  "choices": [
+   "5-1",
+   "4-1",
+   "3-1",
+   "2-1"
+  ],
+  "answer": 0,
+  "hint": "橋本が3ゴールを決めた試合",
+  "title": "讃岐での5ゴール",
+  "trivia": "橋本が3点、黒木と吉澤が1点ずつを決めました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年10月5日 讃岐戦）",
+    "url": "https://www.jleague.jp/match/j3/2025/100509/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What was the score in Tegeva's win on 5 October 2025 against Sanuki?",
+   "choices": [
+    "5-1",
+    "4-1",
+    "3-1",
+    "2-1"
+   ],
+   "hint": "Hashimoto scored three that day",
+   "title": "Five goals in Sanuki",
+   "trivia": "Hashimoto scored three, with one each from Kuroki and Yoshizawa."
+  }
+ },
+ {
+  "id": "q0051",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "score",
+  "fact": {
+   "match": "j2playoff/2025/120704",
+   "score": true
+  },
+  "q": "2025年12月7日の鹿児島戦。テゲバが勝ったスコアは？",
+  "choices": [
+   "2-0",
+   "1-0",
+   "3-0",
+   "3-1"
+  ],
+  "answer": 0,
+  "hint": "前半と後半に1点ずつ",
+  "title": "昇格プレーオフの準決勝",
+  "trivia": "井上と松本雄真のゴールで勝ち、1週間後の決勝へ進みました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月7日 鹿児島戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/120704/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What was the score in Tegeva's win on 7 December 2025 against Kagoshima?",
+   "choices": [
+    "2-0",
+    "1-0",
+    "3-0",
+    "3-1"
+   ],
+   "hint": "One goal in each half",
+   "title": "The play-off semi-final",
+   "trivia": "Goals from Inoue and Yuma Matsumoto sent them to the final a week later."
+  }
+ },
+ {
+  "id": "q0052",
+  "level": "normal",
+  "genre": "選手",
+  "type": "prev",
+  "cheer": true,
+  "q": "JFA公式の選手一覧で、奥村 晃司の「前所属チーム」は？",
+  "choices": [
+   "Y.S.C.C.横浜",
+   "ザスパ群馬",
+   "松本山雅FC",
+   "奈良クラブ"
+  ],
+  "answer": 0,
+  "hint": "港町のクラブ",
+  "title": "奥村 晃司の前の所属",
+  "trivia": "奥村はY.S.C.C.横浜からテゲバへ。今は背番号47です。",
+  "sources": [
+   {
+    "name": "JFA公式 チーム紹介",
+    "url": "https://jfa.jp/match/emperorscup_2026/team_detail/16.html"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "According to the JFA squad list, what was Koji Okumura's previous club?",
+   "choices": [
+    "Y.S.C.C. Yokohama",
+    "Thespa Gunma",
+    "Matsumoto Yamaga FC",
+    "Nara Club"
+   ],
+   "hint": "A club from a port city",
+   "title": "Koji Okumura's previous club",
+   "trivia": "Okumura came from Y.S.C.C. Yokohama. He now wears No. 47."
+  }
+ },
+ {
+  "id": "q0053",
+  "level": "normal",
+  "genre": "選手",
+  "type": "prev",
+  "cheer": true,
+  "q": "JFA公式の選手一覧で、村越 凱光の「前所属チーム」は？",
+  "choices": [
+   "松本山雅FC",
+   "AC長野パルセイロ",
+   "FC岐阜",
+   "ザスパ群馬"
+  ],
+  "answer": 0,
+  "hint": "長野県のクラブ",
+  "title": "村越 凱光の前の所属",
+  "trivia": "村越は松本山雅FCからテゲバへ。今は背番号99です。",
+  "sources": [
+   {
+    "name": "JFA公式 チーム紹介",
+    "url": "https://jfa.jp/match/emperorscup_2026/team_detail/16.html"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "According to the JFA squad list, what was Kaiga Murakoshi's previous club?",
+   "choices": [
+    "Matsumoto Yamaga FC",
+    "AC Nagano Parceiro",
+    "FC Gifu",
+    "Thespa Gunma"
+   ],
+   "hint": "A club from Nagano",
+   "title": "Kaiga Murakoshi's previous club",
+   "trivia": "Murakoshi came from Matsumoto Yamaga. He now wears No. 99."
+  }
+ },
+ {
+  "id": "q0054",
+  "level": "normal",
+  "genre": "選手",
+  "type": "prev",
+  "cheer": true,
+  "q": "JFA公式の選手一覧で、井上 怜の「前所属チーム」は？",
+  "choices": [
+   "水戸ホーリーホック",
+   "栃木SC",
+   "ザスパ群馬",
+   "いわきFC"
+  ],
+  "answer": 0,
+  "hint": "茨城県のクラブ",
+  "title": "井上 怜の前の所属",
+  "trivia": "井上は水戸ホーリーホックからテゲバへ。今は背番号10です。",
+  "sources": [
+   {
+    "name": "JFA公式 チーム紹介",
+    "url": "https://jfa.jp/match/emperorscup_2026/team_detail/16.html"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "According to the JFA squad list, what was Ren Inoue's previous club?",
+   "choices": [
+    "Mito HollyHock",
+    "Tochigi SC",
+    "Thespa Gunma",
+    "Iwaki FC"
+   ],
+   "hint": "A club from Ibaraki",
+   "title": "Ren Inoue's previous club",
+   "trivia": "Inoue came from Mito HollyHock. He now wears No. 10."
+  }
+ },
+ {
+  "id": "q0055",
+  "level": "normal",
+  "genre": "選手",
+  "type": "prev",
+  "cheer": true,
+  "q": "JFA公式の選手一覧で、眞鍋 旭輝の「前所属チーム」は？",
+  "choices": [
+   "レノファ山口FC",
+   "ギラヴァンツ北九州",
+   "愛媛FC",
+   "ロアッソ熊本"
+  ],
+  "answer": 0,
+  "hint": "本州のいちばん西のクラブ",
+  "title": "眞鍋 旭輝の前の所属",
+  "trivia": "眞鍋はレノファ山口FCからテゲバへ。今は背番号28です。",
+  "sources": [
+   {
+    "name": "JFA公式 チーム紹介",
+    "url": "https://jfa.jp/match/emperorscup_2026/team_detail/16.html"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "According to the JFA squad list, what was Hikaru Manabe's previous club?",
+   "choices": [
+    "Renofa Yamaguchi FC",
+    "Giravanz Kitakyushu",
+    "Ehime FC",
+    "Roasso Kumamoto"
+   ],
+   "hint": "A club at the western tip of Honshu",
+   "title": "Hikaru Manabe's previous club",
+   "trivia": "Manabe came from Renofa Yamaguchi. He now wears No. 28."
+  }
+ },
+ {
+  "id": "q0056",
+  "level": "normal",
+  "genre": "選手",
+  "type": "birth",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "birthplace": "北海道"
+   }
+  },
+  "q": "北海道出身のテゲバの選手は？",
+  "choices": [
+   "山内 陸",
+   "阿野 真拓",
+   "井上 怜",
+   "渡邉 英祐"
+  ],
+  "answer": 0,
+  "hint": "背番号8",
+  "title": "北海道から来た選手",
+  "trivia": "山内は北海道出身。身長170cmのMFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which Tegeva player comes from Hokkaido?",
+   "choices": [
+    "Riku Yamauchi",
+    "Mahiro Ano",
+    "Ren Inoue",
+    "Eisuke Watanabe"
+   ],
+   "hint": "He wears No. 8",
+   "title": "The player from Hokkaido",
+   "trivia": "Yamauchi is a 170 cm midfielder from Hokkaido."
+  }
+ },
+ {
+  "id": "q0057",
+  "level": "normal",
+  "genre": "選手",
+  "type": "birth",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "birthplace": "栃木"
+   }
+  },
+  "q": "栃木県出身のテゲバの選手は？",
+  "choices": [
+   "阿野 真拓",
+   "奥村 晃司",
+   "井上 怜",
+   "村越 凱光"
+  ],
+  "answer": 0,
+  "hint": "背番号7",
+  "title": "栃木県から来た選手",
+  "trivia": "阿野は栃木県出身。身長158cmのMFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which Tegeva player comes from Tochigi?",
+   "choices": [
+    "Mahiro Ano",
+    "Koji Okumura",
+    "Ren Inoue",
+    "Kaiga Murakoshi"
+   ],
+   "hint": "He wears No. 7",
+   "title": "The player from Tochigi",
+   "trivia": "Ano is a 158 cm midfielder from Tochigi."
+  }
+ },
+ {
+  "id": "q0058",
+  "level": "normal",
+  "genre": "選手",
+  "type": "birth",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "birthplace": "奈良"
+   }
+  },
+  "q": "奈良県出身のテゲバの選手は？",
+  "choices": [
+   "下川 陽太",
+   "安部 崇士",
+   "黒木 謙吾",
+   "松本 雄真"
+  ],
+  "answer": 0,
+  "hint": "背番号39",
+  "title": "奈良県から来た選手",
+  "trivia": "下川は奈良県出身。9月7日生まれのDFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which Tegeva player comes from Nara?",
+   "choices": [
+    "Yota Shimokawa",
+    "Takashi Abe",
+    "Kengo Kuroki",
+    "Yuma Matsumoto"
+   ],
+   "hint": "He wears No. 39",
+   "title": "The player from Nara",
+   "trivia": "Shimokawa is a defender from Nara, born on 7 September."
+  }
+ },
+ {
+  "id": "q0059",
+  "level": "normal",
+  "genre": "選手",
+  "type": "birth",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "birthplace": "福岡"
+   }
+  },
+  "q": "福岡県出身のテゲバの選手は？",
+  "choices": [
+   "松山 健太",
+   "茂木 秀",
+   "徳若 碧都",
+   "木村 凌也"
+  ],
+  "answer": 0,
+  "hint": "背番号19",
+  "title": "福岡県から来た選手",
+  "trivia": "松山は福岡県出身。身長189cmのGKです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which Tegeva player comes from Fukuoka?",
+   "choices": [
+    "Kenta Matsuyama",
+    "Shu Mogi",
+    "Aoto Tokuwaka",
+    "Ryoya Kimura"
+   ],
+   "hint": "He wears No. 19",
+   "title": "The player from Fukuoka",
+   "trivia": "Matsuyama is a 189 cm goalkeeper from Fukuoka."
+  }
+ },
+ {
+  "id": "q0060",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "venue",
+  "cheer": true,
+  "q": "2026年4月25日のホーム鹿児島戦。会場になったスタジアムは？",
+  "choices": [
+   "KUROKIRI STADIUM",
+   "いちご宮崎新富サッカー場",
+   "えがお健康スタジアム",
+   "白波スタジアム"
+  ],
+  "answer": 0,
+  "hint": "焼酎が飲みたくなる名前",
+  "title": "KUROKIRI STADIUM",
+  "trivia": "8,389人が集まった一戦。阿野のゴールで1-0の勝利でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年4月25日 鹿児島戦）",
+    "url": "https://www.jleague.jp/match/j2j3/2026/042522/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which stadium hosted Tegeva's home match against Kagoshima on 25 April 2026?",
+   "choices": [
+    "KUROKIRI STADIUM",
+    "Ichigo Miyazaki Shintomi",
+    "Egao Kenko Stadium",
+    "Shiranami Stadium"
+   ],
+   "hint": "It may make you fancy a shochu",
+   "title": "KUROKIRI STADIUM",
+   "trivia": "A crowd of 8,389 watched Ano's goal win it 1-0."
+  }
+ },
+ {
+  "id": "q0061",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "venue",
+  "q": "J2昇格を決めた2025年12月14日のFC大阪戦。会場になったスタジアムは？",
+  "choices": [
+   "Axisバードスタジアム",
+   "えがお健康スタジアム",
+   "白波スタジアム",
+   "維新みらいふスタジアム"
+  ],
+  "answer": 0,
+  "hint": "名前に「鳥」が入っている",
+  "title": "昇格を決めたスタジアム",
+  "trivia": "会場はAxisバードスタジアム。「ジャーロ（鳥）」にぴったりの名前です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月14日 FC大阪戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/121401/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which stadium hosted the match against FC Osaka on 14 December 2025, when Tegeva sealed promotion?",
+   "choices": [
+    "Axis Bird Stadium",
+    "Egao Kenko Stadium",
+    "Shiranami Stadium",
+    "Ishin Me-Life Stadium"
+   ],
+   "hint": "There is a bird in the name",
+   "title": "The promotion stadium",
+   "trivia": "It was Axis Bird Stadium, a perfect name for a club with \"bird\" in its own."
+  }
+ },
+ {
+  "id": "q0062",
+  "level": "normal",
+  "genre": "選手",
+  "type": "height",
+  "cheer": true,
+  "fact": {
+   "player": "茂木 秀",
+   "height": 195
+  },
+  "q": "2026/27シーズン、茂木 秀の身長は？（Jリーグ公式）",
+  "choices": [
+   "195cm",
+   "185cm",
+   "188cm",
+   "191cm"
+  ],
+  "answer": 0,
+  "hint": "2mまであと少し",
+  "title": "茂木 秀の身長",
+  "trivia": "195cmは、Jリーグ公式の選手一覧でテゲバのいちばん高い身長です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "How tall is Shu Mogi in the 2026/27 season, according to the J.League?",
+   "choices": [
+    "195 cm",
+    "185 cm",
+    "188 cm",
+    "191 cm"
+   ],
+   "hint": "Not far off two metres",
+   "title": "Shu Mogi's height",
+   "trivia": "At 195 cm he is the tallest on the official Tegeva squad list."
+  }
+ },
+ {
+  "id": "q0063",
+  "level": "normal",
+  "genre": "選手",
+  "type": "height",
+  "cheer": true,
+  "fact": {
+   "player": "阿野 真拓",
+   "height": 158
+  },
+  "q": "2026/27シーズン、阿野 真拓の身長は？（Jリーグ公式）",
+  "choices": [
+   "158cm",
+   "163cm",
+   "168cm",
+   "173cm"
+  ],
+  "answer": 0,
+  "hint": "小さな体で大きな仕事",
+  "title": "阿野 真拓の身長",
+  "trivia": "158cmは、Jリーグ公式の選手一覧でテゲバのいちばん小柄な身長です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "How tall is Mahiro Ano in the 2026/27 season, according to the J.League?",
+   "choices": [
+    "158 cm",
+    "163 cm",
+    "168 cm",
+    "173 cm"
+   ],
+   "hint": "Small frame, big impact",
+   "title": "Mahiro Ano's height",
+   "trivia": "At 158 cm he is the shortest on the official Tegeva squad list."
+  }
+ },
+ {
+  "id": "q0064",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "att",
+  "cheer": true,
+  "fact": {
+   "attendance": [
+    4000,
+    2000,
+    3000,
+    5000
+   ],
+   "round": "14"
+  },
+  "q": "2026年10月31日の大分戦（ホーム）。入場者数にいちばん近いのは？",
+  "choices": [
+   "4,000人",
+   "2,000人",
+   "3,000人",
+   "5,000人"
+  ],
+  "answer": 0,
+  "hint": "3,500人より多い",
+  "title": "ホーム大分戦のスタンド",
+  "trivia": "正確には4,104人。2-0で勝ちました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年10月31日 大分戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/103122/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which is closest to the attendance on 31 October 2026 against Oita?",
+   "choices": [
+    "4,000",
+    "2,000",
+    "3,000",
+    "5,000"
+   ],
+   "hint": "More than 3,500",
+   "title": "The crowd against Oita",
+   "trivia": "The exact figure was 4,104. Tegeva won 2-0."
+  }
+ },
+ {
+  "id": "q0065",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "att",
+  "fact": {
+   "attendance": [
+    8500,
+    6500,
+    7500,
+    9500
+   ],
+   "match": "j2j3/2026/042522"
+  },
+  "q": "2026年4月25日の鹿児島戦（ホーム）。入場者数にいちばん近いのは？",
+  "choices": [
+   "8,500人",
+   "6,500人",
+   "7,500人",
+   "9,500人"
+  ],
+  "answer": 0,
+  "hint": "8,000人は超えた",
+  "title": "KUROKIRIの大観衆",
+  "trivia": "正確には8,389人。KUROKIRI STADIUMで1-0の勝利でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年4月25日 鹿児島戦）",
+    "url": "https://www.jleague.jp/match/j2j3/2026/042522/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which is closest to the attendance on 25 April 2026 against Kagoshima?",
+   "choices": [
+    "8,500",
+    "6,500",
+    "7,500",
+    "9,500"
+   ],
+   "hint": "It passed 8,000",
+   "title": "The big crowd at KUROKIRI",
+   "trivia": "The exact figure was 8,389, for a 1-0 win at KUROKIRI STADIUM."
+  }
+ },
+ {
+  "id": "q0066",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "att",
+  "fact": {
+   "attendance": [
+    10000,
+    7000,
+    8000,
+    12000
+   ],
+   "round": "2"
+  },
+  "q": "2026年8月15日の甲府戦（アウェイ）。入場者数にいちばん近いのは？",
+  "choices": [
+   "10,000人",
+   "7,000人",
+   "8,000人",
+   "12,000人"
+  ],
+  "answer": 0,
+  "hint": "あと少しで大台",
+  "title": "甲府のスタンド",
+  "trivia": "正確には9,857人。土信田のゴールで先に点を取り、1-1で引き分けました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年8月15日 甲府戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/081515/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which is closest to the attendance on 15 August 2026 against Kofu?",
+   "choices": [
+    "10,000",
+    "7,000",
+    "8,000",
+    "12,000"
+   ],
+   "hint": "Just short of five figures",
+   "title": "The crowd in Kofu",
+   "trivia": "The exact figure was 9,857. Tegeva scored first and drew 1-1."
+  }
+ },
+ {
+  "id": "q0067",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "att",
+  "fact": {
+   "attendance": [
+    7000,
+    4000,
+    5000,
+    10000
+   ],
+   "round": "10"
+  },
+  "q": "2026年10月11日の富山戦（アウェイ）。入場者数にいちばん近いのは？",
+  "choices": [
+   "7,000人",
+   "4,000人",
+   "5,000人",
+   "10,000人"
+  ],
+  "answer": 0,
+  "hint": "6,500人より多い",
+  "title": "富山のスタンド",
+  "trivia": "正確には6,877人。後半18分に奥村が決めて1-1で引き分けました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年10月11日 富山戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/101106/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which is closest to the attendance on 11 October 2026 against Toyama?",
+   "choices": [
+    "7,000",
+    "4,000",
+    "5,000",
+    "10,000"
+   ],
+   "hint": "More than 6,500",
+   "title": "The crowd in Toyama",
+   "trivia": "The exact figure was 6,877. Okumura's goal in the 63rd minute earned a 1-1 draw."
+  }
+ },
+ {
+  "id": "q0068",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "att",
+  "fact": {
+   "attendance": [
+    5000,
+    2000,
+    3000,
+    8000
+   ],
+   "match": "j2j3/2026/041217"
+  },
+  "q": "2026年4月12日の熊本戦（アウェイ）。入場者数にいちばん近いのは？",
+  "choices": [
+   "5,000人",
+   "2,000人",
+   "3,000人",
+   "8,000人"
+  ],
+  "answer": 0,
+  "hint": "4,500人より多い",
+  "title": "熊本のスタンド",
+  "trivia": "正確には4,868人。テゲバが5-0で勝った試合です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年4月12日 熊本戦）",
+    "url": "https://www.jleague.jp/match/j2j3/2026/041217/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which is closest to the attendance on 12 April 2026 against Kumamoto?",
+   "choices": [
+    "5,000",
+    "2,000",
+    "3,000",
+    "8,000"
+   ],
+   "hint": "More than 4,500",
+   "title": "The crowd in Kumamoto",
+   "trivia": "The exact figure was 4,868, for Tegeva's 5-0 win."
+  }
+ },
+ {
+  "id": "q0069",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "minute",
+  "cheer": true,
+  "fact": {
+   "minute": 1,
+   "round": "13"
+  },
+  "q": "2026年10月25日の山形戦。奥村が先制ゴールを決めたのは？",
+  "choices": [
+   "前半5分",
+   "前半2分",
+   "前半9分",
+   "前半14分"
+  ],
+  "answer": 0,
+  "hint": "スタジアムに着いたらすぐ",
+  "title": "開始5分の先制",
+  "trivia": "前半5分に奥村、14分に松本ケン。早い時間の2点で勝ちました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年10月25日 山形戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/102508/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "At what time on 25 October 2026 against Yamagata did Okumura open the scoring?",
+   "choices": [
+    "5'",
+    "2'",
+    "9'",
+    "14'"
+   ],
+   "hint": "Do not be late to your seat",
+   "title": "Ahead after five minutes",
+   "trivia": "Okumura in the 5th minute, Ken Matsumoto in the 14th: two early goals won it."
+  }
+ },
+ {
+  "id": "q0070",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "minute",
+  "cheer": true,
+  "fact": {
+   "minute": 2,
+   "round": "7"
+  },
+  "q": "2026年9月18日の八戸戦。村越が2点目を決めたのは？",
+  "choices": [
+   "後半3分",
+   "前半3分",
+   "後半13分",
+   "後半34分"
+  ],
+  "answer": 0,
+  "hint": "ハーフタイムのすぐあと",
+  "title": "後半開始すぐの2点目",
+  "trivia": "後半が始まって3分のゴール。3-0の勝利につなげました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年9月18日 八戸戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/091801/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "At what time on 18 September 2026 against Hachinohe did Murakoshi score the second?",
+   "choices": [
+    "48'",
+    "3'",
+    "58'",
+    "79'"
+   ],
+   "hint": "Just after half-time",
+   "title": "Right after the restart",
+   "trivia": "It came three minutes after the restart on the way to a 3-0 win."
+  }
+ },
+ {
+  "id": "q0071",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "minute",
+  "cheer": true,
+  "fact": {
+   "minute": 1,
+   "round": "8"
+  },
+  "q": "2026年9月26日の札幌戦。村越が先制ゴールを決めたのは？",
+  "choices": [
+   "前半8分",
+   "前半4分",
+   "前半18分",
+   "前半40分"
+  ],
+  "answer": 0,
+  "hint": "10分より前",
+  "title": "札幌戦の先制弾",
+  "trivia": "前半8分に村越が先制。40分に奥村が続きました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年9月26日 札幌戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/092616/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "At what time on 26 September 2026 against Sapporo did Murakoshi open the scoring?",
+   "choices": [
+    "8'",
+    "4'",
+    "18'",
+    "40'"
+   ],
+   "hint": "Before the 10th minute",
+   "title": "The opener against Sapporo",
+   "trivia": "Murakoshi struck in the 8th minute and Okumura followed in the 40th."
+  }
+ },
+ {
+  "id": "q0072",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "minute",
+  "cheer": true,
+  "fact": {
+   "minute": 2,
+   "round": "14"
+  },
+  "q": "2026年10月31日の大分戦。松本ケンが2点目を決めたのは？",
+  "choices": [
+   "後半31分",
+   "後半1分",
+   "後半11分",
+   "後半41分"
+  ],
+  "answer": 0,
+  "hint": "後半の30分をすぎたころ",
+  "title": "大分戦の2点目",
+  "trivia": "村越の前半10分の先制に続くゴールで、2-0の勝利です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年10月31日 大分戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/103122/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "At what time on 31 October 2026 against Oita did Ken Matsumoto score the second?",
+   "choices": [
+    "76'",
+    "46'",
+    "56'",
+    "86'"
+   ],
+   "hint": "Just past the half-hour of the second half",
+   "title": "The second against Oita",
+   "trivia": "It followed Murakoshi's 10th-minute opener for a 2-0 win."
+  }
+ },
+ {
+  "id": "q0073",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "minute",
+  "cheer": true,
+  "fact": {
+   "minute": 1,
+   "round": "21"
+  },
+  "q": "2026年12月5日の栃木シティ戦。松本雄真が決勝ゴールを決めたのは？",
+  "choices": [
+   "後半9分",
+   "前半9分",
+   "後半19分",
+   "後半39分"
+  ],
+  "answer": 0,
+  "hint": "後半の早い時間",
+  "title": "1-0を呼んだ時間",
+  "trivia": "後半9分の1点を、最後まで守りぬきました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年12月5日 栃木シティ戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/120509/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "At what time on 5 December 2026 against Tochigi City did Yuma Matsumoto score the winner?",
+   "choices": [
+    "54'",
+    "9'",
+    "64'",
+    "84'"
+   ],
+   "hint": "Early in the second half",
+   "title": "The minute that decided it",
+   "trivia": "They defended that 54th-minute goal to the very end."
+  }
+ },
+ {
+  "id": "q0074",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "minute",
+  "cheer": true,
+  "q": "2026年8月26日、天皇杯の磐田戦。延長で決勝点が入ったのは？",
+  "choices": [
+   "110分",
+   "95分",
+   "101分",
+   "118分"
+  ],
+  "answer": 0,
+  "hint": "延長の後半",
+  "title": "延長の決勝点",
+  "trivia": "延長後半の110分にゴールが決まり、1-0で勝ちました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年8月26日 磐田戦）",
+    "url": "https://www.jleague.jp/match/emperor/2026/082606/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "In extra time of the Emperor's Cup match against Iwata on 26 August 2026, when did the winner come?",
+   "choices": [
+    "110'",
+    "95'",
+    "101'",
+    "118'"
+   ],
+   "hint": "In the second half of extra time",
+   "title": "The extra-time winner",
+   "trivia": "The goal came in the 110th minute for a 1-0 win."
+  }
+ },
+ {
+  "id": "q0075",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "old",
+  "fact": {
+   "goal": 2,
+   "match": "emperor/2024/061220"
+  },
+  "q": "2024年6月12日の磐田戦（天皇杯・2-1）で、後半アディショナルタイムに決勝ゴールを決めたのは？",
+  "choices": [
+   "井上 怜",
+   "阿野 真拓",
+   "橋本 啓吾",
+   "松本 雄真"
+  ],
+  "answer": 0,
+  "hint": "今の背番号10",
+  "title": "磐田を破った一発",
+  "trivia": "阿野が77分に追いつき、90+4分に井上が決めた逆転勝ちです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2024年6月12日 磐田戦）",
+    "url": "https://www.jleague.jp/match/emperor/2024/061220/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the stoppage-time winner in the Emperor's Cup on 12 June 2024 against Iwata (2-1)?",
+   "choices": [
+    "Ren Inoue",
+    "Mahiro Ano",
+    "Keigo Hashimoto",
+    "Yuma Matsumoto"
+   ],
+   "hint": "He now wears No. 10",
+   "title": "The goal that beat Iwata",
+   "trivia": "Ano levelled in the 77th minute and Inoue won it at 90+4."
+  }
+ },
+ {
+  "id": "q0076",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "old",
+  "fact": {
+   "goal": 1,
+   "match": "j3/2025/081624"
+  },
+  "q": "2025年8月16日の金沢戦（3-2）で、3ゴールを決めたのは？",
+  "choices": [
+   "橋本 啓吾",
+   "武 颯",
+   "吉澤 柊",
+   "井上 怜"
+  ],
+  "answer": 0,
+  "hint": "今の背番号9",
+  "title": "金沢でのハットトリック",
+  "trivia": "前半5分、17分、後半10分。3点すべてを橋本が決めました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年8月16日 金沢戦）",
+    "url": "https://www.jleague.jp/match/j3/2025/081624/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored all three goals on 16 August 2025 against Kanazawa (3-2)?",
+   "choices": [
+    "Keigo Hashimoto",
+    "Hayate Take",
+    "Shu Yoshizawa",
+    "Ren Inoue"
+   ],
+   "hint": "He now wears No. 9",
+   "title": "A hat-trick in Kanazawa",
+   "trivia": "In the 5th, 17th and 55th minutes, Hashimoto scored them all."
+  }
+ },
+ {
+  "id": "q0077",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "old",
+  "fact": {
+   "goal": 2,
+   "match": "j3/2025/062121"
+  },
+  "q": "2025年6月21日の岐阜戦（3-2）で、2点目を決めたのは？",
+  "choices": [
+   "奥村 晃司",
+   "井上 怜",
+   "江川 慶城",
+   "阿野 真拓"
+  ],
+  "answer": 0,
+  "hint": "1点目は井上、3点目は江川",
+  "title": "岐阜での2点目",
+  "trivia": "前半35分のゴール。撃ち合いを3-2で制しました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年6月21日 岐阜戦）",
+    "url": "https://www.jleague.jp/match/j3/2025/062121/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the second goal on 21 June 2025 against Gifu (3-2)?",
+   "choices": [
+    "Koji Okumura",
+    "Ren Inoue",
+    "Keijo Egawa",
+    "Mahiro Ano"
+   ],
+   "hint": "Inoue scored the first, Egawa the third",
+   "title": "The second in Gifu",
+   "trivia": "It came in the 35th minute of a 3-2 thriller."
+  }
+ },
+ {
+  "id": "q0078",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "old",
+  "fact": {
+   "goal": 2,
+   "match": "j3/2025/060706"
+  },
+  "q": "2025年6月7日の相模原戦（4-2）で、2点目を決めたのは？",
+  "choices": [
+   "坂井 駿也",
+   "江川 慶城",
+   "橋本 啓吾",
+   "吉澤 柊"
+  ],
+  "answer": 0,
+  "hint": "今の背番号82",
+  "title": "4人で決めた4点",
+  "trivia": "後半13分のゴール。江川、坂井、橋本、吉澤の4人で4点でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年6月7日 相模原戦）",
+    "url": "https://www.jleague.jp/match/j3/2025/060706/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the second goal on 7 June 2025 against Sagamihara (4-2)?",
+   "choices": [
+    "Shunya Sakai",
+    "Keijo Egawa",
+    "Keigo Hashimoto",
+    "Shu Yoshizawa"
+   ],
+   "hint": "He now wears No. 82",
+   "title": "Four goals, four scorers",
+   "trivia": "It came in the 58th minute. Egawa, Sakai, Hashimoto and Yoshizawa scored one each."
+  }
+ },
+ {
+  "id": "q0079",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "old",
+  "fact": {
+   "goal": 1,
+   "match": "j3/2024/082418"
+  },
+  "q": "2024年8月24日の岩手戦（3-0）で、先制ゴールを決めたのは？",
+  "choices": [
+   "田中 誠太郎",
+   "井上 怜",
+   "阿野 真拓",
+   "橋本 啓吾"
+  ],
+  "answer": 0,
+  "hint": "DFの選手",
+  "title": "岩手戦の先制弾",
+  "trivia": "前半23分に田中が先制し、井上が2点を足しました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2024年8月24日 岩手戦）",
+    "url": "https://www.jleague.jp/match/j3/2024/082418/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who opened the scoring on 24 August 2024 against Iwate (3-0)?",
+   "choices": [
+    "Seitaro Tanaka",
+    "Ren Inoue",
+    "Mahiro Ano",
+    "Keigo Hashimoto"
+   ],
+   "hint": "He is a defender",
+   "title": "The opener against Iwate",
+   "trivia": "Tanaka scored in the 23rd minute and Inoue added two more."
+  }
+ },
+ {
+  "id": "q0080",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "old",
+  "fact": {
+   "goal": 1,
+   "match": "j3/2021/112817"
+  },
+  "q": "2021年11月28日の熊本戦（1-0）で、決勝ゴールを決めたのは？",
+  "choices": [
+   "代 健司",
+   "藤岡 浩介",
+   "梅田 魁人",
+   "徳永 裕大"
+  ],
+  "answer": 0,
+  "hint": "漢字1文字の名字",
+  "title": "2021年の熊本戦",
+  "trivia": "後半39分の決勝ゴール。J3で1年目のシーズンの1-0です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2021年11月28日 熊本戦）",
+    "url": "https://www.jleague.jp/match/j3/2021/112817/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the winner on 28 November 2021 against Kumamoto (1-0)?",
+   "choices": [
+    "Kenji Dai",
+    "Kosuke Fujioka",
+    "Kaito Umeda",
+    "Yudai Tokunaga"
+   ],
+   "hint": "His surname is a single kanji",
+   "title": "Kumamoto in 2021",
+   "trivia": "It came in the 84th minute, in Tegeva's first J3 season."
+  }
+ },
+ {
+  "id": "q0081",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "old",
+  "fact": {
+   "goal": 1,
+   "match": "j3/2022/050501"
+  },
+  "q": "2022年5月5日のYS横浜戦（4-0）で、3ゴールを決めたのは？",
+  "choices": [
+   "岡田 優希",
+   "薗田 卓馬",
+   "橋本 啓吾",
+   "徳永 裕大"
+  ],
+  "answer": 0,
+  "hint": "11分、46分、55分のゴール",
+  "title": "こどもの日のハットトリック",
+  "trivia": "5月5日のこどもの日に3ゴール。4点目は薗田でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2022年5月5日 YS横浜戦）",
+    "url": "https://www.jleague.jp/match/j3/2022/050501/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored a hat-trick on 5 May 2022 against YS Yokohama (4-0)?",
+   "choices": [
+    "Yuki Okada",
+    "Takuma Sonoda",
+    "Keigo Hashimoto",
+    "Yudai Tokunaga"
+   ],
+   "hint": "Goals in the 11th, 46th and 55th minutes",
+   "title": "A Children's Day hat-trick",
+   "trivia": "Three goals on Children's Day, 5 May. Sonoda added the fourth."
+  }
+ },
+ {
+  "id": "q0082",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "old",
+  "fact": {
+   "goal": 1,
+   "match": "j3/2022/103007"
+  },
+  "q": "2022年10月30日のいわき戦（1-0）で、決勝ゴールを決めたのは？",
+  "choices": [
+   "橋本 啓吾",
+   "岡田 優希",
+   "薗田 卓馬",
+   "徳永 裕大"
+  ],
+  "answer": 0,
+  "hint": "今もテゲバで背番号9",
+  "title": "2022年のいわき戦",
+  "trivia": "前半16分のゴールを守りきって、1-0で勝ちました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2022年10月30日 いわき戦）",
+    "url": "https://www.jleague.jp/match/j3/2022/103007/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the winner on 30 October 2022 against Iwaki (1-0)?",
+   "choices": [
+    "Keigo Hashimoto",
+    "Yuki Okada",
+    "Takuma Sonoda",
+    "Yudai Tokunaga"
+   ],
+   "hint": "He still wears No. 9 for Tegeva",
+   "title": "Iwaki in 2022",
+   "trivia": "His 16th-minute goal was enough for a 1-0 win."
+  }
+ },
+ {
+  "id": "q0083",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "keeper",
+  "q": "J2昇格を決めた2025年12月14日のFC大阪戦。テゲバの先発GKは？",
+  "choices": [
+   "岡本 享也",
+   "茂木 秀",
+   "松山 健太",
+   "木村 凌也"
+  ],
+  "answer": 0,
+  "hint": "この日の背番号は31",
+  "title": "昇格の日のゴール前",
+  "trivia": "岡本が先発し、4-0の無失点勝利でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月14日 FC大阪戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/121401/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who started in goal for Tegeva against FC Osaka on 14 December 2025, when they sealed promotion?",
+   "choices": [
+    "Michiya Okamoto",
+    "Shu Mogi",
+    "Kenta Matsuyama",
+    "Ryoya Kimura"
+   ],
+   "hint": "He wore No. 31 that day",
+   "title": "In goal on promotion day",
+   "trivia": "Okamoto started and kept a clean sheet in the 4-0 win."
+  }
+ },
+ {
+  "id": "q0084",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "formation",
+  "q": "J2昇格を決めた2025年12月14日のFC大阪戦。Jリーグ公式に載っているテゲバの布陣は？",
+  "choices": [
+   "4-4-2",
+   "4-2-3-1",
+   "3-4-2-1",
+   "4-1-2-3"
+  ],
+  "answer": 0,
+  "hint": "FWは2人",
+  "title": "昇格の日の布陣",
+  "trivia": "前線は武と吉澤の2人。どちらもゴールを決めました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月14日 FC大阪戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/121401/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What formation does the J.League list for Tegeva against FC Osaka on 14 December 2025?",
+   "choices": [
+    "4-4-2",
+    "4-2-3-1",
+    "3-4-2-1",
+    "4-1-2-3"
+   ],
+   "hint": "Two forwards",
+   "title": "The promotion-day line-up",
+   "trivia": "Take and Yoshizawa led the line, and both scored."
+  }
+ },
+ {
+  "id": "q0085",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "sub",
+  "cheer": true,
+  "q": "J2昇格を決めた2025年12月14日のFC大阪戦。途中出場でゴールを決めたのは？",
+  "choices": [
+   "松本 ケン チザンガ",
+   "吉澤 柊",
+   "武 颯",
+   "坂井 駿也"
+  ],
+  "answer": 0,
+  "hint": "後半のはじめからピッチへ",
+  "title": "途中出場の4点目",
+  "trivia": "後半のはじめから入り、70分にチームの4点目を決めました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月14日 FC大阪戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/121401/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who came off the bench to score against FC Osaka on 14 December 2025?",
+   "choices": [
+    "Ken Chizanga Matsumoto",
+    "Shu Yoshizawa",
+    "Hayate Take",
+    "Shunya Sakai"
+   ],
+   "hint": "He came on at half-time",
+   "title": "A goal off the bench",
+   "trivia": "He came on at half-time and scored the fourth in the 70th minute."
+  }
+ },
+ {
+  "id": "q0086",
+  "level": "hard",
+  "genre": "選手",
+  "type": "bday",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "birth": "-08-02"
+   }
+  },
+  "q": "8月2日生まれのテゲバの選手は？",
+  "choices": [
+   "山内 陸",
+   "阿野 真拓",
+   "奥村 晃司",
+   "村越 凱光"
+  ],
+  "answer": 0,
+  "hint": "背番号8",
+  "title": "8月2日生まれ",
+  "trivia": "8月2日生まれで、背番号は8。ひとつ覚えると両方わかります。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which Tegeva player was born on 2 August?",
+   "choices": [
+    "Riku Yamauchi",
+    "Mahiro Ano",
+    "Koji Okumura",
+    "Kaiga Murakoshi"
+   ],
+   "hint": "He wears No. 8",
+   "title": "Born on 2 August",
+   "trivia": "Born on 2 August and wearing No. 8, so one fact gives you both."
+  }
+ },
+ {
+  "id": "q0087",
+  "level": "hard",
+  "genre": "選手",
+  "type": "bday",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "birth": "-03-14"
+   }
+  },
+  "q": "3月14日生まれのテゲバの選手は？",
+  "choices": [
+   "松本 ケン チザンガ",
+   "橋本 啓吾",
+   "佐藤 遼",
+   "小林 俊瑛"
+  ],
+  "answer": 0,
+  "hint": "背番号42",
+  "title": "3月14日生まれ",
+  "trivia": "3月14日はホワイトデー。クラブカラーのホワイトともつながります。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which Tegeva player was born on 14 March?",
+   "choices": [
+    "Ken Chizanga Matsumoto",
+    "Keigo Hashimoto",
+    "Ryo Sato",
+    "Shunei Kobayashi"
+   ],
+   "hint": "He wears No. 42",
+   "title": "Born on 14 March",
+   "trivia": "14 March is White Day in Japan, matching one of the club colours."
+  }
+ },
+ {
+  "id": "q0088",
+  "level": "hard",
+  "genre": "選手",
+  "type": "bday",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "birth": "-04-05"
+   }
+  },
+  "q": "4月5日生まれのテゲバの選手は？",
+  "choices": [
+   "長友 海翔",
+   "田中 誠太郎",
+   "黒木 謙吾",
+   "下川 陽太"
+  ],
+  "answer": 0,
+  "hint": "背番号2",
+  "title": "4月5日生まれ",
+  "trivia": "長友は宮崎県出身。4月5日生まれのDFです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which Tegeva player was born on 5 April?",
+   "choices": [
+    "Kaito Nagatomo",
+    "Seitaro Tanaka",
+    "Kengo Kuroki",
+    "Yota Shimokawa"
+   ],
+   "hint": "He wears No. 2",
+   "title": "Born on 5 April",
+   "trivia": "Nagatomo is a defender from Miyazaki, born on 5 April."
+  }
+ },
+ {
+  "id": "q0089",
+  "level": "hard",
+  "genre": "選手",
+  "type": "bday",
+  "cheer": true,
+  "fact": {
+   "where": {
+    "birth": "-12-14"
+   }
+  },
+  "q": "12月14日生まれのテゲバの選手は？",
+  "choices": [
+   "田中 雄大",
+   "渡邉 英祐",
+   "山内 陸",
+   "大熊 健太"
+  ],
+  "answer": 0,
+  "hint": "背番号29",
+  "title": "12月14日生まれ",
+  "trivia": "テゲバがJ2昇格を決めた12月14日と、同じ日付です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which Tegeva player was born on 14 December?",
+   "choices": [
+    "Yudai Tanaka",
+    "Eisuke Watanabe",
+    "Riku Yamauchi",
+    "Kenta Okuma"
+   ],
+   "hint": "He wears No. 29",
+   "title": "Born on 14 December",
+   "trivia": "It is the same date on which Tegeva sealed promotion to J2."
+  }
+ },
+ {
+  "id": "q0090",
+  "level": "hard",
+  "genre": "選手",
+  "type": "prev",
+  "cheer": true,
+  "q": "JFA公式の選手一覧で、茂木 秀の「前所属チーム」は？",
+  "choices": [
+   "FC岐阜",
+   "FC今治",
+   "水戸ホーリーホック",
+   "カターレ富山"
+  ],
+  "answer": 0,
+  "hint": "海のない県のクラブ",
+  "title": "茂木 秀の前の所属",
+  "trivia": "茂木はFC岐阜からテゲバへ。今は背番号1です。",
+  "sources": [
+   {
+    "name": "JFA公式 チーム紹介",
+    "url": "https://jfa.jp/match/emperorscup_2026/team_detail/16.html"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "According to the JFA squad list, what was Shu Mogi's previous club?",
+   "choices": [
+    "FC Gifu",
+    "FC Imabari",
+    "Mito HollyHock",
+    "Kataller Toyama"
+   ],
+   "hint": "A club from a landlocked prefecture",
+   "title": "Shu Mogi's previous club",
+   "trivia": "Mogi came from FC Gifu. He now wears No. 1."
+  }
+ },
+ {
+  "id": "q0091",
+  "level": "hard",
+  "genre": "選手",
+  "type": "prev",
+  "cheer": true,
+  "q": "JFA公式の選手一覧で、渡邉 英祐の「前所属チーム」は？",
+  "choices": [
+   "鹿児島ユナイテッドFC",
+   "FC琉球",
+   "ロアッソ熊本",
+   "ギラヴァンツ北九州"
+  ],
+  "answer": 0,
+  "hint": "おとなりの県のクラブ",
+  "title": "渡邉 英祐の前の所属",
+  "trivia": "渡邉は鹿児島ユナイテッドFCからテゲバへ。今は背番号5です。",
+  "sources": [
+   {
+    "name": "JFA公式 チーム紹介",
+    "url": "https://jfa.jp/match/emperorscup_2026/team_detail/16.html"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "According to the JFA squad list, what was Eisuke Watanabe's previous club?",
+   "choices": [
+    "Kagoshima United FC",
+    "FC Ryukyu",
+    "Roasso Kumamoto",
+    "Giravanz Kitakyushu"
+   ],
+   "hint": "A club from the prefecture next door",
+   "title": "Eisuke Watanabe's previous club",
+   "trivia": "Watanabe came from Kagoshima United. He now wears No. 5."
+  }
+ },
+ {
+  "id": "q0092",
+  "level": "super",
+  "genre": "試合の記録",
+  "type": "attx",
+  "fact": {
+   "attendance": [
+    4389,
+    3989,
+    4189,
+    4589
+   ],
+   "match": "j2playoff/2025/120704"
+  },
+  "q": "2025年12月7日の鹿児島戦（J2昇格プレーオフ準決勝）。入場者数にいちばん近いのは？",
+  "choices": [
+   "4,389人",
+   "3,989人",
+   "4,189人",
+   "4,589人"
+  ],
+  "answer": 0,
+  "hint": "4,200人より多く、4,500人より少ない",
+  "title": "準決勝のスタンド",
+  "trivia": "ぴったり4,389人。2-0で勝って、決勝に進みました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月7日 鹿児島戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/120704/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Which is closest to the attendance on 7 December 2025 against Kagoshima?",
+   "choices": [
+    "4,389",
+    "3,989",
+    "4,189",
+    "4,589"
+   ],
+   "hint": "Between 4,200 and 4,500",
+   "title": "The semi-final crowd",
+   "trivia": "Exactly 4,389. Tegeva won 2-0 and reached the final."
+  }
+ },
+ {
+  "id": "q0093",
+  "level": "super",
+  "genre": "試合の記録",
+  "type": "temp",
+  "q": "J2昇格を決めた2025年12月14日のFC大阪戦。公式記録の気温は？",
+  "choices": [
+   "7.9℃",
+   "3.9℃",
+   "11.9℃",
+   "15.9℃"
+  ],
+  "answer": 0,
+  "hint": "コートがほしい寒さ。でも4℃よりは上",
+  "title": "昇格の日の気温",
+  "trivia": "雨のち曇、7.9℃。寒い日の熱い4ゴールでした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月14日 FC大阪戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/121401/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "What temperature was recorded for the match against FC Osaka on 14 December 2025, when Tegeva sealed promotion?",
+   "choices": [
+    "7.9℃",
+    "3.9℃",
+    "11.9℃",
+    "15.9℃"
+   ],
+   "hint": "Coat weather, but above 4℃",
+   "title": "The temperature on promotion day",
+   "trivia": "Rain then cloud, 7.9℃. Four hot goals on a cold day."
+  }
+ },
+ {
+  "id": "q0094",
+  "level": "super",
+  "genre": "試合の記録",
+  "type": "fifth",
+  "fact": {
+   "goal": 5,
+   "match": "j2j3/2026/041217"
+  },
+  "q": "2026年4月12日の熊本戦（5-0）で、最後の5点目を決めたのは？",
+  "choices": [
+   "佐藤 遼",
+   "松本 ケン チザンガ",
+   "井上 怜",
+   "阿野 真拓"
+  ],
+  "answer": 0,
+  "hint": "背番号18のFW",
+  "title": "5点目のしめくくり",
+  "trivia": "89分のゴール。4点目は松本ケン、3点目は井上でした。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年4月12日 熊本戦）",
+    "url": "https://www.jleague.jp/match/j2j3/2026/041217/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who scored the fifth and final goal on 12 April 2026 against Kumamoto (5-0)?",
+   "choices": [
+    "Ryo Sato",
+    "Ken Chizanga Matsumoto",
+    "Ren Inoue",
+    "Mahiro Ano"
+   ],
+   "hint": "A forward wearing No. 18",
+   "title": "The final touch",
+   "trivia": "It came in the 89th minute. Ken Matsumoto got the fourth and Inoue the third."
+  }
+ },
+ {
+  "id": "q0095",
+  "level": "super",
+  "genre": "試合の記録",
+  "type": "old",
+  "fact": {
+   "goal": 1,
+   "match": "j3/2021/032814"
+  },
+  "q": "2021年3月28日の富山戦（2-1）で、先制ゴールを決めたのは？",
+  "choices": [
+   "藤岡 浩介",
+   "徳永 裕大",
+   "梅田 魁人",
+   "渡邊 龍"
+  ],
+  "answer": 0,
+  "hint": "2点目は徳永",
+  "title": "J3で1年目の春",
+  "trivia": "前半20分に藤岡、42分に徳永。J3で1年目、第3節の勝利です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2021年3月28日 富山戦）",
+    "url": "https://www.jleague.jp/match/j3/2021/032814/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "draft",
+  "en": {
+   "q": "Who opened the scoring on 28 March 2021 against Toyama (2-1)?",
+   "choices": [
+    "Kosuke Fujioka",
+    "Yudai Tokunaga",
+    "Kaito Umeda",
+    "Ryu Watanabe"
+   ],
+   "hint": "Tokunaga scored the second",
+   "title": "Spring of the first J3 season",
+   "trivia": "Fujioka in the 20th minute and Tokunaga in the 42nd, in matchday 3 of the first J3 season."
   }
  }
 ]

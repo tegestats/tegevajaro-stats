@@ -3,10 +3,10 @@
 import fs from 'node:fs';
 import { readCsv } from '../src/lib/data.js';
 import { jstDay, addDays } from '../src/quiz/core.js';
-import { checkQuestions, makePlan } from '../src/quiz/plan.js';
+import { quizFacts, checkQuestions, makePlan } from '../src/quiz/plan.js';
 const P = 'src/quiz/schedule.json';
 const questions = JSON.parse(fs.readFileSync('src/quiz/questions.json', 'utf8'));
-const bad = checkQuestions(questions, { historyGoals: readCsv('history_goals'), matches: readCsv('matches') });
+const bad = checkQuestions(questions, quizFacts(readCsv));
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 const old = fs.existsSync(P) ? JSON.parse(fs.readFileSync(P, 'utf8')) : { days: {}, super: {} };
 const today = jstDay(), from = old.days[today] ? addDays(today, 1) : today, to = addDays(today, Number(process.argv[2]) || 60);
