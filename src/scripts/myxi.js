@@ -81,7 +81,7 @@ export function initMyXi() {
     $('xiClearB').hidden = !st.bench.length;
     $('xiBench').innerHTML = st.bench.map((n, k) => {
       const p = byName.get(n);
-      return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`サブ：${n}（背番号${p.no}）。押してサブを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
+      return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`サブ：${n}（背番号${p.no}）。押してサブを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(n)}</button></li>`;
     }).join('') + `<li><button type="button" class="xi-bc add" data-k="new">${st.bench.length ? 'サブを選びなおす' : `＋ サブを選ぶ（${BENCH_MAX}人まで）`}</button></li>`;
     document.querySelectorAll('.xi-forms [data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === st.f)));
     $('xiFSel').value = st.f;
