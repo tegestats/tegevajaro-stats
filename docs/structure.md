@@ -1,8 +1,12 @@
-# ファイルの構成
+# ファイルの構成（くわしい説明）
+
+はじめての人は、先に [README](../README.md) の「しくみ」の表を見る。ここには、ファイルごとの細かいきまりと、そうした理由を書く。
 
 ## 構成
 - `src/data/*.csv` … データ（唯一の元データ）
-- `src/lib/calcs.js` … ランキング計算（純粋関数）。ダッシュボード版で検算済みのロジック
+- `src/lib/calcs.js` … ランキング・話題の計算の入口（純粋関数）。中身は `src/lib/calcs/`：`profiles.js`（選手のプロフィール）・`records.js`（個人のランキング）・`topics.js`（チームの記録と今季の話題）・`season.js`（手で書きかえる値：Football LAB のデータが何節までか・祝日）
+- `src/styles/global.css` … 全ページの見た目の入口。中身は `src/styles/global/` に話題ごとに分けてある。**読み込む順番を変えない**（後ろのファイルが前の指定を上書きしている）。ほかの文書に「`global.css` の〇〇」とあるときは、`grep -rn 〇〇 src/styles/global/` で探す
+- コードの書き方 … `npm run format`（Prettier）でそろえる。ページの本文（`.astro`）と CSS は対象外（理由は `.prettierignore`）
 - `src/lib/meta.js` … ランキングの定義（タイトル・応援のひとこと・説明・出典）、アイコン、称号キャラ
 - `src/lib/data.js` … CSV 読み込み → 計算 → ページへ。`getShareables()` がポストできるもの（トピック・ランキング・背景）
 - `src/lib/bday.js` … 誕生日のお祝い（ページ上の「お誕生日おめでとう！」・「もうすぐ誕生日」`src/components/BdaySoon.astro`）。ビルド時（毎日 0:05 日本時間）とブラウザで同じ HTML を作り、ブラウザの今日がビルドの日と違うときだけ site.js が作り直す（あとから枠が出て画面がずれる・ちらつくのを防ぐ）。マスコットは `SITE.mascots`（年齢なし）

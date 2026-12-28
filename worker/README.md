@@ -46,7 +46,7 @@ npx wrangler@4.150.0 deploy     # https://tegesta-spots.〇〇.workers.dev が�
 ```sh
 npm run spots:pull     # リポジトリ直下の private/spots-inbox.json に保存（private/ は git に入らない）
 ```
-取り出したら Claude に「おすすめスポットの投稿を整えて載せて」と頼みます。手順は CLAUDE.md の「おすすめスポットの掲載」に書いてあります。
+取り出したら Claude に「おすすめスポットの投稿を整えて載せて」と頼みます。手順は `docs/spots.md` に書いてあります。
 
 載せた・見送ったのメモをデータベースに残すとき：
 ```sh

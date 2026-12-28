@@ -13,6 +13,7 @@
 - 部品を入れる：`npm ci`（PC ごとに1回）
 - 手元で見る：`npm run dev`（作りながら見る）／`npm run build` → `npm run preview`（本番と同じ形で見る）
 - 確かめる：`npm test` と `npm run build` を通してからコミットする
+- 書き方をそろえる：JS を直したら `npm run format`（ページの本文と CSS は対象外。`.prettierignore`）
 - テスト用サイト：https://test-tegesta.pages.dev（Cloudflare Pages・パスワードつき・検索には出さない）。ブランチは分けず、`main` のまま `npm run deploy:test` で Mac から直接送る（git push は要らない）。くわしくは `docs/test-site.md`
 
 ## サイトの絶対ルール
@@ -106,7 +107,8 @@
 - テゲサポカード（いまはテスト用サイトだけ）→ `docs/card.md`
 - ダッシュボード版（確認用・頼まれたときだけ更新）→ `docs/dashboard.md`
 - 公開URL・検索（SEO）・Football LAB の切り替え → `docs/publish.md`
-- ファイルの構成 → `docs/structure.md`
+- ファイルの構成 → `README.md` の表（くわしくは `docs/structure.md`）
+- 運営やコードをほかの人に渡すとき → `docs/handover.md`
 - 英語表示（辞書の足し方・英語のきまり）→ `docs/i18n.md`
 - 見た目のきまり → `docs/design-rules.md`
 - セキュリティのきまり → `docs/security.md`
