@@ -24,7 +24,9 @@ function d1() {
     both: async () => (/^\s*SELECT|RETURNING/i.test(sql) ? { results: db.prepare(sql).all(...a), meta: { changes: 1 } } : { results: [], meta: { changes: Number(db.prepare(sql).run(...a).changes) } }),
     run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...a).changes) } }),
   });
-  return { raw: db, prepare: sql => stmt(sql), batch: async l => { db.exec('BEGIN'); try { const r = []; for (const s of l) r.push(await s.both()); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } } };
+  let line = Promise.resolve();   // 本物の D1 と同じく、まとめての処理は1つずつ順番に
+  const inOrder = fn => (line = line.then(fn, fn));
+  return { raw: db, prepare: sql => stmt(sql), batch: l => inOrder(async () => { db.exec('BEGIN'); try { const r = []; for (const s of l) r.push(await s.both()); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } }) };
 }
 const envOf = o => ({ DB: d1(), ALLOWED_ORIGIN: ORIGIN, IP_HASH_SECRET: 's', TURNSTILE_SECRET: 't', TEST_MODE: '1', CARD_ENABLED: '1', FLAG_SECONDS: '0', ...o });
 globalThis.fetch = async () => new Response(JSON.stringify({ success: true, hostname: 'example.com' }));   // Turnstile
@@ -52,6 +54,12 @@ async function join(env, name, o) {
 }
 const friendOf = (name, memo = '') => makeFriend(publicView(normalizeCard(cardOf(name)).value), null, [], Date.now(), { before: memo ? { memo } : null });
 const FK = 'ab'.repeat(16);
+/** 別のスマホに移す：読む → 番号を見くらべて許可 → 開く */
+const move = async (env, token) => {
+  const u = await raw(env, 'move-use', { code: (await raw(env, 'move-new', {}, { token })).code });
+  assert.equal((await raw(env, 'move-ok', { pin: (await raw(env, 'move-see', {}, { token })).pin, ok: true }, { token })).status, 200);
+  return raw(env, 'move-get', { code: u.wait });
+};
 
 test('作る → 顔認証で開く → 同じ内容が戻る。合言葉はハッシュだけ保存', async () => {
   const env = envOf(), a = await join(env, 'テゲ太');
@@ -107,7 +115,7 @@ test('同じ回線の2台：カード・友達・メモが混ざらず、相手�
   await call(env, 'delete', { id: bId, card_id: bId }, { token: a.token });
   assert.deepEqual(await call(env, 'me', {}, { token: b.token }), B);
   assert.equal((await call(env, 'me', {}, { token: a.token })).status, 401);
-  for (const act of ['me', 'save', 'friend', 'friend-delete', 'delete', 'move-new', 'add', 'logout']) for (const token of [undefined, 'x', 'A'.repeat(43)]) assert.equal((await call(env, act, { data: a.data, fk: FK }, { token })).status, 401, act);
+  for (const act of ['me', 'save', 'friend', 'friend-delete', 'delete', 'move-new', 'move-see', 'move-ok', 'add', 'logout']) for (const token of [undefined, 'x', 'A'.repeat(43)]) assert.equal((await call(env, act, { data: a.data, fk: FK }, { token })).status, 401, act);
   assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM card_friends').get().n, 1);
 });
 test('別のカードの「顔認証を足す」チャレンジは使えない', async () => {
@@ -142,8 +150,18 @@ test('別のスマホに移す：作り直すと古いものは使えず、使�
   const env = envOf(), a = await join(env, 'テゲ太');
   const one = (await call(env, 'move-new', {}, { token: a.token })).code, two = (await call(env, 'move-new', {}, { token: a.token })).code;
   assert.equal((await call(env, 'move-use', { code: one })).status, 404);
-  assert.equal((await call(env, 'move-use', { code: two })).data.name, 'テゲ太');
+  const u = await call(env, 'move-use', { code: two }), see = async () => call(env, 'move-see', {}, { token: a.token }), get = () => call(env, 'move-get', { code: u.wait });
+  assert.match(u.pin, /^\d{4}$/); assert.ok(!('token' in u) && !('data' in u)); assert.equal((await see()).pin, u.pin);
+  // 許可するまで開けない。番号がちがう・ほかの人の許可では進まない
+  assert.equal((await get()).waiting, true); const b = await join(env, 'テゲ子');
+  assert.equal((await call(env, 'move-ok', { pin: String((Number(u.pin) + 1) % 10000).padStart(4, '0'), ok: true }, { token: a.token })).status, 404);
+  assert.equal((await call(env, 'move-ok', { pin: u.pin, ok: true }, { token: b.token })).status, 404); assert.equal((await get()).waiting, true);
+  assert.equal((await call(env, 'move-use', { code: u.wait })).status, 404); assert.equal((await call(env, 'move-get', { code: two })).status, 404);
+  assert.equal((await call(env, 'move-ok', { pin: u.pin, ok: true }, { token: a.token })).status, 200);
+  const g = await get(); assert.equal(g.data.name, 'テゲ太'); assert.ok(g.token); assert.equal((await get()).status, 404); assert.equal((await see()).gone, true);
   assert.equal((await call(env, 'move-use', { code: two })).status, 404);
+  const no = await call(env, 'move-use', { code: (await call(env, 'move-new', {}, { token: a.token })).code });   // 「ちがう」を押すと、開けないまま終わる
+  assert.equal((await call(env, 'move-ok', { pin: no.pin, ok: false }, { token: a.token })).status, 200); assert.equal((await call(env, 'move-get', { code: no.wait })).status, 404);
   const three = await call(env, 'move-new', {}, { token: a.token }), now = Date.now; assert.equal(three.minutes, 10);
   Date.now = () => now() + 601e3; try { assert.equal((await call(env, 'move-use', { code: three.code })).status, 404); } finally { Date.now = now; }
 });
@@ -210,7 +228,7 @@ test('報告番号：止めたカードは新しく登録できない。番号�
   assert.equal((await call(env, 'create', { data: fake, turnstile: 'x', credential: await d.create(await ch(env, 'create')) })).status, 400);
 });
 test('ほかのスマホを全部閉じる：いまの画面だけ残る。ほかの顔認証も外せる', async () => {
-  const env = envOf(), a = await join(env, 'テゲ太'), d2 = await device(), s2 = await call(env, 'move-use', { code: (await call(env, 'move-new', {}, { token: a.token })).code });
+  const env = envOf(), a = await join(env, 'テゲ太'), d2 = await device(), s2 = await move(env, a.token);
   assert.equal((await call(env, 'close-others', { keys: true }, { token: s2.token })).code, 'nokey');   // 自分が開けなくなることは止める
   await call(env, 'add', { credential: await d2.create(await ch(env, 'add', { token: s2.token })) }, { token: s2.token });
   await call(env, 'close-others', {}, { token: s2.token });
@@ -238,7 +256,7 @@ test('投稿受付とは別の Worker・別のデータベース。投稿受付�
   assert.deepEqual(ids(b).filter(x => ids(a).includes(x)), []);
 });
 test('変わった分だけ受け取る：同じ番号なら何も返さない。ほかのスマホの追加・メモ・消したことが届く', async () => {
-  const env = envOf(), a = await join(env, 'テゲ太'), s2 = await raw(env, 'move-use', { code: (await raw(env, 'move-new', {}, { token: a.token })).code }), FK2 = 'cd'.repeat(16);
+  const env = envOf(), a = await join(env, 'テゲ太'), s2 = await move(env, a.token), FK2 = 'cd'.repeat(16);
   const one = (q, t) => raw(env, 'sync', q, { token: t });
   assert.equal((await one({ rev: s2.rev }, s2.token)).same, true);
   const w = await one({ rev: a.rev, card: { ...a.data, bio: 'かえた' }, friends: [{ fk: FK, data: friendOf('一'), exchange: true }, { fk: FK2, data: friendOf('二'), exchange: true }] }, a.token);
@@ -271,4 +289,28 @@ test('Discord：上限の50%・80%と、300・1,000・3,000枚で1回ずつ', as
     await usageAlarm(env, ctx, { rr: 1, rw: 1 }, 0.9); assert.equal(env.DB.raw.prepare("SELECT n FROM card_daily WHERE k = 'req'").get().n, 1000);
     for (const n of [299, 300, 300, 1000, 3000]) await countAlarm(env, ctx, n); assert.equal(sent.length, 5);
   } finally { globalThis.fetch = f; }
+});
+test('カード1枚で1日の上限を使い切れない：保存は行の数・受け取りと顔認証は回数で止まる。次の日は戻る', async () => {
+  const env = envOf(), a = await join(env, 'テゲ太'), o = { token: a.token }, now = Date.now, friends = Array.from({ length: 40 }, (_, i) => ({ fk: String(i).padStart(32, '0'), data: friendOf('友') }));
+  const until = async (q, max) => { for (let i = 0; i < max; i++) if ((await raw(env, 'sync', q, o)).status === 429) return i; return max; };
+  assert.equal(await until({ rev: 1, friends }, 60), 36);   // 41行 × 36回 = 1,476行
+  assert.equal((await raw(env, 'sync', { rev: env.DB.raw.prepare('SELECT rev FROM cards').get().rev }, o)).same, true);   // 開くだけなら止まらない
+  env.DB.raw.exec('UPDATE cards SET sync_n = 0'); const bad = friends.map(f => ({ ...f, data: { name: '運営' } })); assert.equal(await until({ rev: 1, friends: bad }, 60), 36);   // 断られる中身でも数える
+  env.DB.raw.exec("UPDATE cards SET sync_n = 0; DELETE FROM card_counts"); assert.equal(await until({ rev: 0 }, 260), 200);
+  for (let i = 0; i < 50; i++) assert.equal((await call(env, 'login', { credential: await a.dev.get(await ch(env, 'login')) })).status, 200);
+  assert.equal((await call(env, 'login', { credential: await a.dev.get(await ch(env, 'login')) })).status, 429);
+  Date.now = () => now() + 86400e3; try { assert.equal((await raw(env, 'sync', { rev: 0, friends }, o)).status, 200); } finally { Date.now = now; }
+});
+test('本人だと確かめられない顔認証では、何も書かない', async () => {
+  const env = envOf(), a = await join(env, 'テゲ太'), other = await device(), n = () => env.DB.raw.prepare('SELECT (SELECT COUNT(*) FROM card_used) + (SELECT COUNT(*) FROM card_counts) AS n').get().n, before = n();
+  assert.equal((await call(env, 'login', { credential: await other.get(await ch(env, 'login')) })).code, 'none'); assert.equal((await call(env, 'login', { credential: await a.dev.get(await ch(env, 'login'), { flags: 1 }) })).status, 403);
+  assert.equal(n(), before);
+});
+test('カード全体で1日の上限の70%まで使った日は、保存だけを休む。開く・消すはできて、次の日は戻る', async () => {
+  const env = envOf({ LIMIT_REQ: '100000', LIMIT_READ: '5000000', LIMIT_WRITE: '100000' }), a = await join(env, 'テゲ太'), save = () => call(env, 'save', { data: a.data }, { token: a.token }), now = Date.now;
+  const rw = n => env.DB.raw.prepare("INSERT INTO card_daily VALUES (?, 'rw', ?) ON CONFLICT(day, k) DO UPDATE SET n = excluded.n").run(new Date(now() + 9 * 3600e3).toISOString().slice(0, 10), n);
+  rw(60000); assert.equal((await save()).status, 200); rw(70000); const r = await save(); assert.equal(r.status, 503); assert.equal(r.code, 'rest');
+  assert.equal((await call(env, 'challenge', { kind: 'create' })).code, 'rest'); assert.equal((await call(env, 'status', {}, { method: 'GET' })).on, true);
+  Date.now = () => now() + 86400e3; try { assert.equal((await save()).status, 200); } finally { Date.now = now; }
+  const l = await call(env, 'login', { credential: await a.dev.get(await ch(env, 'login')) }); assert.equal(l.status, 200); assert.equal((await call(env, 'delete', {}, { token: l.token })).status, 200);
 });

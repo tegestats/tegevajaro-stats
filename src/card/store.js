@@ -165,7 +165,10 @@ export async function login() {
     await open(await api('login', { credential: { id: c.id, type: c.type, response: { clientDataJSON: b64u(c.response.clientDataJSON), authenticatorData: b64u(c.response.authenticatorData), signature: b64u(c.response.signature) } } }));
   } catch (e) { throw quit(e); }
 }
-export async function useMove(code) { await open(await api('move-use', { code })); }
+/** 移すQRを読んだあと。まだ開けず、見くらべる番号と、待つための合言葉が返る */
+export const useMove = code => api('move-use', { code });
+/** 前のスマホで許可されたら開いて true。まだなら false */
+export async function gotMove(wait) { const d = await api('move-get', { code: wait }); if (d.waiting) return false; await open(d); return true; }
 const clear = () => { clearTimeout(timer); localStorage.removeItem(KEY); S = load(); trouble = ''; };
 export async function wipeAll() { if (S.token) await api('delete'); clear(); await ready(); }
 /** このスマホから閉じる：サーバーのカードは残し、この端末の中身だけを消す */

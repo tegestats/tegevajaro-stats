@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS cards (
   rev         INTEGER NOT NULL DEFAULT 1,     -- 変わるたびに増える番号。端末の番号と同じなら、何も読み直さない
   card_rev    INTEGER NOT NULL DEFAULT 1,     -- カードの中身が最後に変わったときの番号
   fn          INTEGER NOT NULL DEFAULT 0,     -- 友達の枚数（数え直さないように持っておく）
-  sync_n      INTEGER NOT NULL DEFAULT 0,     -- 今日の保存の回数（カードごとの上限）
+  sync_n      INTEGER NOT NULL DEFAULT 0,     -- 今日保存した行の数（カードごとの上限）
   created_day TEXT NOT NULL,
   used_day    TEXT NOT NULL                   -- 最後に使った日。2年たったら消す
 ) WITHOUT ROWID;
@@ -38,8 +38,8 @@ CREATE TABLE IF NOT EXISTS card_friends (
   day     TEXT NOT NULL,
   PRIMARY KEY (card_id, fk)
 ) WITHOUT ROWID;
--- 「別のスマホに移す」QR の合言葉（ハッシュ）。カードごとに1つだけ・1回使うか10分たつと使えない
-CREATE TABLE IF NOT EXISTS card_moves (card_id TEXT PRIMARY KEY, hash TEXT NOT NULL UNIQUE, expires_at TEXT NOT NULL) WITHOUT ROWID;
+-- 「別のスマホに移す」QR の合言葉（ハッシュ）。カードごとに1つだけ・10分たつと使えない。pin：新しいスマホが読んだときに決まる、見くらべる番号。ok：前のスマホで許可したか
+CREATE TABLE IF NOT EXISTS card_moves (card_id TEXT PRIMARY KEY, hash TEXT NOT NULL UNIQUE, expires_at TEXT NOT NULL, pin TEXT NOT NULL DEFAULT '', ok INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
 -- 回数の上限。回線（IP）は日ごとに変わる鍵でハッシュにした値だけ。2日で消す
 CREATE TABLE IF NOT EXISTS card_counts (day TEXT NOT NULL, hash TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, hash)) WITHOUT ROWID;
 -- 日ごとの数だけ（名前もカードの番号も入れない）：created・deleted・meet・fail（保存の失敗）・limit（上限で断った）と、受付・読み・書きの見積もり req・rr・rw

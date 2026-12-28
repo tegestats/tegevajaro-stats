@@ -11,13 +11,16 @@ import { jstDay, ipHash, sha256 } from '../../worker/src/validate.js';
 import { verifyRegister, verifyLogin, challengeOf, b64u } from './webauthn.js';
 import { usageAlarm, failAlarm, countAlarm, weekly } from './report.js';
 
-const SESSION_DAYS = 180, CH_SECONDS = 300, BODY = 120000, UNUSED_DAYS = 730, MOVE_MINUTES = 10, SYNC_DAILY = 2000, BATCH = 40;
+const SESSION_DAYS = 180, CH_SECONDS = 300, BODY = 120000, UNUSED_DAYS = 730, MOVE_MINUTES = 10, BATCH = 40;
+// カード1枚が1日に使える量。上限はアカウント全体（投稿・予想・ハートも）で分け合うので、1人で使い切れないようにする
+const ROWS_DAILY = 1500, PULL_DAILY = 200, LOGIN_DAILY = 50;   // 保存する行・まとめて受け取る回数・顔認証で開く回数
+const REST = 0.7;   // カード全体で1日の上限のこの割合まで使ったら、その日の保存を休む
 const te = new TextEncoder();
 const today = () => jstDay(new Date(Date.now()));
 const rand = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString();
 class Stop extends Error { constructor(status, error, code = '') { super(error); this.status = status; this.code = code; } }
-const WAIT = '混み合っています。少し待ってから、もう一度お試しください', OFF = 'テゲサポカードは、いまお休みしています';
+const WAIT = '混み合っています。少し待ってから、もう一度お試しください', OFF = 'テゲサポカードは、いまお休みしています', FULL = '今日は使う人が多いので、保存をお休みしています。あした、もう一度お試しください';
 const HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" };
 const json = (status, body, origin) => new Response(JSON.stringify(body), { status, headers: { ...HEAD, ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}) } });
 
@@ -36,7 +39,9 @@ const memo = new WeakMap();
 async function flagsOf(env) {
   const keep = Number(env.FLAG_SECONDS ?? 30) * 1000, m = memo.get(env.DB);
   if (m && Date.now() - m.at < keep) return m.v;
-  const v = Object.fromEntries((await env.DB.prepare("SELECT k, v FROM card_flags WHERE k IN ('enabled', 'create')").all()).results.map(x => [x.k, x.v]));
+  const [f, d] = await env.DB.batch([env.DB.prepare("SELECT k, v FROM card_flags WHERE k IN ('enabled', 'create')"), env.DB.prepare("SELECT k, n FROM card_daily WHERE day = ? AND k IN ('req', 'rr', 'rw')").bind(today())]);
+  const v = Object.fromEntries(f.results.map(x => [x.k, x.v])), lim = { req: env.LIMIT_REQ, rr: env.LIMIT_READ, rw: env.LIMIT_WRITE };
+  v.rest = d.results.some(x => Number(lim[x.k]) > 0 && x.n >= Number(lim[x.k]) * REST);
   memo.set(env.DB, { at: Date.now(), v }); return v;
 }
 
@@ -108,8 +113,9 @@ const FK = /^[0-9a-f]{32}$/;
 async function syncCard(env, me, q) {
   const day = today(), errors = {}, had0 = Number.isInteger(q.rev) ? q.rev : 0, first = me.used_day !== day;
   const put = (Array.isArray(q.friends) ? q.friends : []).filter(f => f && FK.test(f.fk)).slice(0, BATCH), del = (Array.isArray(q.del) ? q.del : []).filter(x => FK.test(x)).slice(0, BATCH);
-  const busy = !!(q.card || put.length || del.length), stopped = me.status !== 'ok';
-  if (busy && !first && me.sync_n >= SYNC_DAILY) throw new Stop(429, WAIT, 'wait');
+  const busy = !!(q.card || put.length || del.length), stopped = me.status !== 'ok', cost = 1 + put.length + del.length;
+  if (busy && !first && me.sync_n + cost > ROWS_DAILY) throw new Stop(429, WAIT, 'wait');
+  if (had0 !== me.rev) await perCard(env, me.id, 'pull', PULL_DAILY);   // 番号がちがうときは、友達の行を全部見るので、回数を数える
   const work = [], seen = new Set(); let card = null, fn = 0, meet = 0;
   if (q.card && !stopped) {
     const prev = parse((await env.DB.prepare('SELECT data FROM cards WHERE id = ?').bind(me.id).first()).data);
@@ -138,10 +144,10 @@ async function syncCard(env, me, q) {
   let rev = me.rev;
   if (card || work.length) {
     const res = await env.DB.batch([
-      env.DB.prepare(`UPDATE cards SET rev = rev + 1, fn = MAX(0, fn + ?2), used_day = ?3, sync_n = CASE WHEN used_day = ?3 THEN sync_n + 1 ELSE 1 END${card ? ', data = ?4, card_rev = rev + 1' : ''} WHERE id = ?1 RETURNING rev`).bind(me.id, fn, day, ...(card ? [JSON.stringify(card)] : [])),
+      env.DB.prepare(`UPDATE cards SET rev = rev + 1, fn = MAX(0, fn + ?2), used_day = ?3, sync_n = CASE WHEN used_day = ?3 THEN sync_n + ?4 ELSE ?4 END${card ? ', data = ?5, card_rev = rev + 1' : ''} WHERE id = ?1 RETURNING rev`).bind(me.id, fn, day, cost, ...(card ? [JSON.stringify(card)] : [])),
       ...work, ...(meet ? [count(env, 'meet', meet)] : [])]);
     rev = res[0].results[0].rev;
-  } else if (first) await env.DB.prepare('UPDATE cards SET used_day = ?, sync_n = 0 WHERE id = ?').bind(day, me.id).run();
+  } else if (first || busy) await env.DB.prepare('UPDATE cards SET sync_n = CASE WHEN used_day = ?2 THEN sync_n + ?3 ELSE ?3 END, used_day = ?2 WHERE id = ?1').bind(me.id, day, busy ? cost : 0).run();   // 断られた分も数える
   const nErr = Object.values(errors).filter(e => e.code === 'bad').length; if (nErr) await count(env, 'fail', nErr).run();
   const out = { rev, stopped, errors, failed: nErr };
   if (had0 === me.rev) return { ...out, same: true };   // ほかのスマホでは変わっていない
@@ -178,6 +184,8 @@ export async function card(request, env0, ctx) {
     if (!(request.headers.get('Content-Type') || '').startsWith('application/json')) throw new Stop(415, '送信できませんでした');
     // 止めているあいだも、顔認証で開いて、閉じる・消すことはできる
     if (!on && !['login', 'delete', 'logout', 'challenge'].includes(act)) throw new Stop(503, OFF, 'off');
+    // 使いすぎの日は、保存だけを休む（投稿・予想・ハートの分を残す）。開く・閉じる・消すことはでき、QRと交換はスマホの中だけで動く
+    if (flags.rest && !['login', 'delete', 'logout', 'close-others', 'challenge'].includes(act)) throw new Stop(503, FULL, 'rest');
     const text = await request.text();
     if (text.length > BODY) throw new Stop(413, '内容が長すぎます');
     const q = parse(text);
@@ -186,6 +194,7 @@ export async function card(request, env0, ctx) {
 
     if (act === 'challenge') {
       if (!on && q.kind !== 'login') throw new Stop(503, OFF, 'off');
+      if (flags.rest && q.kind !== 'login') throw new Stop(503, FULL, 'rest');
       if (q.kind === 'create') {
         if (!make) throw new Stop(503, '新しくカードを作る受付は、いまお休みしています。入力した内容は残っています', 'createoff');   // 先に上限を見る（顔認証をしたあとで断らないように）
         const { day, list } = await createKeys(env, ip);
@@ -219,21 +228,32 @@ export async function card(request, env0, ctx) {
       return done({ token: await newSession(env, id, key.id), rev: 1 });
     }
     if (act === 'login') {
-      const ch = challengeOf(q.credential); await useChallenge(env, ch, 'login');
+      const ch = challengeOf(q.credential);   // 本人だと確かめるまでは、何も書かない
+      if (!ch) throw new Stop(403, '顔認証を確かめられませんでした。もう一度お試しください');
       const k = await env.DB.prepare('SELECT * FROM card_keys WHERE id = ? AND rp_id = ?').bind(String(q.credential?.id || ''), rp.rpId).first();
       if (!k) throw new Stop(404, 'この鍵のカードは見つかりませんでした。消したか、まだ作っていないカードです', 'none');
-      await perCard(env, k.card_id, 'login', 200);
       const r = await verifyLogin(q.credential, { alg: k.alg, jwk: JSON.parse(k.jwk), count: k.count }, { ...rp, challenge: ch });
       if (!r) throw new Stop(403, '顔認証を確かめられませんでした。もう一度お試しください');
+      await useChallenge(env, ch, 'login'); await perCard(env, k.card_id, 'login', LOGIN_DAILY);
       await env.DB.batch([
         env.DB.prepare('UPDATE card_keys SET count = ? WHERE id = ?').bind(r.count, k.id),
         env.DB.prepare('UPDATE cards SET used_day = ? WHERE id = ?').bind(today(), k.card_id)]);
       return done({ token: await newSession(env, k.card_id, k.id), ...await everything(env, k.card_id) });
     }
-    if (act === 'move-use') {   // 1回使ったら消える
-      const m = typeof q.code === 'string' && /^[A-Za-z0-9_-]{43}$/.test(q.code) && await env.DB.prepare('DELETE FROM card_moves WHERE hash = ? AND expires_at > ? RETURNING card_id').bind(await sha256(q.code), iso()).first();
-      if (!m) throw new Stop(404, 'このQRはもう使えません。前のスマホで作り直してください', 'none');
-      return done({ token: await newSession(env, m.card_id), ...await everything(env, m.card_id) });
+    // 別のスマホに移す：move-new（前のスマホがQRを出す）→ move-use（新しいスマホが読む。まだ開けない）→ move-see・move-ok（前のスマホで番号を見くらべて許可）→ move-get（新しいスマホで開く）
+    if (act === 'move-use' || act === 'move-get') {
+      const code = typeof q.code === 'string' && /^[A-Za-z0-9_-]{43}$/.test(q.code) ? await sha256(q.code) : '', GONE = () => new Stop(404, 'このQRはもう使えません。前のスマホで作り直してください', 'none');
+      if (!code) throw GONE();
+      if (act === 'move-use') {   // 読めるのは1回だけ。合言葉を、待っている間だけのものに入れかえる
+        const wait = rand(32), pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0');
+        if (!await env.DB.prepare("UPDATE card_moves SET hash = ?, pin = ? WHERE hash = ? AND expires_at > ? AND pin = '' RETURNING card_id").bind(await sha256(wait), pin, code, iso()).first()) throw GONE();
+        return done({ wait, pin });
+      }
+      const m = await env.DB.prepare("SELECT ok FROM card_moves WHERE hash = ? AND expires_at > ? AND pin != ''").bind(code, iso()).first();
+      if (!m) throw GONE();
+      if (!m.ok) return done({ waiting: true });
+      const c = await env.DB.prepare('DELETE FROM card_moves WHERE hash = ? AND ok = 1 RETURNING card_id').bind(code).first(); if (!c) throw GONE();
+      return done({ token: await newSession(env, c.card_id), ...await everything(env, c.card_id) });
     }
 
     if (act === 'check') {   // 登録する前に、運営が止めたカードでないかを確かめる（答えは「登録できるか」だけ）
@@ -254,9 +274,10 @@ export async function card(request, env0, ctx) {
     }
     live(me);
     if (act === 'add') {
-      const ch = challengeOf(q.credential); await useChallenge(env, ch, 'add', me.id);
+      const ch = challengeOf(q.credential);
       const key = await verifyRegister(q.credential, { ...rp, challenge: ch });
       if (!key) throw new Stop(403, '顔認証を確かめられませんでした。もう一度お試しください');
+      await useChallenge(env, ch, 'add', me.id); await perCard(env, me.id, 'add', 30);
       const w = await env.DB.prepare('INSERT OR IGNORE INTO card_keys (id, card_id, rp_id, alg, jwk, count) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE (SELECT COUNT(*) FROM card_keys WHERE card_id = ?2) < 10')
         .bind(key.id, me.id, rp.rpId, key.alg, JSON.stringify(key.jwk), key.count).run();
       if (!w.meta.changes) throw new Stop(409, 'これ以上、顔認証を足せません');
@@ -266,8 +287,18 @@ export async function card(request, env0, ctx) {
     if (act === 'move-new') {   // カードごとに1つ・10分で切れる。作り直すと、前のものは使えなくなる
       await perCard(env, me.id, 'move', 50);
       const code = rand(32);
-      await env.DB.prepare('INSERT INTO card_moves (card_id, hash, expires_at) VALUES (?, ?, ?) ON CONFLICT(card_id) DO UPDATE SET hash = excluded.hash, expires_at = excluded.expires_at').bind(me.id, await sha256(code), iso(MOVE_MINUTES * 60000)).run();
+      await env.DB.prepare('INSERT INTO card_moves (card_id, hash, expires_at) VALUES (?, ?, ?) ON CONFLICT(card_id) DO UPDATE SET hash = excluded.hash, expires_at = excluded.expires_at, pin = \'\', ok = 0').bind(me.id, await sha256(code), iso(MOVE_MINUTES * 60000)).run();
       return done({ code, minutes: MOVE_MINUTES });
+    }
+    if (act === 'move-see') {   // 新しいスマホが読んだら、その画面と同じ番号を返す
+      const m = await env.DB.prepare('SELECT pin FROM card_moves WHERE card_id = ? AND expires_at > ?').bind(me.id, iso()).first();
+      return done({ pin: m?.pin || '', gone: !m });
+    }
+    if (act === 'move-ok') {   // 見た番号と同じときだけ許可する。「ちがう」なら、その場で使えなくする
+      const pin = String(q.pin || ''); if (!/^\d{4}$/.test(pin)) throw new Stop(400, '送信できませんでした');
+      const r = await env.DB.prepare(q.ok === true ? 'UPDATE card_moves SET ok = 1 WHERE card_id = ? AND pin = ? AND expires_at > ?' : 'DELETE FROM card_moves WHERE card_id = ? AND pin = ? AND expires_at > ?').bind(me.id, pin, iso()).run();
+      if (!r.meta.changes) throw new Stop(404, 'このQRはもう使えません。もう一度作り直してください', 'none');
+      return done({});
     }
     throw new Stop(404, 'not found');
   } catch (e) {

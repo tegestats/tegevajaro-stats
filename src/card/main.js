@@ -13,7 +13,7 @@ import { icon } from './icons.js';
 import { quizResult } from './quiz.js';
 import { load as quizRec } from '../quiz/store.js';
 import { alive, turnOut, turnIn } from './shine.js';
-import { S, change, watch, ready, friendOf, setApi, api, setCard, setFriend, setMemo, dropFriend, sync, refresh, inApp, canPasskey, register, addKey, login, useMove, wipeAll, handoff, readHandoff, useHandoff, unsaved, pending, isMine, isStopped, closeHere, closeOthers } from './store.js';
+import { S, change, watch, ready, friendOf, setApi, api, setCard, setFriend, setMemo, dropFriend, sync, refresh, inApp, canPasskey, register, addKey, login, useMove, gotMove, wipeAll, handoff, readHandoff, useHandoff, unsaved, pending, isMine, isStopped, closeHere, closeOthers } from './store.js';
 
 const root = document.getElementById('cardApp'), D = JSON.parse(document.getElementById('card-data').textContent), O = D.options;
 setApi(root.dataset.api);
@@ -176,7 +176,7 @@ function saveBox() {
   if (S.keyed) { m.classList.add('ok'); return panel('もう一度、顔認証で開いてください', h('p', { class: 'cd-p' }, 'しばらく使っていなかったので、確認をお願いします。'), backBtn()); }
   const b = main('顔認証で保存する', () => busy(b, m, async () => { await saveCard(); render(); }));
   if (note) m.textContent = note;
-  return panel('カードを保存しましょう', h('p', { class: 'cd-p' }, '顔認証を1回すると、自分のカードと交換したカードが自動で保存されます。'), h('div', { class: 'cd-row' }, b), m, backBtn());
+  return panel('カードを保存しましょう', h('p', { class: 'cd-p' }, '顔認証を1回すると、自分のカードと交換したカードが自動で保存されます。'), h('p', { class: 'cd-hint' }, '保存しないままだと、しばらく開かないうちに、スマホから消えることがあります'), h('div', { class: 'cd-row' }, b), m, backBtn());
 }
 // 保存が断られた・届いていないとき
 function unsavedBox() {
@@ -204,7 +204,8 @@ function takeView() {
 const ITEMS = { oshi: '推し', style: '応援スタイル', bio: '自己紹介', acc: 'X・Instagram', sign: 'サイン', hp: 'ひなたプレーヤー' };
 const EXTRA = ['sign', 'style', 'bio', 'acc', 'hp'];   // 「プロフィールを直す」に並べる順
 const filled = { oshi: c => c.oshi !== null, style: c => !!c.style, bio: c => !!c.bio, acc: c => !!c.acc, sign: c => !!c.sign, hp: c => !!c.hp };
-const showBox = (k, text = '交換するときに見せる') => { const i = h('input', { type: 'checkbox', checked: S.card.show[k] !== false }); return { on: () => i.checked, el: h('label', { class: 'cd-check' }, i, h('span', {}, text)) }; };
+// X・Instagram だけは、はじめて入れるとき「見せない」から始める（知らない人に渡ってしまわないように）
+const showBox = (k, text = '交換するときに見せる') => { const i = h('input', { type: 'checkbox', checked: S.card.show[k] !== false && (k !== 'acc' || !!S.card.acc) }); return { on: () => i.checked, el: h('label', { class: 'cd-check' }, i, h('span', {}, text)) }; };
 
 
 /**
@@ -262,7 +263,7 @@ function editor(k, done) {
     const inputs = SNS_KEYS.map(n => [n, h('input', { type: 'text', id: `cdSns-${n}`, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', value: c.acc?.[n] ? `@${c.acc[n]}` : '' })]);
     return [h('p', { class: 'cd-hint' }, '「@」から始まる名前を入れてください。プロフィールのURLを貼っても大丈夫です'),
       ...inputs.flatMap(([n, i]) => [h('label', { class: 'cd-lab', for: i.id }, snsName(n)), i]), box.el,
-      h('p', { class: 'cd-hint' }, '見せると、交換した相手はカードのアイコンからあなたのアカウントを開けます。渡したあとは取り消せません'),
+      h('p', { class: 'cd-hint' }, 'はじめは、カードに出ません。上の印を付けるとアイコンが出て、交換した相手があなたのアカウントを開けます。渡したあとは取り消せません'),
       h('p', { class: 'cd-hint' }, '中学生以下の方は、入れる前に保護者と相談してください'), msg,
       saveRow(save(() => {
         const acc = {}; for (const [n, i] of inputs) { const r = checkSns(n, i.value); if (!r.ok) throw new Error(r.error); if (r.value) acc[n] = r.value; }
@@ -455,14 +456,32 @@ function postDialog() {
 let moveT = 0;
 function moveDialog() {
   dialog('別のスマホに移す', () => {
-    const m = msgEl(), box = h('div', { class: 'cd-center' });
+    const m = msgEl(), box = h('div', { class: 'cd-center' }), row = h('div', { class: 'cd-row' });
     const b = main('QRを作る', () => busy(b, m, async () => {
       const { code } = await api('move-new'); box.replaceChildren(qrEl(makeQr(qrcode, PAGE + '#M' + code, '')));
-      b.textContent = '作り直す'; m.classList.add('ok'); m.textContent = '新しいスマホのカメラで読んでください。使えるのは10分以内に1回だけです。作り直すと、前のQRは使えなくなります';
-      clearTimeout(moveT); moveT = setTimeout(() => { box.replaceChildren(h('p', { class: 'cd-p' }, 'QRの期限が切れました')); }, 10 * 60000);
+      b.textContent = '作り直す'; m.classList.add('ok'); m.textContent = '新しいスマホのカメラで読んでください。この画面は開いたままにしてください。使えるのは10分以内に1回だけです';
+      watchMove();
     }));
-    return [h('p', { class: 'cd-secret' }, '人に見せない'), h('p', { class: 'cd-p' }, 'このQRを見た人は、あなたのカードを開けます。誰にも見せないでください'),
-      h('p', { class: 'cd-hint' }, 'いつもは、新しいスマホで「前に作ったカードを顔認証で開く」を押すだけで戻ります。それで開けないときの予備です'), box, h('div', { class: 'cd-row' }, b), m];
+    const stopMove = t => { clearTimeout(moveT); box.replaceChildren(h('p', { class: 'cd-p', role: 'status' }, t)); m.textContent = ''; row.replaceChildren(b); };
+    // 新しいスマホが読んだら、同じ番号かを見くらべてもらう。許可するまで、新しいスマホでは開けない
+    const answer = (pin, ok) => busy(b, m, async () => { m.classList.remove('ok'); await api('move-ok', { pin, ok }); stopMove(ok ? '許可しました。新しいスマホの画面を見てください' : '止めました。カードは開かれていません。もう一度QRを作ってください'); });
+    const watchMove = () => {
+      clearTimeout(moveT);
+      moveT = setTimeout(async () => {
+        if (!box.isConnected) return;
+        const d = document.hidden ? {} : await api('move-see').catch(() => ({})); if (!box.isConnected) return;
+        if (d.gone) stopMove('QRの期限が切れました');
+        else if (!d.pin) watchMove();
+        else {
+          m.textContent = ''; row.replaceChildren();   // 見くらべている間は、まぎらわしいので「作り直す」を出さない
+          box.replaceChildren(h('p', { class: 'cd-p', role: 'status' }, '新しいスマホに、この番号が出ていますか？'), h('p', { class: 'cd-pin', 'data-noi18n': '' }, d.pin),
+            h('p', { class: 'cd-hint' }, '自分の新しいスマホの番号と同じときだけ、許可してください。人に頼まれて許可しないでください'), h('div', { class: 'cd-row' }, main('同じなので許可する', () => answer(d.pin, true)), btn('ちがう', () => answer(d.pin, false))));
+        }
+      }, 3000);
+    };
+    row.append(b);
+    return [h('p', { class: 'cd-secret' }, '人に見せない'), h('p', { class: 'cd-p' }, 'このQRは、自分の新しいスマホだけで読んでください。読んだあと、このスマホで許可すると開けます'),
+      h('p', { class: 'cd-hint' }, 'いつもは、新しいスマホで「前に作ったカードを顔認証で開く」を押すだけで戻ります。それで開けないときの予備です'), box, m, row];
   });
 }
 function wipeDialog() {
@@ -523,7 +542,16 @@ function home() {
       tool('image', '画像でポスト', postDialog), tool('gear', '設定', () => go('settings')), tool('shield', '安心ガイド', root.dataset.safety))];
 }
 function moveView() {
-  const m = msgEl(), b = main('自分のカードを開く', () => busy(b, m, async () => { await useMove(arg); go('moved'); }));
+  const m = msgEl(), b = main('自分のカードを開く', () => busy(b, m, async () => {
+    const { wait, pin } = await useMove(arg);
+    const p = h('div', { class: 'cd-center' }, h('p', { class: 'cd-p', role: 'status' }, '前のスマホの画面で、この番号と同じか確かめて、許可してください'), h('p', { class: 'cd-pin', 'data-noi18n': '' }, pin)); b.parentNode.replaceWith(p);
+    const look = () => setTimeout(async () => {
+      if (!p.isConnected) return;
+      try { if (await gotMove(wait)) { go('moved'); return; } } catch (e) { if (e.code !== 'net') { p.remove(); m.textContent = e.message; return; } }
+      look();
+    }, 3000);
+    look();
+  }));
   return [panel('前のスマホから移す', h('p', { class: 'cd-p' }, '自分の前のスマホで作ったQRなら、続けてください。人からもらったQRは開かないでください。'),
     S.card && h('p', { class: 'cd-p' }, 'このスマホにあるカードは、移したカードに置きかわります。'), h('div', { class: 'cd-row' }, b), m)];
 }

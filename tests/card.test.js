@@ -17,7 +17,7 @@ import { checkName, checkBio, checkStyle, checkHinata, checkSns, snsUrl } from '
 
 const FIX = JSON.parse(fs.readFileSync('tests/fixtures/card-v1.json', 'utf8'));   // テスト専用の鍵
 const D = cardData(), { key: KEY } = FIX.card, PUB = pubOf(KEY), NOW = Date.UTC(2026, 11, 27, 3);
-const card = o => { const r = normalizeCard({ ...newCard({ key: KEY }), name: 'テゲ太', ...o }, PLAYERS); assert.ok(r.ok, r.error); return r.value; };
+const card = o => { const r = normalizeCard({ ...newCard({ key: KEY }), show: {}, name: 'テゲ太', ...o }, PLAYERS); assert.ok(r.ok, r.error); return r.value; };   // show が空＝全部見せる
 const full = o => card({ oshi: { id: 1632475, no: 9 }, style: 1, bio: '声出し担当です！', hp: { no: 777, back: 'TEGE', s: 2026 }, ...o });
 
 test('試合の番号は日付で決まる：同じ日の試合はなく、試合が増えても変わらない', () => {
@@ -228,4 +228,14 @@ test('クイズの結果：正解した数と新しい称号だけ。QR・相手
   assert.deepEqual(quizResult(info, { ...rec, titles: [] }), { right: 3, title: '' });
   assert.ok(!('quiz' in publicView({ ...full(), quiz: { right: 3 } }))); assert.ok(!('quiz' in normalizeCard({ ...full(), quiz: { right: 3 } }, PLAYERS).value));
   const m = fs.readFileSync('src/card/main.js', 'utf8'); assert.equal(m.match(/quizResult\(/g).length, 1); assert.match(m, /const myModel = [^\n]*quizResult\(/);   // 使うのは自分のカードだけ
+});
+test('X・Instagram は、はじめは「見せない」。ほかの項目は「見せる」', async () => {
+  assert.deepEqual(SHOW.filter(k => newCard().show[k] === false), ['acc']);
+  const c = { ...newCard({ key: KEY }), name: 'テゲ太', acc: { x: 'tege' } }; assert.ok(!('acc' in publicView(normalizeCard(c, PLAYERS).value)));
+  assert.match(fs.readFileSync('src/card/main.js', 'utf8'), /k !== 'acc' \|\| !!S\.card\.acc/);   // 前からあるカードでも、はじめて入れるときは印なしから
+});
+test('通報の確認：相手に見える項目は、サインと X・Instagram もふくめて全部見られる', async () => {
+  const src = fs.readFileSync('tools/card_admin.mjs', 'utf8'); for (const k of ['name', ...SHOW]) assert.ok(src.includes(`'$.${k}`), k);
+  assert.doesNotMatch(src, /\$\.key|\$\.memo|card_friends/);
+  const { penText } = await import('../tools/pen_text.mjs'), t = penText(PEN); assert.ok(t.split('\n').length > 3); assert.match(t, /^[\u2800-\u28ff\n]+$/); assert.equal(penText('こわれた'), '');
 });

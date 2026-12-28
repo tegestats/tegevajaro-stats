@@ -26,7 +26,7 @@ const oshiOf = o => (o && int(o.id, 1, 0xffffff) && int(o.no, 0, 999) ? { id: o.
 
 // ---- 自分のカード ----
 /** key：QRに署名する鍵 */
-export const newCard = ({ key = null } = {}) => ({ v: CARD_V, key, name: '', oshi: null, style: 0, bio: '', acc: null, sign: '', hp: null, hpAsk: 0, show: Object.fromEntries(SHOW.map(k => [k, true])), warned: false });
+export const newCard = ({ key = null } = {}) => ({ v: CARD_V, key, name: '', oshi: null, style: 0, bio: '', acc: null, sign: '', hp: null, hpAsk: 0, show: Object.fromEntries(SHOW.map(k => [k, k !== 'acc'])), warned: false });
 
 export const freshKeys = async () => ({ key: await makeKeys() });
 const hexOf = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
