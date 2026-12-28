@@ -55,7 +55,7 @@ const btn = (label, cls, on, props) => h('button', { type: 'button', class: `qz-
 const tx = (tag, cls, ja, e) => h(tag, { class: cls, 'data-noi18n': true }, (en() && e ? e : ja).replace(/(\d)-(?=\d)/g, '$1\u2060-\u2060'));
 const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
-// 画面の広さ：パソコンは横に並べ、図鑑は1ページ12枚。スマホは8枚
+// 画面の広さ：パソコンは横に並べ、図鑑は1ページ20行（2列）。スマホは12行
 const WIDE = matchMedia('(min-width: 1024px)'), PHONE = matchMedia('(max-width: 640px)');
 const zk = { genre: '', page: 0, find: '', open: '' };   // 図鑑で見ているところ
 let monthAt = 0;   // 記録のカレンダーで、いくつ前の月を見ているか
@@ -169,7 +169,7 @@ function playing(rec) {
     h('div', { class: 'qz-after' }, l ? [nextBtn(rec), result(rec, q, l)] : [btn('これで答える', 'qz-main', decide, { disabled: ui.pick < 0 }), hintBox(q)]))];
 }
 
-// 図鑑：シール帳のように、1ページずつめくる。どれだけたまっても、ページの長さは変わらない
+// 図鑑：1行に1つのリストを、1ページずつめくる。どれだけたまっても、ページの長さは変わらない
 // まとまり（genre）は小さな一覧にあるので、見ているページの分だけ文を読む。検索のときだけ全部読む
 const hitText = q => [q.title, q.choices[q.answer], q.trivia, q.en.title, q.en.choices[q.answer]].join(' ').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 function viewZukan(rec) {
@@ -195,7 +195,7 @@ function viewZukan(rec) {
   };
   let turned = 0;
   const fill = () => {
-    const word = zk.find.normalize('NFKC').toLowerCase().replace(/\s+/g, ''), size = PHONE.matches ? 8 : 12;
+    const word = zk.find.normalize('NFKC').toLowerCase().replace(/\s+/g, ''), size = WIDE.matches ? 20 : 12;
     let qs = all.filter(q => !zk.genre || q.genre === zk.genre);
     const get = xs => { const need = xs.filter(q => !texts.has(q.id)); if (!need.length) return true;
       if (failed) album.replaceChildren(waiting());
@@ -216,7 +216,7 @@ function viewZukan(rec) {
     const sheet = h('ul', { class: 'qz-sheet' }, here.map(full).map(q => h('li', {}, h('button', { type: 'button', class: 'qz-seal', 'data-id': q.id, 'aria-pressed': wide ? String(q.id === sel?.id) : undefined,
       on: () => { zk.open = q.id; if (wide) { fill(); album.querySelector(`[data-id="${q.id}"]`)?.focus({ preventScroll: true }); } else openSeal(q, here); } },
     icon(q.genre), tx('span', '', q.title, q.en.title), tx('b', '', q.choices[q.answer], q.en.choices[q.answer])))),
-    !word && zk.page === pages - 1 && Array.from({ length: size - here.length }, () => h('li', { class: 'qz-empty', 'aria-hidden': 'true' })));
+    pages > 1 && Array.from({ length: size - here.length }, () => h('li', { class: 'qz-empty', 'aria-hidden': 'true' })));
     const pager = pages > 1 && h('div', { class: 'qz-pager' }, btn('前のページ', 'qz-sub', () => turn(-1), { disabled: zk.page === 0 }),
       h('span', { 'data-noi18n': true, 'aria-live': 'polite' }, `${zk.page + 1} / ${pages}`), btn('次のページ', 'qz-sub', () => turn(1), { disabled: zk.page === pages - 1 }));
     album.replaceChildren(...(here.length ? [h('div', { class: 'qz-book' }, sheet, pager || ''), ...(wide && sel ? [h('section', { class: 'card qz-card qz-peek', 'aria-live': 'polite' }, seal(full(sel)))] : [])] : [h('p', { class: 'qz-small qz-keep' }, '見つかりませんでした')]));
@@ -233,7 +233,7 @@ function viewZukan(rec) {
   return [h('div', { class: 'qz-bar' }, chips, find), album];
 }
 const seal = q => [h('p', { class: 'qz-kind' }, icon(q.genre), h('span', {}, q.genre)), tx('h2', 'qz-seal-t', q.title, q.en.title), tx('p', 'qz-ask', q.q, q.en.q), tx('b', 'qz-ans', q.choices[q.answer], q.en.choices[q.answer]), trivia(q), sources(q)];
-/** スマホ：シールを押すと、下からくわしい豆知識が出る。前へ・次へで、そのページの中をめくれる */
+/** スマホ：行を押すと、下からくわしい豆知識が出る。前へ・次へで、そのページの中をめくれる */
 function openSeal(q, here) {
   app.querySelector('.qz-dlg')?.remove();
   const i = here.findIndex(x => x.id === q.id), box = h('dialog', { class: 'qz-dlg', 'aria-label': '豆知識' });

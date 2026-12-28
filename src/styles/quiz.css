@@ -79,7 +79,7 @@ div.qz-c { color: var(--muted); }
 .qz-count { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
 .qz-count b { font-size: 2.2rem; line-height: 1.1; color: var(--ink); }
 
-/* 図鑑：シール帳。1ページの枚数が決まっているので、たまっても長くならない */
+/* 図鑑：1行に1つのリスト。1ページの行数が決まっているので、たまっても長くならない */
 .qz-bar { display: grid; gap: 10px; }
 .qz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .qz-chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--fg); font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
@@ -88,14 +88,15 @@ div.qz-c { color: var(--muted); }
 .qz-chips [aria-pressed='true'] { border-color: var(--brand); background: var(--brand); color: #fff; }
 .qz .qz-find { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--fg); font: inherit; font-size: 16px; }
 .qz-album, .qz-book { display: grid; gap: 14px; align-content: start; min-width: 0; }
-.qz-sheet { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 124px; gap: 8px; }
-.qz-seal { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; height: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--fg); font: inherit; text-align: center; line-height: 1.35; cursor: pointer; }
+.qz-sheet { list-style: none; margin: 0; padding: 4px 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+.qz-sheet li { min-height: 44px; }
+.qz-sheet li:not(.qz-empty) + li:not(.qz-empty) { border-top: 1px solid var(--line); }
+.qz-seal { box-sizing: border-box; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 5px 14px; border: 0; background: none; color: var(--fg); font: inherit; line-height: 1.35; cursor: pointer; }
 .qz-seal .qz-ic { width: 20px; height: 20px; color: var(--ink); }
-.qz-seal span, .qz-seal b { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
-.qz-seal span { -webkit-line-clamp: 2; font-size: .74rem; color: var(--muted); }
-.qz-seal b { -webkit-line-clamp: 2; font-size: .92rem; }
-.qz-seal[aria-pressed='true'] { border-color: var(--brand); background: var(--soft); }
-.qz-empty { border: 2px dashed var(--line); border-radius: 14px; }
+.qz-seal span { font-size: .78rem; color: var(--muted); text-align: left; }
+.qz-seal b { max-width: 11em; font-size: .92rem; text-align: right; }
+.qz-seal[aria-pressed='true'] { background: var(--soft); }
+.qz-seal:focus-visible { outline-offset: -3px !important; }
 .qz-pager { display: flex; align-items: center; justify-content: center; gap: 14px; font-weight: 700; }
 .qz-pager .qz-btn { min-height: 44px; font-size: .88rem; }
 .qz-kind { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: .8rem; }
@@ -142,7 +143,7 @@ div.qz-c { color: var(--muted); }
 /* 超難問がある日（4問）の小さい画面：「答えた」の字で道が伸びないよう、丸の色だけで見せる（読み上げには残す） */
 @media (max-width: 400px) { .qz-steps:has(li:nth-child(5)) small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 640px) { .qz-bar { grid-template-columns: 1fr 1fr; gap: 8px; } .qz .qz-find { padding-inline: 12px; font-size: 16px; } .qz-chips select { text-overflow: ellipsis; } }
-@media (min-width: 641px) { .qz-sheet { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qz-dlg { margin: auto; border-radius: 22px; } }
+@media (min-width: 641px) { .qz-dlg { margin: auto; border-radius: 22px; } }
 @media (min-width: 1024px) {
   .qz { gap: 18px; }
   .qz-play { grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
@@ -155,7 +156,8 @@ div.qz-c { color: var(--muted); }
   .qz-bar { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; }
   .qz-album { grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
   .qz-album > .qz-keep { grid-column: 1 / -1; }
-  .qz-sheet { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 132px; gap: 12px; }
+  .qz-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; padding: 6px 8px; }
+  .qz-sheet li:nth-child(2) { border-top: 0 !important; }
   .qz-peek { padding: 22px; margin: 0; min-height: 420px; align-content: start; box-sizing: border-box; }
   .qz-room { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; gap: 18px; align-items: start; }
   .qz-r-stamp { grid-column: 1; grid-row: 1 / span 2; }
@@ -171,8 +173,6 @@ div.qz-c { color: var(--muted); }
   html:not(.still) .qz-ball.roll { animation: qz-roll .6s ease-out both; }
   html:not(.still) .qz-sheet.fwd { animation: qz-turn .28s ease-out both; }
   html:not(.still) .qz-sheet.back { animation: qz-turn-back .28s ease-out both; }
-  html:not(.still) .qz-seal { transition: transform .18s ease-out; }
-  html:not(.still) .qz-seal:hover { transform: translateY(-3px) rotate(-1.2deg); }
   html:not(.still) .qz-stamp.pop { animation: qz-pop .5s ease-out both; }
 }
 @keyframes qz-pop { 0% { transform: scale(2.2); opacity: 0; } 60% { transform: scale(.85); opacity: 1; } 100% { transform: none; } }
