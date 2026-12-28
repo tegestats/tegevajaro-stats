@@ -91,10 +91,11 @@ div.qz-c { color: var(--muted); }
 .qz-sheet { list-style: none; margin: 0; padding: 4px 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
 .qz-sheet li { min-height: 44px; }
 .qz-sheet li:not(.qz-empty) + li:not(.qz-empty) { border-top: 1px solid var(--line); }
-.qz-seal { box-sizing: border-box; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 5px 14px; border: 0; background: none; color: var(--fg); font: inherit; line-height: 1.35; cursor: pointer; }
+.qz-seal { box-sizing: border-box; display: grid; grid-template-columns: 20px minmax(0, 1fr) fit-content(50%); align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 5px 14px; border: 0; background: none; color: var(--fg); font: inherit; line-height: 1.35; cursor: pointer; }
 .qz-seal .qz-ic { width: 20px; height: 20px; color: var(--ink); }
+.qz-seal :is(span, b) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .qz-seal span { font-size: .78rem; color: var(--muted); text-align: left; }
-.qz-seal b { max-width: 11em; font-size: .92rem; text-align: right; }
+.qz-seal b { font-size: .92rem; text-align: right; }
 .qz-seal[aria-pressed='true'] { background: var(--soft); }
 .qz-seal:focus-visible { outline-offset: -3px !important; }
 .qz-pager { display: flex; align-items: center; justify-content: center; gap: 14px; font-weight: 700; }
