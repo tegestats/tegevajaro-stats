@@ -1,0 +1,96 @@
+// クイズ：問題の点検・出題表・記録の計算
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { readCsv } from '../src/lib/data.js';
+import { dayQuestions, superDay, fresh, parse, answer, totals, outcome, isAgain, award, zukan, sourceUrl, jstDay, addDays } from '../src/quiz/core.js';
+import { checkQuestions, makePlan } from '../src/quiz/plan.js';
+const json = f => JSON.parse(fs.readFileSync(`src/quiz/${f}.json`, 'utf8'));
+const questions = json('questions'), schedule = json('schedule'), titles = json('titles');
+const facts = { historyGoals: readCsv('history_goals'), matches: readCsv('matches') };
+const by = id => questions.find(q => q.id === id);
+
+test('クイズの問題：正解が1つ・選択肢の重複なし・公式の出典あり・試合記録と一致', () => {
+  assert.deepEqual(checkQuestions(questions, facts), []);
+});
+
+test('クイズの点検：だめな問題を見つける', () => {
+  const bad = (o, re) => assert.match(checkQuestions([{ ...by('q0003'), ...o }], facts).join(), re);
+  bad({ choices: ['吉澤 柊', '吉澤柊', 'a', 'b'] }, /選択肢が重なっている/);
+  bad({ sources: [] }, /出典/);
+  bad({ sources: [{ name: 'x', url: 'https://jleague.jp.example.com/' }] }, /出典/);
+  bad({ answer: [0, 1] }, /正解が1つ/);
+  bad({ answer: 1 }, /得点者/);
+  bad({ once: true }, /時点/);
+  bad({ status: undefined }, /確認状態/);
+});
+
+test('出題表：確認ずみの問題だけを、難しさの順に出す。同じ型は、同じ日・次の日に続けない', () => {
+  const days = Object.entries(schedule.days);
+  days.forEach(([, ids], i) => {
+    assert.deepEqual(ids.map(id => by(id).level), ['easy', 'normal', 'hard']);
+    const near = [...ids, ...(days[i - 1]?.[1] || [])].map(id => by(id).type);
+    assert.equal(new Set(near).size, near.length);
+  });
+  for (const [d, id] of Object.entries(schedule.super)) { assert.equal(superDay(d), d); assert.equal(by(id).level, 'super'); }
+  for (const id of [...days.flatMap(x => x[1]), ...Object.values(schedule.super)]) assert.ok(['ok', 'void', 'off'].includes(by(id).status));
+});
+
+test('出題表づくり：試合の前日と当日は応援向き、once は1回だけ、過去は変えない', () => {
+  const q = (id, level, type, o = {}) => ({ id, level, type, status: 'ok', ...o });
+  const qs = [q('a', 'easy', '1'), q('b', 'easy', '2', { cheer: true }), q('c', 'easy', '3', { once: true }), q('z', 'easy', '9', { status: 'draft' }), q('d', 'normal', '4'), q('e', 'normal', '5'), q('f', 'hard', '6'), q('g', 'hard', '7')];
+  const p = makePlan({ questions: qs, matchDays: ['2027-02-14'], from: '2027-02-13', to: '2027-02-20', old: { days: { '2027-02-12': ['a', 'd', 'f'], '2027-02-13': ['x', 'x', 'x'] }, super: {} } });
+  assert.deepEqual(p.days['2027-02-12'], ['a', 'd', 'f']);
+  assert.equal(p.days['2027-02-13'][0], 'b');
+  const all = Object.values(p.days).flat();
+  assert.equal(all.filter(x => x === 'c').length, 1);
+  assert.ok(!all.includes('z'));
+});
+
+test('その日の問題：3問、土日は超難問も。出題表にない日や外した問題は、確認ずみの問題で埋める', () => {
+  const data = { questions, schedule };
+  assert.equal(dayQuestions(data, '2026-12-28').length, 3);
+  const sat = dayQuestions(data, '2027-01-02'), sun = dayQuestions(data, '2027-01-03');
+  assert.equal(sat.length, 4);
+  assert.deepEqual([sun[3].k, sun[3].q.id], ['2027-01-02', sat[3].q.id]);
+  assert.equal(dayQuestions(data, '2030-01-01').length, 3);
+  const cut = { questions: questions.filter(q => q.id !== 'q0001'), schedule };
+  assert.equal(dayQuestions(cut, '2026-12-28')[0].q.id, 'q0002');
+});
+
+test('日本時間の0時に切りかわる', () => {
+  assert.equal(jstDay(Date.parse('2026-12-28T14:59:59Z')), '2026-12-28');
+  assert.equal(jstDay(Date.parse('2026-12-28T15:00:00Z')), '2026-12-29');
+});
+
+test('記録：1問1回・スタンプは1日1個・おさらいは累計に数えない・全員正解はあとから効く', () => {
+  const r = fresh(), a = (k, id, c, h) => answer(r, { k, q: by(id), c, h, day: k, titles });
+  assert.equal(a('2026-12-28', 'q0001', 0, false).stamp, true);
+  assert.equal(a('2026-12-28', 'q0001', 1, false).stamp, false);
+  assert.equal(r.log.length, 1);
+  assert.equal(a('2026-12-28', 'q0003', 0, true).stamp, false);
+  a('2026-12-28', 'q0005', 2, false);
+  assert.deepEqual(totals(r, questions), { right: 2, clean: 1, hard: 0 });
+  assert.equal(isAgain(r, '2026-12-30', 'q0001'), true);
+  a('2026-12-30', 'q0001', 0, false); a('2026-12-30', 'q0005', 0, false);
+  assert.deepEqual(totals(r, questions), { right: 2, clean: 1, hard: 0 });
+  const fixed = questions.map(q => (q.id === 'q0005' ? { ...q, status: 'void' } : q));
+  assert.equal(outcome(r.log[2], fixed[4]), 'n');
+  assert.equal(totals(r, fixed).hard, 1);
+  assert.equal(zukan(r, questions).length, 3);
+  assert.deepEqual(parse(JSON.stringify(r)), r);
+});
+
+test('称号：スタンプ7個ごとに1つ、重ならず、20個で終わり', () => {
+  assert.equal(titles.length, 20);
+  assert.equal(new Set(titles.map(t => t.name)).size, 20);
+  const r = fresh();
+  for (let i = 1; i <= 150; i++) { r.days.push(addDays('2026-01-01', i)); award(r, titles, 'd'); assert.equal(r.titles.length, Math.min(20, Math.floor(i / 7))); }
+  assert.equal(new Set(r.titles.map(t => t.id)).size, 20);
+});
+
+test('こわれた記録でも遊べる。出典のリンクは公式だけ', () => {
+  for (const s of [null, '', '{', '[]', '{"v":1,"days":5,"log":[null]}']) { const r = parse(s); assert.deepEqual([r.days, r.log, r.titles], [[], [], []]); }
+  assert.ok(sourceUrl('https://jfa.jp/match/')); assert.ok(sourceUrl('https://www.jleague.jp/club/'));
+  assert.equal(sourceUrl('javascript:alert(1)'), ''); assert.equal(sourceUrl('https://evil.jp/jfa.jp/'), '');
+});

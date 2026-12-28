@@ -21,6 +21,7 @@
     "spots:names": "node tools/spot_names.mjs",
     "snapshot": "node tools/rank_snapshot.mjs",
     "i18n:check": "node tools/i18n_missing.mjs",
+    "quiz:plan": "node tools/quiz_plan.mjs",
     "card:names": "node tools/card_names.mjs",
     "card:backup": "node tools/card_backup.mjs backup",
     "card:backup:check": "node tools/card_backup.mjs check",

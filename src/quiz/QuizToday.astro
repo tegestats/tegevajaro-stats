@@ -1,0 +1,13 @@
+---
+// トップの「今日のクイズ」。答えた問題には印がつく（記録はブラウザの中だけなので、top.js があとから書く）
+import '../styles/quiz.css';
+import { SITE } from '../config/site.js';
+import { href } from '../lib/util.js';
+import { navSvg } from '../config/nav.js';
+---
+<a class="qz-top" href={href('quiz/')} data-test={SITE.test ? '1' : undefined}>
+  <Fragment set:html={navSvg('quiz')} />
+  <span class="qz-top-t"><b>今日のクイズ</b><span class="qz-top-n"><span data-q="easy">やさしい</span><span data-q="normal">ふつう</span><span data-q="hard">難問</span><span data-q="super" hidden>超難問</span></span></span>
+  <span class="qz-btn qz-main" data-go>答える</span>
+</a>
+<script>import './top.js';</script>

@@ -1,0 +1,286 @@
+[
+ {
+  "id": "q0001",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "mascot",
+  "cheer": true,
+  "q": "マスコット「ジャーロくん」の犬種は？",
+  "choices": [
+   "みやざき犬",
+   "柴犬",
+   "秋田犬",
+   "紀州犬"
+  ],
+  "answer": 0,
+  "hint": "県の名前が入る",
+  "title": "ジャーロくん",
+  "trivia": "生まれも育ちも宮崎のみやざき犬。ちょっぴり恥ずかしがり屋です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブページ",
+    "url": "https://www.jleague.jp/club/miyazaki/stadium/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "ok",
+  "en": {
+   "q": "What breed is the mascot Jaro-kun?",
+   "choices": [
+    "Miyazaki-ken",
+    "Shiba Inu",
+    "Akita Inu",
+    "Kishu Ken"
+   ],
+   "hint": "It has the prefecture's name in it",
+   "title": "Jaro-kun",
+   "trivia": "Born and raised in Miyazaki, and a little bit shy."
+  }
+ },
+ {
+  "id": "q0002",
+  "level": "easy",
+  "genre": "クラブ",
+  "type": "place",
+  "q": "テゲバの練習場「小田爪多目的競技場」がある町は？",
+  "choices": [
+   "綾町",
+   "国富町",
+   "高鍋町",
+   "日南市"
+  ],
+  "answer": 0,
+  "hint": "ホームタウンの1つ",
+  "title": "練習場のある町",
+  "trivia": "綾町は、宮崎市・新富町・西都市とならぶテゲバのホームタウンです。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "ok",
+  "en": {
+   "q": "Which town is home to Tegeva's training ground, Odazume Multi-Purpose Stadium?",
+   "choices": [
+    "Aya",
+    "Kunitomi",
+    "Takanabe",
+    "Nichinan"
+   ],
+   "hint": "It is one of the club's hometowns",
+   "title": "The training ground town",
+   "trivia": "Aya is one of Tegeva's hometowns, along with Miyazaki City, Shintomi and Saito."
+  }
+ },
+ {
+  "id": "q0003",
+  "level": "normal",
+  "genre": "試合の記録",
+  "type": "scorer",
+  "cheer": true,
+  "fact": {
+   "match": "j2playoff/2025/121401",
+   "goal": 2
+  },
+  "q": "J2昇格を決めた2025年12月14日のFC大阪戦で、2点目を決めたのは？",
+  "choices": [
+   "吉澤 柊",
+   "武 颯",
+   "松本 ケン チザンガ",
+   "井上 怜"
+  ],
+  "answer": 0,
+  "hint": "3点目は武、4点目は松本",
+  "title": "J2昇格を決めた日の2点目",
+  "trivia": "前半42分のゴール。テゲバはこの試合に4-0で勝って、J2への切符をつかみました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月14日 FC大阪戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/121401/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "ok",
+  "en": {
+   "q": "Who scored the second goal against FC Osaka on 14 December 2025, the match that sealed promotion to J2?",
+   "choices": [
+    "Shu Yoshizawa",
+    "Hayate Take",
+    "Ken Chizanga Matsumoto",
+    "Ren Inoue"
+   ],
+   "hint": "Take scored the third, Matsumoto the fourth",
+   "title": "The second goal on promotion day",
+   "trivia": "It came in the 42nd minute. Tegeva won 4-0 and booked their ticket to J2."
+  }
+ },
+ {
+  "id": "q0004",
+  "level": "normal",
+  "genre": "歴史",
+  "type": "history",
+  "q": "九州リーグで優勝した2017年、全国地域サッカーチャンピオンズリーグの結果は？",
+  "choices": [
+   "準優勝",
+   "優勝",
+   "3位",
+   "4位"
+  ],
+  "answer": 0,
+  "hint": "あと一歩",
+  "title": "2017年の全国への挑戦",
+  "trivia": "この年は九州リーグ優勝に全国準優勝。翌2018年からは、舞台をJFLに移しました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 クラブプロフィール",
+    "url": "https://www.jleague.jp/club/miyazaki/profile/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "ok",
+  "en": {
+   "q": "Tegeva won the Kyushu League in 2017. How did they finish in that year's Regional Football Champions League?",
+   "choices": [
+    "Runners-up",
+    "Champions",
+    "3rd",
+    "4th"
+   ],
+   "hint": "So close!",
+   "title": "The 2017 national challenge",
+   "trivia": "Kyushu champions and national runners-up in one year. From 2018 they moved up to the JFL."
+  }
+ },
+ {
+  "id": "q0005",
+  "level": "hard",
+  "genre": "試合の記録",
+  "type": "minutes",
+  "cheer": true,
+  "q": "2026年の天皇杯の初戦（延長）で、120分フル出場したGKは？",
+  "choices": [
+   "松山 健太",
+   "茂木 秀",
+   "徳若 碧都",
+   "木村 凌也"
+  ],
+  "answer": 0,
+  "hint": "前の所属は福岡のクラブ",
+  "title": "天皇杯の初戦を守りぬいた男",
+  "trivia": "ジュビロ磐田を相手に120分を無失点。延長の末に1-0で勝ちました。",
+  "sources": [
+   {
+    "name": "JFA公式 チーム紹介",
+    "url": "https://jfa.jp/match/emperorscup_2026/team_detail/16.html"
+   },
+   {
+    "name": "Jリーグ公式 試合ページ（2026年8月26日 磐田戦）",
+    "url": "https://www.jleague.jp/match/emperor/2026/082606/lineup/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "ok",
+  "en": {
+   "q": "Which goalkeeper played all 120 minutes of Tegeva's first 2026 Emperor's Cup match, which went to extra time?",
+   "choices": [
+    "Kenta Matsuyama",
+    "Shu Mogi",
+    "Aoto Tokuwaka",
+    "Ryoya Kimura"
+   ],
+   "hint": "His previous club is from Fukuoka",
+   "title": "The keeper who shut out the cup opener",
+   "trivia": "He kept a clean sheet for 120 minutes against Jubilo Iwata, and Tegeva won 1-0 after extra time."
+  }
+ },
+ {
+  "id": "q0006",
+  "level": "hard",
+  "genre": "選手",
+  "type": "lineup",
+  "q": "J2昇格を決めた2025年12月14日の試合に、FC大阪の先発で出ていた今のテゲバの選手は？",
+  "choices": [
+   "堤 奏一郎",
+   "黒木 謙吾",
+   "安部 崇士",
+   "宮脇 茂夫"
+  ],
+  "answer": 0,
+  "hint": "今の背番号は13",
+  "title": "昇格の日は、向こう側",
+  "trivia": "この日はFC大阪のDFとして先発。今はテゲバの背番号13です。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2025年12月14日 FC大阪戦）",
+    "url": "https://www.jleague.jp/match/j2playoff/2025/121401/lineup/"
+   },
+   {
+    "name": "Jリーグ公式 選手一覧",
+    "url": "https://www.jleague.jp/club/miyazaki/player/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "ok",
+  "en": {
+   "q": "Which current Tegeva player started for FC Osaka on 14 December 2025, the day Tegeva sealed promotion to J2?",
+   "choices": [
+    "Soichiro Tsutsumi",
+    "Kengo Kuroki",
+    "Takashi Abe",
+    "Shigeo Miyawaki"
+   ],
+   "hint": "He now wears No. 13",
+   "title": "On the other side that day",
+   "trivia": "He started in defence for FC Osaka. Now he is Tegeva's No. 13."
+  }
+ },
+ {
+  "id": "q0007",
+  "level": "super",
+  "genre": "試合の記録",
+  "type": "attendance",
+  "cheer": true,
+  "fact": {
+   "round": "17",
+   "attendance": [
+    15000,
+    10000,
+    20000,
+    25000
+   ]
+  },
+  "q": "2026年11月14日の新潟戦（アウェイ）の入場者数に、いちばん近いのは？",
+  "choices": [
+   "1万5千人",
+   "1万人",
+   "2万人",
+   "2万5千人"
+  ],
+  "answer": 0,
+  "hint": "その時点の新潟の平均（17,647人）より少ない",
+  "title": "ビッグスワンの入場者数",
+  "trivia": "正確には14,945人。テゲバはこの試合に3-1で勝ちました。",
+  "sources": [
+   {
+    "name": "Jリーグ公式 試合ページ（2026年11月14日 新潟戦）",
+    "url": "https://www.jleague.jp/match/j2/2026/111403/live-commentary/"
+   }
+  ],
+  "checked": "2026-12-28",
+  "status": "ok",
+  "en": {
+   "q": "Which is closest to the attendance at the away match against Niigata on 14 November 2026?",
+   "choices": [
+    "15,000",
+    "10,000",
+    "20,000",
+    "25,000"
+   ],
+   "hint": "Below Niigata's average at the time (17,647)",
+   "title": "The crowd at Big Swan",
+   "trivia": "The exact figure was 14,945. Tegeva won the match 3-1."
+  }
+ }
+]

@@ -20,6 +20,11 @@ export const cardPages = (on = SITE.test) => ({ name: 'card-pages', hooks: { 'as
   injectRoute({ pattern: '/card/safety', entrypoint: './src/card/safety.astro' });
 } } });
 
+// クイズ：同じく、テスト用サイトのときだけページを作る。公開するときは docs/quiz.md
+export const quizPages = (on = SITE.test) => ({ name: 'quiz-pages', hooks: { 'astro:config:setup': ({ injectRoute }) => {
+  if (on) injectRoute({ pattern: '/quiz', entrypoint: './src/quiz/quiz.astro' });
+} } });
+
 export default defineConfig({
   site: 'https://tegestats.com',
   base: '/',
@@ -32,7 +37,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // 日本語を文節で改行する（BudouX で <wbr> を入れる）
   // CSS・JS のファイル名を公開のたびに変えない（integrations/stable-names.mjs）
-  integrations: [cardPages(), phraseBreak(), stableNames()],
+  integrations: [cardPages(), quizPages(), phraseBreak(), stableNames()],
   // CSP：ページで使うスクリプト・スタイルだけを許可（GitHub Pages はヘッダーを設定できないので meta で出す）
   security: {
     csp: {

@@ -104,6 +104,7 @@
 - ほしい機能（匿名の要望。サイトには載せない）の受付 → `docs/wants.md`
 - テスト用サイト → `docs/test-site.md`
 - テゲサポカード（いまはテスト用サイトだけ）→ `docs/card.md`
+- クイズ（いまはテスト用サイトだけ）→ `docs/quiz.md`
 - ダッシュボード版（確認用・頼まれたときだけ更新）→ `docs/dashboard.md`
 - 公開URL・検索（SEO）・Football LAB の切り替え → `docs/publish.md`
 - ファイルの構成 → `docs/structure.md`
