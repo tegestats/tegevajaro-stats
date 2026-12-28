@@ -1,13 +1,13 @@
 // クイズのデータをページ用にまとめる（ビルド時）。点検に落ちたらビルドを止め、確認していない問題（draft・off）は入れない
-import questions from './questions.json';
-import schedule from './schedule.json';
 import titles from './titles.json';
 import { readCsv } from '../lib/data.js';
 import { quizFacts, checkQuestions } from './plan.js';
+import { needVault } from './vault.js';
 const PART = 25;   // 1つのファイルに入れる問題の数
 const part = q => Math.floor((Number(q.id.slice(1)) - 1) / PART);
 // 計算に使う小さな一覧はページに、問題の文は PART 問ずつ別のファイル（/quiz/q/0.json…）に分ける。画面は、使うファイルだけを読む
 export function quizData() {
+  const { questions, schedule } = needVault();
   const bad = checkQuestions(questions, quizFacts(readCsv));
   if (bad.length) throw new Error('クイズの問題に直すところがある\n' + bad.join('\n'));
   const open = questions.filter(q => ['ok', 'void'].includes(q.status));

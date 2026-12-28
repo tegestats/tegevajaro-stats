@@ -9,3 +9,5 @@
 *.ttf binary
 *.woff binary
 *.woff2 binary
+# 暗号のファイル（クイズの問題）は、改行を直さない
+*.enc binary

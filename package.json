@@ -23,6 +23,8 @@
     "spots:names": "node tools/spot_names.mjs",
     "snapshot": "node tools/rank_snapshot.mjs",
     "i18n:check": "node tools/i18n_missing.mjs",
+    "quiz:open": "node tools/quiz_vault.mjs open",
+    "quiz:save": "node tools/quiz_vault.mjs save",
     "quiz:plan": "node tools/quiz_plan.mjs",
     "card:names": "node tools/card_names.mjs",
     "card:backup": "node tools/card_backup.mjs backup",

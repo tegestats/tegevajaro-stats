@@ -6,18 +6,28 @@ import { execFileSync } from 'node:child_process';
 import { readCsv } from '../src/lib/data.js';
 import { dayQuestions, superDay, fresh, parse, answer, totals, outcome, isAgain, award, zukan, sourceUrl, jstDay, addDays } from '../src/quiz/core.js';
 import { quizFacts, checkQuestions, makePlan } from '../src/quiz/plan.js';
-const json = f => JSON.parse(fs.readFileSync(`src/quiz/${f}.json`, 'utf8'));
-const questions = json('questions'), schedule = json('schedule'), titles = json('titles');
+import { seal, unseal, readVault } from '../src/quiz/vault.js';
+const titles = JSON.parse(fs.readFileSync('src/quiz/titles.json', 'utf8'));
 const facts = quizFacts(readCsv);
+// 本物の問題は暗号の中（鍵のある PC だけで点検する。GitHub の自動テストでは飛ばす）。計算のテストは、下の架空の問題で見る
+const real = readVault(), skip = real ? false : 'クイズの鍵がない環境';
+const goal = facts.goals.find(g => g.team === '宮崎');   // 見本の q0003 だけは、本物の試合記録と突き合わせる
+const sample = (id, level, o = {}) => ({ id, level, genre: '見本', type: id, q: `見本の問題${id}`, choices: ['あ', 'い', 'う', 'え'], answer: 0, hint: 'ヒント', title: '見本', trivia: '見本', sources: [{ name: '公式', url: 'https://www.jleague.jp/' }], checked: '2026-12-28', status: 'ok', en: { q: id, choices: ['a', 'b', 'c', 'd'], hint: 'hint', title: 'sample', trivia: 'sample' }, ...o });
+const questions = [
+  sample('q0001', 'easy'), sample('q0002', 'easy'), sample('q0003', 'normal', { choices: [goal.scorer, 'い', 'う', 'え'], fact: { round: goal.round, goal: 1 } }),
+  sample('q0004', 'normal'), sample('q0005', 'hard'), sample('q0006', 'hard'), sample('q0007', 'super'),
+];
+const schedule = { days: { '2026-12-28': ['q0001', 'q0003', 'q0005'], '2027-01-02': ['q0002', 'q0004', 'q0006'], '2027-01-03': ['q0001', 'q0003', 'q0005'] }, super: { '2027-01-02': 'q0007' } };
 const by = id => questions.find(q => q.id === id);
 
-test('クイズの問題：正解が1つ・選択肢の重複なし・公式の出典あり・試合記録と一致', () => {
-  assert.deepEqual(checkQuestions(questions, facts), []);
+test('クイズの問題：正解が1つ・選択肢の重複なし・公式の出典あり・試合記録と一致', { skip }, () => {
+  assert.deepEqual(checkQuestions(real.questions, facts), []);
 });
 
 test('クイズの点検：だめな問題を見つける', () => {
+  assert.deepEqual(checkQuestions(questions, facts), []);
   const bad = (o, re) => assert.match(checkQuestions([{ ...by('q0003'), ...o }], facts).join(), re);
-  bad({ choices: ['吉澤 柊', '吉澤柊', 'a', 'b'] }, /選択肢が重なっている/);
+  bad({ choices: ['見本 太郎', '見本太郎', 'a', 'b'] }, /選択肢が重なっている/);
   bad({ sources: [] }, /出典/);
   bad({ sources: [{ name: 'x', url: 'https://jleague.jp.example.com/' }] }, /出典/);
   bad({ answer: [0, 1] }, /正解が1つ/);
@@ -26,7 +36,8 @@ test('クイズの点検：だめな問題を見つける', () => {
   bad({ status: undefined }, /確認状態/);
 });
 
-test('出題表：確認ずみの問題だけを、難しさの順に出す。同じ型は、同じ日・次の日に続けない', () => {
+test('出題表：確認ずみの問題だけを、難しさの順に出す。同じ型は、同じ日・次の日に続けない', { skip }, () => {
+  const { schedule } = real, by = id => real.questions.find(q => q.id === id);
   const days = Object.entries(schedule.days);
   days.forEach(([, ids], i) => {
     assert.deepEqual(ids.map(id => by(id).level), ['easy', 'normal', 'hard']);
@@ -123,4 +134,14 @@ test('本番に出すスイッチ：QUIZ_OPEN が空なら何も出ない。日�
   const open = !!run({}).quiz;   // 公開したあとは、いつも出ている
   if (!open) assert.deepEqual(run({}), { quiz: false, added: [], menu: [], dict: false, og: false });
   assert.deepEqual(run({ PUBLIC_QUIZ_OPEN: '2027-01-05' }), { quiz: true, added: ['/quiz', '/quiz/q/[n].json'], menu: ['quiz'], dict: true, og: true });
+});
+
+test('問題の置き場所：暗号は鍵で元にもどり、ちがう鍵や書きかえでは開かない。読める形の問題を git に入れない', () => {
+  const key = Buffer.alloc(32, 1), data = { questions, schedule }, box = seal(data, key);
+  assert.deepEqual(unseal(box, key), data);
+  assert.ok(!box.includes('見本'));
+  assert.throws(() => unseal(box, Buffer.alloc(32, 2)));
+  const cut = Buffer.from(box); cut[cut.length - 1] ^= 1;
+  assert.throws(() => unseal(cut, key));
+  for (const f of ['questions', 'schedule']) assert.ok(!fs.existsSync(`src/quiz/${f}.json`), `src/quiz/${f}.json は private/quiz/ に置く`);
 });
