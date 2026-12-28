@@ -245,9 +245,6 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.3 1
       const KEY = (id: string) => `tg:heart:${id}`;
       const get = (id: string) => { try { return localStorage.getItem(KEY(id)) === '1'; } catch { return false; } };
       const put = (id: string, on: boolean) => { try { on ? localStorage.setItem(KEY(id), '1') : localStorage.removeItem(KEY(id)); } catch { /* 覚えられなくても押せる */ } };
-      // #spot-〇〇 へのリンクで来たら、そのスポットを開いておく
-      const hashOpen = () => { if (document.querySelector('.gmap')) return; const li = location.hash.startsWith('#spot-') ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; li?.querySelector('details')?.setAttribute('open', ''); };
-      hashOpen(); addEventListener('hashchange', hashOpen);
       const btns = [...ul.querySelectorAll<HTMLButtonElement>('[data-heart]')];
       for (const b of btns) b.setAttribute('aria-pressed', String(get(b.dataset.heart!)));
       // ハートの数（0 のときは出さない）。はじめはページに入っている数（SPOTS_EARLY が新しい数に直していることもある）

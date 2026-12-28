@@ -158,15 +158,9 @@ export function initSpotMap() {
   }
   const pn = document.getElementById('smapPickN'), pm = document.getElementById('smapPickM');
   const more = document.getElementById('smapMore'), gbox = document.getElementById('smapG');
-  // 「くわしく見る」：リストのそのスポットを開いて、そこまで動かす（文字はページに書いておく。英語表示でも訳されるように）
-  // Google マップふうの並び（.gmap の中）では、横（スマホは下）からすべり出る「くわしい情報」を開く（spots.astro）
-  const inGmap = !!root.closest('.gmap');
+  // 「くわしく見る」：横（スマホは下）からすべり出る「くわしい情報」を開く（受け取る側は spots.astro）
   more.addEventListener('click', () => {
-    const li = cur?.dataset.id ? liOf(cur.dataset.id) : null; if (!li) return;
-    if (inGmap) { document.dispatchEvent(new CustomEvent('spotdetail', { detail: { id: cur.dataset.id } })); return; }
-    li.querySelector('details')?.setAttribute('open', '');
-    li.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    li.classList.remove('smap-flash'); void li.offsetWidth; li.classList.add('smap-flash');
+    if (cur?.dataset.id && liOf(cur.dataset.id)) document.dispatchEvent(new CustomEvent('spotdetail', { detail: { id: cur.dataset.id } }));
   });
   const liOf = id => document.getElementById(`spot-${id}`);
   // popup=false：吹き出しは出さず、ピンを目立たせるだけ（くわしい情報を横に出しているとき）

@@ -19,7 +19,6 @@ export function initMyXi() {
   const D = JSON.parse(dataEl.textContent);
   const $ = id => document.getElementById(id);
   const byName = new Map(D.players.map(p => [p.name, p]));
-  const noOf = new Map(D.players.map(p => [p.name, p.no]));
   const nameOf = new Map(D.players.map(p => [String(Number(p.no)), p.name]));
   // 予想するのは次節だけ（相手は次節の相手で固定）。保存した予想が前の節のものなら使わない
   const OPP = D.next ? D.next.opp : '', ROUND = D.next ? String(D.next.round) : '';
@@ -65,7 +64,6 @@ export function initMyXi() {
   function render() {
     st.bench.sort((a, b) => order.get(a) - order.get(b));
     const slots = slotsOf(st.f);
-    const short = { get: n => n };   // 名前はフルネーム
     pitch.innerHTML = pitchLines + `<span class="lu-form">${esc(formLabel(st.f))}</span>` + (D.next ? `<span class="xi-vs">vs ${esc(D.next.full)}</span>` : '') + slots.map((s, i) => {
       const n = st.xi[i]; const p = n && byName.get(n);
       const lab = p ? `${s.role}：${n}（背番号${p.no}）${st.cap === n ? '・キャプテン' : ''}` : `${s.role}：空き。押して選手を選ぶ`;
@@ -231,7 +229,7 @@ export function initMyXi() {
     const g = cv.getContext('2d');
     const FONT = getComputedStyle(document.body).fontFamily;
     const font = (w, px) => `${w} ${px}px ${FONT}`;
-    const FG = '#231A20', MUTED = '#6E6068', BRAND = '#E62E8B', DEEP = '#E62E8B', INK = '#E62E8B';
+    const FG = '#231A20', MUTED = '#6E6068', DEEP = '#E62E8B', INK = '#E62E8B';
     const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     // 見出し
@@ -251,11 +249,10 @@ export function initMyXi() {
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = font(800, 30); g.fillText(fl, W - 58 - fw / 2, 115);
     // ピッチ（自陣の半分。上がハーフウェーライン）
     const bench = st.bench.length > 0;
-    const short = { get: n => n };   // 名前はフルネーム
     // 控えの札の並び（先に決めて、ピッチの高さを残りに合わせる）
     const chips = []; let cx = 128, line = 0;
     st.bench.forEach(n => {
-      g.font = font(700, 22); const w = 42 + g.measureText(short.get(n)).width + 18;
+      g.font = font(700, 22); const w = 42 + g.measureText(n).width + 18;
       if (cx + w > W - 58) { cx = 128; line++; }
       chips.push({ n, x: cx, line, w }); cx += w + 10;
     });
@@ -302,7 +299,7 @@ export function initMyXi() {
         g.fillStyle = '#fff'; g.font = font(800, 18); g.fillText('C', x + 36, y - 31);
       }
       // フルネーム。1行で 21px より小さくなるときは、姓と名の2行にする
-      const label = short.get(n);
+      const label = n;   // 名前はフルネーム
       const max = Math.min(PW / (s.n + 1) - 18, 220);
       let lines = [label], px = fitText(label, max - 22, 700, 25);
       if (px < 21 && label.includes(' ')) {
@@ -322,7 +319,7 @@ export function initMyXi() {
       const by = PY + PH + 22;
       g.fillStyle = INK; g.font = font(800, 26); g.fillText('サブ', 58, by + 29);
       chips.forEach(({ n, x, line: ln, w }) => {
-        const p = byName.get(n), label = short.get(n), y = by + ln * 50;
+        const p = byName.get(n), label = n, y = by + ln * 50;
         g.fillStyle = '#fff'; g.strokeStyle = '#E9D3DE'; g.lineWidth = 2; rr(x, y, w, 40, 20); g.fill(); g.stroke();
         g.fillStyle = POS_COLOR[p.pos]; g.beginPath(); g.arc(x + 20, y + 20, 15, 0, 2 * Math.PI); g.fill();
         g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font(800, 16); g.fillText(p.no, x + 20, y + 21);

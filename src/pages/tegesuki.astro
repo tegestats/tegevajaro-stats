@@ -102,9 +102,8 @@ import Hint from '../components/Hint.astro';
 <script>
   import { toHiragana } from '../lib/namesearch.js';
   const list = document.getElementById('sukiList') as HTMLOListElement;
-  const all = [...list.querySelectorAll<HTMLLIElement>('li.res')];
-  const items = all;
-  const byNo = new Map(all.map(li => [li.dataset.no!, li]));
+  const items = [...list.querySelectorAll<HTMLLIElement>('li.res')];
+  const byNo = new Map(items.map(li => [li.dataset.no!, li]));
 
   // ---- レスの #タグ：そのタグでしぼりこむ ----
   list.addEventListener('click', e => {
@@ -246,7 +245,7 @@ import Hint from '../components/Hint.astro';
     if (!matched.includes(li)) { if (q) q.value = ''; tag = ''; for (const b of tagBtns) b.setAttribute('aria-pressed', String(!b.dataset.tag)); compute(); }
     page = Math.floor(matched.indexOf(li) / size());
     render();
-    all.forEach(x => x.classList.toggle('hit', x === li));
+    items.forEach(x => x.classList.toggle('hit', x === li));
   }
   q?.addEventListener('input', apply);
   sort?.addEventListener('change', apply);

@@ -1,5 +1,5 @@
 // すべてのページで動く小さなスクリプト：スクロール位置・誕生日・紙吹雪（当日だけ読み込む）
-import { icon, xIntent, href, X_MARK, flatPost, venueMapUrl } from '../lib/util.js';
+import { icon, X_MARK, flatPost, venueMapUrl } from '../lib/util.js';
 import { bdayInfo, bdayState, bdayKey, hbdHtml, soonHtml, sameBdayText } from '../lib/bday.js';
 import { SITE } from '../config/site.js';
 import { nextMatch, splitLeft } from '../lib/nextmatch.js';
@@ -215,7 +215,7 @@ addEventListener('pageshow', () => { navClicked = false; });
     const ns = es.filter(e => { const w = Math.round(e.contentRect.width); if (e.target._fitW === w) return false; e.target._fitW = w; return true; }).map(e => e.target);
     if (ns.length) fitAll(ns);
   });
-  document.querySelectorAll('.rank li > span:nth-child(3), .vlist .gh').forEach(n => ro.observe(n));
+  document.querySelectorAll('.rank li > span:nth-child(3)').forEach(n => ro.observe(n));
 }
 
 /* ---------- 絞り込みのチップ ---------- */
@@ -273,13 +273,12 @@ for (const box of document.querySelectorAll('.bday[data-bday]')) {
   box.hidden = !soon.length;
 }
 
-// 選手カード・年齢一覧の誕生日表示
+// 選手名鑑の誕生日表示
 for (const e of document.querySelectorAll('[data-birth]')) {
   const b = bdayInfo(e.dataset.birth);
   if (!b) continue;
   if (e.dataset.ageOut) { const o = document.getElementById(e.dataset.ageOut); if (o) o.textContent = String(b.age); }
   if (b.days > 31) continue;
-  if (e.matches('.ages li')) e.classList.add('bd');
   const slot = e.querySelector('[data-bslot]');
   if (slot) { const c = h('span', slot.dataset.bslot); c.innerHTML = icon('cake'); c.append(b.days === 0 ? '今日が誕生日！' : `あと${b.days}日`); slot.replaceWith(c); }
 }
@@ -607,6 +606,6 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
 {
   let urls = {};
   try { urls = JSON.parse(document.getElementById('pl-urls')?.textContent || '{}'); } catch { urls = {}; }
-  linkPlayers(document, urls, '.rank .nm, .rp-who, .bcard .nm, .champ .nm, .cl-name, .ages .nm, .pref-tip .nm, .school-links td:nth-child(2), .ms-list .who', ['.pitch .pl[data-name]', '.pl-n']);
+  linkPlayers(document, urls, '.rank .nm, .rp-who, .bcard .nm, .champ .nm, .cl-name, .school-links td:nth-child(2), .ms-list .who', ['.pitch .pl[data-name]', '.pl-n']);
 }
 

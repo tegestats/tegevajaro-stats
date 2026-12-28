@@ -204,8 +204,6 @@ table.simple td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertic
 /* 細かな調整 */
 .xm { width: 1em; height: 1em; flex: none; }
 .bpost .xm { width: .95em; height: .95em; }
-/* 文の中の X のロゴ（「〇〇を X でポスト」） */
-.xm.xin { display: inline-block; vertical-align: -.12em; margin: 0 .12em; }
 /* 日本語の見出しを文節で折り返す（対応ブラウザのみ）・行の長さをそろえる */
 /* 日本語は文節（<wbr> の位置）でだけ改行する。長すぎる語だけは折り返す */
 body { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
@@ -2167,8 +2165,6 @@ main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: c
 .smap-pick-b:empty { display: none; }
 .smap-more { font: inherit; cursor: pointer; }
 .smap-src { margin: 6px 0 0; }
-@keyframes smapflash { from { background: var(--soft); } to { background: #fff; } }
-.spot-list li.smap-flash { animation: smapflash 1.6s ease-out; }
 
 /* 「メニュー」ボタンは押したまま動かせる（src/scripts/site.js）。動かしているあいだはページをスクロールさせない */
 @media (max-width: 640px) {
