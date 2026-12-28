@@ -90,7 +90,7 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 
 ## 直すとき
 - 版の番号：カードや QR の形を変えるときは `CARD_V` を上げ、`migrate` に古い版の読みかえを足す。公開したあとは `tests/fixtures/card-v1.json` を作り直さない。
-- 応援スタイル：`src/card/options.json`。一覧のほかに、自分の言葉でも書ける（15文字まで。`style` が文字で入る。QR の項目の番号は 12。点検は自己紹介と同じ）。自分の言葉の人の称号は、はじめての試合か推しから付ける。番号（`id`）は使い回さない。やめるものは `off: true`。
+- 応援スタイル・自己紹介の例：`src/card/options.json`（30個ずつ）。応援スタイルは、一覧のほかに、自分の言葉でも書ける（15文字まで。`style` が文字で入る。QR の項目の番号は 12。点検は自己紹介と同じ）。自分の言葉の人の称号は、はじめての試合か推しから付ける。番号（`id`）は使い回さない。やめるものは `off: true`。
 - 称号：`cardcore.js` の `ERA_TITLES`・`OTHER_TITLES`。文を足したら `src/card/dict.json` に英語も足す（足りないと `npm test` で止まる）。
 - 選手が変わったら `npm run card:names`（選手とまちがえやすい名前を止める一覧。`npm test` で古いとわかる）。
 

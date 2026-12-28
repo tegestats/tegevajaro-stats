@@ -214,15 +214,33 @@ async function went(days) {
 }
 const seasonSel = (cur, extra = []) => h('select', { 'aria-label': 'シーズン' }, [...extra, ...D.seasons.map(x => [x.id, x.label])].map(([v, l]) => h('option', { value: v, selected: v === cur }, l)));
 
-/** 「自分の言葉で書く」（いちばん上）か、縦のリストから1つ選ぶ。rows：[値, 文字]、sel：選んである値（null＝自分の言葉）。書く欄は、タップしたときだけキーボードが出る */
+/**
+ * 自分の言葉で書く欄（いつも見せておく）と、例の縦のリスト。どちらか1つが選ばれ、選ばれているほうがピンクになる。
+ * rows：[値, 文字]、sel：選んである値（null＝自分の言葉）。欄に書く・欄を押すと自分の言葉、リストを押すと例が選ばれる（書いた文字は消さない）
+ */
 function pickOrWrite(label, rows, sel, value, max, msg) {
-  const i = h('input', { type: 'text', id: 'cdOwn', autocomplete: 'off', enterkeyhint: 'done', value, on: { input: () => paint() } }), count = h('span', { class: 'cd-count', 'data-noi18n': '' });
-  const write = h('div', { class: 'cd-own' }, h('label', { for: 'cdOwn' }, '自分の言葉で', count), i, h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください'));
-  const list = [[null, '自分の言葉で書く'], ...rows].map(([v, t]) => [v, h('button', { type: 'button', class: 'cd-num cd-num-t', on: { click: () => { sel = v; msg.textContent = ''; paint(); if (v === null) write.scrollIntoView({ block: 'center' }); } } }, t)]);
-  const paint = () => { list.forEach(([v, b]) => b.setAttribute('aria-pressed', String(v === sel))); write.hidden = sel !== null; count.textContent = `${[...i.value.trim()].length}/${max}`; };
+  let last = sel ?? rows[0][0];   // 欄が空のときに選ばれている例
+  const written = () => i.value.trim() !== '', own = () => sel === null && written();
+  const write = () => { sel = null; msg.textContent = ''; paint(); };
+  const i = h('input', { type: 'text', id: 'cdOwn', autocomplete: 'off', enterkeyhint: 'done', value, on: { input: write, focus: write } });
+  const count = h('span', { class: 'cd-count', 'data-noi18n': '' });
+  const pick = v => () => { sel = last = v; msg.textContent = ''; paint(); };
+  const list = rows.map(([v, t]) => [v, h('button', { type: 'button', class: 'cd-num cd-num-t', on: { click: pick(v) } }, t)]);
+  const picked = () => (own() ? null : last);
+  function paint() {
+    list.forEach(([v, b]) => b.setAttribute('aria-pressed', String(v === picked())));
+    i.classList.toggle('cd-own-on', own());
+    count.textContent = `${[...i.value.trim()].length}/${max}`;
+  }
   paint();
-  const [own, ...rest] = list.map(x => x[1]);
-  return { els: [h('div', { class: 'cd-nums cd-nums-all' }, own), write, h('p', { class: 'cd-or' }, 'リストから選ぶ'), h('div', { class: 'cd-nums cd-nums-all', role: 'group', 'aria-label': label }, rest)], picked: () => sel, text: () => i.value };
+  return {
+    els: [
+      h('div', { class: 'cd-own' }, h('label', { for: 'cdOwn' }, '自分の言葉で書く', count), i, h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください')),
+      h('p', { class: 'cd-or' }, 'リストから選ぶ'),
+      h('div', { class: 'cd-nums cd-nums-all', role: 'group', 'aria-label': label }, list.map(x => x[1])),
+    ],
+    picked, text: () => i.value,
+  };
 }
 function editor(k, done) {
   const c = S.card, msg = msgEl(), box = k === 'm' ? null : showBox(k);
@@ -246,7 +264,8 @@ function editor(k, done) {
     }))];
   }
   if (k === 'bio') {
-    const own = !!c.bio && !O.bios.includes(c.bio), w = pickOrWrite(ITEMS[k], [['', 'まだ決めていない'], ...O.bios.map(b => [b, b])], own ? null : c.bio, own ? c.bio : '', BIO_MAX, msg);
+    const ex = O.bios.find(b => checkBio(b).value === c.bio), own = !!c.bio && !ex;   // 保存すると「！」などが半角になるので、同じ形にしてからくらべる
+    const w = pickOrWrite(ITEMS[k], [['', 'まだ決めていない'], ...O.bios.map(b => [b, b])], own ? null : ex || '', own ? c.bio : '', BIO_MAX, msg);
     return [...w.els, box.el, msg, saveRow(save(() => { const r = checkBio(w.picked() ?? w.text()); if (!r.ok) throw new Error(r.error); commit(x => { x.bio = r.value; }); }))];
   }
   if (k === 'hp') {

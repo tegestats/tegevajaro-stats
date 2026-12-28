@@ -150,6 +150,9 @@ test('SNS用QR はやめた：前の SNS用QR は「もう使えない」とわ�
 test('自己紹介の例に、声かけをさそうものを入れない。例はどれも使える', () => {
   const o = JSON.parse(fs.readFileSync('src/card/options.json', 'utf8')); for (const b of o.bios) { assert.ok(checkBio(b).ok); assert.doesNotMatch(b, /声をかけ/); }
   for (const l of [o.styles]) assert.equal(new Set(l.map(x => x.id)).size, l.length);
+  for (const l of [o.styles.filter(x => !x.off).map(x => x.name), o.styles.map(x => x.title), o.bios]) assert.equal(new Set(l).size, 30);
+  for (const x of o.styles) { const r = checkStyle(x.name); assert.ok(r.ok, x.name); assert.equal(r.value, x.name); assert.ok([...x.title].length <= 10, x.title); }
+  assert.equal(new Set(o.bios.map(b => checkBio(b).value)).size, 30);
 });
 test('試合の日の一覧（carddays.js）に、これからの日程が入っている：ないときは npm run card:names', () => {
   const s = new Set(MATCH_DAYS); for (const f of readCsv('fixtures')) if (f.date >= '2026-12-01') assert.ok(s.has(f.date), f.date);
