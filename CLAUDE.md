@@ -106,6 +106,7 @@
 - テゲサポカード（いまはテスト用サイトだけ）→ `docs/card.md`
 - ダッシュボード版（確認用・頼まれたときだけ更新）→ `docs/dashboard.md`
 - 公開URL・検索（SEO）・Football LAB の切り替え → `docs/publish.md`
+- はじめて見る人への説明（全体の作り・サービス・秘密の値の名前・許可）→ `docs/handover.md`
 - ファイルの構成 → `docs/structure.md`
 - 英語表示（辞書の足し方・英語のきまり）→ `docs/i18n.md`
 - 見た目のきまり → `docs/design-rules.md`
