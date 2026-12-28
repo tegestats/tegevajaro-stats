@@ -108,8 +108,8 @@
 - クイズ（いまはテスト用サイトだけ）→ `docs/quiz.md`
 - ダッシュボード版（確認用・頼まれたときだけ更新）→ `docs/dashboard.md`
 - 公開URL・検索（SEO）・Football LAB の切り替え → `docs/publish.md`
+- はじめて見る人・運営を引き継ぐ人への説明（サービス・秘密の値の名前・許可）→ `docs/handover.md`
 - ファイルの構成 → `README.md` の表（くわしくは `docs/structure.md`）
-- 運営やコードをほかの人に渡すとき → `docs/handover.md`
 - 英語表示（辞書の足し方・英語のきまり）→ `docs/i18n.md`
 - 見た目のきまり → `docs/design-rules.md`
 - セキュリティのきまり → `docs/security.md`

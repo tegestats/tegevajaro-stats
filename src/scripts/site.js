@@ -1,5 +1,6 @@
-// すべてのページで動く小さなスクリプト：スクロール位置・誕生日・紙吹雪（当日だけ読み込む）
-import { icon, href, X_MARK, flatPost, venueMapUrl } from '../lib/util.js';
+// すべてのページで動くスクリプト：メニュー・スクロール位置・誕生日（紙吹雪は当日だけ読み込む）・次の試合の秒読み・
+// アコーディオンと目次・吹き出し・選手名のリンク。まとまりごとに { } で分けてあり、対象の部品がないページでは何もしない
+import { icon, X_MARK, flatPost, venueMapUrl } from '../lib/util.js';
 import { bdayInfo, bdayState, bdayKey, hbdHtml, soonHtml, sameBdayText } from '../lib/bday.js';
 import { SITE } from '../config/site.js';
 import { nextMatch, splitLeft } from '../lib/nextmatch.js';
@@ -152,6 +153,7 @@ addEventListener('pageshow', () => {
     const end = () => {
       if (y0 === null) return;
       y0 = null;
+      // 速くはらったとき（1ms に 0.5px より速く）は、短い距離でも閉じる
       const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
       sheet.classList.remove('dragging');
       if (dy > 100 || fast) {
@@ -182,7 +184,7 @@ addEventListener('pageshow', () => {
   const fab = document.querySelector('.navfab');
   if (fab) {
     const KEY = 'tg:fab',
-      M = 14;
+      M = 14; // M：画面の端からのすき間（px）。p.b：画面の下からの距離（px）
     const root = document.documentElement;
     const put = p => {
       const h = fab.offsetHeight || 48;
@@ -379,7 +381,7 @@ addEventListener('pageshow', () => {
       .map(e => e.target);
     if (ns.length) fitAll(ns);
   });
-  document.querySelectorAll('.rank li > span:nth-child(3), .vlist .gh').forEach(n => ro.observe(n));
+  document.querySelectorAll('.rank li > span:nth-child(3)').forEach(n => ro.observe(n));
 }
 
 /* ---------- 絞り込みのチップ ---------- */
@@ -496,7 +498,7 @@ for (const box of document.querySelectorAll('.bday[data-bday]')) {
   box.hidden = !soon.length;
 }
 
-// 選手カード・年齢一覧の誕生日表示
+// 選手名鑑の誕生日表示
 for (const e of document.querySelectorAll('[data-birth]')) {
   const b = bdayInfo(e.dataset.birth);
   if (!b) continue;
@@ -505,7 +507,6 @@ for (const e of document.querySelectorAll('[data-birth]')) {
     if (o) o.textContent = String(b.age);
   }
   if (b.days > 31) continue;
-  if (e.matches('.ages li')) e.classList.add('bd');
   const slot = e.querySelector('[data-bslot]');
   if (slot) {
     const c = h('span', slot.dataset.bslot);
@@ -661,7 +662,7 @@ document.addEventListener('click', e => {
     draw();
     tick();
     // 秒読み：毎秒めくる。表示の切り替わり（当日・試合中など）は1分ごとに見直す
-    let last = -1;
+    let last = -1; // 200ms ごとに見て、秒が変わったときだけめくる（1秒ごとだと、めくるのが遅れることがあるため）
     setInterval(() => {
       const sec = Math.floor(Date.now() / 1000);
       if (sec === last) return;
@@ -750,7 +751,7 @@ document.addEventListener('click', e => {
     const ul = toc.querySelector('ul');
     let rqT = 0,
       lock = 0,
-      curI = -2;
+      curI = -2; // lock：この時刻（ms）まで目次の印を動かさない（すべっている間は Infinity）
     const mark = i => {
       if (i === curI) return;
       curI = i;
@@ -1130,7 +1131,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   linkPlayers(
     document,
     urls,
-    '.rank .nm, .rp-who, .bcard .nm, .champ .nm, .cl-name, .ages .nm, .pref-tip .nm, .school-links td:nth-child(2), .ms-list .who',
+    '.rank .nm, .rp-who, .bcard .nm, .champ .nm, .cl-name, .school-links td:nth-child(2), .ms-list .who',
     ['.pitch .pl[data-name]', '.pl-n'],
   );
 }

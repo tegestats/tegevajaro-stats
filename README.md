@@ -60,6 +60,7 @@ src/data/ の CSV ─→ src/lib/calcs.js（計算）─→ src/lib/data.js（�
 
 ## 権利
 
-- 字体：Noto Sans JP・Anton・Saira Semi Condensed（SIL Open Font License 1.1。`src/assets/fonts/` の OFL の文書）
+- 字体：Noto Sans JP・Anton・Saira Semi Condensed・Oswald（どれも SIL Open Font License 1.1。全文は `src/assets/fonts/` と `tools/assets/` の `*OFL.txt`）
+- みやざき情報の地図：国土数値情報（行政区域データ）（国土交通省）を加工
 - 試合・選手のデータの権利は、各出典元にあります。
 - このリポジトリのコードには、まだライセンスを付けていません。

@@ -57,7 +57,7 @@ export const postText = (headline, sub, cheer, credit = '') =>
 /** Football LAB のデータを使うポストに入れる出典（利用規約：引用元を明記） */
 export const LAB_CREDIT = 'データ：Football LAB';
 
-/** X の文字数（全角は2として数え、URL は23） */
+/** X の文字数（全角は2として数える。URL は23文字＋前の空白で24） */
 export const xLength = (text, url) =>
   [...text].reduce((n, c) => n + (c.codePointAt(0) > 0x10ff ? 2 : 1), 0) + (url ? 24 : 0);
 

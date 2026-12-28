@@ -10,6 +10,7 @@ interface Props {
 }
 const { spots } = Astro.props;
 const { lng0, lat0, kx, ky } = MAP.proj;
+// 緯度・経度 → 地図の座標（1＝約100m）
 const xy = (lat: number, lng: number) => [
   Math.round((lng - lng0) * kx * 10) / 10,
   Math.round((lat0 - lat) * ky * 10) / 10,

@@ -23,7 +23,7 @@ export function setup(el) {
   const labels = [...svgs[0].svg.querySelectorAll('.rc-hit')].map(h => h.dataset.t),
     n = labels.length;
   const top = Number(el.dataset.best),
-    c = climb(n, top);
+    c = climb(n, top); // top：最高順位の節が何番目か（0から）。順位の数字ではない
   let at = -1,
     hopped = false;
   const draw = k => {

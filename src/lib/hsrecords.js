@@ -1,4 +1,4 @@
-// 歴史のページの記録の計算と表示（ビルド時とブラウザの両方で使う。fs などは使わない）
+// 歴史のページの記録の計算と表示（ビルド時とブラウザの両方で使う。このファイルではファイルの読み書き（fs）などをしない）
 // 「どの試合で数えるか」（シーズン×大会の種類）を選ぶと、ブラウザがこの関数で作り直す
 import { categoryOf, CATEGORY_SEASON } from '../config/categories.js';
 import { clubKana } from '../config/clubkana.js';
@@ -154,7 +154,7 @@ export const xMini = (label, text, url, asOf) =>
 const rangeText = (a, b) =>
   `${a.date.slice(0, 4)}年${md(a.date)}〜${b.date.slice(0, 4) !== a.date.slice(0, 4) ? b.date.slice(0, 4) + '年' : ''}${md(b.date)}`;
 
-/** 得点ランキング：上から順に。1位は金の札（1行）、2・3位は1行ずつのカード、4位から下は棒グラフつきの列 */
+/** 得点ランキング：上から順に、上位10人まで */
 function renderScorers(top, playerUrl) {
   if (!top.length) return '<p class="note">得点はありません。</p>';
   const rank = p => top.findIndex(x => x.goals === p.goals) + 1;

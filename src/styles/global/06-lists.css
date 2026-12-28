@@ -191,7 +191,7 @@ a.pl-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 @keyframes heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .spot-heart.pop svg { animation: none; } }
 /* 説明の文（段落など）は文ごとに改行せず、続けて流す（文節の途中では切れない：<wbr> と keep-all はそのまま）。見出し・短い表示は今までどおり */
-p .ss, .spot-info .ss, .pop .ss, .ms-list .tx .ss, .det .ss, .pref-tip .ss, .spot-privacy li .ss { display: inline; }
+p .ss, .spot-info .ss, .pop .ss, .ms-list .tx .ss, .det .ss, .spot-privacy li .ss { display: inline; }
 /* おすすめスポットの説明・ひとことは、言葉の途中でも折り返して、すき間なく続けて流す */
 #spotList .note, #spotList .note .ss, .spot-info, .spot-info .ss {
   display: inline;

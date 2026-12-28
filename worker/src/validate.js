@@ -1,8 +1,11 @@
 // 投稿の中身の点検（Worker とテストの両方で使う純粋関数）
+// jstDay・ipHash・sha256 は、テゲサポカードの Worker からも使う。変えるときは両方のテストを通す
 
+// 文字数の上限。body だけは送信全体の大きさで、Content-Length（バイト）とも比べる
 export const LIMITS = { name: 60, area: 30, info: 300, url: 300, body: 4096 };
 
-// 制御文字・見えない文字（ゼロ幅・方向制御）を取り除き、空白をまとめる
+// 制御文字・見えない文字（ゼロ幅・方向制御）を取り除き、空白をまとめる。
+// 上限＋1文字まで残すのは、だまって切らずに「長すぎます」と返すため
 const clean = (s, max) =>
   String(s ?? '')
     .normalize('NFKC')
@@ -56,7 +59,7 @@ export async function sha256(s) {
 /** 日本時間の日付 YYYY-MM-DD */
 export const jstDay = (d = new Date()) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
 
-/** IP を、その日だけ有効な鍵で HMAC-SHA256 にする（元の IP には戻せない。日が変わると別の値になる） */
+/** IP を、その日だけ有効な鍵で HMAC-SHA256 にする（元の IP には戻せない。日が変わると別の値になる）。スコア予想では、day に「yosou:試合日」を渡して、その試合のあいだ同じ値にする */
 export async function ipHash(ip, secret, day) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
@@ -79,6 +82,7 @@ export function validateHeart(input, prefix = 's', digits = 4) {
 }
 
 // スコア予想：試合（日付 YYYY-MM-DD）と、テゲバ・相手の点（0〜9）。負け予想（相手の点が多い）は受けない
+// 画面で選べるのは6点まで（src/lib/yosou.js の YOSOU_UI_MAX）。ここは受け付ける上限
 export const YOSOU_MAX = 9;
 export function validateYosou(input) {
   if (!input || typeof input !== 'object') return { ok: false };
@@ -158,6 +162,7 @@ export function validateWant(input) {
 }
 
 // 掲載をやめる依頼：対象（おすすめスポット s〇・リンク集 l〇）と理由。連絡先は受け取らない（てげ好きの声は記録として残すので対象外）
+// 理由の文は src/pages/contact.astro の REASONS と同じにする（1文字でもちがうと受け付けない）
 export const REMOVAL_REASONS = [
   '自分が投稿した',
   'お店・施設・場所の関係者',
@@ -179,6 +184,7 @@ export function validateRemoval(input) {
 
 // お問い合わせ（権利者の方・内容のまちがい・掲載をやめる依頼など）：種類・お名前や団体名（任意）・返信先（任意）・内容。
 // 権利者の方が出典の URL を書けるよう、内容の URL は受け付ける。返信先はメールアドレスや X のアカウントなど（書いた人にだけ返信する）
+// 種類の文は src/pages/contact.astro の KINDS と同じにする
 export const CONTACT_KINDS = [
   '権利者の方からのご連絡',
   '内容のまちがい',

@@ -26,6 +26,7 @@ crons = ["10 4 * * *"]
 # 秘密の値は wrangler.toml に書かず、次のコマンドで登録する：
 #   npx wrangler secret put TURNSTILE_SECRET   （Turnstile のシークレットキー）
 #   npx wrangler secret put IP_HASH_SECRET     （長いランダムな文字列。openssl rand -hex 32 などで作る）
+#   npx wrangler secret put DISCORD_WEBHOOK    （届いたことの知らせ先。なくても動く。worker/README.md「届いたことを Discord に知らせる」）
 
 # ---- テスト用（npx wrangler@4.150.0 deploy --env test）。手順は docs/test-site.md ----
 # 名前はどれも test- で始める：Worker は test-tegesta-api、データベースは test-tegesta-db（本番の tegesta-spots とは別）

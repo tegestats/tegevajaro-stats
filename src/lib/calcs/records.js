@@ -79,6 +79,7 @@ export function defineRecords(define) {
         if (!bestLive && cur >= 2) disp += `／第${st}節から再び${cur}試合連続で継続中`;
         if (best >= 2) add('streak', s, best, disp);
       });
+      // 決勝点＝相手の得点より1点多くなったゴール（相手の得点が2なら、宮崎の3点目）。goals.csv に宮崎の全得点が順に入っている前提
       addCounts(
         'winner',
         ms
@@ -133,11 +134,13 @@ export function defineRecords(define) {
         if (g + a > 0) add('ga', p.name, g + a, `${g + a}（${g}得点・${a}アシスト）`);
         if (m > 0 && !isGK(p.name))
           add('iron', p.name, m, `${m.toLocaleString()}分（出場率${Math.round((m / (R * 90)) * 100)}%）`);
+        // off=99 は「試合終了まで出場」の印
         const full = appearances.filter(a => a.name === p.name && n(a.started) === 1 && String(a.off) === '99').length;
         if (full > 0 && !isGK(p.name)) add('full90', p.name, full, `${full}試合（先発${n(p.starts)}試合のうち）`);
         if (n(p.apps) === R && R > 0 && !isGK(p.name))
           add('allgames', p.name, n(p.starts), `先発${n(p.starts)}試合（全${R}試合に出場）`);
         if (g >= 2) add('per_goal', p.name, Math.round(m / g), `${Math.round(m / g)}分に1点`);
+        // 並べかえ用の数：途中出場の回数が先、同じ回数なら得点の多い順（得点が100未満の前提で ×100）
         if (n(p.subs) > 0) add('super_sub', p.name, n(p.subs) * 100 + g, `途中出場${n(p.subs)}回（${g}得点）`);
         if (ageOf[p.name] !== '' && ageOf[p.name] != null && n(ageOf[p.name]) <= 23 && m > 0 && !isGK(p.name))
           add('young', p.name, m, `${m.toLocaleString()}分（${ageOf[p.name]}歳）`);
@@ -200,6 +203,7 @@ export function defineRecords(define) {
           d = list.filter(m => m.result === '分').length,
           l = list.length - w - d;
         const ppg = (w * 3 + d) / list.length;
+        // 並べかえ用の数：平均勝ち点（小数2けた）が先、同じなら試合数の多い順。下の lucky・starter・golden_pair も同じ
         add(
           'scored_record',
           nm,
@@ -259,6 +263,7 @@ export function defineRecords(define) {
       Object.entries(hub).forEach(([nm, v]) => add('hub', nm, v, `${v}本（よくつながるパス上位10組への関与）`));
 
       // トリビア
+      // 都道府県庁のあたりの緯度・経度。ここにない出身地の選手は、距離のランキングに出ない
       const LL = {
         北海道: [43.06, 141.35],
         青森: [40.82, 140.74],
@@ -381,6 +386,7 @@ export function defineRecords(define) {
           mins += n(a.minutes);
           (allByRound[String(a.round)] || []).forEach(g => {
             const t = n(g.minute);
+            // 交代と同じ分のゴールは、入った選手・出た選手の両方に数える
             if (t >= n(a.on) && t <= n(a.off)) {
               if (g.team === '宮崎') {
                 gf++;

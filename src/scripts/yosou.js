@@ -48,6 +48,7 @@ function burst(el) {
   setTimeout(() => box.remove(), 1300);
 }
 
+// 予想の分布の棒。data：{ total, scores: [{ gf, ga, n }] }（票の多い順。上の5つだけ出す）
 function bars(ol, data, mine, label = 'あなた') {
   ol.replaceChildren();
   const top = data.scores.slice(0, 5);

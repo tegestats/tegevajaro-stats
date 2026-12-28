@@ -90,9 +90,6 @@ html[lang="en"] body { word-break: normal; overflow-wrap: break-word; }
 .pos-MF { --pc: #6CC0A0; --pc-soft: #E8F6F0; --pc-ink: #2E7A5E; --pc-on: var(--fg); }
 .pos-FW { --pc: var(--brand); --pc-soft: var(--soft); --pc-ink: var(--ink); --pc-on: var(--fg); }
 .pos-x { --pc: #B9AEB3; --pc-soft: #F5F2F3; --pc-ink: var(--muted); --pc-on: var(--fg); }
-.ages li .bar { background: var(--pc-soft); }
-.ages .no { background: var(--pc); color: var(--pc-on); }
-.ages li.bd { outline: 1px solid var(--brand); outline-offset: -1px; background: var(--soft); }
 .soon { background: var(--brand); }
 /* 誕生日 */
 .hbd { background: var(--soft); color: var(--fg); animation: none; }   /* 上のメニューのタブと同じ淡いピンク */
@@ -107,7 +104,6 @@ html[lang="en"] body { word-break: normal; overflow-wrap: break-word; }
 .lu-res.win { background: var(--brand); border-color: var(--brand); }
 .pitch { background: #E8F3EA; }
 /* ハイライト */
-.vlist .lk a.yt { border-color: var(--ink); color: var(--ink); }
 /* みやざき情報 */
 .welcome-h { color: var(--apri-ink); }
 .spot-form .req { background: var(--brand); }

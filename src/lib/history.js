@@ -1,5 +1,5 @@
 // ランキングの変動：節ごとの順位を記録しておき、前の節とくらべて ↑↓・NEW を出す
-// - 記録は src/data/rank_history.json（{ "13": { "決勝ゴール": { "奥村 晃司": 1, … } … } … }。キーは記録の id）
+// - 記録は src/data/rank_history.json（{ "13": { "winner": { "奥村 晃司": 1, … } … } … }。キーは記録の id）
 // - 試合データを更新したら `npm run snapshot` でその節の順位を書き足す
 import { computeAll } from './calcs.js';
 import { RECORDS, rankRows } from './meta.js';
@@ -51,7 +51,7 @@ export function dataUntil(D, R, keep = true) {
   };
 }
 
-/** 第R節までの順位。節ごとにわからない値で順位が変わる記録は入れない（まちがった矢印を出さないため） */
+/** 第R節までの順位。節ごとにわからない値で順位が変わる記録は入れない（まちがった矢印を出さないため）。わからない値を残した計算と、空にした計算の両方で、順位が同じ記録だけを使う */
 export function ranksUntil(D, R, asOf) {
   const a = ranksOf(computeAll(dataUntil(D, R, true), asOf));
   const b = ranksOf(computeAll(dataUntil(D, R, false), asOf));

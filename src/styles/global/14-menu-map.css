@@ -208,7 +208,6 @@
 .smap-more { font: inherit; cursor: pointer; }
 .smap-src { margin: 6px 0 0; }
 @keyframes smapflash { from { background: var(--soft); } to { background: #fff; } }
-.spot-list li.smap-flash { animation: smapflash 1.6s ease-out; }
 
 /* 「メニュー」ボタンは押したまま動かせる（src/scripts/site.js）。動かしているあいだはページをスクロールさせない */
 @media (max-width: 640px) {

@@ -97,7 +97,6 @@ main { padding: 16px 0 40px; display: flex; flex-direction: column; gap: 0; }
 .sub { color: var(--muted); font-size: .85rem; }
 .cheer { margin: 0; font-weight: 700; color: var(--ink); }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
-.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 
 /* segmented controls */
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

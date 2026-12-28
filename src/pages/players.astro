@@ -1,4 +1,5 @@
 ---
+// 選手（/players/）：選手名鑑・同じ母校・ユース出身・チームデータ
 import BdaySoon from '../components/BdaySoon.astro';
 import Acc from '../components/Acc.astro';
 import Toc from '../components/Toc.astro';
@@ -14,7 +15,7 @@ const d = getData();
 const facts = getShareables().filter(s => s.kind === 'b');
 const ageOf = new Map(d.ages.map(a => [a.name, a.age]));
 const urlOf = new Map(d.players.map(p => [p.name, p.jl_url]));
-// 選手インタビュー（src/data/interviews.csv）。カードの「インタビューを読む」の行き先は、クラブ公式のマッチデープログラム（MDP）を優先し、
+// 選手インタビュー（src/data/interviews.csv）。名鑑の「インタビュー」の行き先は、クラブ公式のマッチデープログラム（MDP）を優先し、
 // 同じ種類なら新しいほう。名前のリンクは Jリーグ公式の選手ページ
 const KIND_ORDER = { mdp: 0 };
 const interviewOf = new Map();

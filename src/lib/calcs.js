@@ -28,7 +28,7 @@ export function computeAll(data, asOf) {
   // 使うデータ（inputs）がそろったものから順に計算する。ほかの計算の結果を使うものは、あとに回る
   const out = { ...data };
   const pending = Object.keys(defs);
-  let guard = 0;
+  let guard = 0; // inputs の名前をまちがえたとき、いつまでも終わらなくなるのを防ぐ上限
   while (pending.length && guard++ < 100) {
     const id = pending.shift();
     const def = defs[id];

@@ -15,6 +15,7 @@ export function initSpotMap() {
   const names = svg.querySelector('.smap-names');
   // 寄ったときの町名（下の drawTowns）
   const townsG = svg.querySelector('.smap-towns');
+  // TA：この倍率より寄ったら町名を出す／FS：町名の字の大きさ（px）／MAXN：一度に出す町名の上限
   const TA = 1.1,
     FS = 10.5,
     MAXN = 140;
@@ -253,24 +254,10 @@ export function initSpotMap() {
     pm = document.getElementById('smapPickM');
   const more = document.getElementById('smapMore'),
     gbox = document.getElementById('smapG');
-  // 「くわしく見る」：リストのそのスポットを開いて、そこまで動かす（文字はページに書いておく。英語表示でも訳されるように）
-  // Google マップふうの並び（.gmap の中）では、横（スマホは下）からすべり出る「くわしい情報」を開く（spots.astro）
-  const inGmap = !!root.closest('.gmap');
+  // 「くわしく見る」：横（スマホは下）からすべり出る「くわしい情報」を開く（受け取る側は spots.astro）
   more.addEventListener('click', () => {
-    const li = cur?.dataset.id ? liOf(cur.dataset.id) : null;
-    if (!li) return;
-    if (inGmap) {
+    if (cur?.dataset.id && liOf(cur.dataset.id))
       document.dispatchEvent(new CustomEvent('spotdetail', { detail: { id: cur.dataset.id } }));
-      return;
-    }
-    li.querySelector('details')?.setAttribute('open', '');
-    li.scrollIntoView({
-      block: 'center',
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    });
-    li.classList.remove('smap-flash');
-    void li.offsetWidth;
-    li.classList.add('smap-flash');
   });
   const liOf = id => document.getElementById(`spot-${id}`);
   // popup=false：吹き出しは出さず、ピンを目立たせるだけ（くわしい情報を横に出しているとき）
@@ -321,7 +308,7 @@ export function initSpotMap() {
     const m = marks.find(x => x.dataset.id === id);
     if (!m) return;
     size();
-    s = Math.min(s, 0.45);
+    s = Math.min(s, 0.45); // 遠くから選んだときに寄る大きさ（1px＝約45m）
     cx = Number(m.dataset.x);
     cy = Number(m.dataset.y) - 6 * s;
     // スマホの一覧が地図の下に重なっているときは、ピンを見えているところ（上の方）に

@@ -2,6 +2,7 @@
 // line：0=GK、1=最終ライン、2=その前… / slot：宮崎が上に攻める向きで左から1。
 // 出典は Jリーグ公式の試合ページ（フォーメーション図の位置）。左右がわからない試合だけ CB を 2-3・ボランチを 1-2 と書き、同じ行に並べる
 
+// 位置（line:slot）→ 役割の名前。4-2-3-1 専用なので、ほかの形を使ったらここに足す（足りないとテストが知らせる）
 const ROLE = {
   '0:1': 'GK',
   '1:1': '左SB',
@@ -17,7 +18,6 @@ const ROLE = {
   '3:3': '右SH',
   '4:1': 'CF',
 };
-const ROLE_ORDER = ['GK', '左SB', 'CB', '右SB', 'ボランチ', '左SH', 'トップ下', '右SH', 'CF'];
 export const roleOf = r => ROLE[`${r.line}:${r.slot}`] || '';
 
 /** 同じ XI に同じ苗字がいるときだけフルネーム、ほかは苗字だけ */
@@ -32,7 +32,7 @@ function shortNames(names) {
 const slotKey = s => Number(String(s).split('-')[0]);
 
 /**
- * 試合ごとのスタメン（新しい順）と、ポジション別の顔ぶれ
+ * 試合ごとのスタメン（新しい順）
  * @param {{lineups:any[], matches:any[], players:any[]}} D
  */
 export function buildLineups(D) {
@@ -67,42 +67,5 @@ export function buildLineups(D) {
           ),
       };
     });
-  const forms = {};
-  D.lineups
-    .filter(r => r.line === '0')
-    .forEach(r => {
-      forms[r.formation] = (forms[r.formation] || 0) + 1;
-    });
-  const formations = Object.entries(forms)
-    .sort((a, b) => b[1] - a[1])
-    .map(([f, n]) => ({ formation: f, games: n }));
-  // ポジション別：誰が何試合
-  const roles = ROLE_ORDER.map(role => {
-    const c = {};
-    D.lineups
-      .filter(r => roleOf(r) === role)
-      .forEach(r => {
-        c[r.name] = (c[r.name] || 0) + 1;
-      });
-    return {
-      role,
-      players: Object.entries(c)
-        .sort((a, b) => b[1] - a[1])
-        .map(([name, games]) => ({ name, games })),
-    };
-  });
-  // 全試合スタメン
-  const starts = {};
-  D.lineups.forEach(r => {
-    starts[r.name] = (starts[r.name] || 0) + 1;
-  });
-  const total = games.length;
-  const ironmen = Object.entries(starts)
-    .filter(([, n]) => n === total)
-    .map(([n]) => n);
-  // 左右がわからないまま並べている試合
-  const unsure = [...new Set(D.lineups.filter(r => String(r.slot).includes('-')).map(r => Number(r.round)))].sort(
-    (a, b) => a - b,
-  );
-  return { games, formations, roles, ironmen, total, unsure };
+  return { games };
 }

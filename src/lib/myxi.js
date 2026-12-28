@@ -42,16 +42,6 @@ export function slotsOf(id) {
   );
 }
 
-/** 苗字だけ。同じ苗字が2人以上いるときだけフルネーム（空白は詰める） */
-export function shortNames(names) {
-  const fam = n => n.split(' ')[0];
-  const cnt = {};
-  names.forEach(n => {
-    cnt[fam(n)] = (cnt[fam(n)] || 0) + 1;
-  });
-  return new Map(names.map(n => [n, cnt[fam(n)] > 1 ? n.replace(/\s+/g, '') : fam(n)]));
-}
-
 /**
  * 形を変えたときの入れなおし：同じグループの人は前の並び順のまま新しい枠へ。
  * あふれた人は、空いている枠に前から順に入れる（だれも消えない）

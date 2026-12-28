@@ -1,4 +1,5 @@
 ---
+// 歴史（/history/）：年表・シーズンごとの試合と最終順位表・通算の記録。記録の計算と表示は src/lib/hsrecords.js（ブラウザでも同じものを使う）
 import Base from '../layouts/Base.astro';
 import Ask from '../components/Ask.astro';
 import Acc from '../components/Acc.astro';
@@ -24,6 +25,7 @@ const label = m => (COMP[m.comp].league ? `第${m.round}節` : `${COMP[m.comp].n
 const bySeason = seasons
   .map(s => {
     const ms = matches.filter(m => m.season === s.season);
+    // 百年構想リーグ（2026特別）は、順位のついた地域ラウンド（WEST-B）だけを成績に数える
     const lg = ms.filter(m => (m.season === '2026特別' ? m.comp === 'j2j3' && /WEST-B/.test(m.round) : m.league));
     const rank = s.season === '2026/27' ? String(SITE.rank) : s.rank;
     // 試合は新しい順（上がいちばん新しい）

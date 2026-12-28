@@ -333,7 +333,6 @@
 .res-h { margin: 0; font-size: .84rem; line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; }
 .res-no { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
 .res-nm { color: var(--bbs-name); font-weight: 800; }
-.res-mark { color: var(--bbs-name); margin-left: 2px; }
 /* 検索した言葉（tegesuki.astro の mark()） */
 ::highlight(suki-q) { background-color: color-mix(in srgb, var(--brand) 45%, transparent); color: inherit; }
 .res-at { font-variant-numeric: tabular-nums; }

@@ -1,6 +1,6 @@
-// テゲスタ！ おすすめスポットの投稿受付（Cloudflare Workers + D1 + Turnstile）
-// - 受け付けるのは POST /api/spots（投稿）・POST /api/links（リンク集への情報提供：URL だけ）・POST /api/removal（掲載をやめる依頼）・POST /api/contact（お問い合わせ）と /api/hearts（ハート：POST で押す・外す、GET で並び順と数）・/api/yosou（スコア予想：POST で予想、GET で集計）・POST /api/suki（てげ好き：テゲバの好きなところ）・POST /api/want（ほしい機能：匿名・本文だけ。届くと Discord に通知）・/api/likes（てげ好き・チャントのいいね！）。投稿の中身を返す API は作らない（中身は wrangler で取り出す）
-// - IP アドレスは保存しない（日ごとの鍵でハッシュ化した値だけを2日間だけ置く）
+// テゲスタ！ の投稿受付（Cloudflare Workers + D1 + Turnstile）。入口の一覧は、いちばん下の fetch
+// - 受け付けるのは POST /api/spots（投稿）・POST /api/links（リンク集への情報提供：URL だけ）・POST /api/removal（掲載をやめる依頼）・POST /api/contact（お問い合わせ）・POST /api/suki（てげ好き）・POST /api/want（ほしい機能）と /api/hearts（ハート：POST で押す・外す、GET で並び順と数）・/api/yosou（スコア予想：POST で予想、GET で集計）・POST /api/suki（てげ好き：テゲバの好きなところ）・POST /api/want（ほしい機能：匿名・本文だけ。届くと Discord に通知）・/api/likes（てげ好き・チャントのいいね！）。投稿の中身を返す API は作らない（中身は wrangler で取り出す）
+// - IP アドレスは保存しない（日ごとの鍵でハッシュ化した値だけを2日間だけ置く。スコア予想だけは試合ごとの鍵で、試合のあと数だけにまとめるまで置く）
 // - 連投の対策：Turnstile を毎回必須・同じ回線から1日 IP_DAILY_LIMIT 件まで・同じ日の同じ内容は受けない
 import {
   validateSubmission,
@@ -32,7 +32,6 @@ const json = (status, body, origin) =>
     headers: { ...SECURITY_HEADERS, ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}) },
   });
 
-// hosts：Turnstile を解いたページのホスト名がこの中にあるかも確かめる（ほかのサイトで取ったトークンを使い回させない）
 // Turnstile の確認で受け入れるホスト名。テスト用の Worker（TEST_MODE=1）では、テスト用キーが返す example.com も受け入れる
 const tsHosts = (allowed, env) => [
   ...allowed.map(o => new URL(o).hostname),
@@ -53,6 +52,7 @@ export function notify(env, ctx, title, lines = []) {
   );
 }
 
+// hosts：Turnstile を解いたページのホスト名がこの中にあるかも確かめる（ほかのサイトで取ったトークンを使い回させない）
 async function verifyTurnstile(token, secret, ip, hosts, action = 'spot') {
   if (!token || typeof token !== 'string' || token.length > 2048) return false;
   const form = new FormData();
@@ -211,6 +211,7 @@ async function likes(request, env, okOrigin) {
 // GET  /api/yosou?match=YYYY-MM-DD → { match, total, scores: [{ gf, ga, n }] }（数の多い順）
 // GET  /api/yosou?all=1            → { matches: { 'YYYY-MM-DD': { total, scores } } }（これまでの予想）
 // POST /api/yosou { match, gf, ga } → 予想する・変える（同じ回線から1試合1票）。返すのは GET と同じ集計
+// siteOrigin には ALLOWED_ORIGIN の先頭を渡す（先頭がサイト本体であることが前提）
 async function openMatch(env, siteOrigin) {
   try {
     const r = await fetch(new URL('/yosou.json', siteOrigin).href, { cf: { cacheTtl: 300, cacheEverything: true } });
@@ -221,6 +222,7 @@ async function openMatch(env, siteOrigin) {
     return null;
   }
 }
+// 票の集計：片付け前の票（yosou_votes）と、片付けずみの数（yosou_tally）を足す
 async function tally(env, match) {
   const live = await env.DB.prepare('SELECT gf, ga, COUNT(*) AS n FROM yosou_votes WHERE match = ? GROUP BY gf, ga')
     .bind(match)
@@ -356,6 +358,7 @@ async function links(request, env, okOrigin, allowed, ctx) {
   )
     .bind(day, hash, max)
     .first();
+  // 上限に届いていると、上の文は何も書きかえず、行も返さない（cnt が空）。ほかの受付も同じ
   if (!cnt)
     return json(
       429,

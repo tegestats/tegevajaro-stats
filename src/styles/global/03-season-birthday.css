@@ -115,7 +115,6 @@
 .jersey { display: block; flex: none; object-fit: contain; }
 .jersey-sm { width: 2.75rem; height: 2.75rem; }
 .jersey.on-color { filter: invert(1); }
-.ages li { grid-template-columns: 1.6rem 2.75rem 1fr auto; }
 /* 誕生日カード（オレンジの上）は台なし・透過のまま黒い線画で */
 .bcard .jersey.on-color { filter: none; width: 2.75rem; height: 2.75rem; }
 /* 「?」はタイトルのすぐ横に（出典ラベルだけ右端） */
@@ -215,19 +214,13 @@
 }
 
 /* 年齢一覧：枠の左右に余白をとり、右の年齢・「あと〇日」が枠にくっつかないように */
-.ages li { padding: 6px 12px; column-gap: 10px; }
-.ages .nm { min-width: 0; }
-.ages .nm small { overflow: hidden; text-overflow: ellipsis; }
 /* 「あと〇日」は名前の右に置き、どの行も同じ高さにする */
-.ages .nm .soon { display: inline-flex; vertical-align: .15em; margin: 0 0 0 6px; }
 
 /* ランキングの行：名前が長くても数字を次の行に落とさない（どの行も同じ高さ） */
 .rank li > span:nth-child(3) { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .rank li > .dv { flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
 .rank li { min-height: 2.3rem; }
-.vlist .gh { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vlist li { grid-template-columns: minmax(0, 1fr) auto; }
-.rank li > span:nth-child(3), .vlist .gh { display: block; }
+.rank li > span:nth-child(3) { display: block; }
 
 /* もうすぐ誕生日：2行のコンパクトなカード（名前・年齢 / あと〇日・日付・ポスト） */
 .bcard {

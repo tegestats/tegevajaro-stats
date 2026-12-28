@@ -1,23 +1,6 @@
 // ほしい！の送信フォーム（src/components/WantForm.astro）。本文だけを送る（匿名）
 // Turnstile（ボット対策）は、フォームが見えてきてから読み込む
-const TS_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-const whenTs = () =>
-  new Promise(res => {
-    if (window.turnstile) return res(window.turnstile);
-    if (!document.getElementById('ts-js')) {
-      const s = document.createElement('script');
-      s.id = 'ts-js';
-      s.src = TS_SRC;
-      s.async = true;
-      document.head.append(s);
-    }
-    const t = setInterval(() => {
-      if (window.turnstile) {
-        clearInterval(t);
-        res(window.turnstile);
-      }
-    }, 150);
-  });
+import { whenTs } from './ts.js';
 
 for (const form of document.querySelectorAll('form[data-want-form]')) {
   const ta = form.querySelector('textarea[name="body"]');

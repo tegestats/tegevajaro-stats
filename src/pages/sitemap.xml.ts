@@ -21,7 +21,7 @@ export const GET = () => {
     'contact/',
   ];
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  // 試合の記録で変わるページはデータの時点、決まった内容のページはその更新日
+  // 試合の記録で変わるページはデータの時点、決まった内容のページはその更新日（about/ は src/pages/about.astro の AS_OF と同じ日にする）
   const FIXED = { 'about/': '2026-12-04' };
   const body = pages
     .map(p => `  <url><loc>${esc(SITE.url + '/' + p)}</loc><lastmod>${FIXED[p] || SITE.asOf}</lastmod></url>`)

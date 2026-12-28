@@ -44,7 +44,6 @@ export function initMyXi() {
   const D = JSON.parse(dataEl.textContent);
   const $ = id => document.getElementById(id);
   const byName = new Map(D.players.map(p => [p.name, p]));
-  const noOf = new Map(D.players.map(p => [p.name, p.no]));
   const nameOf = new Map(D.players.map(p => [String(Number(p.no)), p.name]));
   // 予想するのは次節だけ（相手は次節の相手で固定）。保存した予想が前の節のものなら使わない
   const OPP = D.next ? D.next.opp : '',
@@ -84,8 +83,10 @@ export function initMyXi() {
   const saved = load();
   // 保存したものでも、だれも入っていなければ前節のスタメンから
   const savedOk = valid(saved) && String(saved.round || '') === ROUND && (saved.xi || []).some(Boolean);
+  // st：いまのスタメン { f：形, xi：11人の名前, cap：キャプテン, bench：サブ, pos：動かした位置（%）か null }
   let st = savedOk ? clean(saved) : fromLast();
   let mine = null; // リンクのスタメンを開いたとき、自分が作っていたもの
+  // 前に出したポストのリンク（# のうしろにスタメンが入っている）も開けるように残している。いまのリンクには入れない
   const fromHash = decodeHash(location.hash, nameOf);
   if (fromHash) {
     const h = clean({ ...fromHash, cap: fromHash.c >= 0 ? fromHash.xi[fromHash.c] : null });
@@ -115,7 +116,6 @@ export function initMyXi() {
   function render() {
     st.bench.sort((a, b) => order.get(a) - order.get(b));
     const slots = slotsOf(st.f);
-    const short = { get: n => n }; // 名前はフルネーム
     pitch.innerHTML =
       pitchLines +
       `<span class="lu-form">${esc(formLabel(st.f))}</span>` +
@@ -144,7 +144,7 @@ export function initMyXi() {
       st.bench
         .map((n, k) => {
           const p = byName.get(n);
-          return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`サブ：${n}（背番号${p.no}）。押してサブを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(short.get(n))}</button></li>`;
+          return `<li><button type="button" class="xi-bc" data-k="${k}" aria-label="${esc(`サブ：${n}（背番号${p.no}）。押してサブを選びなおす`)}"><span class="xi-pno g-${p.pos}">${esc(p.no)}</span>${esc(n)}</button></li>`;
         })
         .join('') +
       `<li><button type="button" class="xi-bc add" data-k="new">${st.bench.length ? 'サブを選びなおす' : `＋ サブを選ぶ（${BENCH_MAX}人まで）`}</button></li>`;
@@ -368,6 +368,7 @@ export function initMyXi() {
       im.onerror = ng;
       im.src = src;
     });
+  // ポスト用の画像を描く。ページの CSS は使えないので、色と寸法（px）はここに直接書く
   async function drawImage() {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const W = 1080,
@@ -380,7 +381,6 @@ export function initMyXi() {
     const font = (w, px) => `${w} ${px}px ${FONT}`;
     const FG = '#231A20',
       MUTED = '#6E6068',
-      BRAND = '#E62E8B',
       DEEP = '#E62E8B',
       INK = '#E62E8B';
     const rr = (x, y, w, h, r) => {
@@ -428,14 +428,13 @@ export function initMyXi() {
     g.fillText(fl, W - 58 - fw / 2, 115);
     // ピッチ（自陣の半分。上がハーフウェーライン）
     const bench = st.bench.length > 0;
-    const short = { get: n => n }; // 名前はフルネーム
     // 控えの札の並び（先に決めて、ピッチの高さを残りに合わせる）
     const chips = [];
     let cx = 128,
       line = 0;
     st.bench.forEach(n => {
       g.font = font(700, 22);
-      const w = 42 + g.measureText(short.get(n)).width + 18;
+      const w = 42 + g.measureText(n).width + 18;
       if (cx + w > W - 58) {
         cx = 128;
         line++;
@@ -535,7 +534,7 @@ export function initMyXi() {
         g.fillText('C', x + 36, y - 31);
       }
       // フルネーム。1行で 21px より小さくなるときは、姓と名の2行にする
-      const label = short.get(n);
+      const label = n; // 名前はフルネーム
       const max = Math.min(PW / (s.n + 1) - 18, 220);
       let lines = [label],
         px = fitText(label, max - 22, 700, 25);
@@ -565,7 +564,7 @@ export function initMyXi() {
       g.fillText('サブ', 58, by + 29);
       chips.forEach(({ n, x, line: ln, w }) => {
         const p = byName.get(n),
-          label = short.get(n),
+          label = n,
           y = by + ln * 50;
         g.fillStyle = '#fff';
         g.strokeStyle = '#E9D3DE';

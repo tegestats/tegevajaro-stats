@@ -40,8 +40,8 @@ export const SITE = {
   footballLab: true,
   // アクセス解析：Cloudflare Web Analytics（Cookie を使わない）のトークン（公開してよい値）。空にすると読み込まない
   cfBeacon: TEST ? '' : '3953572eef154b1fb9d1de10f39b4c4a', // テスト用サイトは数えない
-  // おすすめスポットの投稿受付（Cloudflare Workers。worker/README.md の手順で用意してから入れる）
-  // 空のあいだは投稿フォームが「準備中」になる
+  // 投稿受付（Cloudflare Workers。worker/README.md の手順で用意してから入れる）。api が空のあいだは投稿フォームが「準備中」になる
+  // おすすめスポットのほか、予想・いいね！・お問い合わせなども、この api の住所をもとに送る
   spots: {
     // テスト用サイトは、本番と別の Worker・データベースに送る（本番の投稿・予想・いいね！の数を汚さない）
     api: TEST
