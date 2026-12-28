@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { readCsv } from '../src/lib/data.js';
 import { dayQuestions, superDay, fresh, parse, answer, totals, outcome, isAgain, award, zukan, sourceUrl, jstDay, addDays } from '../src/quiz/core.js';
-import { checkQuestions, makePlan } from '../src/quiz/plan.js';
+import { quizFacts, checkQuestions, makePlan } from '../src/quiz/plan.js';
 const json = f => JSON.parse(fs.readFileSync(`src/quiz/${f}.json`, 'utf8'));
 const questions = json('questions'), schedule = json('schedule'), titles = json('titles');
-const facts = { historyGoals: readCsv('history_goals'), matches: readCsv('matches') };
+const facts = quizFacts(readCsv);
 const by = id => questions.find(q => q.id === id);
 
 test('クイズの問題：正解が1つ・選択肢の重複なし・公式の出典あり・試合記録と一致', () => {

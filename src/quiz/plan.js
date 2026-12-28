@@ -7,7 +7,12 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const norm = s => String(s).normalize('NFKC').replace(/\s+/g, '').toLowerCase();
 
 /** 公開できない問題の理由を並べる（空ならOK）。facts があれば、公式の試合記録（CSV）とも突き合わせる */
-export function checkQuestions(list, { historyGoals = [], matches = [] } = {}) {
+export function checkQuestions(list, facts = {}) {
+  const { historyGoals = [], matches = [], history = [], goals = [], profiles = [] } = facts;
+  // fact の試合：round＝今季のリーグ戦の節、match＝過去の試合の id。テゲバのゴールを時間の順に並べる
+  const game = f => (f.round
+    ? { m: matches.find(x => String(x.round) === String(f.round)), g: goals.filter(x => String(x.round) === String(f.round) && x.team === '宮崎') }
+    : { m: history.find(x => x.id === f.match), g: historyGoals.filter(x => x.id === f.match) });
   const bad = [], ids = new Set(), texts = new Set();
   for (const q of list) {
     const no = m => bad.push(`${q.id}：${m}`);
@@ -28,15 +33,21 @@ export function checkQuestions(list, { historyGoals = [], matches = [] } = {}) {
     if (norm(q.hint || '').includes(norm(q.choices?.[q.answer] || ' '))) no('ヒントに答えが書いてある');
     if (q.once && !/第\d+節/.test(q.q)) no('変わる答えなのに「第◯節時点」がない');
     const f = q.fact;
-    if (f?.goal) {
-      const g = historyGoals.filter(x => x.id === f.match).sort((a, b) => a.minute - b.minute)[f.goal - 1];
-      if (!g || norm(g.scorer) !== norm(q.choices[q.answer])) no('得点者が試合記録と合わない');
-    }
-    if (f?.attendance) {
-      const m = matches.find(x => String(x.round) === String(f.round));
+    if (!f) continue;
+    const right = q.choices[q.answer], { m, g } = game(f);
+    if (f.goal && norm(g[f.goal - 1]?.scorer || '') !== norm(right)) no('得点者が試合記録と合わない');
+    if (f.minute && norm(g[f.minute - 1]?.time || '') !== norm(right)) no('得点の時間が試合記録と合わない');
+    if (f.score && (!m || `${m.gf}-${m.ga}` !== right)) no('スコアが試合記録と合わない');
+    if (f.attendance) {
       const d = f.attendance.map(a => Math.abs(a - Number(m?.attendance)));
       if (!m || d.filter(x => x === Math.min(...d)).length !== 1 || d.indexOf(Math.min(...d)) !== q.answer) no('入場者数が試合記録と合わない');
     }
+    // where：選手名鑑でこの条件に合うのが、4択の中で正解の1人だけか（誕生日は「-月-日」で終わるかを見る）
+    if (f.where) {
+      const hit = q.choices.filter(c => { const p = profiles.find(x => x.name === c); return p && Object.entries(f.where).every(([k, v]) => (k === 'birth' ? String(p[k]).endsWith(v) : String(p[k]) === v)); });
+      if (hit.length !== 1 || hit[0] !== right || q.choices.some(c => !profiles.some(p => p.name === c))) no('選手名鑑と合わない');
+    }
+    if (f.height && (String(profiles.find(p => p.name === f.player)?.height) !== String(f.height) || right !== `${f.height}cm`)) no('身長が選手名鑑と合わない');
   }
   return bad;
 }
@@ -69,3 +80,6 @@ export function makePlan({ questions, matchDays = [], old = { days: {}, super: {
   }
   return plan;
 }
+
+/** 点検に使う公式の試合記録と名鑑（readCsv は src/lib/data.js） */
+export const quizFacts = readCsv => ({ historyGoals: readCsv('history_goals'), matches: readCsv('matches'), history: readCsv('history_matches'), goals: readCsv('goals_all'), profiles: readCsv('profiles') });
