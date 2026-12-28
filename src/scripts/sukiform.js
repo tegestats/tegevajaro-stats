@@ -2,16 +2,7 @@
 // - お題（ドロップダウン）：本文が空（または前に入れた書き出しのまま）なら書き出しを入れる。書きかけなら、改行して足す。
 //   本文へは移らない（スマホでキーボードが急に出ないように）
 // - Turnstile（ボット対策）は、フォームが見えてきてから読み込む
-const TS_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-const whenTs = () => new Promise(res => {
-  if (window.turnstile) return res(window.turnstile);
-  if (!document.getElementById('ts-js')) {
-    const s = document.createElement('script');
-    s.id = 'ts-js'; s.src = TS_SRC; s.async = true;
-    document.head.append(s);
-  }
-  const t = setInterval(() => { if (window.turnstile) { clearInterval(t); res(window.turnstile); } }, 150);
-});
+import { whenTs } from './ts.js';
 
 for (const form of document.querySelectorAll('form[data-suki-form]')) {
   const ta = form.querySelector('textarea[name="body"]');
