@@ -12,7 +12,7 @@ import { newCard, freshKeys, pubOf, reportNo, normalizeCard, publicView, qrBody,
 import { readCsv } from '../src/lib/data.js';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
 import { sign } from '../src/lib/cardsign.js';
-import { checkName, checkBio, checkStyle, checkHinata } from '../src/lib/cardtext.js';
+import { checkName, checkBio, checkStyle, checkHinata, checkSns, snsUrl } from '../src/lib/cardtext.js';
 
 const FIX = JSON.parse(fs.readFileSync('tests/fixtures/card-v1.json', 'utf8'));   // テスト専用の鍵
 const D = cardData(), { key: KEY } = FIX.card, PUB = pubOf(KEY), NOW = Date.UTC(2026, 11, 27, 3);
@@ -30,9 +30,10 @@ test('試合の番号は日付で決まる：同じ日の試合はなく、試�
   for (const x of ['2021-03-14', '2024-02-29', '2027-05-23']) assert.equal(dateOf(dayOf(x)), x);
 });
 test('見せない項目は、未入力とまったく同じ QR・同じ称号になる', () => {
-  const empty = { oshi: null, first: null, style: 0, bio: '', hp: null }, body = v => Buffer.from(qrBody(v, PUB, NOW)).toString('hex');
+  const empty = { oshi: null, first: null, style: 0, bio: '', acc: null, hp: null }, body = v => Buffer.from(qrBody(v, PUB, NOW)).toString('hex');
   for (const k of SHOW) {
-    const hidden = publicView(full({ show: { [k]: false } })), none = publicView({ ...full(), [k]: empty[k] });
+    const all = o => full({ acc: { x: 'tege_test', ig: 'tege.test' }, ...o });
+    const hidden = publicView(all({ show: { [k]: false } })), none = publicView({ ...all(), [k]: empty[k] });
     assert.deepEqual(hidden, none, k); assert.equal(body(hidden), body(none), k); assert.equal(titleKey(hidden), titleKey(none), k);
   }
   assert.equal(body(publicView(full({ ms: [] }))), body(publicView(full({ m: [], ms: [] }))));
@@ -127,7 +128,7 @@ test('称号：どの時期にもあり、数や順位の言葉を使わない',
 });
 test('いちばん大きいカードでも、スマホで読める細かさ（81マス以下）', async () => {
   const days = D.matches.filter(m => m.gf !== null).map(m => m.day);
-  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), style: '応'.repeat(15), m: days, ms: days, hp: { no: 999, back: 'ABCDEFGHIJKL', s: 2026 } });
+  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), style: '応'.repeat(15), m: days, ms: days, acc: { x: 'W'.repeat(15), ig: 'w'.repeat(30) }, hp: { no: 999, back: 'ABCDEFGHIJKL', s: 2026 } });
   const q = makeQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', await encodeQr(c, NOW)), size = async o => makeQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', await encodeQr(full({ ...c, ...o }), NOW)).n;
   const mid = days.slice(-75);
   console.log(`  全${days.length}試合：${q.n}マス／75試合：${await size({ m: mid, ms: mid })}マス／自己紹介20文字：${await size({ bio: '崎'.repeat(20) })}マス`);
@@ -182,4 +183,19 @@ test('スマホの傾き：立てて持っても急に飛ばず、右・手前�
   const { lean } = await import('../src/card/shine.js'), near = (a, b, d) => assert.ok(a.every((v, i) => Math.abs(v - b[i]) < d), `${a} / ${b}`);
   near(lean(45, 0), [0, 45], 0.01); assert.ok(lean(45, 20)[0] > 10); assert.ok(lean(45, -20)[0] < -10); assert.ok(lean(60, 0)[1] > lean(30, 0)[1]);
   near(lean(89, 1), lean(91, 1), 3);   // まっすぐ立てた前後
+});
+test('X・Instagram：名前でも URL でも入れられる。行き先はこの2つのサイトの、人のページだけ', () => {
+  const ok = (k, v, want) => assert.deepEqual(checkSns(k, v), { ok: true, value: want }, v), ng = (k, v) => { assert.equal(checkSns(k, v).ok, false, v); assert.equal(snsUrl(k, v), '', v); };
+  ok('x', '', ''); ok('x', '@Tege_Test', 'Tege_Test'); ok('x', '＠Tege_Test', 'Tege_Test'); ok('x', 'https://x.com/Tege_Test?s=21', 'Tege_Test'); ok('x', 'twitter.com/@Tege_Test/', 'Tege_Test');
+  ok('ig', '@Tege.Test', 'tege.test'); ok('ig', 'https://www.instagram.com/tege.test/?igsh=abc', 'tege.test');
+  for (const v of ['a'.repeat(16), 'テゲ', 'a b', 'a.b', 'https://instagram.com/tege', 'https://evil.com/tege', 'https://x.com.evil.com/tege', 'https://evil.com/x.com/tege', 'x.com/logout', 'x.com/intent/post', 'intent', '../a', 'a/../b', 'a?b', 'a#b', 'javascript:alert(1)', '"><b>']) ng('x', v);
+  for (const v of ['a'.repeat(31), '.a', 'a.', 'a..b', 'accounts', 'p', 'https://x.com/tege', 'https://www.instagram.com/p/abc/', 'https://www.instagram.com/reel/abc/', 'a/b']) ng('ig', v);
+  assert.equal(snsUrl('x', 'Tege_Test'), 'https://x.com/Tege_Test'); assert.equal(snsUrl('ig', 'tege.test'), 'https://www.instagram.com/tege.test/'); assert.equal(snsUrl('constructor', 'a'), ''); assert.equal(snsUrl('x', ''), '');
+});
+test('X・Instagram：QR で届き、交換したカードにも残る。おかしな名前の QR は断る', async () => {
+  const acc = { x: 'Tege_Test', ig: 'tege.test' }, r = await decodeQr(await encodeQr(full({ acc }), NOW), PLAYERS);
+  assert.deepEqual(r.view.acc, acc); assert.deepEqual(normalizeFriend(makeFriend(r.view, null, D.matches, NOW), PLAYERS).value.acc, acc);
+  assert.deepEqual((await decodeQr(await encodeQr(full({ acc: { ig: 'tege' } }), NOW), PLAYERS)).view.acc, { ig: 'tege' });
+  assert.equal(card().acc, null); assert.ok(!('acc' in publicView(card())));
+  const b = qrBody({ name: 'テゲ', acc: { x: 'intent/post?text=a' } }, PUB, NOW); assert.equal((await decodeQr(b32([...b, ...await sign(KEY, b)]), PLAYERS)).ok, false);
 });

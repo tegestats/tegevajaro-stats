@@ -67,6 +67,25 @@ export function checkStyle(raw) {
   const bad = v && badText(v);
   return bad ? { ok: false, error: bad } : { ok: true, value: v };
 }
+// ---- X・Instagram のアカウント ----
+// at：リンクの作り方。行き先は、この2つのサイトの、点検した名前のページだけ
+const SNS = {
+  x: { name: 'X', host: /^(?:x|twitter)\.com$/, re: /^\w{1,15}$/, at: v => `https://x.com/${v}` },
+  ig: { name: 'Instagram', host: /^instagram\.com$/, re: /^(?!\.)(?!.*\.\.)[a-z0-9._]{1,30}(?<!\.)$/, at: v => `https://www.instagram.com/${v}/` },
+};
+export const SNS_KEYS = Object.keys(SNS), snsName = k => SNS[k].name;
+// 人のページではない場所（ログアウトや投稿の画面など）は、名前として受け付けない
+const SNS_PAGES = new Set(['home', 'i', 'intent', 'share', 'search', 'explore', 'settings', 'login', 'logout', 'signup', 'messages', 'notifications', 'compose', 'hashtag', 'account', 'accounts', 'p', 'reel', 'reels', 'stories', 'direct', 'tv', 'about', 'tos', 'privacy', 'web', 'oauth', 'download']);
+/** k：x か ig。「@名前」・名前だけ・プロフィールの URL のどれでもよい。空は「入れない」。返すのは @ なしの名前 */
+export function checkSns(k, raw) {
+  const s = cleanText(raw), url = s.match(/^(?:https?:\/\/)?(?:www\.|mobile\.|m\.)?([a-z]+\.com)\/([^/?#]*)/i);
+  if (!s) return { ok: true, value: '' };
+  let v = (url ? url[2] : s).replace(/^@/, ''); if (k === 'ig') v = v.toLowerCase();
+  if ((url && !SNS[k].host.test(url[1].toLowerCase())) || !SNS[k].re.test(v) || SNS_PAGES.has(v.toLowerCase())) return { ok: false, error: `${SNS[k].name}のアカウント名を確かめてください` };
+  return { ok: true, value: v };
+}
+/** アカウントのページ。形がおかしいものは ''（リンクにしない） */
+export const snsUrl = (k, id) => { const r = Object.hasOwn(SNS, k) ? checkSns(k, id) : { ok: false }; return r.ok && r.value ? SNS[k].at(r.value) : ''; };
 /** 自分用メモ（相手には渡らない）。長さだけ見る */
 export const cleanMemo = s => [...cleanText(s)].slice(0, MEMO_MAX).join('');
 

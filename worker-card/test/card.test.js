@@ -177,6 +177,12 @@ test('やめた SNS用QR の分は、前の画面から送られても登録し�
   assert.equal((await call(env, 'save', { data: { ...a.data, sk: POOL[11].key, ln: 'ab'.repeat(16), link: true, sns: { bio: true } } }, { token: a.token })).status, 200);
   const d = (await call(env, 'me', {}, { token: a.token })).data; for (const k of ['sk', 'ln', 'link', 'sns']) assert.ok(!(k in d), k);
 });
+test('X・Instagram のアカウントを保存できる。おかしな名前は断る', async () => {
+  const env = envOf(), a = await join(env, 'テゲ太'), save = acc => call(env, 'save', { data: { ...a.data, acc } }, { token: a.token });
+  assert.equal((await save({ x: 'Tege_Test', ig: 'tege.test' })).status, 200);
+  assert.deepEqual((await call(env, 'me', {}, { token: a.token })).data.acc, { x: 'Tege_Test', ig: 'tege.test' });
+  assert.notEqual((await save({ x: 'intent/post' })).status, 200);
+});
 test('保存ずみの名前は、あとから使えない言葉になっても断らない。新しい名前は点検する。鍵は変えられない', async () => {
   const env = envOf(), a = await join(env, 'テゲ太'), sql = s => env.DB.raw.exec(s);
   sql("UPDATE cards SET data = json_set(data, '$.name', '橋本啓吾')");   // 作ったあとで、同じ名前の選手が入った

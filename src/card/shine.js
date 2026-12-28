@@ -49,11 +49,12 @@ const RAD = Math.PI / 180, half = v => Math.max(-0.5, Math.min(0.5, v / 30)), tu
 let rest = null, goal = [0, 0], now = [0, 0], frame = 0, listening = false, asked = false, felt = false;
 /** 傾き（度）：[左右, 前後]。重力の向きから出すので、スマホを立てて持っても急に飛ばない */
 export const lean = (beta, gamma) => { const b = beta * RAD, g = gamma * RAD; return [Math.asin(Math.max(-1, Math.min(1, Math.cos(b) * Math.sin(g)))) / RAD, Math.atan2(Math.sin(b), Math.cos(b) * Math.cos(g)) / RAD]; };
-const cards = () => [...document.querySelectorAll('.cdc-live:not(.cd-under)')];
+const cards = () => [...document.querySelectorAll(':is(.cdc-live, .cdc-back):not(.cd-under)')];
+const BACK = 0.55;   // 裏（QRの面）は、相手のカメラで読みやすいように傾きを小さくする
 function follow() {
   frame = 0; if (calm()) { level(); return; }
   now = now.map((v, i) => v + (goal[i] - v) * 0.16);
-  for (const e of cards()) if (!e.classList.contains('cdc-on')) { e.classList.add('cdc-tilt'); tilt(e, now[0], now[1]); e.style.setProperty('--go', Math.min(0.9, Math.hypot(...now) * 2).toFixed(2)); }   // 指でさわっているあいだは、指のほうに合わせる
+  for (const e of cards()) if (!e.classList.contains('cdc-on')) { const k = e.classList.contains('cdc-back') ? BACK : 1; e.classList.add('cdc-tilt'); tilt(e, now[0] * k, now[1] * k); e.style.setProperty('--go', Math.min(0.9, Math.hypot(...now) * 2).toFixed(2)); }   // 指でさわっているあいだは、指のほうに合わせる
   if (now.some((v, i) => Math.abs(goal[i] - v) > 0.002)) frame = requestAnimationFrame(follow);
 }
 function level() { rest = null; goal = [0, 0]; now = [0, 0]; document.querySelectorAll('.cdc-tilt').forEach(e => { e.classList.remove('cdc-tilt'); tilt(e, 0, 0); }); }

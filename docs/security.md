@@ -10,7 +10,7 @@ CLAUDE.md から移したもの。
 - 背番号の画像は 256色に減色した PNG（`tools/jersey_numbers.py`）。画像を足すときも軽くする。
 - GitHub Actions の外部 Action は公式のみ、コミット SHA で固定する。
 - 日本語の改行は「文（。！？／）→ 節（、：）→ 文節（BudouX）」の順に優先する（見出し・短い表示）。説明の段落（`p`・スポットのひとこと・吹き出しなど）は文ごとに改行せず続けて流し、文節の途中でだけ切らない。ページはビルド後に文・節を `<span class="ss">`（inline-block）で包み、文節の切れ目に `<wbr>` を入れる（`integrations/phrase-break.mjs`、CSS は `word-break: keep-all`）。
-- 外部リンクには `rel="noopener noreferrer"`。リンク先 URL は `safeUrl` / `playerUrl` で Jリーグ・YouTube に限定する。例外：スタグルのページの最新節の案内（`stagruNewsUrl`。クラブ公式サイトの「スタジアムグルメ」の一覧）と、みやざき情報の案内だけ、クラブ公式サイト（tegevajaro.com）と Google マップ（スタジアム・おすすめスポット）へ固定のリンクを置く。ヘッダーの「次の試合」と日程ページのスタジアム名も Google マップへ（`venueMapUrl`。`fixtures.csv` の `venue` で検索する固定の形だけ）。相手チーム名は相手クラブの公式サイト（`src/config/clubs.js` に確かめて入れた https の URL だけ）、ヘッダーの「J2 〇位」は Jリーグ公式の J2 順位表へ。おすすめスポットの「公式サイト」ボタンは、確かめて `spots.csv` の `url` に入れた https の URL だけ（`siteUrl`）。
+- 外部リンクには `rel="noopener noreferrer"`。リンク先 URL は `safeUrl` / `playerUrl` で Jリーグ・YouTube に限定する。例外：スタグルのページの最新節の案内（`stagruNewsUrl`。クラブ公式サイトの「スタジアムグルメ」の一覧）と、みやざき情報の案内だけ、クラブ公式サイト（tegevajaro.com）と Google マップ（スタジアム・おすすめスポット）へ固定のリンクを置く。ヘッダーの「次の試合」と日程ページのスタジアム名も Google マップへ（`venueMapUrl`。`fixtures.csv` の `venue` で検索する固定の形だけ）。相手チーム名は相手クラブの公式サイト（`src/config/clubs.js` に確かめて入れた https の URL だけ）、ヘッダーの「J2 〇位」は Jリーグ公式の J2 順位表へ。おすすめスポットの「公式サイト」ボタンは、確かめて `spots.csv` の `url` に入れた https の URL だけ（`siteUrl`）。テゲサポカードの X・Instagram は、本人が書いたアカウント名を点検し、`https://x.com/名前`・`https://www.instagram.com/名前/` の形だけで作る（`src/lib/cardtext.js` の `checkSns`・`snsUrl`。貼られた URL はそのまま使わない）。
 
 ## テゲサポカード（`worker-card/`・`src/card/`。くわしくは `docs/card.md`）
 - 誰のカードかは、必ずセッション（顔認証のあとに渡す合言葉）から決める。送られてきたカードの番号では決めない。合言葉はハッシュだけを保存する。

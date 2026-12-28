@@ -1,4 +1,5 @@
 // テゲサポカードの見た目：画面のカード（DOM）と、ポスト用の画像（canvas）。文字はすべて文字として入れる（HTML にしない）
+import { snsName } from '../lib/cardtext.js';
 import { BODY, LINES, LINE_W, NUMS, NUM_H, NUM_W, NUM_C, NUM_MAX } from './shirtart.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -43,7 +44,18 @@ export function shirt({ no, back = '', hp = false }, cls = '', box = '0 0 100 10
 const STATS = [['p', '公式戦'], ['w', '勝利'], ['g', 'ゴール']];
 // シャツのまわりの、きらきらとハート（場所と大きさは card.css の .cdc-s1〜7）
 const glints = () => [1, 2, 3, 4, 5, 6, 7].map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
-/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, firstLine, stat:{from,p,w,g}|null, style, own（style が自分の言葉）, bio, hp, swaps（交換した枚数。自分のカードだけ） } */
+// X・Instagram のアイコン（src/components/LinkItem.astro と同じ絵。ロゴは各サービスの決まりどおり黒1色で、色を付けない）
+const SNS_ART = {
+  x: () => [s('path', { fill: 'currentColor', d: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' })],
+  ig: () => [s('g', { fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2' }, s('rect', { x: 2.1, y: 2.1, width: 19.8, height: 19.8, rx: 5.8 }), s('circle', { cx: 12, cy: 12, r: 4.9 }), s('circle', { cx: 18.2, cy: 5.8, r: 1.4, fill: 'currentColor', stroke: 'none' }))],
+};
+/** アカウントのアイコン。リンクを押したときは、カードの動き（タップ）を起こさない */
+const snsEl = ({ k, id, href }) => {
+  const label = `${snsName(k)} @${id}`, art = s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, ...SNS_ART[k]());
+  return href ? h('a', { class: 'cdc-sns', href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': label, title: label, 'data-noi18n': '', on: { click: e => e.stopPropagation() } }, art)
+    : h('span', { class: 'cdc-sns', role: 'img', 'aria-label': label, 'data-noi18n': '' }, art);
+};
+/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, firstLine, stat:{from,p,w,g}|null, style, own（style が自分の言葉）, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, swaps（交換した枚数。自分のカードだけ） } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
   const title = h('p', { class: 'cdc-title' }, m.title), name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
@@ -57,6 +69,7 @@ export function cardEl(m, { enter = false } = {}) {
       h('ul', { class: 'cdc-stat' }, STATS.map(([k, n]) => h('li', {}, h('b', { 'data-n': String(m.stat[k]), 'data-noi18n': '' }, String(m.stat[k])), h('span', {}, n))))),
     m.style && h('ul', { class: 'cdc-chips' }, h('li', { class: 'cdc-style', 'data-noi18n': !!m.own }, m.style)),
     m.bio && h('p', { class: 'cdc-bio', 'data-noi18n': '' }, m.bio),
+    m.acc?.length > 0 && h('div', { class: 'cdc-acc' }, m.acc.map(snsEl)),
     m.swaps > 0 && h('p', { class: 'cdc-swaps' }, `交換したカード：${m.swaps}枚`),
     enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), [deco('cdc-sheen'), deco('cdc-glare')]);
 }
