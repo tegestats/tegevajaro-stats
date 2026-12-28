@@ -90,13 +90,15 @@ function model(v, { stats, title, sample = false } = {}) {
     stat: st ? { from: v.first === PRE ? 'J参入から' : 'あの日から', p: st.p, w: st.w, g: st.g } : null,
     style: styleName(v.style), own: typeof v.style === 'string', bio: v.bio || '' };
 }
+// 自分のカードの画面とポスト用の画像だけに、交換した枚数を小さく出す（相手には渡さない。0枚のときは出さない）
+const myModel = () => ({ ...model(publicView(S.card)), swaps: S.order.length });
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
 const liveEl = (m, o = {}) => alive(cardEl(m, o), { enter: o.enter, delay: o.enter && m.hp ? 1400 : 0 });
 // 自分のカードは、表（カード）と裏（交換用のQR）の1枚。画面を作り直しても同じ入れ物を使い続ける（動きが途中で切れないように）
 const flip = h('div', { class: 'cd-flip' });
 let homeCard = null, homeKey = '', backSide = null;
 const frontCard = () => {
-  const m = model(publicView(S.card)), k = JSON.stringify([m, S.stopped]);
+  const m = myModel(), k = JSON.stringify([m, S.stopped]);
   if (k !== homeKey || !homeCard) { homeCard = alive(cardEl(m, { enter: true }), { enter: true, delay: m.hp ? 1400 : 0, tap: S.stopped ? null : () => startExchange() }); if (!S.stopped) homeCard.querySelector('.cdc-b').append(h('button', { type: 'button', class: 'cdc-tap' }, 'タップするとQRが出ます')); homeKey = k; }
   return homeCard;
 };
@@ -413,7 +415,9 @@ function friendDialog(fk) {
     return [friendEl(f, { enter: true }), commonEl(f), pairEl(f),
       h('p', { class: 'cd-hint' }, `交換した日：${jpDate(f.day)}`), f.game && byDay.get(f.game) && h('p', { class: 'cd-hint' }, 'その日の試合：', matchLine(f.game)),
       h('label', { class: 'cd-lab', for: 'cdMemo' }, '自分用メモ（相手には渡りません）'), memo, h('p', { class: 'cd-hint' }, '人を傷つけることは書かないでください'),
-      f.rid && h('p', { class: 'cd-hint' }, '報告番号：', h('span', { 'data-noi18n': '' }, f.rid), ' ', link('困ったときは', root.dataset.contact)),
+      f.rid && h('p', { class: 'cd-hint' }, '報告番号：', h('span', { 'data-noi18n': '' }, f.rid)),
+      // 番号は URL に載せず、このタブの中だけで連絡フォームへ渡す（受け取るのは src/scripts/contactform.js）
+      f.rid && h('p', { class: 'cd-links' }, h('a', { class: 'cd-link', href: root.dataset.contact, on: { click: () => { try { sessionStorage.setItem('tg:report', f.rid); } catch { /* 渡せないときは、番号を見て書いてもらう */ } } } }, 'このカードについて連絡する')),
       h('div', { class: 'cd-row' }, btn('このカードを消す', async () => { put(); const y = await ask('交換したカードを消しますか？', '元に戻せません。相手には伝わりません。', '消す', '消さない'); if (y) { dropFriend(fk); close(); } }))];
   });
 }
@@ -439,7 +443,7 @@ async function post(b, m) {
     const text = `テゲサポカードを作りました！\n${D.hashtags}`, url = D.postUrl;
     let file;
     try {
-      file = await cardImage(model(publicView(S.card)), root.dataset.logo);
+      file = await cardImage(myModel(), root.dataset.logo);
     } catch { throw new Error('画像を作れませんでした'); }
     if (touch && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: url ? `${text}\n${url}` : text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     const a = h('a', { href: URL.createObjectURL(file), download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -449,7 +453,7 @@ async function post(b, m) {
 function postDialog() {
   dialog('画像でポスト', () => {
     const m = msgEl(), b = main('画像を作る', () => post(b, m));
-    return [cardEl(model(publicView(S.card))), h('p', { class: 'cd-hint' }, '画像にQRは入りません。交換は、会ったときに'), h('div', { class: 'cd-row' }, b), m, h('p', { class: 'cd-links' }, safety())];
+    return [cardEl(myModel()), h('p', { class: 'cd-hint' }, '画像にQRは入りません。交換は、会ったときに'), h('div', { class: 'cd-row' }, b), m, h('p', { class: 'cd-links' }, safety())];
   });
 }
 
@@ -469,9 +473,13 @@ function moveDialog() {
 }
 function wipeDialog() {
   dialog('カードを全部消す', close => {
-    const m = msgEl(), b = main('全部消す', () => busy(b, m, async () => { await wipeAll(); close(); go('home'); }));
+    const how = () => h('p', { class: 'cd-links' }, link('スマホに残る顔認証の消し方', root.dataset.safety + '#delete'));
+    const box = h('div', { class: 'cd-wipe' }), m = msgEl(), b = main('全部消す', () => busy(b, m, async () => {
+      const keyed = S.keyed; await wipeAll(); if (!keyed) { close(); go('home'); return; }
+      box.replaceChildren(h('p', { class: 'cd-p cd-big', role: 'status' }, 'カードを消しました'), h('p', { class: 'cd-p' }, 'スマホには、顔認証用の鍵（パスキー）が残っています。いらなければ、ご自分で消してください。'), how(), h('div', { class: 'cd-row' }, main('カードの画面へ', () => { close(); go('home'); })));
+    }));
     if (S.keyed && !S.token) return [h('p', { class: 'cd-p' }, '先に、顔認証でカードを開いてください。'), backBtn()];
-    return [h('p', { class: 'cd-p' }, '元に戻せません。相手に渡したカードは残ります。自分のカード・交換したカード・メモが、このスマホとサーバーから消えます。'), h('div', { class: 'cd-row' }, b), m];
+    box.append(...[h('p', { class: 'cd-p' }, '元に戻せません。相手に渡したカードは残ります。自分のカード・交換したカード・メモが、このスマホとサーバーから消えます。'), S.keyed && how(), h('div', { class: 'cd-row' }, b), m].filter(Boolean)); return [box];
   });
 }
 function closeDialog() {

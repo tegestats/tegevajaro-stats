@@ -43,7 +43,7 @@ export function shirt({ no, back = '', hp = false }, cls = '', box = '0 0 100 10
 const STATS = [['p', '公式戦'], ['w', '勝利'], ['g', 'ゴール']];
 // シャツのまわりの、きらきらとハート（場所と大きさは card.css の .cdc-s1〜7）
 const glints = () => [1, 2, 3, 4, 5, 6, 7].map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
-/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, firstLine, stat:{from,p,w,g}|null, style, own（style が自分の言葉）, bio, hp } */
+/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, firstLine, stat:{from,p,w,g}|null, style, own（style が自分の言葉）, bio, hp, swaps（交換した枚数。自分のカードだけ） } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
   const title = h('p', { class: 'cdc-title' }, m.title), name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
@@ -57,6 +57,7 @@ export function cardEl(m, { enter = false } = {}) {
       h('ul', { class: 'cdc-stat' }, STATS.map(([k, n]) => h('li', {}, h('b', { 'data-n': String(m.stat[k]), 'data-noi18n': '' }, String(m.stat[k])), h('span', {}, n))))),
     m.style && h('ul', { class: 'cdc-chips' }, h('li', { class: 'cdc-style', 'data-noi18n': !!m.own }, m.style)),
     m.bio && h('p', { class: 'cdc-bio', 'data-noi18n': '' }, m.bio),
+    m.swaps > 0 && h('p', { class: 'cdc-swaps' }, `交換したカード：${m.swaps}枚`),
     enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), [deco('cdc-sheen'), deco('cdc-glare')]);
 }
 
@@ -107,6 +108,7 @@ export async function cardImage(m, logoUrl) {
     }],
     m.style && [78, y => { g.font = `700 40px ${F}`; const w = Math.min(860, g.measureText(m.style).width + 76); g.fillStyle = '#FFFFFF'; box(CX - w / 2, y, w, 78, 39); g.fill(); mid(m.style, CX, y + 53, w - 50, 700, 40, hp ? PINK : '#3A3236', 24); }],
     lines.length > 0 && [lines.length * 64, y => lines.forEach((t, i) => mid(t, CX, y + 48 + i * 64, 900, 700, 44, FG))],
+    m.swaps > 0 && [48, y => mid(`交換したカード：${m.swaps}枚`, CX, y + 36, 860, 700, 36, SUB)],
   ].filter(Boolean);
   const sum = list.reduce((a, [n]) => a + n, 0), joints = list.length - 1 - (hp ? 1 : 0), gap = Math.min(64, (END - TOP - sum) / Math.max(1, joints));   // シャツと称号はくっつける
   let y = TOP + (END - TOP - sum - gap * joints) / 2; const at = list.map(([n], i) => { const v = y; y += n + (hp && i === 0 ? 0 : gap); return v; });

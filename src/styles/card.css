@@ -71,7 +71,15 @@
 .cd-bk { min-height: 40px; padding: 6px 18px; font-size: .88rem; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--brand); flex: none; }
 .cd-back .cd-bk { box-shadow: inset 0 0 0 1.5px var(--brand), 0 2px 10px rgba(230, 46, 139, .16); }
 .cd-safety { display: grid; gap: 14px; }
-.cd-safety ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; line-height: 1.8; }
+.cd-safety h3 { margin: 18px 0 6px; font-size: 1rem; }
+.cd-safety p { margin: 0 0 8px; line-height: 1.8; }
+.cd-safety :is(ul, ol) + p { margin-top: 10px; }
+.cd-safety h2 + p { margin-top: 10px; }
+.cd-safety ul > li { list-style: none; position: relative; }
+.cd-safety ul > li::before { content: '・'; position: absolute; left: -1.1em; }
+.cd-safety section { scroll-margin-top: calc(var(--navh, 0px) + 16px); }
+.cd-wipe { display: grid; gap: 12px; }
+.cd-safety :is(ul, ol) { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; line-height: 1.8; }
 /* 画面いっぱいの演出 */
 .cd-stage { box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 20px; overflow: hidden; background: #fff; color: var(--fg); outline: 0; }
 .cd-stage[open] { display: grid; place-content: center; justify-items: center; gap: 18px; }
@@ -228,3 +236,5 @@ button.cdc-tap { display: block; justify-self: center; align-self: center; borde
 .cd-own { display: grid; gap: 6px; margin-top: 12px; }
 .cd-own[hidden] { display: none; }
 .cd-dlg-h h2:focus { outline: none; }
+.cdc-swaps { margin-top: 10px !important; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.cdc-hp .cdc-swaps { color: #fff; }

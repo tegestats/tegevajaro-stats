@@ -3,10 +3,21 @@ import { mountTs, wireSubmit } from './ts.js';
 import { nameKeys, matchName } from '../lib/namesearch.js';
 
 const ct = document.querySelector('form[data-contact-form]');
+// テスト用サイトだけ：交換したカードの画面から来たら、報告番号を「内容」に入れておく（番号は1回読んだら消す）
+let head = '';
+if (import.meta.env.PUBLIC_TEGESTA_TEST === '1' && ct) {
+  let no = ''; try { no = sessionStorage.getItem('tg:report') || ''; sessionStorage.removeItem('tg:report'); } catch { /* 使えない画面では何もしない */ }
+  if (/^[A-Z2-7]{5}-[A-Z2-7]{5}$/.test(no)) {
+    const body = ct.querySelector('textarea[name="body"]'), note = document.createElement('p');
+    head = `報告番号：${no}`; body.value = `${head}\n\n`; ct.querySelector('input[name="kind"][value="その他"]').checked = true;
+    note.className = 'note'; note.textContent = '報告番号を入れました。番号の下に、困ったことを書いてください。'; body.closest('label').before(note);
+  }
+}
 if (ct) wireSubmit(ct, mountTs(ct, 'contact'), f => {
   const body = { kind: String(f.get('kind') || ''), org: String(f.get('org') || ''), reply: String(f.get('reply') || ''), body: String(f.get('body') || ''), website: String(f.get('website') || '') };
   if (!body.kind) return 'ご連絡の種類を選んでください';
   if ([...body.body.trim()].length < 5) return 'ご連絡の内容を書いてください';
+  if (head && body.body.trim() === head) return '番号の下に、困ったことを書いてください';
   return body;
 }, '受け付けました。確認して対応します。ありがとうございます。');
 
