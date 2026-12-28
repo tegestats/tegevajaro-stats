@@ -57,7 +57,6 @@ const watchSize = () => {
 export const fitCard = el => { (sized ??= watchSize()).observe(el); return el; };
 
 // 上の大きなシャツは、自分の番号があるひなたプレーヤーだけ。ほかの人は、称号と名前を大きく出す（推しの背番号は、名前の下に小さく）
-const STATS = [['p', '公式戦'], ['w', '勝利'], ['g', 'ゴール']];
 // シャツのまわりの、きらきらとハート（場所と大きさは card.css の .cdc-s1〜7）
 const glints = () => [1, 2, 3, 4, 5, 6, 7].map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
 // X・Instagram のアイコン（src/components/LinkItem.astro と同じ絵。ロゴは各サービスの決まりどおり黒1色で、色を付けない）
@@ -73,7 +72,7 @@ const snsEl = ({ k, id, href }) => {
 };
 /** 手書きのサイン（黒いペン。ピンクの面では白） */
 export const signEl = sign => { const l = readPen(sign); return l && s('svg', { viewBox: `0 0 ${PEN_W} ${PEN_H}`, class: 'cdc-sign', role: 'img', 'aria-label': 'サイン' }, ...penPaths(l).map(d => s('path', { d, pathLength: 1 }))); };
-/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, firstLine, stat:{from,p,w,g}|null, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, swaps（交換した枚数。自分のカードだけ）, quiz:{right,title}|null（クイズの結果。自分のカードだけ） } */
+/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, swaps（交換した枚数。自分のカードだけ）, quiz:{right,title}|null（クイズの結果。自分のカードだけ） } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
   const title = h('p', { class: 'cdc-title' }, m.title), name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
@@ -86,8 +85,6 @@ export function cardEl(m, { enter = false } = {}) {
       m.hp ? h('div', { class: 'cdc-hero' + (sign ? ' cdc-duo' : '') }, glints(), shirtEl, sign) : h('div', { class: 'cdc-hero cdc-me' }, glints(), title, name, sign),
       m.hp && [title, name],
       m.oshi && h('p', { class: 'cdc-oshi' }, h('span', { class: 'cdc-tag' }, '推し'), shirt(m.oshi, 'cd-mini'), h('span', {}, m.oshi.name)),
-      m.stat && h('div', { class: 'cdc-since' }, h('p', { class: 'cdc-first' }, m.firstLine), h('p', { class: 'cdc-from' }, m.stat.from),
-        h('ul', { class: 'cdc-stat' }, STATS.map(([k, n]) => h('li', {}, h('b', { 'data-n': String(m.stat[k]), 'data-noi18n': '' }, String(m.stat[k])), h('span', {}, n))))),
       (m.style || m.acc?.length > 0) && h('div', { class: 'cdc-row' },
         m.style && h('p', { class: 'cdc-style', 'data-noi18n': !!m.own }, m.style), m.acc?.map(snsEl)),
       m.bio && h('p', { class: 'cdc-bio', 'data-noi18n': '' }, m.bio),
@@ -124,7 +121,7 @@ export async function cardImage(m, logoUrl) {
   const lines = []; g.font = `700 44px ${F}`;
   for (const c of m.bio || '') { const l = lines.at(-1); if (l === undefined || (g.measureText(l + c).width > 860 && !/[、。！？!?）」ー…]/.test(c))) lines.push(c); else lines[lines.length - 1] = l + c; }
   // サイン：ほかの項目が多いときは、少し小さくして収める
-  const pen = m.sign && readPen(m.sign), rest = (hp ? 660 : 260) + (m.oshi ? 96 : 0) + (m.stat ? 330 : 0) + (m.style ? 78 : 0) + lines.length * 64 + (m.quiz ? 64 : 0) + (m.swaps > 0 ? 48 : 0), penH = Math.max(150, Math.min(400, END - TOP - rest - 120));
+  const pen = m.sign && readPen(m.sign), rest = (hp ? 660 : 260) + (m.oshi ? 96 : 0) + (m.style ? 78 : 0) + lines.length * 64 + (m.quiz ? 64 : 0) + (m.swaps > 0 ? 48 : 0), penH = Math.max(150, Math.min(480, END - TOP - rest - 120));
   // 上から並べるもの：[高さ, 描き方(上の位置)]。余った高さは、間と上下に分ける
   const list = [
     hp && [430, y => { g.save(); g.shadowColor = 'rgba(150,20,90,.28)'; g.shadowBlur = 34; g.shadowOffsetY = 16; g.fillStyle = PINK; g.translate(CX - 235, y - 10); g.scale(4.7, 4.7); g.fill(new Path2D(BODY)); g.restore(); draw({ ...hp, hp: true }, CX - 235, y - 10, 470); }],
@@ -142,11 +139,6 @@ export async function cardImage(m, logoUrl) {
       g.font = `800 52px ${F}`; const tw = Math.min(560, g.measureText(m.oshi.name).width), x0 = CX - (134 + 16 + 96 + 14 + tw) / 2;   // 推し → シャツ → 名前
       g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, y + 16, 134, 64, 32); g.fill(); mid('推し', x0 + 67, y + 62, 110, 800, 38, hp ? PINK : '#FFFFFF');
       draw(m.oshi, x0 + 150, y, 96); fit(m.oshi.name, x0 + 260, y + 67, tw + 2, 800, 52, FG);
-    }],
-    m.stat && [330, y => {
-      g.fillStyle = hp ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.82)'; box(90, y, W - 180, 330, 44); g.fill();
-      mid(m.firstLine, CX, y + 66, 820, 700, 38, SUB); mid(m.stat.from, CX, y + 122, 820, 700, 36, FG);
-      STATS.forEach(([k, n], i) => { const x = 90 + (W - 180) * (i * 2 + 1) / 6; mid(String(m.stat[k]), x, y + 236, 280, 800, 112, INK); mid(n, x, y + 290, 280, 700, 38, FG); });
     }],
     m.style && [78, y => { g.font = `700 40px ${F}`; const w = Math.min(860, g.measureText(m.style).width + 76); g.fillStyle = '#FFFFFF'; box(CX - w / 2, y, w, 78, 39); g.fill(); mid(m.style, CX, y + 53, w - 50, 700, 40, hp ? PINK : '#3A3236', 24); }],
     lines.length > 0 && [lines.length * 64, y => lines.forEach((t, i) => mid(t, CX, y + 48 + i * 64, 900, 700, 44, FG))],

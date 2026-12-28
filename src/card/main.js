@@ -1,6 +1,6 @@
 // テゲサポカードの画面（/card/）。計算は src/lib/cardcore.js、保存と顔認証は store.js、カードの絵は view.js
 import qrcode from 'qrcode-generator';
-import { SHOW, PRE, normalizeCard, publicView, sameOshi, titleKey, titleText, statsSince, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, todayNo, FRIEND_MAX } from '../lib/cardcore.js';
+import { SHOW, PRE, normalizeCard, publicView, sameOshi, titleKey, titleText, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, todayNo, FRIEND_MAX } from '../lib/cardcore.js';
 import { checkName, checkBio, checkStyle, checkHinata, checkSns, snsUrl, snsName, SNS_KEYS, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
@@ -85,14 +85,11 @@ const ask = (title, text, yes, no) => new Promise(ok => {
 const busy = async (b, msg, fn) => { b.disabled = true; msg.textContent = ''; try { await fn(); } catch (e) { msg.textContent = e.message; } finally { b.disabled = false; } };
 const msgEl = () => h('p', { class: 'cd-msg', role: 'status' });
 
-/** カードの中身 → 見た目の材料。until：試合数をこの日で止める。link：X・Instagram のアイコンを押せるようにする（登録した相手のカードだけ） */
-function model(v, { stats, title, sample = false, link = false } = {}) {
-  const p = v.oshi?.id ? byId.get(v.oshi.id) : null, first = v.first !== undefined && v.first !== null;
-  const st = first ? stats || statsSince(D.matches, v.first, todayNo()) : null, m = first && v.first !== PRE ? byDay.get(v.first) : null;
+/** カードの中身 → 見た目の材料。link：X・Instagram のアイコンを押せるようにする（登録した相手のカードだけ） */
+function model(v, { title, sample = false, link = false } = {}) {
+  const p = v.oshi?.id ? byId.get(v.oshi.id) : null;
   return { name: v.name, sample, title: titleText(title || titleKey(v), O.styles), hp: v.hp || null,
     oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}` } : { no: 0, pos: '', name: '箱推し' },
-    firstLine: !first ? '' : v.first === PRE ? 'J参入の前から見ています' : `はじめての試合：${jpDate(v.first)}${m ? ` ${m.opp}戦` : ''}`,
-    stat: st ? { from: v.first === PRE ? 'J参入から' : 'あの日から', p: st.p, w: st.w, g: st.g } : null,
     style: styleName(v.style), own: typeof v.style === 'string', bio: v.bio || '', sign: v.sign || '',
     acc: SNS_KEYS.filter(k => v.acc?.[k]).map(k => ({ k, id: v.acc[k], href: link ? snsUrl(k, v.acc[k]) : '' })) };
 }
@@ -256,7 +253,7 @@ function editor(k, done) {
     const cur = c.first ? byDay.get(c.first)?.s : c.first === PRE ? 'pre' : '', sea = seasonSel(cur || '', [['', '時期を選ぶ'], ['pre', '2020年以前から']]), list = h('select', { 'aria-label': '試合' });
     const fill = () => { const l = D.matches.filter(m => m.s === sea.value && played(m)); list.hidden = !l.length; list.replaceChildren(...l.map(m => h('option', { value: String(m.day), selected: m.day === c.first }, `${jpDate(m.day)} ${m.opp}戦（${m.ha === 'H' ? 'ホーム' : 'アウェイ'}）`))); };
     sea.addEventListener('change', fill); fill();
-    return [h('p', { class: 'cd-hint' }, 'だいたいで大丈夫。いちばん近い試合を選んでください'), sea, list, box.el, msg, saveRow(save(() => {
+    return [h('p', { class: 'cd-hint' }, '称号を決めるのに使います。日付はカードに出ません。だいたいで大丈夫なので、いちばん近い試合を選んでください'), sea, list, box.el, msg, saveRow(save(() => {
       const day = !sea.value ? null : sea.value === 'pre' ? PRE : Number(list.value);
       const moved = day !== c.first; commit(x => { x.first = day; }); if (day && moved) went([day]);   // 変えずに保存したときは、行った試合に足さない
     }), c.first !== null && btn('消す', () => commit(x => { x.first = null; })))];
@@ -397,7 +394,7 @@ function qrSide() {
 const sideEl = () => (view === 'qr' ? qrSide() : homeEl());
 const commonEl = f => f.common?.length && h('div', { class: 'cd-common' }, h('h3', {}, `一緒だった試合：${f.common.length}試合`), h('ul', {}, f.common.map(d => h('li', {}, matchLine(d)))));
 const pairEl = f => f.sameOshi && h('div', { class: 'cd-pair' }, h('h3', {}, 'おそろい'), h('ul', {}, h('li', {}, model(f).oshi?.name || '')));
-const friendEl = (f, { link = false, ...o } = {}) => liveEl(model(f, { stats: f.stats, title: f.title, link }), o);
+const friendEl = (f, { link = false, ...o } = {}) => liveEl(model(f, { title: f.title, link }), o);
 let dec = { p: null, r: null, who: null };
 function scanView() {
   if (dec.p !== S.scan.p) {   // 署名と中身を確かめてから出す
@@ -475,7 +472,7 @@ function friendsBox() {
   if (!S.order.length) return view === 'friends' ? panel('交換したカード', h('p', { class: 'cd-p' }, 'まだありません。交換すると、ここに並びます。')) : null;
   const box = h('div', { class: 'cd-panel' });
   const row = k => {
-    const f = S.friends[k], m = model(f, { stats: f.stats, title: f.title });
+    const f = S.friends[k], m = model(f, { title: f.title });
     return h('li', {}, h('button', { type: 'button', on: { click: () => friendDialog(k) } }, f.hp ? shirt({ ...f.hp, hp: true }) : shirt(m.oshi || { no: null }), h('span', { class: 'cd-fn', 'data-noi18n': '' }, f.name), h('span', { class: 'cd-fd' }, jpDate(f.day))));
   };
   const paint = () => {

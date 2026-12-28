@@ -17,22 +17,13 @@ function burst(el, n = 22) {
   }
 }
 /** 数字が0から上がる */
-function count(el, delay = 0) {
-  for (const b of el.querySelectorAll('.cdc-stat b')) {
-    const to = Number(b.dataset.n), t0 = performance.now() + delay, ms = 900; b.textContent = '0';
-    const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / ms)); b.textContent = String(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1 && b.isConnected) requestAnimationFrame(step); else b.textContent = String(to); };
-    requestAnimationFrame(step);
-  }
-}
 function arrive(el, delay) {
   const q = c => el.querySelector(c), at = ms => delay + ms;
   if (!delay) run(el, [{ transform: 'perspective(900px) rotateY(-100deg) scale(.7)', opacity: 0 }, { transform: 'perspective(900px) rotateY(14deg) scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'perspective(900px) rotateY(0) scale(1)', opacity: 1 }], { duration: 750, easing: 'ease-out' });
   run(q('.cdc-shirt'), [{ transform: 'translateY(-46px) scale(1.7) rotate(-8deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(420), duration: 520, easing: SPRING });
   run(q('.cdc-title'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { delay: at(820), duration: 420, easing: SPRING });
   run(q('.cdc-name'), [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(980), duration: 420, easing: SPRING });
-  el.querySelectorAll('.cdc-stat li').forEach((x, i) => run(x, [{ transform: 'translateY(16px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(1120 + i * 110), duration: 380, easing: SPRING }));
   el.querySelectorAll('.cdc-sign path').forEach((x, i, l) => { const ms = 900 / l.length; run(x, [{ strokeDasharray: '1 1', strokeDashoffset: 1, opacity: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0, opacity: 1 }], { delay: at(1250 + i * ms), duration: ms, easing: 'ease-in-out' }); });   // サインは、書いているように
-  count(el, at(1120));
   setTimeout(() => { if (el.isConnected) burst(el, 26); }, at(720));
 }
 /** タップ：シャツ（ない人は名前）がくるっと1回転して、きらきら */
@@ -40,7 +31,7 @@ function cheer(el) {
   if (el.dataset.busy) return; el.dataset.busy = '1'; setTimeout(() => { delete el.dataset.busy; }, 900);
   run(el.querySelector('.cdc-shirt') || el.querySelector('.cdc-name'), [{ transform: 'none' }, { transform: 'translateY(-16px) rotateY(180deg) scale(1.14)', offset: 0.45 }, { transform: 'rotateY(360deg)' }], { duration: 850, easing: 'cubic-bezier(.3, .7, .3, 1)' });
   run(el.querySelector('.cdc-title'), [{ transform: 'none' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { delay: 160, duration: 380 });
-  count(el); burst(el);
+  burst(el);
 }
 const tilt = (el, x, y) => { const p = el.style; p.setProperty('--ry', `${x * 18}deg`); p.setProperty('--rx', `${-y * 12}deg`); p.setProperty('--hx', `${x * 150}px`); p.setProperty('--gx', `${(x + 0.5) * 100}%`); p.setProperty('--gy', `${(y + 0.5) * 100}%`); };
 
