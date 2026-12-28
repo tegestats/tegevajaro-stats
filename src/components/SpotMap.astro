@@ -8,6 +8,7 @@ import { STADIUM, href } from '../lib/util.js';
 interface Props { spots: { id: string; name: string; lat: string | number; lng: string | number }[] }
 const { spots } = Astro.props;
 const { lng0, lat0, kx, ky } = MAP.proj;
+// 緯度・経度 → 地図の座標（1＝約100m）
 const xy = (lat: number, lng: number) => [Math.round((lng - lng0) * kx * 10) / 10, Math.round((lat0 - lat) * ky * 10) / 10];
 const pins = spots.map(s => { const [x, y] = xy(+s.lat, +s.lng); return { id: s.id, name: s.name, x, y }; });
 const [sx, sy] = xy(STADIUM.lat, STADIUM.lng);

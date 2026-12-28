@@ -1,4 +1,5 @@
 ---
+// ランキング1つぶんのカード
 import PostBox from './PostBox.astro';
 import { shortPost } from '../lib/shareimg.js';
 import { cardUrl } from '../lib/cards.js';
@@ -13,6 +14,7 @@ const champs = rows.filter(r => r._rank === 1);
 // 首位浮上：前の節で1位でなかった人が1位
 const climbed = champs.some(r => r._new || r._move > 0);
 const vals = rows.map(r => r.value), lo = Math.min(...vals), hi = Math.max(...vals);
+// 棒の長さ（%）。asc は小さいほど上位なので、小さい値を長くする。短すぎて見えなくならないよう、いちばん短くても 25（asc）・4 にする
 const width = v => Math.round(meta.asc ? (hi === lo ? 100 : 25 + 75 * (hi - v) / (hi - lo)) : (hi > 0 ? Math.max(4, v / hi * 100) : 4));
 // 「1つ」「9つ」のように数える（10からは「つ」を付けない：「10下がった」）
 const steps = n => n < 10 ? `${n}つ` : `${n}`;

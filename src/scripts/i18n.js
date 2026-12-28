@@ -1,4 +1,4 @@
-// 英語表示の切りかえ（ヘッダーの「English／日本語」ボタン）
+// 英語表示の切りかえ（ヘッダーの「EN／日本語」ボタン）
 // ・選んだ言語はこの端末に覚える（localStorage の tg:lang）。英語のときは、表示の前に <head> の小さなスクリプト（src/config/inline.js の LANG_EARLY）が
 //   ページを隠して辞書（/i18n/en.json）を読み始め、ここで訳し終わったら見せる
 // ・ページの文は要素ごとに辞書で引いて英語にする（src/lib/i18n.js）。あとから JS で足された・書きかえられた文も MutationObserver で訳す
@@ -141,7 +141,7 @@ export async function toEnglish() {
   }
 }
 
-// 切りかえボタン（ヘッダーの .lang-btn）。英語のときは「日本語」、日本語のときは「English」と出す
+// 切りかえボタン（ヘッダーの .lang-btn）。英語のときは「日本語」、日本語のときは「EN」と出す
 function setupButtons() {
   const show = (b, en) => { b.textContent = en ? '日本語' : 'EN'; b.lang = en ? 'ja' : 'en'; b.setAttribute('aria-label', en ? '日本語で表示' : 'English'); };
   // 「メニュー」の「知ってると便利」の切りかえ（押すとヘッダーのボタンを押したのと同じ。src/scripts/site.js）

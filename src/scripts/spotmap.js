@@ -14,6 +14,7 @@ export function initSpotMap() {
   const names = svg.querySelector('.smap-names');
   // 寄ったときの町名（下の drawTowns）
   const townsG = svg.querySelector('.smap-towns');
+  // TA：この倍率より寄ったら町名を出す／FS：町名の字の大きさ（px）／MAXN：一度に出す町名の上限
   const TA = 1.1, FS = 10.5, MAXN = 140;
   let towns = null, loading = false, tq = 0;
   let cur = null;   // 押されているピン（吹き出しを出しているもの）
@@ -197,7 +198,7 @@ export function initSpotMap() {
     if (!id) { select(null); return; }
     const m = marks.find(x => x.dataset.id === id); if (!m) return;
     size();
-    s = Math.min(s, 0.45);
+    s = Math.min(s, 0.45);   // 遠くから選んだときに寄る大きさ（1px＝約45m）
     cx = Number(m.dataset.x); cy = Number(m.dataset.y) - 6 * s;
     // スマホの一覧が地図の下に重なっているときは、ピンを見えているところ（上の方）に
     const sheet = root.closest('.gmap')?.querySelector('.gm-side');

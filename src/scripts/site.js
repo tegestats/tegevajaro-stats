@@ -1,4 +1,5 @@
-// すべてのページで動く小さなスクリプト：スクロール位置・誕生日・紙吹雪（当日だけ読み込む）
+// すべてのページで動くスクリプト：メニュー・スクロール位置・誕生日（紙吹雪は当日だけ読み込む）・次の試合の秒読み・
+// アコーディオンと目次・吹き出し・選手名のリンク。まとまりごとに { } で分けてあり、対象の部品がないページでは何もしない
 import { icon, X_MARK, flatPost, venueMapUrl } from '../lib/util.js';
 import { bdayInfo, bdayState, bdayKey, hbdHtml, soonHtml, sameBdayText } from '../lib/bday.js';
 import { SITE } from '../config/site.js';
@@ -81,6 +82,7 @@ addEventListener('pageshow', () => { navClicked = false; });
     const end = () => {
       if (y0 === null) return;
       y0 = null;
+      // 速くはらったとき（1ms に 0.5px より速く）は、短い距離でも閉じる
       const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
       sheet.classList.remove('dragging');
       if (dy > 100 || fast) {
@@ -105,7 +107,7 @@ addEventListener('pageshow', () => { navClicked = false; });
 {
   const fab = document.querySelector('.navfab');
   if (fab) {
-    const KEY = 'tg:fab', M = 14;
+    const KEY = 'tg:fab', M = 14;   // M：画面の端からのすき間（px）。p.b：画面の下からの距離（px）
     const root = document.documentElement;
     const put = p => {
       const h = fab.offsetHeight || 48;
@@ -354,7 +356,7 @@ document.addEventListener('click', e => {
     };
     draw(); tick();
     // 秒読み：毎秒めくる。表示の切り替わり（当日・試合中など）は1分ごとに見直す
-    let last = -1;
+    let last = -1;   // 200ms ごとに見て、秒が変わったときだけめくる（1秒ごとだと、めくるのが遅れることがあるため）
     setInterval(() => {
       const sec = Math.floor(Date.now() / 1000);
       if (sec === last) return;
@@ -405,7 +407,7 @@ document.addEventListener('click', e => {
     const links = [...toc.querySelectorAll('a[href^="#"]')];
     const secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
     const ul = toc.querySelector('ul');
-    let rqT = 0, lock = 0, curI = -2;
+    let rqT = 0, lock = 0, curI = -2;   // lock：この時刻（ms）まで目次の印を動かさない（すべっている間は Infinity）
     const mark = i => {
       if (i === curI) return; curI = i;
       links.forEach((a, j) => { if (j === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });

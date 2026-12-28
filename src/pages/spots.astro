@@ -1,4 +1,5 @@
 ---
+// みやざき情報（/spots/）：おすすめスポットの地図と一覧、アウェイから来た人への案内、投稿フォーム（#post）
 import Base from '../layouts/Base.astro';
 import Acc from '../components/Acc.astro';
 import SpotForm from '../components/SpotForm.astro';
@@ -14,7 +15,7 @@ const spots = readCsv('spots').filter(s => s.name && s.lat !== '' && s.lng !== '
   .map(s => { const km = distanceKm(STADIUM.lat, STADIUM.lng, +s.lat, +s.lng); return { ...s, x: xUrl(s.x_handle), maps: mapsUrl(s.lat, s.lng, s.name, s.place_id), site: siteUrl(s.url), km, dist: distanceLabel(km) }; })
   .sort((a, b) => a.km - b.km);
 const genres = SPOT_GENRES.map(g => ({ g, c: spots.filter(s => s.genre === g).length })).filter(x => x.c);
-// ハート（ログインなしで押せる。数は出さず、多い順に並べかえるだけ）。受付（Cloudflare Workers）があるときだけみんなの分で並ぶ
+// ハート（ログインなしで押せる。多い順に並べかえ、ハートの下に数を出す）。受付（Cloudflare Workers）があるときだけみんなの分で並ぶ
 const heartsApi = SITE.spots.api ? new URL('/api/hearts', SITE.spots.api).href : '';
 // ページを作る時点の「ハートが多い順」で並べておく（読み込み後に並びが入れかわらないように）。取れなければ近い順のまま
 let heartOrder: string[] = [];

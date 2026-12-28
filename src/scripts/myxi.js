@@ -43,8 +43,10 @@ export function initMyXi() {
   const saved = load();
   // 保存したものでも、だれも入っていなければ前節のスタメンから
   const savedOk = valid(saved) && String(saved.round || '') === ROUND && (saved.xi || []).some(Boolean);
+  // st：いまのスタメン { f：形, xi：11人の名前, cap：キャプテン, bench：サブ, pos：動かした位置（%）か null }
   let st = savedOk ? clean(saved) : fromLast();
   let mine = null;   // リンクのスタメンを開いたとき、自分が作っていたもの
+  // 前に出したポストのリンク（# のうしろにスタメンが入っている）も開けるように残している。いまのリンクには入れない
   const fromHash = decodeHash(location.hash, nameOf);
   if (fromHash) {
     const h = clean({ ...fromHash, cap: fromHash.c >= 0 ? fromHash.xi[fromHash.c] : null });
@@ -222,6 +224,7 @@ export function initMyXi() {
   // シャツの色（ポジションの色を薄くしたもの。線と背番号が読めるように）。CSS の --gt と同じ
   const SHIRT = { GK: '#F2E3B3', DF: '#C9DAF3', MF: '#C6E6D1', FW: '#DCCDF0' };
   const loadImg = src => new Promise((ok, ng) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ng; im.src = src; });
+  // ポスト用の画像を描く。ページの CSS は使えないので、色と寸法（px）はここに直接書く
   async function drawImage() {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const W = 1080, H = 1350;
