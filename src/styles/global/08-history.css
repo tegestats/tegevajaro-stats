@@ -1,0 +1,265 @@
+/* 歴史（全試合・対戦成績・順位表・得点ランキング） */
+
+/* ---------- 歴史（history.astro） ---------- */
+.hs-intro { padding: 14px 16px; margin: 14px 0; }
+.hs-h { font-size: 1.15rem; margin: 0 0 8px; color: var(--ink); }
+.hs-tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.hs-tl li { display: grid; grid-template-columns: 5.4em 1fr; gap: 8px; font-size: .92rem; }
+.hs-y { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.hs-seasons { display: flex; flex-direction: column; gap: 14px; }
+.hs-season { padding: 0; }
+.hs-sum { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 14px; }
+.hs-sum::-webkit-details-marker { display: none; }
+.hs-sy { font-weight: 800; font-size: 1.05rem; }
+.hs-sl { color: var(--muted); font-size: .85rem; }
+.hs-sr { font-weight: 800; color: var(--ink); }
+.hs-sw { margin-left: auto; font-size: .85rem; color: var(--muted); }
+.hs-sw b { display: inline-block; min-width: 2ch; text-align: right; font-weight: inherit; font-variant-numeric: tabular-nums; } /* 1けたと2けたで「勝・分・敗」の位置がずれないよう、数の幅をそろえる */
+.hs-meta { margin: 0; padding: 0 14px 8px; font-size: .85rem; color: var(--muted); }
+.hs-list { list-style: none; margin: 0; padding: 0 14px 12px; }
+.hs-row {
+  display: grid;
+  grid-template-columns: 3.2em 12em 1fr auto auto;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 6px 0;
+  border-top: 1px dotted var(--line);
+  font-size: .88rem;
+}
+.hs-d { color: var(--muted); }
+.hs-c { color: var(--muted); font-size: .8rem; }
+.hs-o small { color: var(--muted); }
+.hs-res { margin-left: 0; text-decoration: none; color: inherit; white-space: nowrap; }
+.hs-row { position: relative; }
+.hs-row > .hs-res, .hs-row > .hs-x { align-self: start; }
+/* 得点者：行には出さず、小さい「得点者」ボタンの吹き出しに（行の高さをおさえる） */
+.hs-gw { position: relative; display: inline-block; margin-left: 8px; }
+.hs-gb {
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: #FFF1F8;
+  border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line));
+  border-radius: 999px;
+  padding: 0 9px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.hs-gb[aria-expanded='true'] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.hs-gb:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.hs-gp {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max-content;
+  max-width: 22em;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--panel, #fff);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px rgba(60, 20, 35, .14);
+  font-size: .82rem;
+  line-height: 1.6;
+  white-space: normal;
+}
+.hs-scope { margin-bottom: 14px; }
+.hs-total { padding: 12px 14px; margin: 0 0 14px; font-size: .95rem; }
+.hs-total .note { display: block; margin-top: 2px; }
+.hs-best { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.hs-bcard { position: relative; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.hs-bcard .hs-x { position: absolute; top: 10px; right: 10px; }
+.hs-bcard .hs-bl { padding-right: 6.5em; }
+/* 行ごとの小さい「Xでポスト」（誕生日の「Xでポスト」と同じピンクの小さいボタン） */
+.hs-x {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+  align-self: center;
+  justify-self: end;
+}
+.hs-x span { white-space: nowrap; }
+.hs-x .xm { width: .95em; height: .95em; }
+.hs-x:hover { background: var(--brand-deep); }
+.hs-x:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+#records .post { margin: 10px 0 14px; }
+.hs-bl { font-size: .8rem; color: var(--muted); }
+.hs-bv { font-size: 1.4rem; color: var(--ink); }
+.hs-bm { font-size: .8rem; }
+.hs-h3 { font-size: .98rem; margin: 6px 0 8px; }
+.hs-n { width: 1.6em; color: var(--muted); font-weight: 700; }
+.hs-h2h { list-style: none; margin: 0 0 14px; padding: 8px 14px; }
+.hs-h2h li {
+  display: grid;
+  grid-template-columns: 4.8em minmax(0, 14em) 3.6em 1fr 3.6em 7.6em 7.6em auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: .88rem;
+}
+/* PC：行ごとに列の幅が変わらないよう、表全体で列をそろえる（見出しの行には「Xでポスト」がないため） */
+@media (min-width: 481px) {
+  .hs-h2h {
+    display: grid;
+    grid-template-columns: 4.8em minmax(0, 14em) 3.6em 1fr 3.6em 7.6em 7.6em auto;
+    column-gap: 8px;
+    font-size: .88rem;
+  }
+  .hs-h2h li { grid-column: 1 / -1; grid-template-columns: subgrid; font-size: 1em; }
+}
+/* 線は、見えている行の2行目から（絞り込んでも先頭に線が残らない） */
+.hs-h2h li:not([hidden]) ~ li { border-top: 1px dotted var(--line); }
+.hs-hp, .hs-hg { color: var(--muted); text-align: right; }
+.hs-hp { grid-column: 5; }
+.hs-hr, .hs-hg { text-align: right; white-space: nowrap; }
+.nn { display: inline-block; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+/* 対戦成績の見出しの行（並べかえ・絞り込みの対象外） */
+/* 列の幅は em なので、行の文字の大きさは他の行と同じにして、見出しの字だけ小さくする */
+.hs-h2h .hs-hh { padding: 2px 0 4px; }
+.hs-hh span { white-space: nowrap; font-size: .8em; font-weight: 700; color: var(--muted); }
+.hh-t, .hh-c { justify-self: center; }
+.hh-p { grid-column: 5; text-align: right; }
+.hh-r, .hh-g { text-align: right; }
+.hs-src { margin-top: 14px; }
+/* 対戦成績：相手のいまのカテゴリ（J1・J2・J3・JFL…）。幅をそろえて1列に */
+.hs-cat { text-align: center; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.hs-cat.c-j1 { color: var(--ink); }
+.hs-cat.c-j2 { color: var(--fg); }
+.hs-cat.c-j3 { color: var(--fg); font-weight: 600; }
+.hs-cat.c-jfl, .hs-cat.c-ot { color: var(--muted); font-weight: 600; }
+/* シーズンの最終順位表（シーズンの中で開く。枠は重ねない） */
+.hs-stand { padding: 0 14px 10px; }
+.hs-stand > summary { cursor: pointer; font-size: .8rem; color: var(--ink); margin: 4px 0; }
+.hs-stand .note { margin: 6px 0 0; }
+.hs-stw { overflow-x: auto; }
+.hs-st { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.hs-st th, .hs-st td { padding: 5px 6px; text-align: right; white-space: nowrap; border-top: 1px dotted var(--line); }
+.hs-st th { font-size: .75rem; font-weight: 600; color: var(--muted); border-top: 0; }
+.hs-st th:first-child, .hs-st td:first-child { text-align: center; width: 2.4em; }
+.hs-st .t { text-align: left; white-space: normal; }
+.hs-st tr.me td { background: var(--tint); font-weight: 700; }
+.hs-stn { display: inline-block; margin-left: 6px; font-size: .7rem; font-weight: 600; color: var(--muted); }
+@media (max-width: 480px) {
+  .hs-st .x { display: none; }
+  .hs-stn { display: block; margin-left: 0; }
+  .hs-st th, .hs-st td { padding: 5px 4px; }
+}
+/* スマホ：1行目に札と正式名、2行目に成績（札の列と成績の列をそろえる） */
+@media (max-width: 480px) {
+  .hs-h2h li { grid-template-columns: 4.8em 7.6em 1fr 3.2em; row-gap: 2px; }
+  .hs-ho { grid-column: 2 / 4; font-weight: 700; }
+  .hs-cat { grid-column: 4; }
+  .hs-hp { grid-column: 1; text-align: left; }
+  .hs-hg { grid-column: 3; }
+  .hs-h2h .hs-x { grid-row: 2; grid-column: 4; justify-self: end; align-self: center; }   /* 成績の行の右の空きに置く（ボタンだけの行を作らない） */
+  .hh-t, .hh-o, .hh-c { display: none; }
+  .hh-p { grid-column: 1; text-align: left; }
+  .hh-r { grid-column: 2; }
+  .hh-g { grid-column: 3; }
+}
+/* とても細い画面（320px など）：字を少し小さくし、列を詰めて横にはみ出さない */
+@media (max-width: 360px) {
+  .hs-h2h li { grid-template-columns: 4.4em max-content minmax(0, 1fr) 2.6em; column-gap: 6px; font-size: .78rem; }
+  .hs-h2h .hs-hg { grid-column: 3 / 5; }
+  .hs-h2h .hs-x { grid-row: 3; grid-column: 1 / -1; }   /* 成績の横に入らないので、下の行に */
+}
+/* 対戦成績：勝ち越し（ピンクの塗り）・五分（淡いピンク）・負け越し（グレーの枠）の札と、絞り込み */
+.hs-h2h-note { margin: -4px 0 10px; }
+.hs-h2h-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.hs-h2h-tools .hs-search { flex: 1 1 200px; max-width: 320px; }
+.hs-tn { margin-left: 4px; font-size: .75rem; opacity: .8; }
+.hs-ho { min-width: 0; }
+.hs-meta .pl-link { white-space: nowrap; }   /* チーム得点王の名前を姓と名で分けて改行しない */
+.hs-tag {
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 0 4px;
+  text-align: center;
+  justify-self: stretch;
+  border-radius: 999px;
+  line-height: 1.6;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.hs-tag.up { background: var(--brand-deep); color: #fff; }
+.hs-tag.even { background: var(--tint); color: var(--ink); }
+.hs-tag.down { background: transparent; color: var(--muted); border-color: var(--line); }
+.hs-h2h li[data-tilt='up'] .hs-hr { color: var(--ink); font-weight: 700; }
+.hs-h2h li[data-tilt='down'] .hs-hr { color: var(--muted); }
+
+.hs-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+.hs-kindnote { margin: 0 0 14px; }
+.hs-empty { color: var(--muted); }
+/* スマホ：1行目に日付・相手・スコア、2行目に節や大会名と「得点者」（百年構想リーグ 3-4位決定戦など長い名前でも相手チーム名が細くならない） */
+@media (max-width: 480px) {
+  .hs-row { grid-template-columns: 3.2em minmax(0, 1fr) auto; }
+  .hs-row .hs-x { grid-row: 2; grid-column: 3; justify-self: end; }
+  .hs-d { grid-row: 1; grid-column: 1; }
+  .hs-o { grid-row: 1; grid-column: 2; }
+  .hs-res { grid-row: 1; grid-column: 3; }
+  /* 節・大会名と「得点者」は2列目だけに（3列目の「Xでポスト」と重ならない。長い名前のときは「得点者」が次の行へ） */
+  .hs-c { grid-row: 2; grid-column: 2; }
+  /* スマホ：吹き出しは行の幅いっぱいに（画面からはみ出さない） */
+  .hs-gw { position: static; }
+  .hs-gp { left: 3.2em; right: 0; top: calc(100% - 4px); width: auto; max-width: none; }
+}
+.hs-season > .post { padding: 4px 14px 14px; }
+.hs-none { margin: 0; padding: 0 14px 12px; font-size: .85rem; color: var(--muted); }
+.hs-row[hidden] { display: none; }
+
+/* 歴史：得点ランキング（上から順に。1位は金の札、2・3位は1行のカード、4位から下は棒グラフ。どれも1行でコンパクトに） */
+.hs-king-t {
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--fg);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.hs-rest b small { font-size: .45em; margin-left: 2px; font-weight: 700; }
+.hs-rest { list-style: none; margin: 0 0 14px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
+.hs-rest li { position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 8px; }
+.hs-rest li .bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--w, 0) * 1%);
+  z-index: -1;
+  border-radius: 8px;
+  background: var(--soft2, color-mix(in srgb, var(--brand) 18%, transparent));
+}
+.hs-rest li .hs-n {
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-weight: 800;
+}
+.hs-rest-nm { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+/* 1〜3位：丸を塗って少し大きく。1位は金（棒も金） */
+.hs-rest li.r1, .hs-rest li.r2, .hs-rest li.r3 { padding: 6px 8px; }
+.hs-rest li.r1 .hs-n { background: var(--gold); color: var(--fg); }
+.hs-rest li.r2 .hs-n, .hs-rest li.r3 .hs-n { background: var(--brand); color: #fff; }
+.hs-rest li.r1 .bar { background: var(--gold-soft, #FFF6DC); }
+.hs-rest li.r1 .hs-rest-nm { font-size: 1.1rem; font-weight: 900; }
+.hs-rest li.r1 b { font-size: 1.5rem; }
+.hs-rest li.r2 .hs-rest-nm, .hs-rest li.r3 .hs-rest-nm { font-size: 1.02rem; font-weight: 800; }
+.hs-rest li.r2 b, .hs-rest li.r3 b { font-size: 1.3rem; }
+.hs-rest-nm { font-weight: 700; }
+.hs-rest b { margin-left: auto; font-size: 1.1rem; color: var(--ink); }
+.hs-sortl { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); }

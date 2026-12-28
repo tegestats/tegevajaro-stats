@@ -1,0 +1,359 @@
+/* 横いっぱいの配置・1段のヘッダー・トップの左右の並び・スタグル・目次 */
+
+/* ===== 新しい見た目（ui2）：横いっぱいに使う・ヘッダーを1段に・トップは左右に並べる =====
+   全ページに付く（Base.astro の <html class="ui2">）。前の見た目の上に重ねて書いているので、.ui2 は外さない */
+.ui2 .wrap, .ui2 .site-nav ul { max-width: 1480px; padding-inline: clamp(16px, 2.4vw, 32px); }
+.ui2 main > .top-today { margin-top: 0; }
+.ui2 .top-today { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: stretch; }
+.ui2 .top-today > * { margin: 0; }
+.ui2 .top-today > .hbd[hidden] { display: none; }
+.ui2 .top-today > .hbd { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.ui2 .top-today > .hbd .msg { width: min(100%, 20rem); margin: 0; }
+.ui2 .top-pair > * { margin-top: 0; }
+.ui2 .top-pair > * + * { margin-top: 14px; }
+
+/* ヘッダー：ロゴ・順位・成績・次の試合を1段に（白地に区切り線） */
+@media (min-width: 1024px) {
+  .ui2 .site-head { padding: 14px 0 12px; }
+  .ui2 .site-head .wrap { display: flex; align-items: center; gap: 28px; }
+  .ui2 .site-head .site-title { flex: none; margin: 0; }
+  .ui2 .site-head .logo { height: 52px; }
+  .ui2 .season {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 0 28px;
+    background: none;
+    border-radius: 0;
+    border-left: 1px solid var(--line);
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .ui2 .season > .season-next { padding-left: 28px; }
+  .ui2 .sn-ha { white-space: nowrap; flex: none; }
+  .ui2 .season-k { background: var(--soft); }
+  .ui2 .season-rec .rank { background: var(--soft); }
+  .ui2 .season-rec { gap: 2px 16px; }
+  .ui2 .season-next .sn-row { flex-direction: row; align-items: center; justify-content: space-between; }
+  .ui2 .season-next .fl { font-size: 20px; }
+  .ui2 .season-next .fb { gap: 10px; }
+  /* メニュー：淡いピンクの帯に、文字だけを横いっぱいに均等に並べる（選んでいるページは白い丸） */
+  .ui2 .site-nav { background: var(--soft); }
+  .ui2 .site-nav ul { justify-content: space-between; gap: 2px; padding-block: 6px; }
+  .ui2 .site-nav li { flex: 1 1 auto; justify-content: center; }
+  .ui2 .site-nav a { flex: 1; text-align: center; padding: 7px 10px; border-color: transparent; background: none; font-weight: 700; }
+  .ui2 .site-nav a:hover { background: color-mix(in srgb, #fff 60%, transparent); border-color: transparent; }
+  .ui2 .site-nav a[aria-current='page'] { background: #fff; border-color: transparent; color: var(--ink); }
+  .ui2 main { padding-top: 18px; }
+}
+
+/* トップ：直近5試合とスコア予想、記録まであと少しとみんなでつくる を左右に */
+@media (min-width: 1100px) {
+  .ui2 .top-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .ui2 .top-pair > * + * { margin-top: 0; }
+  .ui2 .top-pair-ms { align-items: start; }
+  /* 半分の幅に収まるように、中の並びを詰める */
+  .ui2 .top-pair .formcard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "label" "title" "badges" "sub" "chips" "cheer" "post";
+  }
+  .ui2 .top-pair .formcard > .form { margin-top: 6px; }
+  .ui2 .top-pair .mscard { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1100px) {
+  .ui2 .top-pair .yosou { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); column-gap: 20px; }
+  .ui2 .top-pair .ys-board { gap: 6px; }
+  .ui2 .top-pair .ys-dial { gap: 6px; }
+  .ui2 .top-pair .ys-pm { width: 32px; height: 32px; font-size: 1.1rem; }
+}
+.ui2 .top-today-cards { display: contents; }
+/* スマホ：「この日のテゲバ」「次の相手との通算成績」は横にめくる1列にして、縦をおさえる */
+@media (max-width: 760px) {
+  .ui2 .top-today { grid-template-columns: minmax(0, 1fr); }
+  .ui2 .top-today-cards {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 88%;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * clamp(16px, 2.4vw, 32px));
+    padding-inline: clamp(16px, 2.4vw, 32px);
+    scroll-padding-inline: clamp(16px, 2.4vw, 32px);
+  }
+  .ui2 .top-today-cards::-webkit-scrollbar { display: none; }
+  .ui2 .top-today-cards > * { scroll-snap-align: start; margin: 0; }
+  .ui2 .site-head { padding-top: 12px; }
+  .ui2 .season { margin-top: 8px; padding: 10px 14px; }
+}
+@media (min-width: 1024px) {
+  .ui2 .site-head { padding: 10px 0; }
+  .ui2 .site-head .logo { height: 46px; }
+  .lang-btn { top: -2px; } /* 上の帯・画面の端とのすき間を8px */
+  .ui2 .season { row-gap: 0; }
+  .ui2 .season-next { gap: 2px; }
+}
+/* トップ以外のページの「おたんじょうびおめでとう！」：上のメニューとのあいだを、トップの「この日のテゲバ」の列と同じくらいあける */
+.ui2 div.wrap > .hbd { margin-top: 16px; }
+@media (min-width: 1024px) { .ui2 div.wrap > .hbd { margin-top: 18px; } }
+
+/* スタグル（src/pages/stagru.astro） */
+/* 上の案内：過去の記録であること・最新節はクラブ公式サイトへ（ボタンはパソコンで文の右、スマホで横いっぱい） */
+.stg-now { display: grid; gap: 10px; padding: 12px 14px; border-radius: var(--radius); background: var(--soft); }
+.stg-now p { margin: 0; font-size: .9rem; color: var(--fg); }
+@media (min-width: 761px) { .stg-now { grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; } .stg-now .ag-btn { align-self: center; } }
+.stg-games { display: grid; gap: 8px; }
+.stg-game { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.stg-gsum { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.stg-gsum::-webkit-details-marker { display: none; }
+.stg-gt { font-weight: 700; color: var(--ink); }
+.stg-gn { margin-left: auto; font-size: .8rem; color: var(--muted); }
+.stg-rows { list-style: none; margin: 0; padding: 0 14px 10px; display: grid; gap: 0; }
+.stg-rows li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.stg-rows .stg-shop { font-weight: 700; }
+.stg-rows .stg-item { font-size: .8rem; color: var(--muted); }
+.stg-first { font-size: .7rem; color: var(--ink); background: var(--soft); border-radius: 6px; padding: 0 6px; }
+/* お店の一覧：項目名つきの表。数字の列を右端にそろえて、右に余白を残さない。スマホはメニューをお店の名前の下に */
+.stg-table { width: 100%; margin-top: 6px; border-collapse: collapse; table-layout: fixed; overflow-anchor: none; }
+.stg-table :is(th, td) {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
+.stg-table th { font-size: .75rem; font-weight: 700; color: var(--muted); }
+.stg-table th:first-child { width: 34%; }
+.stg-table th.stg-num { width: 7.5rem; }
+.stg-table .stg-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stg-table :is(th, td):last-child { padding-right: 0; }
+.stg-table td { font-size: .85rem; }
+.stg-table .stg-shop { font-size: 1rem; font-weight: 700; }
+@media (max-width: 699px) {
+  .stg-table, .stg-table :is(thead, tbody) { display: block; }
+  .stg-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.6rem 5.4rem;
+    column-gap: 6px;
+    align-items: baseline;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  html[lang='en'] .stg-table tr { grid-template-columns: minmax(0, 1fr) 5.2rem 4.8rem; }
+  .stg-table :is(th, td) { padding: 0; border: 0; }
+  .stg-table th.stg-num { width: auto; }
+  .stg-table th:first-child { width: auto; }
+  .stg-table :is(th, td):nth-child(2) { grid-area: 2 / 1 / 3 / -1; }
+  .stg-table td { font-size: .8rem; }
+}
+.stg-ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.stg-ctl input { flex: 0 1 20rem; }
+.stg-genre { margin-top: 8px; }
+.stg-genre b { margin-left: 4px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stg-genre [aria-pressed='true'] b { color: inherit; }
+.stg-n { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
+/* スマホ：検索は横いっぱい、その下に並び順と出店回数を半分ずつ */
+@media (max-width: 699px) { .stg-ctl input { flex: 1 1 100%; } .stg-ctl select { flex: 1 1 calc(50% - 4px); } }
+/* みやざきの「スタグル」の案内：ボタン2つ（テゲスタ！のスタグルのページ・クラブ公式サイト） */
+.ag-tiles li .ag-btns { grid-column: 1 / -1; align-self: end; display: grid; gap: 6px; }
+/* 長いページの目次（src/components/Toc.astro・トップ・ランキング・選手）：1列のチップ。上のメニューのすぐ下に貼りつき、読んでいるまとまりが光る */
+.toc {
+  position: sticky;
+  top: var(--navh, 0px);
+  z-index: 9;
+  margin-inline: -4px;
+  padding: 6px 4px;
+  background: color-mix(in srgb, #fff 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.toc ul::-webkit-scrollbar { display: none; }
+.toc li { flex: none; }
+.toc a {
+  display: block;
+  padding: 5px 13px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) { .toc a:hover { color: var(--ink); border-color: var(--brand); } }   /* スマホは押したあとも「乗っている」見た目が残るので、マウスのときだけ */
+.toc a[aria-current] { background: var(--soft); border-color: var(--brand); color: var(--ink); }
+.toc a:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+@media (max-width: 640px) { .toc ul { gap: 5px; } .toc li { flex: 1 0 auto; } .toc a { padding-inline: 9px; } }
+/* 目次があるページでは、まとまりの見出しは貼りつかない（目次が「いまどこ」を見せる） */
+main:has(> .toc) .acc[open] > .acc-h { position: static; }
+/* 目次があるページで飛んだ先は、目次のすぐ下に（ページ全体の scroll-padding-top: 64px は足さない。--stick に目次の高さが入っている） */
+html:has(main > .toc) { scroll-padding-top: 0; }
+/* アコーディオンではないカード（トップの予想・リプレイ・直近5試合・順位）も、目次の下に隠れないように */
+main:has(> .toc) :is(#yosou, #replay, #form, #rank-chart) { scroll-margin-top: calc(var(--stick, 56px) + 8px); }
+
+/* トップのヘッダー（1段の幅で、横が足りないとき）：成績のほうを折り返し、「次の試合」のカウントダウンが画面からはみ出さないように */
+@media (min-width: 1280px) and (max-width: 1479px) {
+  .ui2 .season-wrap > .season { grid-template-columns: minmax(0, 1fr) minmax(252px, 52%); }
+}
+
+/* ===== トップ以外のページのヘッダー：今季の成績・次の試合を1行にたたむ（Base.astro の season-fold） ===== */
+.season-wrap { display: contents; }
+.season-fold { margin-top: 10px; }
+.season-fold > summary { list-style: none; }
+.season-fold > summary::-webkit-details-marker { display: none; }
+.season-mini {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--fg);
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.season-mini b { color: var(--ink); font-size: 1.15rem; margin: 0 1px; font-variant-numeric: tabular-nums; }
+.season-mini .sm-rank b { margin-left: 3px; }
+.season-mini .sm-rank small {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: .62rem;
+}
+.season-mini .sm-k { color: var(--muted); font-weight: 500; font-size: .75rem; margin-right: 4px; }
+.season-mini .sm-next b { font-size: .95rem; }
+.season-mini .sm-x {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: .72rem;
+}
+.season-mini .sm-x::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .2s;
+}
+.season-mini .sm-xc { display: none; }
+.season-fold[open] .season-mini .sm-xo { display: none; }
+.season-fold[open] .season-mini .sm-xc { display: inline; }
+.season-fold[open] .season-mini .sm-x::before { transform: translateY(2px) rotate(-135deg); }
+.season-mini:hover .sm-x { color: var(--ink); }
+.season-mini:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+/* 開いたら、1行と詳しい表示を1つの淡いピンクの面にまとめる（面を二重にしない） */
+.season-fold[open] { border-radius: 12px; background: var(--soft); }
+.season-fold > .season { margin-top: 0; padding-top: 4px; background: none; }
+@media (max-width: 400px) { .season-mini { gap: 4px 9px; padding-inline: 10px; } .season-mini .sm-xo, .season-mini .sm-xc { display: none !important; } }
+@media (max-width: 350px) { .season-mini .sm-k { display: none; } }
+/* 英語は文字が長いので、スマホでは「Next match」を「Next」に縮める。試合当日などの長い言葉は「…」で止め、画面の横にはみ出させない */
+@media (max-width: 480px) {
+  .season-mini:lang(en) { gap: 4px 8px; }
+  .season-mini:lang(en) .sm-next { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .season-mini:lang(en) .sm-next b { font-size: .88rem; }
+  .season-mini:lang(en) .sm-k { font-size: 0; }
+  .season-mini:lang(en) .sm-k::after { content: 'Next'; font-size: .75rem; }
+}
+@media (max-width: 375px) { .season-mini:lang(en) { column-gap: 6px; } .season-mini:lang(en) :is(.sm-rank, .sm-wdl) b { font-size: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .season-mini .sm-x::before { transition: none; } }
+@media (min-width: 1024px) {
+  /* PC：ロゴの横に1行。開いたら、その下に今の詳しい表示（区切り線なしで） */
+  .ui2 .site-head .season-fold { flex: 1; min-width: 0; margin: 0 56px 0 0; }
+  .ui2 .site-head .season-fold[open] { background: none; }
+  .ui2 .season-mini { font-size: .88rem; padding: 9px 16px; gap: 6px 18px; }
+  .ui2 .season-mini b { font-size: 1.3rem; }
+  .ui2 .season-fold > .season { margin-top: 10px; padding-left: 0; border-left: 0; }
+}
+
+/* ヘッダー（PC・1段）：幅 1024〜1279px では「次の試合」の列がつぶれて縦書きのようになるので、次の試合を成績の下に並べる */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ui2 .season { grid-template-columns: minmax(0, 1fr); }
+  .ui2 .season > .season-next {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 6px;
+    padding: 6px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* ===== PC の上のメニュー：見る・みんなでつくるのあいだを少しあけ、文字と余白を少し詰める。入らない幅は「その他」に ===== */
+.site-nav ul > li[hidden] { display: none; }
+.ui2 .site-nav li.nav-join { margin-left: 12px; }
+.ui2 .site-nav a { padding-inline: 10px; }
+@media (min-width: 1024px) and (max-width: 1279px) { .ui2 .site-nav a { padding-inline: 7px; font-size: .92rem; } }
+.nav-more { flex: none; display: flex; align-items: center; }
+.nav-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-more-btn::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.nav-more-btn:hover, .nav-more-btn[aria-expanded="true"] { color: var(--ink); background: #fff; }
+.nav-more-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.nav-more-pop {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px;
+  background: #fff;
+  color: var(--fg);
+  box-shadow: 0 8px 24px rgba(58, 50, 54, .12);
+  min-width: 9rem;
+}
+.site-nav .nav-more-pop ul { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 2px; overflow: visible; }
+.site-nav .nav-more-pop a {
+  display: block;
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: left;
+}
+.site-nav .nav-more-pop a:hover { background: var(--soft); color: var(--ink); }

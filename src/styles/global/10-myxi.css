@@ -1,0 +1,377 @@
+/* 理想のスタメン・スタメン予想・「Xでポスト」の丸いボタン */
+
+/* ===== 理想のスタメン（/myxi/） ===== */
+/* ポジションの色（GK・DF・MF・FW）。ピッチの丸は「枠」の色、一覧と控えの番号は「選手の登録ポジション」の色 */
+.g-GK { --g: #8C6A12; --gt: #F2E3B3; } .g-DF { --g: #2F5E9E; --gt: #C9DAF3; } .g-MF { --g: #2E7D4F; --gt: #C6E6D1; } .g-FW { --g: #6A44A0; --gt: #DCCDF0; }
+.xi-h { margin: 0 0 4px; font-size: 1.25rem; }
+.xi-forms { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.xi-forms button {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  cursor: pointer;
+}
+.xi-forms button[aria-pressed='true'] { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
+.xi-teg {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  vertical-align: 1px;
+  background: var(--tint);
+  color: var(--ink);
+}
+.xi-forms button[aria-pressed='true'] .xi-teg { background: #fff; color: var(--brand-deep); }
+.xi-fsel { display: none; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.xi-fsel select { flex: 1; font-weight: 700; font-size: 1rem; color: var(--fg); padding: 8px 10px; }
+.xi-tegnote { margin: -6px 0 12px; font-size: .78rem; color: var(--muted); }
+.xi-tegnote .xi-teg { margin: 0 6px 0 0; }
+@media (max-width: 480px) {
+  .xi-forms { display: none; }
+  .xi-fsel { display: flex; }
+  .xi-tegnote { margin: 0 0 12px; }
+}
+.xi-forms button:focus-visible, .xi-slot:focus-visible, .xi-bc:focus-visible, .xi-p:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+/* 丸は % の位置（left・top は script で置く）に、丸の中心が来るように置く。ドラッグで動かせる */
+/* 芝の縞（画像の TURF と同じ色。半面で8本） */
+.xi-pitch { background: repeating-linear-gradient(180deg, #DCEFC2 0 12.5%, #C9E5A6 12.5% 25%); border-color: #B8D98F; }
+.xi-pitch { --d: 3.4rem; display: block; max-width: 520px; margin: 0 auto; aspect-ratio: 1 / 1.12; padding: 0; touch-action: pan-y; }
+.xi-slot { all: unset; box-sizing: border-box; position: absolute; z-index: 1; cursor: grab; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 17%; min-width: 0;
+  transform: translate(-50%, calc(var(--d) / -2)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.xi-slot.dragging { z-index: 3; cursor: grabbing; }
+.xi-slot.dragging .xi-shirt { transform: scale(1.12); filter: drop-shadow(0 6px 8px rgba(0,0,0,.28)); }
+/* 背番号入りシャツ：形（jersey-mask-s.png）をポジションの色で塗り、その上に線の絵を重ねる */
+.xi-shirt {
+  position: relative;
+  display: block;
+  width: var(--d);
+  height: var(--d);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.18));
+  transition: transform .15s var(--ease);
+}
+.xi-shirt::before { content: ''; position: absolute; inset: 0; background: var(--gt);
+  -webkit-mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; mask: url('/chars/jersey-mask-s.png') center / contain no-repeat; }
+.xi-shirt img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.xi-slot:hover .xi-shirt { transform: scale(1.06); }
+.xi-slot.empty .xi-shirt::before { background: rgba(255,255,255,.7); }
+.xi-slot.empty .xi-shirt { filter: none; }
+.xi-plus {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 12%;
+  color: var(--g);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.xi-c {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--brand-deep);
+  color: #fff;
+  font-size: .66rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px #fff;
+}
+.xi-nm {
+  flex: none;
+  font-size: .74rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #231A20;
+  background: rgba(255,255,255,.92);
+  border-radius: 6px;
+  padding: 1px 5px;
+  text-align: center;
+  white-space: nowrap;
+}
+/* 名前の札：ふだんは1行。入らないときは姓／名の2行（src/scripts/myxi.js の fitNames） */
+.xi-nm.two .nw { display: block; }
+/* 2行のときは自分のシャツのすそに少し重ねて、下の選手にかからないように */
+.xi-nm.two { margin-top: -.9em; position: relative; }
+.xi-slot.empty .xi-nm { color: var(--g); background: rgba(255,255,255,.7); font-weight: 600; }
+.xi-legend {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.xi-legend li::before {
+  content: '';
+  display: inline-block;
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: var(--gt);
+  box-shadow: inset 0 0 0 2px var(--g);
+  margin-right: 4px;
+  vertical-align: -.05em;
+}
+.xi-sub { font-size: .95rem; margin: 18px 0 8px; }
+.xi-sub small { font-weight: 400; color: var(--muted); font-size: .75rem; margin-left: 4px; }
+.xi-bl { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.xi-bc {
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px 3px 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  cursor: pointer;
+}
+.xi-bc.add { padding: 5px 14px; color: var(--ink); border-style: dashed; font-weight: 600; }
+.xi-pno {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--g);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.xi-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.xi-tool {
+  font: inherit;
+  font-size: .8rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+}
+.xi-tool[aria-pressed='true'] { color: var(--ink); border-color: var(--brand); }
+.xi-share { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; }
+.xi-left { margin: 0 0 10px; font-weight: 700; color: var(--ink); }
+.xi-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.xi-btns .hs-x { font-size: .9rem; padding: 8px 18px; }
+.xi-post[aria-disabled='true'] { opacity: .45; }
+.xi-save {
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--brand);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.xi-save:disabled { opacity: .45; cursor: default; }
+.xi-hint { min-height: 1.2em; margin: 8px 0 0; font-size: .8rem; color: var(--muted); }
+.xi-shared { margin: 0 0 10px; font-size: .85rem; color: var(--muted); }
+.xi-link { all: unset; cursor: pointer; color: var(--ink); text-decoration: underline; margin-left: 4px; }
+/* 選手を選ぶ（スマホは下から出るシート、PC は真ん中） */
+.xi-pick {
+  width: min(520px, calc(100% - 32px));
+  max-height: min(80vh, 720px);
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--fg);
+}
+.xi-pick::backdrop { background: rgba(40, 20, 28, .35); }
+/* 見出し（人数・決定）と絞り込みは上に残し、一覧だけスクロール */
+.xi-pick-in { padding: 14px 16px; display: flex; flex-direction: column; max-height: min(80vh, 720px); }
+.xi-pick .xi-pl { overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 2px; overscroll-behavior: contain; }
+.xi-pick .xi-pick-foot { flex: none; }
+.xi-pick-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.xi-pick-top h2 { margin: 0; font-size: 1rem; }
+.xi-x {
+  font: inherit;
+  font-size: .85rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 14px;
+  cursor: pointer;
+}
+.xi-pl {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 6px;
+}
+.xi-p {
+  font: inherit;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+}
+.xi-p:hover:not(:disabled) { border-color: var(--brand); }
+.xi-p:disabled { opacity: .45; cursor: default; }
+/* 選手一覧の色分け：いま選ばれている（ピンク）・スタメン（青）・サブ（グレー）。右上の文字も同じ色 */
+.xi-p.is-here, .xi-p.is-on { opacity: 1; background: #FDE6F2; border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.xi-p.is-st { background: #E9F0FB; border-color: #B9CCEA; }
+.xi-p.is-sub { background: #F1EEEF; border-color: #D8CDD1; }
+.xi-p.is-st .xi-where { color: #2F5E9E; }
+.xi-p.is-sub .xi-where { color: #6E6068; }
+.xi-pnote { margin: 8px 0 0; font-size: .75rem; color: var(--ink); }
+.xi-pnote[hidden] { display: none; }
+.xi-pkey {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: .72rem;
+  color: var(--muted);
+}
+.xi-pkey li::before {
+  content: '';
+  display: inline-block;
+  width: .8rem;
+  height: .8rem;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: -.1em;
+  border: 1px solid;
+}
+.xi-pkey .k-here::before { background: #FDE6F2; border-color: var(--brand); }
+.xi-pkey .k-st::before { background: #E9F0FB; border-color: #B9CCEA; }
+.xi-pkey .k-sub::before { background: #F1EEEF; border-color: #D8CDD1; }
+.xi-pn { font-weight: 700; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xi-ps {
+  font-size: .72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.xi-where { color: var(--ink); font-weight: 700; }
+.xi-none { color: var(--muted); font-size: .85rem; }
+.xi-pick-foot { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+.xi-pick-foot[hidden], .xi-tool[hidden] { display: none; }
+@media (max-width: 480px) {
+  .xi-pick { width: 100%; max-width: none; margin: auto 0 0; border-radius: 18px 18px 0 0; border-width: 1px 0 0; max-height: 82vh; }
+  .xi-pick-in { padding-bottom: calc(14px + env(safe-area-inset-bottom)); max-height: 82vh; }
+  .xi-pitch { --d: 2.9rem; }
+  .xi-nm { font-size: .68rem; padding: 1px 3px; }
+}
+/* とても狭いスマホ（幅 360px 以下）はシャツを小さくして、上下の選手と重ならないように */
+@media (max-width: 360px) { .xi-pitch { --d: 2.5rem; } }
+/* スタメン予想：次節の札（節・日時・ホーム/アウェイ・相手）と、操作のヒント */
+.xi-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 10px 0 8px; font-size: .85rem; color: var(--muted); }
+.xi-next b { color: var(--fg); font-size: 1.05rem; }
+.xi-nr { background: var(--brand-deep); color: #fff; font-weight: 700; font-size: .75rem; border-radius: 999px; padding: 1px 9px; }
+.xi-ha { border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: .72rem; font-weight: 700; }
+.xi-tip { margin: 6px 0 0; font-size: .75rem; color: var(--muted); }
+/* スタメン予想：ピッチの右上に「vs 次節の相手」 */
+.xi-h small { display: block; font-size: .75rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.xi-vs {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  z-index: 1;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(255,255,255,.85);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+/* 「予想」のなかの切りかえ（スコア予想・スタメン予想） */
+
+/* 「Xでポスト」のボタン：どこでも X のロゴだけの黒い丸（何をポストするかは aria-label・title）。
+   大きいほう（カードの下・右寄せ）と、行や見出しの中の小さいほう（.sm）。ほかの場所の色や形の指定より優先する */
+.xbtn { display: inline-grid !important; place-items: center; flex: none; width: 42px; height: 42px; padding: 0 !important; border-radius: 50% !important;
+  background: #0F1419 !important; color: #fff !important; border: 0 !important; box-shadow: 0 2px 0 rgba(0,0,0,.25) !important; text-decoration: none; transition: transform .12s, background-color .12s; }
+.xbtn .xm { width: 19px !important; height: 19px !important; }
+.xbtn:hover { background: #2B3238 !important; transform: translateY(-1px); }
+.xbtn:active { transform: translateY(1px); }
+.xbtn:focus-visible { outline: 3px solid var(--brand) !important; outline-offset: 2px; }
+.xbtn.sm { width: 30px; height: 30px; box-shadow: none !important; }
+.xbtn.sm .xm { width: 14px !important; height: 14px !important; }
+.xbtn[aria-disabled='true'] { opacity: .35; }
+/* X のボタン：黒い丸は目立ちすぎるので、白い丸＋細い枠＋黒い X にする。
+   X のガイドライン：ロゴは黒か白だけ（白地に黒）・まわりにロゴの幅以上の空き → 丸の直径の約1/3の大きさにする。
+   ロゴを灰色・ピンク・半透明にしない（押せないときも X は黒のまま、枠を点線にして知らせる） */
+.ui2 .xbtn { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #DCCFD4 !important; box-shadow: none !important; }
+.ui2 .xbtn .xm { width: 14px !important; height: 14px !important; }
+.ui2 .post > .xbtn:not(.sm) .xm { width: 13px !important; height: 13px !important; }
+.ui2 .xbtn.sm .xm { width: 11px !important; height: 11px !important; }
+.ui2 .xbtn:hover { background: #F7F2F4 !important; border-color: #C9B8BF !important; }
+.ui2 .xbtn[aria-disabled='true'] { opacity: 1; border-style: dashed !important; cursor: not-allowed; }
+.ui2 .xbtn[aria-disabled='true']:hover { background: #FFFFFF !important; transform: none; }
+/* カードの下のボタンは右寄せ */
+.post:has(> .xbtn) { align-items: flex-end; }
+/* カードの「Xでポスト」は、カードの右下の角に重ねて置く（ボタンだけのために下の余白を作らない）。
+   すぐ上の文や一覧は、右をボタンの分だけ空けて重ならないようにする（注目トピックのピンクの箱は、下の行が短いので空けない） */
+.post:has(> .xbtn) {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+}
+.post > .xbtn:not(.sm) { width: 38px; height: 38px; }
+.post > .xbtn:not(.sm) .xm { width: 17px !important; height: 17px !important; }
+:has(> .post > .xbtn) { position: relative; }
+:has(+ .post > .xbtn):not(.shot):not(.rank):not(.more):not(.hs-list):not(.hs-none):not(.ms-block) { padding-right: 50px; min-height: 38px; }
+/* 記録まであと少し：一覧は横いっぱいに使い、最後の行だけ右をボタンの分だけ空ける */
+.ms-block:has(+ .post > .xbtn) .ms-list li:last-child { margin-right: 50px; }
+/* 一覧で終わるカード（ランキング・シーズンの試合）は、一覧の下に右寄せで（一覧の数字と重ねない） */
+.rank + .post:has(> .xbtn), .more + .post:has(> .xbtn), .hs-none + .post:has(> .xbtn) {
+  position: static;
+  align-self: flex-end;
+  margin-top: 8px !important;
+}
+.hs-none + .post:has(> .xbtn) { padding: 4px 12px 12px !important; }
+.hs-total:has(> .xbtn) { position: relative; padding-right: 50px; }
+.hs-total > .xbtn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+.hs-total > .xbtn:hover { transform: translateY(calc(-50% - 1px)); }
+.hs-h3x { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

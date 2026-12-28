@@ -1,0 +1,154 @@
+/* 英語表示の切りかえ・配色（ピンクの単色とポジションの色）・スマホのメニュー */
+
+/* ===== 英語表示の切りかえ（src/scripts/i18n.js）===== */
+/* 英語を選んだ端末では、訳し終わるまで隠す（訳せなくても3秒で必ず出す） */
+html.i18n-wait body { visibility: hidden; animation: i18n-show 0s 3s forwards; }
+@keyframes i18n-show { to { visibility: visible; } }
+/* メニューで移ったときは、位置を合わせ終わるまで隠す（src/config/inline.js の NAV_EARLY。0.6秒で必ず出す） */
+html.nav-wait body { visibility: hidden; animation: i18n-show 0s .6s forwards; }
+/* ヘッダーの右上の小さなボタン */
+.site-head .wrap { position: relative; }
+/* 「テゲバのスタッツ」の行より上に出す（スマホで文字と重ならないように） */
+.lang-btn {
+  position: absolute;
+  top: -10px;
+  right: 16px;
+  z-index: 2;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lang-btn:hover { background: var(--soft); }
+/* 英語の文は単語の間で改行する */
+html[lang="en"] body { word-break: normal; overflow-wrap: break-word; }
+
+/* ===== 配色：チームカラーの #E62E8B を軸にした、やさしい単色（グラデーションは使わない） =====
+   ピンク（#E62E8B）を主役に、淡いピンクの面・あたたかいグレーの文字。黄色は GK と1位の印だけ、アプリコットは「みやざき情報」だけ */
+:root {
+  --brand: #E62E8B;          /* 塗り・線・選んだ状態 */
+  --brand-deep: #E62E8B;
+  --brand-dark: #E62E8B;
+  --ink: #E62E8B;            /* 白地の上のピンク文字（読みやすい濃さ） */
+  --soft: #FFF1F8;           /* 淡いピンクの面 */
+  --soft2: #FDE3F0;
+  --fg: #3A3236;
+  --muted: #7A6E73;
+  --line: #F0DDE7;
+  --gold: #F5C451;           /* やさしい黄色（GK・1位） */
+  --gold-soft: #FFF6DC;
+  --gold-ink: #8A6510;
+  --apri: #F6A57A;           /* みやざき情報 */
+  --apri-soft: #FFF1E8;
+  --apri-ink: #A9521F;
+  --tint: var(--soft);
+}
+/* 今季の成績 */
+.season { background: var(--soft); color: var(--fg); }
+.season-k { background: #fff; color: var(--ink); }
+.season-when, .season-rec .gl { color: var(--muted); }
+.season-rec .wdl b, .season-rec .pts b, .season-rec .rank b { color: var(--ink); }
+.season-rec .rank { background: #fff; }
+/* 注目トピックのカード */
+.shot { background: var(--soft); color: var(--fg); }
+.shot::before { background: conic-gradient(transparent 0 70%, rgba(230,46,139,.18) 80%, transparent 90%); }
+.shot::after { background: rgba(230,46,139,.07); }
+.shot .lb { color: var(--ink); opacity: 1; }
+.shot .bg { color: var(--ink); }
+.shot .sb { color: #5E5257; opacity: 1; }
+.shot .ch { color: var(--ink); }
+.shot .lb .asof { color: var(--muted); opacity: 1; }
+.char { background: #fff; color: var(--ink); }
+/* ポストのボタン */
+.postbtn, .spot-send { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 3px 0 #E62E8B; }
+.postbtn:hover { box-shadow: 0 5px 0 #E62E8B; }
+.postbtn:active { box-shadow: 0 1px 0 #E62E8B; }
+.postbtn b { color: #fff; }
+.postbtn:focus-visible { outline-color: var(--ink); }
+/* 直近5試合 */
+.fbadge { background: var(--brand); }
+.form > .w { background: var(--soft2); border-color: var(--brand); color: var(--ink); }
+.form > .w .sc, .form > .w .op { color: var(--fg); }
+.form > .w .res { color: var(--ink); }
+.form > .d { background: var(--gold-soft); border-color: #EBD9A6; }
+.form > .d .res { color: var(--gold-ink); }
+.newtag { color: var(--ink); }
+/* ランキング */
+.rank li .bar { background: var(--soft2); }
+.rank li.r1 .bar { background: var(--gold-soft); }
+.rank li.r1 .rk { background: var(--gold); color: var(--fg); }
+.seg button[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: #fff; }
+/* ポジションの色：GK 黄色・DF 空色・MF ミント・FW ピンク（どれも淡い面に濃い文字。ピンクと並べてもやさしく、見分けやすい） */
+.pos-GK { --pc: var(--gold); --pc-soft: var(--gold-soft); --pc-ink: var(--gold-ink); --pc-on: var(--fg); }
+.pos-DF { --pc: #6FA8DC; --pc-soft: #EAF3FB; --pc-ink: #2F6A9E; --pc-on: var(--fg); }
+.pos-MF { --pc: #6CC0A0; --pc-soft: #E8F6F0; --pc-ink: #2E7A5E; --pc-on: var(--fg); }
+.pos-FW { --pc: var(--brand); --pc-soft: var(--soft); --pc-ink: var(--ink); --pc-on: var(--fg); }
+.pos-x { --pc: #B9AEB3; --pc-soft: #F5F2F3; --pc-ink: var(--muted); --pc-on: var(--fg); }
+.ages li .bar { background: var(--pc-soft); }
+.ages .no { background: var(--pc); color: var(--pc-on); }
+.ages li.bd { outline: 1px solid var(--brand); outline-offset: -1px; background: var(--soft); }
+.soon { background: var(--brand); }
+/* 誕生日 */
+.hbd { background: var(--soft); color: var(--fg); animation: none; }   /* 上のメニューのタブと同じ淡いピンク */
+.bday { background: var(--gold-soft); color: var(--fg); }
+.bday h2 { color: var(--gold-ink); }
+.bcard { background: #fff; border-color: #EBD9A6; }
+.bcard .bg2 { color: var(--ink); }
+.bcard .cd { color: var(--muted); opacity: 1; }
+.bpost { background: var(--brand); color: #fff; }
+.bday .jersey.on-color, .bcard .jersey.on-color { filter: none; }
+/* スタメン */
+.lu-res.win { background: var(--brand); border-color: var(--brand); }
+.pitch { background: #E8F3EA; }
+/* ハイライト */
+.vlist .lk a.yt { border-color: var(--ink); color: var(--ink); }
+/* みやざき情報 */
+.welcome-h { color: var(--apri-ink); }
+.spot-form .req { background: var(--brand); }
+/* スマホのメニュー：上のメニューはやめて、右下の「メニュー」ボタン（.navfab）で全ページの一覧を開く */
+.navsheet { display: none; }
+@media (max-width: 640px) {
+  .site-nav { display: none; }
+  body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  /* 全ページの一覧（下からのシート）。今のページは塗り、みやざきはオレンジ */
+  .navsheet[open] { display: block; }
+  .navsheet { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; box-sizing: border-box; border: 0; border-radius: 18px 18px 0 0;
+    padding: 0; background: var(--panel, #fff); color: var(--fg); }
+  .navsheet-in { padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .navsheet::backdrop { background: rgba(40, 20, 28, .35); }
+  .navsheet-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .navsheet-h h2 { margin: 0; font-size: 1rem; color: var(--ink); }
+  .navsheet-x {
+    font: inherit;
+    font-size: .85rem;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 14px;
+    cursor: pointer;
+  }
+  .navsheet ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .navsheet a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--fg);
+    text-decoration: none;
+    font-size: .9rem;
+  }
+  .navsheet a[aria-current='page'] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+  @media (prefers-reduced-motion: no-preference) { .navsheet[open] { animation: sheetup .22s var(--ease, ease-out); } }
+}
+@keyframes sheetup { from { transform: translateY(100%); } to { transform: none; } }
+.spot-ask { margin: 0; font-weight: 500; }

@@ -1,0 +1,212 @@
+/* 見出しと説明をしぼる・J2順位の推移のグラフ・X のボタンを右上に */
+
+/* わかりやすさの見直し（ui2。ダッシュボード設計の原則：見出しの形をそろえる・余計な情報を減らす・まず要約） */
+/* トップの「今日のテゲバ」：カードが1枚だけの日は、横にずらす形にせず幅いっぱいに */
+@media (max-width: 760px) { .ui2 .top-today-cards:has(> :only-child) { grid-auto-columns: 100%; } }
+/* トップの「直近5試合」の見出しを、ほかのカード（スコア予想・記録まであと少し）と同じ形に */
+.ui2 .formcard .label { font-size: 1rem; font-weight: 700; color: var(--ink); gap: 6px; }
+.ui2 .formcard .label .ic { width: 1.2em; height: 1.2em; }
+/* ランキングのカード：データ元は下の X ボタンの左に小さく（見出しは題名だけにして読みやすく） */
+/* カード（話題・ポスト用の見た目）の回る光と丸い飾りは、新しい見た目では出さない（飾りを減らし、数字に目が行くように。グラデーションも使わないきまり） */
+.ui2 .shot::before, .ui2 .shot::after { content: none; }
+
+/* 説明を限りなく少なく（ui2）
+   ・ページの説明は、見出しの横の「?」を押すと出る（ランキングのカードの「?」と同じ）
+   ・注・出典・見かたは、小さなチップ（src/components/Hint.astro）にたたみ、押すと開く */
+.crumbs .page-info { margin-left: 6px; align-self: center; }
+.page-pop p { margin: 0; }
+details.hint { margin: 8px 0 0; }
+details.hint > summary { display: inline-flex; align-items: center; gap: 5px; list-style: none; cursor: pointer; padding: 3px 10px 3px 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff;
+  font-size: .74rem; font-weight: 700; color: var(--muted); line-height: 1.4; -webkit-user-select: none; user-select: none; }
+details.hint > summary::-webkit-details-marker { display: none; }
+details.hint > summary::before {
+  content: '?';
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: .7rem;
+}
+details.hint[open] > summary { color: var(--ink); border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); }
+details.hint > summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+details.hint > .note { margin: 6px 0 0; }
+.ui2 main > details.hint { margin-top: 0; }
+/* 見出しと同じことを言っている説明の文は、新しい見た目では出さない */
+.ui2 .climbs-hl, .ui2 .yh-lead { display: none; }
+
+/* J2順位の推移（トップ・src/components/RankChart.astro）
+   上の行：題名（左）と X ボタン（右上）。出典はその左。次の行：今の順位・最高・「道のりを見る」（右）。グラフはスマホは縦長ぎみ、パソコンは横長に描き分ける */
+.rankchart { display: flex; flex-direction: column; gap: 4px; }
+.rc-top { display: flex; align-items: center; gap: 10px; }
+.rc-top > .post, .rc-top > .post:has(> .xbtn) { position: static; margin: 0 !important; padding: 0 !important; flex: none; }
+.rc-h {
+  padding-right: 0 !important;
+  min-height: 0 !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.rc-h .ic { width: 1.2em; height: 1.2em; align-self: center; }
+@container (max-width: 400px) { html[lang="en"] .rc-h .ic { display: none; } } /* 英語は題名が長いので、スマホではアイコンを出さずに縦幅をおさえる */
+.rc-span { font-size: .75rem; font-weight: 400; color: var(--muted); }
+.rc-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; color: var(--ink); }
+.rc-now .rc-k { font-size: .8rem; font-weight: 700; margin-right: 2px; }
+.rc-now b { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.rc-now .rc-u { font-weight: 700; }
+.rc-best {
+  margin-left: 8px;
+  align-self: center;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--fg);
+  background: var(--soft);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.rc-srcw { flex: none; margin-left: auto; }
+.rc-src {
+  all: unset;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.rc-src:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.rc-plot { position: relative; margin-top: 4px; }
+.rc-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rc-wide { display: none; }
+/* グラフはカードの幅で出し分ける（左右に並んで半分の幅のときは縦長ぎみのほう） */
+.rankchart { container-type: inline-size; }
+.rc-mid { display: none; }
+@container (min-width: 480px) { .rc-tall { display: none; } .rc-mid { display: block; } }
+@container (min-width: 720px) { .rc-mid { display: none; } .rc-wide { display: block; } }
+.rc-auto { fill: color-mix(in srgb, var(--brand) 16%, #fff); }
+.rc-po { fill: color-mix(in srgb, var(--brand) 7%, #fff); }
+.rc-band { font-size: 10px; font-weight: 700; fill: var(--ink); text-anchor: end; dominant-baseline: middle; opacity: .85; }
+.rc-band-out { text-anchor: start; font-size: 11px; }
+.rc-grid { stroke: var(--line); stroke-width: .8; stroke-dasharray: 2 3; }
+.rc-yl { font-size: 11px; fill: var(--muted); text-anchor: end; dominant-baseline: middle; }
+.rc-xl { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.rc-xu { text-anchor: end; }
+.rc-line { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.rc-pt { fill: #fff; stroke: var(--brand); stroke-width: 2; transition: r .12s; }
+.rc-pt.best { fill: var(--gold); stroke: var(--brand-deep); }
+.rc-pt.now { fill: var(--brand-deep); stroke: #fff; stroke-width: 2; }
+.rc-pt.on { r: 6px; stroke-width: 2.5; }
+.rc-hit { fill: transparent; cursor: pointer; }
+.rc-tip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--fg);
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(60, 20, 35, .2);
+}
+.rc-tip b { font-size: .85rem; }
+.rc-tip span { font-size: .7rem; opacity: .85; }
+.rc-tip[hidden], .rc-tip span[hidden] { display: none; }
+
+/* トップの「次の試合」のまとまり：次の相手との通算成績（この日のテゲバ）とスコア予想を左右に（3枚のときは3列） */
+@media (min-width: 1100px) {
+  .ui2 .top-next { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+  .ui2 .top-next > .share { display: flex; flex-direction: column; }
+}
+/* 「直近5試合」は、となりの順位のグラフより短いので、中身を上に詰める（間が空きすぎないように） */
+@media (min-width: 1100px) { .ui2 .top-pair .formcard { align-content: start; } }
+
+/* X のボタンは、どのカードも右上の角に
+   下に置くとボタンのための行や余白ができるので、右上に重ねて縦をおさえる。見出しの右はボタンの分だけ空ける */
+.ui2 .post:has(> .xbtn) { top: 12px; bottom: auto; }
+.ui2 .rank + .post:has(> .xbtn), .ui2 .more + .post:has(> .xbtn), .ui2 .hs-none + .post:has(> .xbtn) {
+  position: absolute;
+  margin: 0 !important;
+}
+.ui2 :has(+ .post > .xbtn):not(.shot):not(.rank):not(.more):not(.hs-list):not(.hs-none):not(.ms-block) { padding-right: 0; min-height: 0; }
+.ui2 .ms-block:has(+ .post > .xbtn) .ms-list li:last-child { margin-right: 0; }
+.ui2 :has(> .post > .xbtn) > :first-child:not(.post):not(.shot):not(.ms-block) {
+  padding-right: 46px;
+  min-height: 34px;
+  box-sizing: border-box;
+}
+.ui2 .mscard > .ms-block:first-child > .ms-h { padding-right: 46px; min-height: 34px; }
+/* 話題のカード：右上の飾りの丸（アイコン）は出さず、そこに X ボタンを置く */
+.ui2 .share .shot .char { display: none; }
+.ui2 .share > .post:has(> .xbtn) { top: 14px; right: 14px; }
+.ui2 .share .shot .lb, .ui2 .share .shot .hl { padding-right: 48px; }
+.hint-row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: flex-start; }
+.hint-row > details.hint { margin: 0; }
+.hint-row > details.hint[open] { flex-basis: 100%; }
+/* 右上の X ボタンと重ならないように（更新履歴の最初の行・シーズンの見出し） */
+.ui2 .upd .upd-list li:first-child { padding-right: 44px; }
+.ui2 .hs-season > .hs-sum { padding-right: 60px !important; }
+/* 全試合の行（PC）：節・大会名と「得点者」を別の列に。ルヴァンカップなど長い名前でも「得点者」が下の行に落ちず、縦にそろう */
+@media (min-width: 721px) {
+  .ui2 .hs-row { grid-template-columns: 3.2em 16em 4.6em minmax(0, 1fr) auto auto; }
+  .ui2 .hs-row > .hs-c { display: contents; }
+  .ui2 .hs-row .hs-cl { grid-column: 2; color: var(--muted); font-size: .8rem; }
+  .ui2 .hs-row .hs-cw { white-space: nowrap; } /* 日本語は1行に収まる幅。英語で長いときは区切りで折り返す */
+  .ui2 .hs-row .hs-gw { grid-column: 3; margin-left: 0; justify-self: start; }
+  .ui2 .hs-row > .hs-o { grid-column: 4; }
+  .ui2 .hs-row > .hs-res { grid-column: 5; }
+  .ui2 .hs-row > .hs-x { grid-column: 6; }
+}
+/* 全試合の行（スマホ・狭い画面）：「得点者」は大会名の右端にそろえる（長い大会名は左で折り返し、ボタンは下に落ちない） */
+@media (max-width: 720px) {
+  .ui2 .hs-row > .hs-c { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 2px 8px; }
+  .ui2 .hs-row .hs-gw { margin-left: 0; }
+  .ui2 .hs-row .hs-cw { white-space: nowrap; } /* 「百年構想リーグ／3-4位決定戦／第2戦」の区切り（空白）でだけ折り返す */
+}
+@media (max-width: 480px) {
+  /* 結果のチップの幅（延長・PK）で位置がずれないよう、大会名の欄は X ボタンの手前まで広げる */
+  .ui2 .hs-row > .hs-c { grid-column: 2 / 4; padding-right: 40px; }
+}
+.ui2 .hs-none + .post:has(> .xbtn) { padding: 0 !important; } /* 右上に重ねるので、下に置くときの余白はいらない（あると見出しの「〇敗」にかぶる） */
+/* 「すべて表示」があるランキングのカードも、X ボタンは右上（閉じているときの右下の決まりを上書き） */
+.ui2 .more:not([open]) + .post:has(> .xbtn), .ui2 .more[open] + .post:has(> .xbtn) {
+  position: absolute;
+  top: 12px;
+  bottom: auto;
+  right: 12px;
+  margin: 0 !important;
+}
+/* 直近5試合：X ボタンは grid の「post」の場所ではなく、カードの右上に */
+.ui2 .formcard > .post:has(> .xbtn) { grid-area: auto; top: 12px; right: 12px; }
+.ui2 .formcard > .label { padding-right: 46px; }
+/* てげ好き：それぞれの声の X ボタンは、声の右上（番号・名前の行の右） */
+.ui2 .res { position: relative; }
+.ui2 .res .res-x { position: absolute; top: 10px; right: 10px; }
+.ui2 .res .res-h { padding-right: 40px; }
+/* 地図の吹き出しは小さく：ボタンは1行に並べ、ほかのピンをなるべく隠さない */
+.smap-pick { width: min(15.5rem, calc(100% - 16px)); padding: 8px 30px 10px 12px; }
+.smap-pick-n { font-size: .95rem; line-height: 1.35; }
+.smap-pick-m { font-size: .74rem; }
+.smap-pick-b { flex-wrap: nowrap; gap: 6px; margin-top: 6px; }
+.smap-pick-b .smap-g { display: contents; }
+.smap-pick-b .spot-btn {
+  min-height: 0;
+  height: 30px;
+  padding: 0 10px;
+  font-size: .76rem;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}

@@ -1,0 +1,318 @@
+/* ワクワクする動き（リプレイ・試合日モード・背番号の移動・順位の山登り・声の打ち上げ） */
+
+/* ===== ワクワクする動き =====
+   ボタンを押したら動く。動かすのは transform と opacity だけ。プログラムは画面に近づいてから読む（src/scripts/moves.js） */
+.play-btn {
+  min-width: 8.5em;
+  min-height: 40px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.play-btn:hover { filter: brightness(1.04); }
+.play-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* ゴール・リプレイ（src/components/Replay.astro） */
+.replay { position: relative; display: grid; gap: 8px; justify-items: center; overflow: hidden; }
+.rp-head { justify-self: stretch; }
+.rp-h { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; font-weight: 800; color: var(--ink); }
+.rp-h .ic { width: 1.1em; height: 1.1em; }
+.rp-match { margin: 2px 0 0; font-size: .95rem; line-height: 1.5; }
+.rp-match span { display: inline-block; font-size: .78rem; color: var(--muted); }
+.rp-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.rp-team { font-size: .85rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.rp-team:first-child { text-align: right; }
+.rp-n {
+  min-width: 1.1em;
+  text-align: center;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.rp-us { color: var(--brand); }
+.rp-dash { font-size: 1.6rem; color: var(--muted); }
+.rp-play { width: 100%; min-width: 0; }
+.rp-cap { min-height: 1.6em; margin: 0; text-align: center; font-size: 1.15rem; font-weight: 800; line-height: 1.6; color: var(--ink); }
+.rp-line { display: grid; grid-template-columns: 3em minmax(0, 1fr); align-items: center; gap: 10px; padding: 26px 14px 6px 0; }
+.rp-min { text-align: right; font-size: .85rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rp-track { grid-column: 2; position: relative; height: 6px; border-radius: 3px; background: var(--soft2); }
+.rp-run { position: absolute; inset: 0; border-radius: 3px; background: var(--brand); transform: scaleX(0); transform-origin: left; }
+.rp-ht { position: absolute; left: 50%; top: -4px; width: 2px; height: 14px; margin-left: -1px; background: var(--line); }
+.rp-at { position: absolute; left: calc(var(--w, 0) * 1%); top: 50%; }
+.rp-ball, .rp-dot { position: absolute; display: grid; place-items: center; border-radius: 50%; }
+.rp-ball { left: -13px; top: -13px; width: 26px; height: 26px; background: #fff; color: var(--brand); }
+.rp-ball .ic { width: 26px; height: 26px; }
+.rp-dot { left: -5px; top: -5px; width: 10px; height: 10px; background: var(--muted); border: 2px solid #fff; box-sizing: border-box; }
+.rp-goals {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 16px;
+  font-size: .88rem;
+  line-height: 1.6;
+}
+.rp-t { margin-right: 6px; font-size: .78rem; color: var(--muted); }
+.rp-who { font-weight: 700; }
+.rp-fin { display: none; }
+.rp-fx { position: absolute; inset: 0; place-self: stretch; overflow: hidden; pointer-events: none; }
+.replay > :not(.rp-fx) { position: relative; z-index: 1; } /* 紙吹雪は、スコアと文字のうしろに */
+.pp { position: absolute; left: 0; top: 0; width: 7px; height: 11px; border-radius: 2px; background: var(--brand); }
+.pp-1 { background: var(--soft2); }
+.pp-2 { width: 8px; height: 8px; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .replay:not(.done) :is(.rp-ball, .rp-dot):not(.on) { opacity: 0; }
+  .replay:not(.done) .rp-goals li:not(.on) { visibility: hidden; }
+  .replay.live .rp-ball.on { animation: rp-pop .8s both; }
+  .replay.live .rp-goals li.on { animation: rp-in .3s both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-live, .rp-go { display: none; }
+  .rp-fin { display: inline; }
+  .rp-run { transform: none; }
+  .rp-line { grid-template-columns: minmax(0, 1fr); padding-inline: 14px; }
+  .rp-track { grid-column: 1; }
+}
+@keyframes rp-pop {
+  0% { opacity: 0; transform: scale(.3); animation-timing-function: ease-out; }
+  30% { opacity: 1; transform: translateY(-24px) scale(1.15); animation-timing-function: ease-in; }
+  58% { transform: none; animation-timing-function: ease-out; }
+  76% { transform: translateY(-9px); animation-timing-function: ease-in; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes rp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (min-width: 900px) {
+  .replay { grid-template-columns: minmax(0, 15rem) auto minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; }
+  .rp-board { width: auto; grid-template-columns: auto auto auto auto auto; }
+  .rp-n { font-size: 3rem; }
+  .rp-match span { display: block; }
+}
+
+/* 試合日モード（src/components/Matchday.astro）：前日・当日・試合中・勝った翌日までだけ出る、トップの帯 */
+.matchday {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 18px 16px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  text-align: center;
+  overflow: hidden;
+}
+.matchday[hidden], .md-c[hidden] { display: none; }
+.matchday > :not(.rp-fx) { position: relative; z-index: 1; }
+.md-h { margin: 0; font-size: clamp(1.7rem, 8vw, 2.6rem); font-weight: 800; line-height: 1.25; color: var(--ink); }
+.md-m { margin: 4px 0 0; font-weight: 700; line-height: 1.5; }
+.md-m b { margin-left: 8px; font-size: 1.5rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.md-w { margin: 0; font-size: .85rem; color: var(--muted); }
+.md-c { display: grid; gap: 6px; justify-items: center; }
+.md-k { font-size: .85rem; font-weight: 700; }
+.matchday .fl { font-size: clamp(24px, 7.6vw, 46px); }
+.md-before, .md-day, .md-live, .md-win { display: none; }
+.matchday[data-mode='before'] .md-before, .matchday[data-mode='day'] .md-day, .matchday[data-mode='live'] .md-live, .matchday[data-mode='win'] .md-win {
+  display: inline-block;
+}
+.matchday a.play-btn { box-sizing: border-box; line-height: 28px; text-decoration: none; }
+@media (min-width: 900px) {
+  .matchday { display: flex; align-items: center; justify-content: center; gap: 20px 56px; padding: 20px 24px; }
+}
+
+/* つながるページ移動（ランキングの背番号 → 選手ページの同じ背番号。src/config/inline.js の PNO_EARLY）
+   名前は .vt-pno が付いた1つだけ。順位・背番号・名前の順に見せる */
+.rank li > .rk { order: -2; }
+.rank li > .pno { order: -1; flex: 0 0 26px; height: 26px; margin: -4px -5px -4px -4px; border-radius: 6px; }
+.pno img { display: block; width: 26px; height: 26px; }
+@container (max-width: 310px) { .rank li:has(> .pno) { column-gap: 4px; } .rank li > .pno { margin-right: -2px; } } /* 4列に並ぶ幅では、名前が切れないように間を詰める */
+a.pno:hover { background: #fff; }
+a.pno:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.pcard[id] { scroll-margin-top: 30vh; }
+@media (prefers-reduced-motion: no-preference) {
+  .vt-pno { view-transition-name: pno; }
+  ::view-transition-group(pno) { animation-duration: .5s; animation-timing-function: var(--ease); z-index: 20; }
+}
+
+/* 順位の山登り（src/components/RankChart.astro）：線が描かれ、丸い印が先頭を進む。最高順位で印がはねる */
+.rankchart .rc-go { min-width: 0; min-height: 34px; padding: 4px 14px; font-size: .82rem; margin-left: auto; align-self: center; }
+/* 動いている間だけ、「最高〇位」の場所に今の節と順位を出す（行を増やさない） */
+.rankchart .rc-rd {
+  margin-left: 8px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rankchart:not(.live) .rc-rd, .rankchart.live .rc-best { display: none; }
+@media (prefers-reduced-motion: reduce) { .rankchart .rc-go { display: none; } }
+.rc-dot { display: none; pointer-events: none; }
+.rc-dot circle { fill: var(--brand); stroke: #fff; stroke-width: 2.5; }
+.rankchart.live .rc-dot { display: block; will-change: transform; }
+.rankchart.live .rc-pt:not(.in) { opacity: 0; }
+.rc-dot.hop circle { animation: rc-hop .9s both; }
+.rc-peak {
+  position: absolute;
+  z-index: 1;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: .95rem;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: rp-in .25s both;
+}
+.rc-peak[hidden] { display: none; }
+@keyframes rc-hop {
+  0%, 60%, 100% { transform: none; animation-timing-function: ease-out; }
+  28% { transform: translateY(-20px) scale(1.2); animation-timing-function: ease-in; }
+  78% { transform: translateY(-8px); animation-timing-function: ease-in; }
+}
+
+/* 声の打ち上げ（src/components/Koe.astro）：メガホンの口から飛び出した吹き出しが、その下に並ぶ */
+.koe { container-type: inline-size; text-align: center; }
+/* 遊びの入口なので、ボタンの形（丸い枠・ぬりつぶし）にしない。おもちゃのメガホンと、そこから出た手書きふうの吹き出し */
+.koe-horn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.koe-horn:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; border-radius: 12px; }
+.koe-horn.tapped:focus-visible { outline: none; }
+.koe-horn svg { flex: none; overflow: visible; }
+.koe-horn > * { pointer-events: none; }   /* 絵が揺れて枠からはみ出しても、乗った・外れたをくり返さない */
+.kh-body { transform-origin: 26px 44px; transform: rotate(-10deg); }
+.kh-cone, .kh-back { fill: var(--brand); }
+.kh-band { fill: #fff; }
+.kh-grip { fill: var(--fg); }
+.kh-mouth { fill: var(--soft2); stroke: var(--brand); stroke-width: 2.5; }
+.kh-wave path { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linecap: round; }
+.kh-wave { transform-origin: 43px 25px; transform: rotate(-10deg); }
+.koe-say {
+  position: relative;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--soft2);
+  font-size: .82rem;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+}
+.koe-say::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.koe-box { display: grid; margin-top: 12px; text-align: left; }
+.koe-set { grid-area: 1 / 1; display: grid; gap: 14px; align-content: start; }
+.koe-b {
+  position: relative;
+  justify-self: start;
+  box-sizing: border-box;
+  width: 90%;
+  min-height: 4.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--soft);
+  color: var(--fg);
+  text-decoration: none;
+}
+.koe-b:nth-child(2) { justify-self: end; background: var(--soft2); }
+.koe-b::after {
+  content: '';
+  position: absolute;
+  left: 24px;
+  bottom: -6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 0 0 4px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.koe-b:nth-child(2)::after { left: auto; right: 24px; }
+.koe-b:hover { filter: brightness(.98); }
+.koe-b:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.koe-t { font-size: .92rem; font-weight: 700; line-height: 1.6; }
+.koe-by { display: flex; justify-content: space-between; gap: 10px; font-size: .76rem; color: var(--muted); }
+.koe-m { flex: none; color: var(--ink); font-weight: 700; }
+.koe-m[hidden] { display: none; }
+@container (min-width: 640px) {
+  .koe-set { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+  .koe-b, .koe-b:nth-child(2) { justify-self: stretch; width: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .koe:not(.open) .koe-box { display: none; }
+  .koe-set.up .koe-b { animation: koe-up .75s var(--ease) both; }
+  .koe-set.out .koe-b { animation: koe-out .26s ease-in both; }
+  .koe-set:is(.up, .out) .koe-b { pointer-events: none; }   /* 飛んでいる間はマウスに反応させない（hover.css の「ぷるん」で飛び出しが止まる） */
+  .koe-set.up .koe-b { animation-delay: .16s; }
+  .koe-set.up .koe-b:nth-child(2) { animation-delay: .28s; }
+  .koe-set.up .koe-b:nth-child(3) { animation-delay: .4s; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .koe-horn.hey .kh-body { animation: kh-hey .9s .3s; }
+  .koe-horn.hey2 .kh-body { animation: kh-hey2 .7s; }
+  .koe-horn.toot .kh-body { animation: kh-toot .5s; }
+  .koe-horn.toot .kh-wave path { animation: kh-wave .6s both; }
+  .koe-horn.toot .kh-wave path:nth-child(2) { animation-delay: .1s; }
+  .koe-horn:active .koe-say { transform: rotate(-4deg) scale(.94); }
+}
+@keyframes kh-hey { 0%, 100% { transform: rotate(-10deg); } 20%, 60% { transform: rotate(-24deg); } 40%, 80% { transform: rotate(4deg); } }
+@keyframes kh-hey2 { 0%, 100% { transform: rotate(-10deg); } 30% { transform: rotate(-22deg); } 65% { transform: rotate(0deg); } }
+@keyframes kh-toot { 0%, 100% { transform: rotate(-10deg); } 25% { transform: translateX(-5px) rotate(-22deg) scale(1.16); } 60% { transform: translateX(2px) rotate(-5deg) scale(.97); } }
+@keyframes kh-wave { from { opacity: 0; transform: translateX(-10px); } 50% { opacity: 1; transform: translateX(5px); } to { opacity: 1; transform: none; } }
+@keyframes koe-up { from { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 70px)) scale(.1); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes koe-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-60px); } }
+.bbs .koe { margin-bottom: 16px; }
+/* てげ好き：件数・メガホン・「声を書き込む」を1行に（主役の「書き込む」が右端） */
+.koe .bbs-sub { flex-wrap: wrap; justify-content: flex-end; gap: 8px 16px; margin-bottom: 0; }
+.koe .bbs-sub p { margin-right: auto; }
+.koe .bbs-sub .ask-btn { box-sizing: border-box; min-width: 0; min-height: 40px; padding: 6px 16px; font-size: .88rem; font-weight: 700; }
+@media (max-width: 480px) {   /* スマホ（360pxまで）でも1行に。英語は文字が長いので、さらに少し小さく */
+  .koe .bbs-sub { column-gap: 6px; }
+  .koe .bbs-sub .koe-horn { gap: 5px; }
+  .koe .bbs-sub .koe-horn svg { width: 46px; height: 38px; }
+  .koe .bbs-sub .koe-say { padding-inline: 8px; }
+  .koe .bbs-sub .ask-btn { padding-inline: 12px; }
+  .koe .bbs-sub:lang(en) .ask-btn { padding-inline: 10px; font-size: .8rem; }
+}

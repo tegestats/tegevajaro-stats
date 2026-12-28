@@ -1,0 +1,474 @@
+/* 開け閉めのまとまり・首位交代・公式ランキング・ハート・日程・更新履歴・スポットの行・リンク集・よくある質問 */
+
+/* アコーディオン（大項目ごとに開け閉め） */
+.acc { margin-top: 14px; scroll-margin-top: calc(var(--stick, 56px) + 8px); }
+.acc > summary { list-style: none; }
+.acc > summary::-webkit-details-marker { display: none; }
+/* 見出しは枠なし（題名・件数・右へ伸びる線・小さな「閉じる／開く」）。枠は中の押せる項目だけ */
+.acc-h { display: flex; align-items: center; gap: 10px; padding: 6px 0; background: #fff; cursor: pointer; user-select: none; }
+.acc-h:hover .acc-t > span:first-of-type, .acc-h:hover .acc-x { color: var(--brand-deep); }
+.acc-line { flex: 1 1 16px; min-width: 16px; height: 1px; background: var(--line); }
+.acc-h:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.acc-t { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; color: var(--fg); min-width: 0; }
+.acc-t .ic { width: 1.2em; height: 1.2em; flex: none; color: var(--ink); }
+.acc-n {
+  flex: none;
+  white-space: nowrap;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--soft2);
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 700;
+}
+.acc-note { flex: none; font-size: .78rem; color: var(--muted); white-space: nowrap; }
+.acc-x {
+  flex: none;
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0 2px 2px;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* 開く／閉じるを文字と矢印で（ひと目で開け閉めできるとわかるように） */
+.acc-x::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .2s;
+}
+.acc-x .acc-xc { display: none; }
+.acc[open] > .acc-h .acc-x .acc-xo { display: none; }
+.acc[open] > .acc-h .acc-x .acc-xc { display: inline; }
+.acc[open] > .acc-h .acc-x::before { transform: translateY(2px) rotate(-135deg); }
+.acc-b { padding-top: 8px; }
+.acc-b > :first-child { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .acc-x::before { transition: none; } }
+/* ハイライト：月ごとのまとまり（並び順の切りかえで order を使う） */
+.hl-months { display: flex; flex-direction: column; }
+/* おすすめスポット：1件ずつ枠で分けたカードに（PC は2列） */
+.spot-list { display: grid; gap: 12px; margin-top: 10px; }
+.spot-list li { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.spot-list .spot-go { padding: 0; margin: 0; gap: 6px; }
+.spot-list .spot-links { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+@media (min-width: 761px) { .spot-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.spot-by {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  margin: 10px 0 0;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+/* ハイライト：ゴールを決めた選手の名前は Jリーグ公式の選手ページへのリンク */
+.glist a.gname { color: var(--fg); text-decoration: none; text-underline-offset: 2px; }
+.glist a.gname:hover { text-decoration: underline; }
+.spot-by .spot-btn { padding-top: 2px; padding-bottom: 2px; }
+/* 開いているアコーディオンの見出しは、スクロール中も上のメニューの下に貼りつく（次の見出しが来たら入れ替わる） */
+.acc[open] > .acc-h { position: sticky; top: var(--stick, 0px); z-index: 5; }
+/* ヘッダーの「J2 〇位」は Jリーグ公式のJ2順位表へのリンク */
+a.rank-link { color: inherit; text-decoration: none; }
+/* 順位が暫定のとき（同じ節のほかの試合が残っている） */
+.season-rec .rank-tmp {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: .62rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: .35em;
+}
+/* 相手チーム名は相手クラブの公式サイトへのリンク（目立たせない） */
+a.club-link, a.club-link:hover { color: inherit; text-decoration: none; }
+/* ?を重ねて出した吹き出しは、まわりを暗くしない・カーソルの邪魔をしない */
+[popover].pop.hov { pointer-events: none; }
+[popover].pop.hov::backdrop { background: transparent; }
+/* ランキングの先頭：首位交代ボード（1件ずつカードに分ける） */
+.climbs { margin: 14px 0 0; display: grid; gap: 10px; }
+.climbs-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.climbs-k { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink); font-size: .9rem; }
+.climbs-k .ic { width: 1.1em; height: 1.1em; }
+.climbs-when { font-size: .8rem; color: var(--muted); }
+.climbs-hl { margin: 0; font-weight: 700; font-size: 1.05rem; }
+.climbs-hl b { font-size: 1.8rem; color: var(--ink); margin-right: 2px; }
+.climbs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.climbs-list li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.cl-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+.cl-rec .ic { width: 1.1em; height: 1.1em; }
+.cl-rec:hover { text-decoration: underline; }
+.cl-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cl-name { font-size: 1.25rem; font-weight: 800; }
+.cl-to { font-weight: 800; color: #fff; background: var(--brand); padding: 0 8px; border-radius: 999px; }
+.climbs .cheer { margin: 0; }
+/* Ｊリーグ公式ランキングのテゲバ（LeagueRanks） */
+.lr-who { display: grid; grid-template-columns: 3.9em minmax(0, 1fr); align-items: center; gap: 8px; }
+.lr-who .cl-to { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lr-name { font-size: 1.05rem; font-weight: 800; }
+.lr-val { font-size: .82rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* PC は3列（長い名前でも折り返さない幅）。スマホは1列 */
+#t-league .climbs-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+@media (min-width: 900px) { #t-league .climbs-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lr-pv { white-space: nowrap; }
+.lr-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rec { scroll-margin-top: calc(var(--stick, 56px) + 8px); }
+/* 上に貼りついている間の見出しは、白い帯＋下の線で区切る（下を流れる中身が見えないように） */
+.acc[open] > .acc-h.stuck { border-bottom: 1px solid var(--line); box-shadow: 0 -14px 0 0 #fff, 0 8px 10px -8px rgba(58, 50, 54, .3); }
+.acc[open] > .acc-h.stuck .acc-line { visibility: hidden; }
+/* 選手名 → Jリーグ公式の選手ページ（色はそのまま。カーソルを重ねると下線） */
+a.pl-link { color: inherit; text-decoration: none; }
+a.pl-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* おすすめスポットのハート（数は出さない）。右上に置き、押すと塗りつぶし */
+.spot-list li { position: relative; }
+.spot-heart {
+  all: unset;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--brand);
+}
+/* ハートの数（ハートのすぐ下に小さく。0 のときは空） */
+.spot-heart .hn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  text-align: center;
+  font-size: .66rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--brand-deep);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.spot-heart svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.spot-heart[aria-pressed='true'] svg { fill: currentColor; }
+.spot-heart:hover { background: var(--soft); }
+.spot-heart:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.spot-heart.pop svg { animation: heart-pop .35s ease-out; }
+@keyframes heart-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .spot-heart.pop svg { animation: none; } }
+/* 説明の文（段落など）は文ごとに改行せず、続けて流す（文節の途中では切れない：<wbr> と keep-all はそのまま）。見出し・短い表示は今までどおり */
+p .ss, .spot-info .ss, .pop .ss, .ms-list .tx .ss, .det .ss, .pref-tip .ss, .spot-privacy li .ss { display: inline; }
+/* おすすめスポットの説明・ひとことは、言葉の途中でも折り返して、すき間なく続けて流す */
+#spotList .note, #spotList .note .ss, .spot-info, .spot-info .ss {
+  display: inline;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  line-break: auto;
+}
+#spotList .note { display: block; }
+.spot-info { display: block; }
+/* もうすぐ誕生日の選手名：ハイライトのゴールの名前と同じ（ピンク文字・下線のリンク。ポストボタンの見た目にしない） */
+.bcard a.pl-link { all: unset; color: var(--fg); font: inherit; text-underline-offset: 2px; cursor: pointer; }
+.bcard a.pl-link:hover { text-decoration: underline; }
+.bcard a.pl-link:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- 日程（schedule.astro） ---------- */
+.fx-sum { margin: 0 0 4px; font-size: .95rem; }
+.fx-sum b { font-size: 1.6rem; color: var(--brand-deep); margin: 0 2px; }
+.fx-sum-ha { color: var(--muted); font-size: .85rem; }
+.fx-month + .fx-month { margin-top: 10px; }
+.fx-mh { margin: 10px 0 6px; font-size: .95rem; color: var(--ink); }
+.fx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fx-row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.fx-row.next { border-color: var(--brand); background: var(--soft); }
+.fx-row.done { opacity: .6; }
+.fx-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.fx-rd { font-size: .75rem; color: var(--muted); width: 100%; }
+.fx-day b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.fx-day { white-space: nowrap; }
+.fx-ko { width: 100%; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fx-vs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; }
+.fx-next, .fx-wait { font-size: .68rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--brand); color: #fff; }
+.fx-wait { background: var(--muted); }
+.fx-venue { margin-top: 2px; font-size: .8rem; color: var(--muted); }
+.fx-venue a { font-size: inherit; }
+.fx-prev { font-size: .78rem; color: var(--muted); white-space: nowrap; text-align: right; }
+.fx-prev .fx-h2h { display: block; }   /* J参入からの通算成績（前回の結果の下に） */
+.fx-res { font-weight: 700; color: var(--fg); }
+.fx-res.win { color: var(--brand-deep); }
+.fx-src { margin-top: 14px; }
+@media (max-width: 640px) {
+  .fx-row { grid-template-columns: 1fr; gap: 4px; }
+  .fx-when { gap: 0 8px; }
+  .fx-rd, .fx-ko { width: auto; }
+  .fx-prev { text-align: left; }
+}
+
+/* ---------- 更新履歴（updates.astro） ---------- */
+.upd + .upd { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.upd-h { margin: 12px 0 6px; font-size: 1rem; color: var(--ink); }
+.upd-list { margin: 0 0 10px; padding-left: 1.2em; }
+.upd-list li { margin: 3px 0; }
+.upd-list .ss { display: inline; }
+.fx-xi {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--brand);
+}
+.fx-xi span { font-size: .74rem; color: var(--muted); text-decoration: none; }
+.fx-bd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  font-size: .78rem;
+  font-weight: 700;
+}
+.fx-bd .ic { width: 1.05em; height: 1.05em; flex: none; }
+.fx-bd a { color: var(--fg); text-decoration: none; text-underline-offset: 2px; }
+.fx-bd a:hover { text-decoration: underline; }
+.fx-bd .ss { display: inline; }
+/* 得点板：数字が入るまで（書き出したままの空の枠）は数字を見せない */
+.fb.fb-wait .fl > span { color: transparent; }
+.fx-cal {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.fx-cal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 3px 0 #E62E8B;
+}
+.fx-cal-btn .ic { width: 1.1em; height: 1.1em; }
+.fx-cal-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #E62E8B; }
+.fx-cal-file { font-size: .85rem; }
+.fx-cal .note { flex: 1 1 100%; margin: 0; }
+/* おすすめスポット：ふだんは「ハート・名前・距離・開く印」の1行だけ（押すと開く）。PC は3列まで
+   summary は Safari で横並び（flex）が効かないことがあるので、中の .spot-row で並べる */
+.spot-list { align-items: start; gap: 8px; }
+@media (min-width: 761px) { .spot-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); } }
+.spot-list li { padding: 0; }
+.spot-list .spot-heart { top: 2px; left: 4px; right: auto; }
+.spot-list .spot-heart .hn { bottom: -5px; }
+.spot-sum {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  padding: 4px 12px 4px 48px;
+  border-radius: var(--radius);
+  -webkit-tap-highlight-color: transparent;
+}
+.spot-sum::-webkit-details-marker { display: none; }
+.spot-sum::marker { content: ''; }
+.spot-sum:hover, .spot-sum:active { background: var(--soft); }
+.spot-d[open] > .spot-sum { border-radius: var(--radius) var(--radius) 0 0; }
+.spot-sum:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.spot-row { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.spot-name { flex: 1 1 auto; min-width: 0; font-size: 1rem; line-height: 1.35; }
+.spot-km {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.spot-km .ic { width: 1.05em; height: 1.05em; }
+/* 開く印：丸の中の ∨。開くと ∧ に回る */
+.spot-more { flex: none; position: relative; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--brand); }
+.spot-more::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--brand);
+  border-bottom: 2px solid var(--brand);
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: transform .2s;
+}
+.spot-d[open] .spot-more::before { top: 58%; transform: translate(-50%, -50%) rotate(-135deg); }
+.spot-body { padding: 4px 14px 14px; }
+/* スポットの名前は空白（「〇〇直売所 ルーピン」の間など）で折り返す。1語が入りきらないときだけ語の中で折る */
+.spot-np { display: inline-block; max-width: 100%; word-break: keep-all; overflow-wrap: anywhere; }
+.spot-name { font-size: .95rem; }
+/* スマホ：名前の欄を広くとるため、距離のアイコンを省いて字を少し小さく */
+@media (max-width: 760px) {
+  .spot-sum { padding-left: 46px; padding-right: 10px; }
+  .spot-row { gap: 5px; }
+  .spot-km .ic { display: none; }
+  .spot-name { font-size: .9rem; }
+  .spot-km { padding: 1px 7px; }
+}
+
+/* おすすめスポット：検索とジャンル */
+.spot-ctl { margin: 8px 0 4px; }
+.spot-none { margin: 10px 0; }
+.spot-g { align-self: flex-start; width: fit-content; margin: 0 0 4px; color: var(--muted); }
+
+/* リンク集 */
+.links-h { margin: 0 0 6px; font-size: 1.15rem; color: var(--ink); }
+.link-find input { flex: 1 1 100%; }
+.link-list { list-style: none; margin: 0; padding: 0; }   /* 縦に1行ずつ。行の間は細い線だけ */
+.link-list > li:not([hidden]) ~ li { border-top: 1px solid var(--line); }
+.link-list > li[hidden], .acc[hidden] { display: none; }
+.link-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.link-item:hover { background: var(--soft); }
+.link-item:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.link-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: #000;
+}   /* ロゴは規約どおり黒の単色、台はテゲスタ！の淡いピンク。22px のロゴのまわりを11pxあける */
+.link-ic svg { width: 22px; height: 22px; }
+.link-name { min-width: 0; font-weight: 700; line-height: 1.35; color: var(--ink); }
+.link-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; font-size: .9rem; text-decoration: none; }   /* アイコンだけのボタン（チャントのページの上） */
+.link-btn:has(.link-name) { padding-right: 8px; }
+.link-btn:hover .link-ic, .link-item:hover .link-ic { box-shadow: inset 0 0 0 1px var(--brand); }
+.link-btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 1px; }
+.links-foot { margin-inline: 4px; }
+
+/* 掲載をやめる依頼 */
+.spot-form select {
+  font: inherit;
+  font-weight: 400;
+  font-size: 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--fg);
+  width: 100%;
+  grid-column: 1 / -1;
+}
+.rm-reason { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rm-reason legend { font-size: .88rem; font-weight: 700; padding: 0; margin-bottom: 4px; }
+.rm-r { display: flex !important; align-items: center; gap: 8px; font-weight: 400 !important; }
+.rm-r input { width: auto; }
+.rm-pick { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.rm-pick legend { font-size: .88rem; font-weight: 700; padding: 0; margin-bottom: 6px; }
+.rm-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  display: grid;
+  gap: 4px;
+  max-height: 18rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.rm-item {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-weight: 400 !important;
+  cursor: pointer;
+}
+.rm-item:hover { background: var(--soft); }
+.rm-item:has(input:checked) { background: var(--soft); outline: 2px solid var(--brand); }
+.rm-item input { width: auto; flex: none; }
+.rm-name { flex: 1; min-width: 0; }
+.rm-kind { flex: none; font-size: .7rem; color: var(--muted); }
+.rm-none { margin: 0; }
+
+/* よくある質問 */
+.faq { display: grid; gap: 6px; }
+.faq-q { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; }
+.faq-q summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.faq-q p { margin: 6px 0 0; }
+.link-body { min-width: 0; }   /* リンクのまとまりは外枠なし（各リンクのカードだけ） */
+
+/* 項目の間隔：どのページも、ランキングの開け閉めの項目と同じ 14px にそろえる */
+main > * + * { margin-top: 14px; }
+main > .acc:first-child, :where(main > *) > .acc:first-child { margin-top: 0; }
+main > .page-lead:not(:first-child), main > .note:not(:first-child) { margin-top: 14px; }   /* margin: 0 の指定より強くする */
+.amp { font-weight: 400; font-size: .72em; margin: 0 .2em; color: var(--muted); }   /* 2人組の「＆」は控えめに */
