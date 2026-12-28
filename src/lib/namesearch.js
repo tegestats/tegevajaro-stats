@@ -38,7 +38,7 @@ export function wordToRomaji(kana) {
 /** 「もぎ しゅう」→「mogi shu」 */
 export const kanaToRomaji = kana => toHiragana(kana).trim().split(/\s+/).map(wordToRomaji).join(' ');
 
-/** ローマ字のゆれ（ヘボン式・訓令式・長音の書き方）を吸収したキー */
+/** ローマ字のゆれ（ヘボン式・訓令式・長音の書き方）を吸収したキー。比べるためだけのつづりなので、画面には出さない。さがす側・さがされる側の両方に通す */
 export function looseRoma(s) {
   const raw = String(s || '').normalize('NFKC').toLowerCase().replace(/[^a-z]/g, '');
   let t = raw

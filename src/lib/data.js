@@ -47,6 +47,7 @@ export function getData() {
   const moves = movesOf(now, prev);
   // Football LAB 由来（upto のあるもの）は毎節は中身が変わらないので、↑↓・首位交代の対象にしない
   const fixedIds = new Set(records.filter(r => r.meta.upto).map(r => r.meta.id));
+  // _move：前の節から上がった順位の数（マイナスは下がった）／_new：前の節はランキングの外だった
   for (const { meta, rows } of records) {
     if (fixedIds.has(meta.id)) continue;
     const mv = moves[meta.id];
@@ -82,6 +83,7 @@ export function getData() {
   const playedR = new Set(D.matches.map(m => String(m.round)));
   const nextFx = readCsv('fixtures').filter(f => !playedR.has(String(f.round))).sort((a, b) => Number(a.round) - Number(b.round))[0];
   // J参入からの話題（通算勝利は今季の話題の先頭、ほかは「J参入からの話題」）。応援のひとことは日ごとに切りかえる
+  // order（並び順）：今季の話題は1から。0.5＝その先頭、1000〜＝J参入からの話題
   historyTopics({ nextFx }).forEach((t, i) => {
     const cheer = cheerOf('t', t.id, t.cheer);
     topics.push({ ...t, cheer, order: t.group === 'main' ? 0.5 : 1000 + i, post: `${t.headline}\n${t.sub}\n${cheer}\n#テゲバジャーロ宮崎 #テゲバ #テゲスタ` });

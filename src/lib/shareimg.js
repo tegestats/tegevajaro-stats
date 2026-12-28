@@ -1,4 +1,5 @@
-// 「画像でポスト」用の画像（1080×1440・縦長 3:4。X のスマホのタイムラインで切れずに出るいちばん縦長の形）をビルド時に作る。注目トピック・ランキングの1件ずつ
+// X のリンクカードの画像（1200×630。cardTree・postCardTree）を、ビルドのときに作る
+// 縦長の shareTree は、前の「画像でポスト」用（いまは使っていない）：（1080×1440・縦長 3:4。X のスマホのタイムラインで切れずに出るいちばん縦長の形）をビルド時に作る。注目トピック・ランキングの1件ずつ
 // 中身はページのポスト用カードと同じ（見出し・大きな数字・補足・応援）。画像だけ広まっても出どころがわかるよう、
 // 下の帯に「テゲスタ！ テゲバのスタッツ・非公式サポーターサイト・時点・データ元」を入れる。写真・エンブレムは使わない
 import fs from 'node:fs';
@@ -49,7 +50,7 @@ const svgUri = s => 'data:image/svg+xml;base64,' + Buffer.from(s).toString('base
 const iconUri = (name, color) => svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.sparkle}</svg>`);
 let logo;
 const logoUri = () => logo ||= svgUri(fs.readFileSync(path.resolve(process.cwd(), 'public/logo-tegesta.svg'), 'utf8'));
-// 文字数で大きさを変える（全角1・半角0.62で数え、少し余裕を見る）
+// 文字数で大きさを変える（全角1・半角0.62で数える見積もり。字の幅を実際に測ってはいないので、少し余裕を見る）
 const len = s => [...String(s || '')].reduce((n, c) => n + (c.codePointAt(0) > 0xff ? 1 : .62), 0);
 const fit = (s, width, max, min) => Math.max(min, Math.min(max, Math.floor(width * .92 / Math.max(1, len(s)))));
 

@@ -1,4 +1,6 @@
 // ランキングの定義・アイコン・キャラクター
+// RECORDS の項目：id＝calcs.js の add() の1つ目と同じ名前／asc＝小さいほど上位／upto＝何節までのデータか（Football LAB）／
+//   hideValue＝数字を出さない／warn＝ポストの対象にしない／pair＝2人組
 import { LAB_UPTO } from './calcs.js';
 
 // データ元の札：Jリーグの公式記録をもとにテゲスタ！が集計したもの（「J STATS」はJリーグ公式のデータの名前なので使わない）
@@ -90,6 +92,7 @@ export const CHAR_OF_RECORD = {
 };
 export const CHAR_OF_TOPIC = { climb: 'ace', points: 'ace', unbeaten: 'guardian', lead: 'ace', scoring: 'ace', home: 'guardian', scorers: 'rookie', myth: 'goddess', streak: 'ace', daygame: 'goddess', weekday: 'ironman', monthly: 'rookie', possession: 'maestro', cleansheet: 'guardian', winstreak: 'ace', twogoals: 'ace', close: 'maestro', comeback: 'ironman', timezone: 'maestro', fastest: 'ace', weather: 'goddess', homegoals: 'guardian', squad: 'ironman', assists: 'maestro', shots: 'ace', outshot: 'ace', travel: 'traveler', crowd: 'goddess', homecrowd: 'goddess', halftime: 'ace', late: 'guardian', lucky: 'goddess', plusminus: 'guardian', pair: 'maestro' };
 
+/** 1つのランキングの行を並べて順位を付ける。同じ値は同じ順位（1・1・3）。渡した行そのものに _rank を書き込む */
 export function rankRows(meta, all) {
   const rows = all.filter(r => r.record === meta.id).sort((a, b) => meta.asc ? a.value - b.value : b.value - a.value);
   let rank = 0, prev = null;

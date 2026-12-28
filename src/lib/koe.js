@@ -8,6 +8,7 @@ const KOE_KEEP = 90;          // ブラウザに渡す数（新しい順。1回�
 
 const EMO = '[\\p{Extended_Pictographic}\\u{FE0F}\\u{200D}]*';
 const END = new RegExp(`(?<=[。！？!?]${EMO})(?![。！？!?」』）)\\p{Extended_Pictographic}\\u{FE0F}\\u{200D}])\\s*|(?<=[笑wｗ])\\s+`, 'u');
+// この言葉で始まる文の前では切らない（前の文だけだと、意味が反対に伝わることがあるため）
 const TURN = /^(でも|しかし|だけど|だけれど|けど|けれど|ただ|とはいえ|なのに|それでも|と(言|い)いたい|というのは|なんて|は(冗談|嘘|うそ))/;
 const len = s => [...s].length;
 

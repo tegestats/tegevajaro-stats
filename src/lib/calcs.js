@@ -1,9 +1,8 @@
 // ランキング計算（純粋関数）。ダッシュボード版で検算済みのロジックをそのまま移植。
 // 入力: CSVを読み込んだ行の配列（値はすべて文字列）。出力: 各計算結果の配列。
-// AS_OF: 年齢を数える基準日（YYYY-MM-DD）
-// Football LAB 由来のデータが何節までの値か（毎節は更新しない）。ランキングの札・ポスト文・計算の範囲に使う
-// （2026-11-07 取得：選手のシュート・ラストパス・CBP・パス交換は第15節まで、ゴール期待値の選手上位10人は第16節まで）
 import { cheerOf } from './cheers.js';
+
+// Football LAB 由来のデータが何節までの値か（毎節は更新しないので、取り直したときにここも直す）。ランキングの札・ポスト文・計算の範囲に使う
 export const LAB_UPTO = { players: 22, xg: 22, pass_pairs: 22, cbp: 22 };
 // 国民の祝日・休日（内閣府「国民の祝日」の一覧。2026〜2027年）。平日開催の判定に使う
 export const HOLIDAYS = new Set([
@@ -13,6 +12,12 @@ export const HOLIDAYS = new Set([
   '2027-07-19', '2027-08-11', '2027-09-20', '2027-09-23', '2027-10-11', '2027-11-03', '2027-11-23',
 ]);
 
+
+/**
+ * すべての計算をまとめて行う。D：CSV の表（名前 → 行の配列）、AS_OF：年齢を数える基準日（YYYY-MM-DD）
+ * dash.calc は、ダッシュボード版の書き方をそのまま残したもの。inputs に書いた表や計算結果がそろった順に fn を呼ぶ。
+ * title・description は説明用で、画面には出ない
+ */
 export function computeAll(D, AS_OF) {
   const C = {};
   const dash = { calc: (id, def) => { C[id] = def; } };
@@ -31,7 +36,7 @@ dash.calc('form', {
 dash.calc('ages', {
   inputs: ['profiles'],
   title: '年齢',
-  description: '生年月日から2026年10月27日時点の満年齢を出す。',
+  description: '生年月日から AS_OF の日の満年齢を出す。',
   fn: (profiles) => profiles.map(p => {
     if (!p.birth) return { name: p.name, age: '' };
     const [y, m, d] = p.birth.split('-').map(Number), [ty, tm, td] = AS_OF.split('-').map(Number);
@@ -69,7 +74,7 @@ const teamCount = career => new Set(String(career || '').split('→').map(s => s
 dash.calc('roots_facts', {
   inputs: ['profiles', 'ages'],
   title: 'チームデータトピック',
-  description: '選手プロフィール（生年月日・身長・出身地・高校/ユース・大学・経歴）から、ポストしたくなる背景トピックを作る。年齢は2026年10月27日時点。',
+  description: '選手プロフィール（生年月日・身長・出身地・高校/ユース・大学・経歴）から、ポストしたくなる背景トピックを作る。年齢は AS_OF の日の時点。',
   fn: (profiles, ages) => {
     const F = [];
     const add = (id, icon, label, headline, big, sub, cheer) => F.push({ id, icon, label, headline, big, sub, cheer, post: `${headline}\n${sub}\n${cheer}\n#テゲバジャーロ宮崎 #テゲバ #テゲスタ` });
@@ -196,6 +201,7 @@ dash.calc('records', {
       if (!bestLive && cur >= 2) disp += `／第${st}節から再び${cur}試合連続で継続中`;
       if (best >= 2) add('streak', s, best, disp);
     });
+    // 決勝点＝相手の得点より1点多くなったゴール（相手の得点が2なら、宮崎の3点目）。goals.csv に宮崎の全得点が順に入っている前提
     addCounts('winner', ms.filter(m => m.result === '勝').map(m => ((byRound[String(m.round)] || [])[n(m.ga)] || {}).scorer).filter(Boolean), '点');
     addCounts('opener', ms.filter(m => m.first_goal === '宮崎').map(m => ((byRound[String(m.round)] || [])[0] || {}).scorer).filter(Boolean), '回');
     const wins = new Set(ms.filter(m => m.result === '勝').map(m => String(m.round)));
@@ -210,10 +216,12 @@ dash.calc('records', {
       const m = n(p.minutes), g = n(p.goals), a = n(p.assists);
       if (g + a > 0) add('ga', p.name, g + a, `${g + a}（${g}得点・${a}アシスト）`);
       if (m > 0 && !isGK(p.name)) add('iron', p.name, m, `${m.toLocaleString()}分（出場率${Math.round(m / (R * 90) * 100)}%）`);
+      // off=99 は「試合終了まで出場」の印
       const full = appearances.filter(a => a.name === p.name && n(a.started) === 1 && String(a.off) === '99').length;
       if (full > 0 && !isGK(p.name)) add('full90', p.name, full, `${full}試合（先発${n(p.starts)}試合のうち）`);
       if (n(p.apps) === R && R > 0 && !isGK(p.name)) add('allgames', p.name, n(p.starts), `先発${n(p.starts)}試合（全${R}試合に出場）`);
       if (g >= 2) add('per_goal', p.name, Math.round(m / g), `${Math.round(m / g)}分に1点`);
+      // 並べかえ用の数：途中出場の回数が先、同じ回数なら得点の多い順（得点が100未満の前提で ×100）
       if (n(p.subs) > 0) add('super_sub', p.name, n(p.subs) * 100 + g, `途中出場${n(p.subs)}回（${g}得点）`);
       if (ageOf[p.name] !== '' && ageOf[p.name] != null && n(ageOf[p.name]) <= 23 && m > 0 && !isGK(p.name)) add('young', p.name, m, `${m.toLocaleString()}分（${ageOf[p.name]}歳）`);
       if (n(p.shots) > 0) add('shooter', p.name, n(p.shots), `${n(p.shots)}本`);
@@ -251,6 +259,7 @@ dash.calc('records', {
       if (list.length < 2) return;
       const w = list.filter(m => m.result === '勝').length, d = list.filter(m => m.result === '分').length, l = list.length - w - d;
       const ppg = (w * 3 + d) / list.length;
+      // 並べかえ用の数：平均勝ち点（小数2けた）が先、同じなら試合数の多い順。下の lucky・starter・golden_pair も同じ
       add('scored_record', nm, Math.round(ppg * 100) * 100 + list.length, `${w}勝${d}分${l}敗（ゴールを決めた${list.length}試合）`);
     });
 
@@ -283,6 +292,7 @@ dash.calc('records', {
     Object.entries(hub).forEach(([nm, v]) => add('hub', nm, v, `${v}本（よくつながるパス上位10組への関与）`));
 
     // トリビア
+    // 都道府県庁のあたりの緯度・経度。ここにない出身地の選手は、距離のランキングに出ない
     const LL = { 北海道: [43.06, 141.35], 青森: [40.82, 140.74], 宮城: [38.27, 140.87], 東京: [35.69, 139.69], 神奈川: [35.45, 139.64], 千葉: [35.61, 140.12], 埼玉: [35.86, 139.65], 栃木: [36.57, 139.88], 群馬: [36.39, 139.06], 茨城: [36.34, 140.45], 新潟: [37.90, 139.02], 静岡: [34.98, 138.38], 愛知: [35.18, 136.91], 京都: [35.02, 135.76], 大阪: [34.69, 135.52], 兵庫: [34.69, 135.18], 奈良: [34.69, 135.83], 広島: [34.40, 132.46], 山口: [34.19, 131.47], 福岡: [33.61, 130.42], 佐賀: [33.25, 130.30], 長崎: [32.74, 129.87], 熊本: [32.79, 130.74], 大分: [33.24, 131.61], 宮崎: [31.91, 131.42], 鹿児島: [31.56, 130.56], 沖縄: [26.21, 127.68] };
     const km = (a, b) => { const r = Math.PI / 180, x = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(x)); };
     profiles.forEach(p => {
@@ -326,6 +336,7 @@ dash.calc('records', {
         mins += n(a.minutes);
         (allByRound[String(a.round)] || []).forEach(g => {
           const t = n(g.minute);
+          // 交代と同じ分のゴールは、入った選手・出た選手の両方に数える
           if (t >= n(a.on) && t <= n(a.off)) {
             if (g.team === '宮崎') { gf++; if (n(a.started) === 0) subGf++; } else ga++;
           }
@@ -520,7 +531,7 @@ dash.calc('topics', {
 
   const out = { ...D };
   const pending = Object.keys(C);
-  let guard = 0;
+  let guard = 0; // inputs の名前をまちがえたとき、いつまでも終わらなくなるのを防ぐ上限
   while (pending.length && guard++ < 100) {
     const id = pending.shift();
     const def = C[id];

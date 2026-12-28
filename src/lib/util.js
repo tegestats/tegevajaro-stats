@@ -16,7 +16,6 @@ export const X_MARK = '<svg class="xm" viewBox="0 0 24 24" aria-hidden="true"><p
 /** サイト内のパス（GitHub Pages のサブパスを付ける） */
 export const href = p => (import.meta.env?.BASE_URL || '/').replace(/\/$/, '') + '/' + String(p).replace(/^\//, '');
 
-/** X の投稿画面へのリンク。url を付けるとリンクカード（画像つき）が出る */
 /** ポスト文は改行を使わず1行に（最後に「（第〇節時点）」を付ける）：行の終わりに句点（。）を足し、！？のあとは空白、ハッシュタグの前は空白でつなぐ */
 export const flatPost = (text, asOf = '') => {
   const parts = String(text || '').split('\n').map(s => s.trim()).filter(Boolean);
@@ -48,7 +47,7 @@ export const postText = (headline, sub, cheer, credit = '') =>
 /** Football LAB のデータを使うポストに入れる出典（利用規約：引用元を明記） */
 export const LAB_CREDIT = 'データ：Football LAB';
 
-/** X の文字数（全角は2として数え、URL は23） */
+/** X の文字数（全角は2として数える。URL は23文字＋前の空白で24） */
 export const xLength = (text, url) => [...text].reduce((n, c) => n + (c.codePointAt(0) > 0x10ff ? 2 : 1), 0) + (url ? 24 : 0);
 
 // ポジションの色：ブランドのピンクと被らない4色（白文字で 4.5:1 以上）
@@ -68,10 +67,9 @@ export function splitDisp(s) {
 
 /** X のアカウント名（英数字と _ の15文字まで）なら https://x.com/〇〇、それ以外は空 */
 export const xUrl = h => /^[A-Za-z0-9_]{1,15}$/.test(String(h || '')) ? `https://x.com/${h}` : '';
-/** 緯度経度から Google マップのリンク */
 /** おすすめスポットの公式サイト（https だけ。確かめて spots.csv の url に入れたもの） */
 export const siteUrl = u => /^https:\/\/[^\s<>"']+$/.test(u || '') ? u : '';
-// Google マップ：place_id があればそのお店・施設のページを開く（緯度経度だけだと、ただのピンになる）
+// 緯度経度から Google マップのリンク。place_id があればそのお店・施設のページを開く（緯度経度だけだと、ただのピンになる）
 export const mapsUrl = (lat, lng, name = '', placeId = '') => {
   if (/^[A-Za-z0-9_-]{10,}$/.test(placeId || '') && name) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}&query_place_id=${placeId}`;
   return Number.isFinite(+lat) && Number.isFinite(+lng) && lat !== '' && lng !== '' ? `https://www.google.com/maps/search/?api=1&query=${+lat},${+lng}` : '';
