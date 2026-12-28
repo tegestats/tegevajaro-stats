@@ -1,6 +1,6 @@
 // テゲサポカードの画面（/card/）。計算は src/lib/cardcore.js、保存と顔認証は store.js、カードの絵は view.js
 import qrcode from 'qrcode-generator';
-import { SHOW, PRE, normalizeCard, publicView, sameOshi, titleKey, titleText, statsSince, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, todayNo, QR_MINUTES, FRIEND_MAX } from '../lib/cardcore.js';
+import { SHOW, PRE, normalizeCard, publicView, sameOshi, titleKey, titleText, statsSince, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, todayNo, FRIEND_MAX } from '../lib/cardcore.js';
 import { checkName, checkBio, checkStyle, checkHinata, checkSns, snsUrl, snsName, SNS_KEYS, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
@@ -355,6 +355,7 @@ function showView() {
     h('p', { class: 'cd-lab' }, '相手に渡るカード'), preview, h('p', { class: 'cd-links' }, safety())];
 }
 const qrEl = q => s('svg', { viewBox: `0 0 ${q.n + 8} ${q.n + 8}`, class: 'cd-qr', role: 'img', 'aria-label': 'QRコード', 'shape-rendering': 'crispEdges' }, s('rect', { width: q.n + 8, height: q.n + 8, fill: '#FFFFFF' }), s('path', { d: q.d, fill: '#000000' }));
+const QR_SHOW = 30;   // QR を出しっぱなしにできる時間（分）
 let qrTimer = 0, hideQr = null;
 // スクショはページからは止められない。ほかのアプリに切りかえた・画面を閉じたときに、出しっぱなしのQRを隠す
 document.addEventListener('visibilitychange', () => { if (document.hidden && view === 'qr') hideQr?.(); });
@@ -373,16 +374,17 @@ function qrSide() {
   el.addEventListener('click', e => { if (!e.target.closest('button')) toFront(); });
   const cover = t => { clearTimeout(qrTimer); hideQr = null; box.replaceChildren(h('p', { class: 'cd-p' }, t), main('もう一度QRを出す', () => { backSide = null; flip.replaceChildren(); go('qr'); })); };
   hideQr = () => { if (backSide === el) cover('画面を離れたので、QRを隠しました'); };
-  const expire = () => {
-    if (backSide !== el) return;
-    if (Date.now() - at < QR_MINUTES * 60000) { qrTimer = setTimeout(expire, 5000); return; }
-    cover('QRの期限が切れました');
+  // 時計の分が変わるたびに、新しい QR に入れかえる（SNS に載せられた QR を、すぐ使えなくするため）。出しっぱなしは QR_SHOW 分まで
+  const note = h('p', { class: 'cdc-say', hidden: true }, '項目が多いので、サインはこのQRに入っていません');
+  box.after(note);
+  const paint = async () => {
+    const now = Date.now(), here = () => backSide === el && hideQr; if (!here()) return;
+    if (now - at >= QR_SHOW * 60000) { note.hidden = true; cover('時間がたったので、QRを隠しました'); return; }
+    clearTimeout(qrTimer); qrTimer = setTimeout(paint, 60000 - (now % 60000) + 20);
+    const q = await fitQr(qrcode, PAGE + '#X', pen => encodeQr(S.card, now, pen)); if (!here()) return;
+    box.replaceChildren(qrEl(q)); note.hidden = q.signed || !publicView(S.card).sign;
   };
-  fitQr(qrcode, PAGE + '#X', pen => encodeQr(S.card, at, pen)).then(q => {
-    if (!hideQr) return;
-    box.append(qrEl(q)); if (publicView(S.card).sign && !q.signed) box.after(h('p', { class: 'cdc-say' }, '項目が多いので、サインはこのQRに入っていません'));
-  });
-  clearTimeout(qrTimer); qrTimer = setTimeout(expire, 5000);
+  paint();
   const key = document.activeElement?.classList.contains('cdc-tap');
   face(el, frontCard()); turnIn(flip);
   if (key) el.querySelector('.cd-bk').focus({ preventScroll: true });   // キーボードで開いた人が、続けて「もどる」を押せるように
@@ -404,7 +406,7 @@ function scanView() {
   const stop = (title, t) => [bar(end), panel(title, h('p', { class: 'cd-p' }, t))];
   if (r.why === 'old') return stop('このQRは、もう使えません', 'QRは、会って交換するものだけになりました。会ったときに、相手のカードのQRを読んでください');
   if (!r.ok) return r.why === 'new' ? stop('ページが新しくなっています', '一度閉じて、もう一度QRを読んでください') : stop('このQRは使えません', r.why === 'bad' ? 'カードに使えない文字や言葉が入っています' : 'QRが途中で切れているか、本物のカードではありません');
-  if (!qrAlive(r.at, S.scan.at)) return stop('このQRは期限が切れています', '相手に、もう一度QRを出してもらってください');
+  if (!qrAlive(r.at, S.scan.at)) return stop('このQRは期限が切れています', 'QRは1分ごとに新しくなります。相手の画面のQRを、もう一度読んでください。何度も出るときは、スマホの時計が合っているか確かめてください');
   if (isMine(r.pub)) return stop('これはあなたのカードです', '友達のQRを読んでください');
   if (S.stopped) return stop('このカードは、いま使えません', '「テゲスタ！への連絡」からご連絡ください');
   const mine = S.card ? publicView(S.card) : null, at = S.scan.at, make = before => makeFriend(r.view, mine, D.matches, at, { before, rid: dec.who.rid }), m = msgEl();

@@ -68,8 +68,9 @@ test('署名：番号（公開鍵）だけをまねた QR、中身を変えた Q
   assert.ok(other.ok); assert.notEqual(await friendKey('me', other.pub), await friendKey('me', PUB));
   assert.ok(!Buffer.from(good).toString('hex').includes(Buffer.from(KEY.d, 'base64url').toString('hex')));
 });
-test('期限：出してから30分まで', () => {
-  assert.ok(qrAlive(NOW, NOW + 30 * 60000)); assert.ok(!qrAlive(NOW, NOW + 31 * 60000)); assert.ok(!qrAlive(NOW + 3600e3, NOW));
+test('期限：QR は最長2分。画面から消える直前（1分）に読んでも、開くまでに1分の余裕がある', async () => {
+  assert.ok(qrAlive(NOW, NOW + 119e3)); assert.ok(!qrAlive(NOW, NOW + 120e3)); assert.ok(!qrAlive(NOW + 3600e3, NOW));
+  const last = NOW + 59e3, { at } = await decodeQr(await encodeQr(full(), last), PLAYERS); assert.equal(at, NOW); assert.ok(qrAlive(at, last + 60e3)); assert.ok(!qrAlive(at, last + 61e3));
 });
 test('壊れた QR・作りかえた QR で止まらない', async () => {
   const x = await encodeQr(full(), NOW), no = async v => assert.equal((await decodeQr(v)).ok, false, String(v).slice(0, 20));

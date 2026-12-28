@@ -105,8 +105,9 @@
 "カードに使えない文字や言葉が入っています": "The card contains words or characters that aren't allowed",
 "QRが途中で切れているか、本物のカードではありません": "The QR is cut off, or it isn't a real card",
 "いまお休みしています": "Taking a break",
+"時間がたったので、QRを隠しました": "The QR was hidden because some time has passed",
+"QRは{0}分ごとに新しくなります。相手の画面のQRを、もう一度読んでください。何度も出るときは、スマホの時計が合っているか確かめてください": "The QR changes every {0} minute. Scan the one on their screen again. If this keeps happening, check that your phone's clock is right",
 "このQRは期限が切れています": "This QR has expired",
-"相手に、もう一度QRを出してもらってください": "Please ask them to show a new QR",
 "これはあなたのカードです": "This is your own card",
 "友達のQRを読んでください": "Scan a friend's QR",
 "このカードは、いま使えません": "This card can't be used right now",
@@ -453,6 +454,6 @@
 "このQRは、もう使えません": "This QR no longer works",
 "QRは、会って交換するものだけになりました。会ったときに、相手のカードのQRを読んでください": "QR codes are now only for swapping in person. Scan their card's QR when you meet",
 "画面を離れたので、QRを隠しました": "You left this screen, so the QR was hidden",
-"QRは、会った人にだけ見せてください。{0}分で期限が切れますが、期限のあとでも、中身を読み取られることがあります。写真に撮って送ったり、SNSに載せたりしないでください。": "Only show your QR to people you meet. It expires in {0} minutes, but its contents can still be read after that. Please don't send photos of it or post it on social media.",
+"QRは、会った人にだけ見せてください。QRは{0}分ごとに新しくなり、古いQRは{1}分ほどで交換に使えなくなります。それでも、中身は読み取られることがあります。写真に撮って送ったり、SNSに載せたりしないでください。": "Only show your QR to people you meet. It changes every {0} minute, and an old QR stops working for swaps after about {1} minutes. Even so, its contents can still be read. Please don't send photos of it or post it on social media.",
 "SNSには「画像でポスト」のカードを使ってください。画像にQRは入りません。「見せる」にした項目は、はじめての試合の日付も画像に出ます。行った試合の一覧は出ません。": "For social media, use the card from \"Post as an image\". It has no QR. Everything you set to \"Show\" appears in the image, including the date of your first match. The list of matches you attended does not."
 }

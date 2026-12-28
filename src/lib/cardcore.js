@@ -10,7 +10,7 @@ import { checkName, checkBio, checkStyle, checkHinata, checkSns, SNS_KEYS, clean
 
 export { makeKeys, pubOf } from './cardsign.js';
 export const CARD_V = 1, QR_V = 1;
-export const QR_MINUTES = 30, FRIEND_MAX = 500, MATCH_MAX = 1500;
+export const QR_MINUTES = 2, FRIEND_MAX = 500, MATCH_MAX = 1500;
 export const SHOW = ['oshi', 'first', 'style', 'bio', 'acc', 'sign', 'hp'];   // acc：X・Instagram のアカウント { x, ig }（@ なし。ないものは入れない）。sign：手書きのサイン（cardpen.js の文字）
 const shown = (c, k) => c.show?.[k] !== false;
 export const PRE = 0;                     // はじめての試合が、J参入（2021年）より前
@@ -233,8 +233,12 @@ export async function decodeQr(s, players = []) {
     return { ok: true, view: publicView({ ...r.value, ms: raw.ms }), pub, at };
   } catch { return broken; }
 }
-/** 出してから30分以内か（スマホの時計のずれを5分まで許す） */
-export const qrAlive = (at, now = Date.now()) => now - at <= QR_MINUTES * 60000 + 59999 && at - now <= 5 * 60000;
+/**
+ * まだ使える QR か。at は分の始まり（QR には分までしか入らない）なので、出してから最長2分。
+ * 画面の QR は時計の分が変わるたびに新しくする（main.js の qrSide）ので、消える直前に読んでも、開くまでに1分の余裕がある。
+ * 読む側の時計のおくれは5分まで許す
+ */
+export const qrAlive = (at, now = Date.now()) => now - at < QR_MINUTES * 60000 && at - now <= 5 * 60000;
 
 // ---- 交換したカード ----
 /** 両方が「見せる」にした試合だけ。勝った試合から順に（同じ結果なら新しい順） */
