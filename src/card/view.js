@@ -60,26 +60,16 @@ export function cardEl(m, { enter = false } = {}) {
     enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), [deco('cdc-sheen'), deco('cdc-glare')]);
 }
 
-/** ポスト用の画像（1200×675）。QR は入れない（QR は会った人にだけ見せる） */
+/** ポスト用の画像（スマホの縦画面 1080×1920）。カードと同じく、真ん中ぞろえで上から並べる。QR は入れない（QR は会った人にだけ見せる） */
 export async function cardImage(m, logoUrl) {
   if (document.fonts?.ready) await document.fonts.ready;
-  const W = 1200, H = 675, FY = H - 81, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const W = 1080, H = 1920, CX = W / 2, TOP = 190, END = 1730, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, hp = m.hp;
   const FG = hp ? '#FFFFFF' : '#3A3236', SUB = hp ? '#FFFFFF' : '#7A6E73', INK = hp ? '#FFFFFF' : '#E62E8B';
   const fit = (t, x, y, max, w, px, color, min = 20) => { do { g.font = `${w} ${px}px ${F}`; px -= 2; } while (g.measureText(t).width > max && px >= min); g.fillStyle = color; g.fillText(t, x, y, max); };
   g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
-  // 虹色に光る枠 → 中の面 → 光の筋 → うすい虹色
   const box = (x, y, w, h1, r) => { g.beginPath(); g.roundRect(x, y, w, h1, r); }, foil = (x0, y0, x1, y1, n) => { const f = g.createLinearGradient(x0, y0, x1, y1), C = ['#FF8CC6', '#C3B1FF', '#8FDCFF', '#B8F3E1', '#FFC4E1']; for (let i = 0; i <= n; i++) f.addColorStop(i / n, C[i % C.length]); return f; };
   const heart = (d, x, y, size, color) => { g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 100, size / 100); g.fillStyle = color; g.fill(new Path2D(d)); g.restore(); };
-  g.fillStyle = foil(24, 24, W - 24, 580, 10); box(24, 24, W - 48, 556, 44); g.fill();
-  g.save(); box(38, 38, W - 76, 528, 32); g.clip(); g.fillStyle = hp ? PINK : '#FFFFFF'; g.fillRect(0, 0, W, 600);
-  g.globalAlpha = hp ? 0.28 : 0.3; g.fillStyle = foil(0, 0, W, 600, 9); g.fillRect(0, 0, W, 600); g.globalAlpha = 1;
-  const CX = hp ? 275 : m.stat ? 300 : W / 2, CY = 262, ray = g.createRadialGradient(CX, CY, 40, CX, CY, 620); ray.addColorStop(0, hp ? 'rgba(255,255,255,.42)' : 'rgba(230,46,139,.3)'); ray.addColorStop(1, hp ? 'rgba(255,255,255,0)' : 'rgba(230,46,139,0)'); g.fillStyle = ray;
-  for (let i = 0; i < 20; i++) { const t = i * Math.PI / 10; g.beginPath(); g.moveTo(CX, CY); g.arc(CX, CY, 900, t, t + Math.PI / 20); g.fill(); }
-  g.restore();
-  const side = hp ? 195 : m.stat ? 225 : 400;   // きらきらを置く幅
-  [[-1, 116, 44], [1, 98, 56], [1, hp ? 330 : 408, 34], [-0.94, hp ? 372 : 410, 30], [0.72, hp ? 190 : 62, 22]].forEach(([k, y, z], i) => heart(GLINT, CX + side * k, y, z, hp ? '#FFFFFF' : ['#E62E8B', '#C3B1FF', '#8FDCFF'][i % 3]));
-  heart(HEART, CX - side, hp ? 250 : 214, 46, hp ? '#FFFFFF' : '#FF8CC6'); heart(HEART, CX + side, hp ? 226 : 206, 40, hp ? '#FFFFFF' : '#E62E8B');
   const draw = (o, x, y, size) => {
     g.save(); g.translate(x, y); g.scale(size / 100, size / 100);
     const line = o.hp ? '#FFFFFF' : LINE, lines = new Path2D(LINES); g.lineJoin = 'round';
@@ -93,33 +83,48 @@ export async function cardImage(m, logoUrl) {
     g.restore();
   };
   const mid = (t, x, y, max, w, px, color, min) => { g.textAlign = 'center'; fit(t, x, y, max, w, px, color, min); g.textAlign = 'left'; };
-  // ひなたプレーヤー：左にシャツと称号、右に名前から下。ほかの人：左に称号・名前・推し、右に3つの数字（数字がなければ真ん中に1列）
-  const up = hp || m.oshi ? 0 : 40, X = hp ? 540 : 580, R = hp ? 580 : 540, MX = hp || m.stat ? X + R / 2 : CX, NX = hp ? MX : CX, NW = hp ? R : m.stat ? 500 : 900, dy = m.stat ? 0 : 80, sy = hp ? 0 : -52;
-  if (hp) {
-    g.save(); g.shadowColor = 'rgba(150,20,90,.28)'; g.shadowBlur = 26; g.shadowOffsetY = 12; g.fillStyle = PINK; g.translate(CX - 185, 74); g.scale(3.7, 3.7); g.fill(new Path2D(BODY)); g.restore();
-    draw({ ...hp, hp: true }, CX - 185, 74, 370);
-  }
-  // 称号のリボン
-  const ry = hp ? 424 : 146 + up; g.font = `800 34px ${F}`; const rw = Math.min(430, g.measureText(m.title).width + 90), rx = CX - rw / 2;
-  g.fillStyle = hp ? '#FFFFFF' : PINK; g.beginPath(); [[0, 0], [rw, 0], [rw - 18, 31], [rw, 62], [0, 62], [18, 31]].forEach(([x, y]) => g.lineTo(rx + x, ry + y)); g.closePath(); g.fill();
-  mid(m.title, CX, ry + 43, rw - 60, 800, 34, hp ? PINK : '#FFFFFF');
-  mid('テゲサポカード', NX, hp ? 86 + dy : 118 + up, R, 800, 24, INK); mid(m.name, NX, hp ? 172 + dy : 312 + up, NW, 800, hp ? 72 : 92, FG);
-  if (m.oshi) {
-    const oy = hp ? dy : 160; g.font = `800 32px ${F}`; const tw = Math.min(hp ? 400 : NW - 170, g.measureText(m.oshi.name).width), w = 84 + 10 + 60 + 8 + tw, x0 = NX - w / 2;   // 推し → シャツ → 名前
-    draw(m.oshi, x0 + 94, 186 + oy, 60);
-    g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, 196 + oy, 84, 40, 20); g.fill(); mid('推し', x0 + 42, 225 + oy, 70, 800, 24, hp ? PINK : '#FFFFFF'); fit(m.oshi.name, x0 + 162, 228 + oy, tw + 2, 800, 32, FG);
-  }
-  if (m.stat) {
-    g.fillStyle = hp ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.82)'; box(X, 254 + sy, R, 160, 26); g.fill();
-    mid(`${m.firstLine}　${m.stat.from}`, MX, 290 + sy, R - 40, 700, 23, SUB);
-    STATS.forEach(([k, n], i) => { const x = X + R * (i * 2 + 1) / 6; mid(String(m.stat[k]), x, 358 + sy, 170, 800, 66, INK); mid(n, x, 394 + sy, 170, 700, 24, FG); });
-  }
-  if (m.style) {
-    g.font = `700 22px ${F}`; const w = Math.min(R, g.measureText(m.style).width + 36), y = hp ? 426 : m.stat ? 382 : 430;
-    g.fillStyle = '#FFFFFF'; box(MX - w / 2, y, w, 38, 19); g.fill(); mid(m.style, MX, y + 27, w - 24, 700, 22, hp ? PINK : '#3A3236', 14);
-  }
-  if (m.bio) mid(m.bio, W / 2, 545, W - 170, 700, 30, FG);
-  try { const im = new Image(); im.src = logoUrl; await im.decode(); g.drawImage(im, 60, FY, 240, 54); } catch { /* ロゴがなくても作る */ }
-  g.textAlign = 'right'; g.fillStyle = '#7A6E73'; g.font = `700 22px ${F}`; g.fillText('テゲバのスタッツ（非公式サポーターサイト）', W - 60, FY + 36);
+  // 自己紹介は、長ければ折り返す（行の頭に「。」などが来ないように）
+  const lines = []; g.font = `700 44px ${F}`;
+  for (const c of m.bio || '') { const l = lines.at(-1); if (l === undefined || (g.measureText(l + c).width > 860 && !/[、。！？!?）」ー…]/.test(c))) lines.push(c); else lines[lines.length - 1] = l + c; }
+  // 上から並べるもの：[高さ, 描き方(上の位置)]。余った高さは、間と上下に分ける
+  const list = [
+    hp && [430, y => { g.save(); g.shadowColor = 'rgba(150,20,90,.28)'; g.shadowBlur = 34; g.shadowOffsetY = 16; g.fillStyle = PINK; g.translate(CX - 235, y - 10); g.scale(4.7, 4.7); g.fill(new Path2D(BODY)); g.restore(); draw({ ...hp, hp: true }, CX - 235, y - 10, 470); }],
+    [100, y => {
+      g.font = `800 54px ${F}`; const w = Math.min(700, g.measureText(m.title).width + 140), x0 = CX - w / 2;
+      g.fillStyle = hp ? '#FFFFFF' : PINK; g.beginPath(); [[0, 0], [w, 0], [w - 28, 50], [w, 100], [0, 100], [28, 50]].forEach(([x, dy]) => g.lineTo(x0 + x, y + dy)); g.closePath(); g.fill();
+      mid(m.title, CX, y + 69, w - 100, 800, 54, hp ? PINK : '#FFFFFF');
+    }],
+    [hp ? 130 : 160, y => mid(m.name, CX, y + (hp ? 112 : 138), 880, 800, hp ? 116 : 148, FG)],
+    m.oshi && [96, y => {
+      g.font = `800 52px ${F}`; const tw = Math.min(560, g.measureText(m.oshi.name).width), x0 = CX - (134 + 16 + 96 + 14 + tw) / 2;   // 推し → シャツ → 名前
+      g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, y + 16, 134, 64, 32); g.fill(); mid('推し', x0 + 67, y + 62, 110, 800, 38, hp ? PINK : '#FFFFFF');
+      draw(m.oshi, x0 + 150, y, 96); fit(m.oshi.name, x0 + 260, y + 67, tw + 2, 800, 52, FG);
+    }],
+    m.stat && [330, y => {
+      g.fillStyle = hp ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.82)'; box(90, y, W - 180, 330, 44); g.fill();
+      mid(m.firstLine, CX, y + 66, 820, 700, 38, SUB); mid(m.stat.from, CX, y + 122, 820, 700, 36, FG);
+      STATS.forEach(([k, n], i) => { const x = 90 + (W - 180) * (i * 2 + 1) / 6; mid(String(m.stat[k]), x, y + 236, 280, 800, 112, INK); mid(n, x, y + 290, 280, 700, 38, FG); });
+    }],
+    m.style && [78, y => { g.font = `700 40px ${F}`; const w = Math.min(860, g.measureText(m.style).width + 76); g.fillStyle = '#FFFFFF'; box(CX - w / 2, y, w, 78, 39); g.fill(); mid(m.style, CX, y + 53, w - 50, 700, 40, hp ? PINK : '#3A3236', 24); }],
+    lines.length > 0 && [lines.length * 64, y => lines.forEach((t, i) => mid(t, CX, y + 48 + i * 64, 900, 700, 44, FG))],
+  ].filter(Boolean);
+  const sum = list.reduce((a, [n]) => a + n, 0), joints = list.length - 1 - (hp ? 1 : 0), gap = Math.min(64, (END - TOP - sum) / Math.max(1, joints));   // シャツと称号はくっつける
+  let y = TOP + (END - TOP - sum - gap * joints) / 2; const at = list.map(([n], i) => { const v = y; y += n + (hp && i === 0 ? 0 : gap); return v; });
+  // 虹色に光る枠 → 中の面 → うすい虹色 → 光の筋
+  const HY = at[0] + (hp ? 200 : 130);   // 光の真ん中
+  g.fillStyle = foil(36, 36, W - 36, 1780, 10); box(36, 36, W - 72, 1744, 76); g.fill();
+  g.save(); box(58, 58, W - 116, 1700, 56); g.clip(); g.fillStyle = hp ? PINK : '#FFFFFF'; g.fillRect(0, 0, W, H);
+  g.globalAlpha = hp ? 0.28 : 0.3; g.fillStyle = foil(0, 0, W, 1780, 9); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  const ray = g.createRadialGradient(CX, HY, 60, CX, HY, 1050); ray.addColorStop(0, hp ? 'rgba(255,255,255,.42)' : 'rgba(230,46,139,.3)'); ray.addColorStop(1, hp ? 'rgba(255,255,255,0)' : 'rgba(230,46,139,0)'); g.fillStyle = ray;
+  for (let i = 0; i < 20; i++) { const t = i * Math.PI / 10; g.beginPath(); g.moveTo(CX, HY); g.arc(CX, HY, 1800, t, t + Math.PI / 20); g.fill(); }
+  g.restore();
+  // きらきらとハート：文字に重ならないよう、左右の端に
+  const T = at[0];
+  (hp ? [[170, T + 70, 78], [905, T + 40, 96], [890, T + 330, 58], [200, T + 350, 50], [790, T - 10, 34]] : [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [945, T + 112, 54], [130, T + 118, 46]]).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, hp ? '#FFFFFF' : ['#FF8CC6', '#C3B1FF', '#8FDCFF'][i % 3]));
+  heart(HEART, hp ? 130 : 125, T + (hp ? 215 : 30), 64, hp ? '#FFFFFF' : '#E62E8B'); heart(HEART, hp ? 950 : 955, T + (hp ? 195 : 20), 54, hp ? '#FFFFFF' : '#FF8CC6');
+  mid('テゲサポカード', CX, 138, 800, 800, 40, INK);
+  list.forEach(([, fn], i) => fn(at[i]));
+  try { const im = new Image(); im.src = logoUrl; await im.decode(); g.drawImage(im, 60, 1812, 316, 71); } catch { /* ロゴがなくても作る */ }
+  g.textAlign = 'right'; g.fillStyle = '#7A6E73'; g.font = `700 27px ${F}`; g.fillText('テゲバのスタッツ（非公式サポーターサイト）', W - 60, 1860, 600);
   return new Promise((ok, ng) => cv.toBlob(b => (b ? ok(new File([b], 'tegesapo-card.png', { type: 'image/png' })) : ng(new Error('png'))), 'image/png'));
 }
