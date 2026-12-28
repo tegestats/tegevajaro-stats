@@ -103,23 +103,30 @@ function decide() {
   const { k, q } = list[at], rec = load();
   const got = answer(rec, { k, q, c: ui.pick, h: ui.hint === 2, day, titles: data.titles });
   save(rec);
+  answeredAt = Date.now();
   note = { ...got, word: Math.floor(Math.random() * 3) };
   draw(true);
 }
 
 const titleName = t => tx('b', 'qz-title', t.name, t.en);
 
+/** 次へ進むボタン。「これで答える」と同じ場所に出すので、続けて2回押しても飛ばないよう、答えた直後は反応しない */
+let answeredAt = 0;
+function nextBtn(rec) {
+  const next = list.findIndex(x => !findLog(rec, x.k, x.q.id));
+  const go1 = next >= 0 ? () => { openQ(next); draw(true); } : () => go('zukan');
+  return btn(next >= 0 ? '次の問題' : '図鑑を見る', 'qz-main', () => { if (Date.now() - answeredAt > 600) go1(); });
+}
+
 function result(rec, q, l) {
   const o = outcome(l, q), w = note?.word ?? 0;
-  const next = list.findIndex(x => !findLog(rec, x.k, x.q.id));
   return h('div', { class: 'qz-result' },
     h('p', { class: 'qz-say', tabindex: '-1', id: 'qzSay' }, o === 'x' ? NO[w] : YES[w]),
     q.status === 'void' ? h('p', { class: 'qz-small' }, 'この問題は、全員正解になりました') : o !== 'x' && h('p', { class: 'qz-small' }, RES[o]),
     trivia(q), sources(q),
     note?.stamp && h('div', { class: 'qz-got' }, h('span', { class: 'qz-stamp pop', 'aria-hidden': 'true' }), h('span', {}, '今日のスタンプをもらいました')),
     note?.mark ? h('p', { class: 'qz-got' }, h('b', {}, `スタンプ${note.mark}個の記念の刻印`)) : null,
-    (note?.titles || []).map(t => h('p', { class: 'qz-got' }, h('span', {}, '新しい称号'), titleName(t))),
-    next >= 0 ? btn('次の問題', 'qz-main', () => { openQ(next); draw(true); }) : btn('図鑑を見る', 'qz-main', () => go('zukan')));
+    (note?.titles || []).map(t => h('p', { class: 'qz-got' }, h('span', {}, '新しい称号'), titleName(t))));
 }
 
 /** この画面で使う問題のうち、まだ読んでいないもの */
@@ -159,7 +166,7 @@ function playing(rec) {
     tx('h2', 'qz-q', q.q, q.en.q),
     choices(q, l),
 // 答える前のボタンと、答えたあとの結果は、同じ場所に出す（問題と選択肢を動かさない）
-    h('div', { class: 'qz-after' }, l ? result(rec, q, l) : [btn('これで答える', 'qz-main', decide, { disabled: ui.pick < 0 }), hintBox(q)]))];
+    h('div', { class: 'qz-after' }, l ? [nextBtn(rec), result(rec, q, l)] : [btn('これで答える', 'qz-main', decide, { disabled: ui.pick < 0 }), hintBox(q)]))];
 }
 
 // 図鑑：シール帳のように、1ページずつめくる。どれだけたまっても、ページの長さは変わらない
