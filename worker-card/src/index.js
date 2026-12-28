@@ -129,7 +129,7 @@ async function syncCard(env, me, q) {
       const no = (code, error) => { errors[f.fk] = { code, error }; };
       if (!r.ok) { no('bad', r.error); continue; }
       if (!old && r.value.rid && bad.has(r.value.rid)) { no('blocked', 'このカードは、いま登録できません'); continue; }
-      if (!old && me.fn + fn >= FRIEND_MAX) { no('full', `友達のカードは${FRIEND_MAX}枚までです`); continue; }
+      if (!old && me.fn + fn >= FRIEND_MAX) { no('full', `交換したカードは${FRIEND_MAX}枚までです`); continue; }
       if (!old) fn++;
       if (f.exchange === true) meet++;
       work.push(env.DB.prepare(`INSERT INTO card_friends (card_id, fk, data, rev, gone, day) VALUES (?1, ?2, ?3, ${REV}, 0, ?4) ON CONFLICT(card_id, fk) DO UPDATE SET data = excluded.data, rev = excluded.rev, gone = 0, day = excluded.day`).bind(me.id, f.fk, JSON.stringify(r.value), day));

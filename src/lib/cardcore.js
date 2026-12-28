@@ -42,7 +42,7 @@ export function migrate(d) {
 }
 
 const pickKey = k => ({ x: k.x, y: k.y, d: k.d });
-/** 人に見える項目の点検（自分のカード・QR・友達のカードで共用） */
+/** 人に見える項目の点検（自分のカード・QR・交換したカードで共用） */
 // prev：もう保存してある中身。同じ文字のままなら、あとから選手や使えない言葉が増えても断らない
 function fields(d, players, prev = null) {
   const same = (k, v) => !!prev && typeof v === 'string' && v === prev[k];
@@ -223,7 +223,7 @@ export async function decodeQr(s, players = []) {
 /** 出してから30分以内か（スマホの時計のずれを5分まで許す） */
 export const qrAlive = (at, now = Date.now()) => now - at <= QR_MINUTES * 60000 + 59999 && at - now <= 5 * 60000;
 
-// ---- 友達のカード ----
+// ---- 交換したカード ----
 /** 両方が「見せる」にした試合だけ。勝った試合から順に（同じ結果なら新しい順） */
 export function commonDays(mine, theirs, matches) {
   const a = new Set(mine || []), by = new Map(matches.map(m => [m.day, m]));
@@ -250,7 +250,7 @@ export function makeFriend(view, mine, matches, now = Date.now(), { before = nul
 }
 /** 両方が推しを見せていて、同じ（箱推しどうしも） */
 export const sameOshi = (a, b) => !!(a?.oshi && b?.oshi && a.oshi.id === b.oshi.id);
-/** 友達のカードの点検（保存するとき・読み込むとき） */
+/** 交換したカードの点検（保存するとき・読み込むとき） */
 export function normalizeFriend(raw, players = [], prev = null) {
   const bad = { ok: false, error: 'カードの形を読み取れませんでした' }, d = migrate(raw);
   if (!d || !int(d.day, 1, DAY_MAX) || d.via === 'sns') return bad;   // via：やめた「SNSで登録」。会った人としては残さない

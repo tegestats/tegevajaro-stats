@@ -59,7 +59,7 @@ export async function isStopped(rid) {
 async function recheck() {
   for (const [fk, rid] of Object.entries(S.chk).slice(0, 10)) { const x = await isStopped(rid); if (x === null) return; change(s => { delete s.chk[fk]; if (x) { forget(s, fk); s.news = BLOCKED; } }); if (x) onChange(); }
 }
-const BLOCKED = '登録した友達のカードのうち1枚は、いま使えないカードだったので、外しました';
+const BLOCKED = '交換したカードのうち1枚は、いま使えないカードだったので、外しました';
 
 // ---- 自動保存 ----
 // 続けて変えた分は、少し待って1回にまとめて送る。失敗したら、間隔をのばし・ばらして送り直す（みんなが同時に送り直さないように）
