@@ -20,7 +20,7 @@
 | もの | 使いみち | 手がかり |
 |---|---|---|
 | GitHub の Organization `tegestats` | コード・公開（GitHub Pages・Actions） | `.github/workflows/deploy.yml` |
-| ドメイン `tegestats.com` | 公開先の住所。登録した会社の名義も変える | `docs/publish.md` |
+| ドメイン `tegestats.com` | 公開先の住所。登録した会社の名義も変える | `docs/publish.md`「GitHub Pages と独自ドメインのはじめの設定」 |
 | Cloudflare（`tegestats.workers.dev`） | 投稿の受付（Workers）・データベース（D1）・ボット対策（Turnstile）・アクセス解析・テスト用サイト（Pages） | `worker/README.md`・`docs/test-site.md` |
 | Discord のウェブフック | 投稿が届いたときの知らせ | `worker/README.md` |
 | Google Search Console・Bing Webmaster Tools（登録していれば） | 検索での見え方 | `docs/publish.md` |
@@ -30,6 +30,8 @@ Cloudflare のアカウントを替えるときは、Worker と D1 を作り直�
 - `worker/wrangler.toml` の `database_id`・`ALLOWED_ORIGIN`
 - `src/config/site.js` の `spots.api`・`spots.turnstileSiteKey`・`cfBeacon`
 - `package.json` の `deploy:test`（テスト用サイトの名前）
+
+ドメインも替えるときは、ほかにも直す所がある（`docs/publish.md`「公開URLが決まったら」）。
 
 秘密の値は、受け取った側で**作り直す**（前の値は渡さない）。
 
@@ -44,7 +46,16 @@ Cloudflare のアカウントを替えるときは、Worker と D1 を作り直�
 - GitHub Actions に登録する秘密の値はない。
 - Turnstile のサイトキー・アクセス解析のトークン（`src/config/site.js`）と、IndexNow の鍵（`public/` と `.github/workflows/deploy.yml`）は、公開してよい値。持ち主のアカウントにひもづくので、これも入れかえる。
 
-公開の順番：サイトは `main` に push すると出るが、投稿の受付（`worker/`）は別に、手で `wrangler deploy` する。受付の入口を足したときは、**先に Worker を出してから**サイトを push する。
+はじめて自分のアカウントで動かす順番：
+
+1. データの許可・権利を確かめる（上の 1）
+2. Cloudflare で受付を用意する（`worker/README.md` の 1〜5。ドメインを替えるなら `ALLOWED_ORIGIN` も）
+3. `src/config/site.js` などの値を入れかえ、`npm test` と `npm run build` を通す
+4. テスト用サイトを用意して確かめる（`docs/test-site.md`）
+5. GitHub Pages とドメインを設定し、`main` に push する（`docs/publish.md`）
+6. 本番で、投稿・予想・ハートを1つずつ試す
+
+ふだんの公開の順番：サイトは `main` に push すると出るが、投稿の受付（`worker/`）は別に、手で `wrangler deploy` する。受付の入口を足したときは、**先に Worker を出してから**サイトを push する。
 
 ## 3. 公式のサイトにするときに見直す所
 

@@ -10,12 +10,14 @@
 
 このプログラムは投稿を「受け取ってためる」だけです。ためた投稿の中身を外に返す入り口は作っていません（返すのは、ハート・いいね！・スコア予想の数だけ）。中身を見るときは、Cloudflare にログインした手元の端末から取り出します（下の 6）。
 
+**はじめて全部を用意するとき**は、下の 1〜5 を順に1回だけ行います。`schema.sql` には全部の機能の表が入っているので、流すのも1回です。機能ごとの「はじめて使うとき」は、動いている受付にあとから機能を足した人のための手順なので、飛ばしてかまいません（Discord の知らせを使うときだけ、その節の手順をします）。
+
 ## 1. Cloudflare のアカウントを作る
 https://dash.cloudflare.com/sign-up でアカウントを作ります（無料プラン）。
 
 ## 2. Turnstile のキーを作る
 1. Cloudflare のダッシュボードで「Turnstile」→「ウィジェットを追加」を開く
-2. ドメインに `tegestats.com` を入れる（手元で試すなら `localhost` も）
+2. ドメインに `tegestats.com`（別のドメインで動かすときは、そのドメイン）を入れる（手元で試すなら `localhost` も）
 3. ウィジェットのモードは「マネージド」
 4. 表示された **サイトキー**（公開してよい）と **シークレットキー**（秘密）を控える
 
@@ -27,7 +29,10 @@ npx wrangler@4.150.0 d1 create tegesta-spots    # 出てきた database_id を w
 npx wrangler@4.150.0 d1 execute tegesta-spots --remote --file schema.sql
 ```
 
+**別のドメインで動かすときは、ここで `wrangler.toml` の `ALLOWED_ORIGIN` を自分のサイトに変えます**（例：`https://example.com`。最後に `/` を付けない）。変えないと、投稿も予想もすべて断られます。カンマで区切って複数書けますが、**先頭はサイト本体**にします（予想の締め切りを、先頭のサイトの `/yosou.json` で確かめるため）。
+
 ## 4. 秘密の値を登録する（wrangler.toml には書かない）
+まだ Worker がないので「作りますか」と聞かれたら、はいと答えます（先に 5 の deploy をしてから登録しても同じです）。
 ```sh
 npx wrangler@4.150.0 secret put TURNSTILE_SECRET   # 2 のシークレットキーを貼る
 openssl rand -hex 32                               # 出てきた文字列を次で使う

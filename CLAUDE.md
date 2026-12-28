@@ -101,6 +101,7 @@
 
 - 試合後の更新 → `docs/update-match.md`（**最初に読む**。ブラウザで1回 → `tools/apply_match.mjs` で一度に書き込む）
 - 選手の加入・退団・背番号変更 → `docs/roster.md`
+- ランキングを足す・変える → `docs/ranking.md`
 - おすすめスポットの掲載 → `docs/spots.md`
 - ほしい機能（匿名の要望。サイトには載せない）の受付 → `docs/wants.md`
 - テスト用サイト → `docs/test-site.md`
