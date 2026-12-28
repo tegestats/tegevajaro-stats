@@ -1,5 +1,5 @@
 /* クイズ（/quiz/）とトップの「今日のクイズ」。色は global.css の配色だけを使う */
-.qz { display: grid; gap: 14px; box-sizing: border-box; width: 100%; max-width: 560px; margin-inline: auto; scroll-margin-top: calc(var(--navh, 56px) + 8px); word-break: normal; word-break: auto-phrase; overflow-wrap: anywhere; }
+.qz { display: grid; gap: 14px; box-sizing: border-box; width: 100%; max-width: 1180px; margin-inline: auto; scroll-margin-top: calc(var(--navh, 56px) + 8px); word-break: normal; word-break: auto-phrase; overflow-wrap: anywhere; }
 .qz > *, .qz-card > * { min-width: 0; margin-block: 0; }
 .qz-card { display: grid; gap: 12px; }
 .qz-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--brand); background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
@@ -15,12 +15,38 @@
 .qz-tabs button { min-height: 44px; padding: 4px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
 .qz-tabs button[aria-pressed='true'] { background: var(--brand); color: #fff; }
 
-.qz-steps { list-style: none; padding: 0; display: flex; gap: 6px; }
-.qz-steps li { flex: 1; min-width: 0; }
+.qz > .qz-tabs, .qz-narrow { width: 100%; max-width: 560px; box-sizing: border-box; justify-self: center; }
+.qz-ic { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 今日のクイズ：左に問題、右にスタンプと最近の豆知識（スマホは縦） */
+.qz-play, .qz-main-col, .qz-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.qz-play > *, .qz-main-col > *, .qz-side > * { min-width: 0; margin: 0; }
+
+/* ゴールまでの道：答えるたびにボールが進む */
+.qz-steps { position: relative; list-style: none; padding: 0; display: flex; gap: 6px; }
+.qz-steps::before { content: ''; position: absolute; left: 8%; right: 24px; top: 13px; border-top: 2px dashed var(--line); }
+.qz-steps li { position: relative; flex: 1; min-width: 0; display: grid; grid-template-rows: 28px 1fr; justify-items: center; gap: 6px; }
+.qz-steps .qz-goal { flex: 0 0 52px; color: var(--muted); font-size: .72rem; text-align: center; }
+.qz-goal > .qz-ic:first-child { width: 46px; height: 34px; margin-top: -4px; background: #fff; stroke-width: 1; }
+.qz-goal b { align-self: center; }
+.qz-goal.in { color: var(--ink); }
+.qz-dot { align-self: center; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); background: #fff; box-sizing: border-box; }
+.qz-dot.on { border-color: var(--brand); background: var(--brand); }
+.qz-ball { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--ink); }
+.qz-goal .qz-ball { position: absolute; top: 5px; width: 22px; height: 22px; }
 .qz-steps button { width: 100%; height: 100%; min-height: 44px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--muted); font: inherit; font-size: .82rem; font-weight: 700; line-height: 1.25; cursor: pointer; }
 .qz-steps .done { background: var(--soft); color: var(--ink); }
 .qz-steps .now { border-color: var(--brand); color: var(--ink); }
 .qz-steps small { display: block; font-size: .68rem; font-weight: 500; }
+
+.qz-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; }
+.qz-next p { margin: 0; }
+.qz-seven { display: flex; gap: 5px; }
+.qz-seven i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); box-sizing: border-box; }
+.qz-seven .on { border-color: var(--brand); background: var(--brand); }
+.qz-recent { list-style: none; padding: 0; display: grid; gap: 2px; }
+.qz-recent button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 12px; background: none; color: var(--fg); font: inherit; font-size: .88rem; text-align: left; cursor: pointer; }
+.qz-recent .qz-ic { color: var(--ink); }
 
 .qz-q { font-size: 1.15rem; font-weight: 800; line-height: 1.6; }
 .qz-again { justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: .78rem; font-weight: 700; }
@@ -49,10 +75,38 @@ div.qz-c { min-height: 44px; color: var(--muted); font-weight: 500; }
 
 .qz-count { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
 .qz-count b { font-size: 2.2rem; line-height: 1.1; color: var(--ink); }
-.qz-genre ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.qz-genre li { display: grid; gap: 6px; }
-.qz-genre h3 { margin: 0; font-size: 1rem; color: var(--ink); }
 
+/* 図鑑：シール帳。1ページの枚数が決まっているので、たまっても長くならない */
+.qz-bar { display: grid; gap: 10px; }
+.qz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.qz-chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--fg); font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+.qz-chips .qz-ic { width: 18px; height: 18px; }
+.qz-chips b { font-size: .76rem; font-weight: 500; }
+.qz-chips [aria-pressed='true'] { border-color: var(--brand); background: var(--brand); color: #fff; }
+.qz .qz-find { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--fg); font: inherit; font-size: 16px; }
+.qz-album, .qz-book { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.qz-sheet { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 124px; gap: 8px; }
+.qz-seal { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; height: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--fg); font: inherit; text-align: center; line-height: 1.35; cursor: pointer; }
+.qz-seal .qz-ic { width: 20px; height: 20px; color: var(--ink); }
+.qz-seal span, .qz-seal b { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
+.qz-seal span { -webkit-line-clamp: 2; font-size: .74rem; color: var(--muted); }
+.qz-seal b { -webkit-line-clamp: 2; font-size: .92rem; }
+.qz-seal[aria-pressed='true'] { border-color: var(--brand); background: var(--soft); }
+.qz-empty { border: 2px dashed var(--line); border-radius: 14px; }
+.qz-pager { display: flex; align-items: center; justify-content: center; gap: 14px; font-weight: 700; }
+.qz-pager .qz-btn { min-height: 44px; font-size: .88rem; }
+.qz-kind { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: .8rem; }
+.qz-seal-t { margin: 0; font-size: 1.1rem; color: var(--ink); }
+.qz-ask { margin: 0; font-size: .88rem; color: var(--muted); }
+.qz-ans { font-size: 1.35rem; line-height: 1.4; }
+.qz-dlg { box-sizing: border-box; width: 100%; max-width: 560px; max-height: 85dvh; margin: auto auto 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); border: 0; border-radius: 22px 22px 0 0; background: #fff; color: var(--fg); overflow: auto; }
+.qz-dlg::backdrop { background: rgb(58 50 54 / .45); }
+.qz-dlg .qz-card > * { margin-block: 0; }
+.qz-dlg-row { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; }
+.qz-dlg-row .qz-btn { padding-inline: 6px; }
+
+.qz-room { display: grid; gap: 14px; }
+.qz-room > * { min-width: 0; margin: 0; }
 .qz-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; text-align: center; }
 .qz-nums > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .qz-nums dt { font-size: .76rem; color: var(--muted); }
@@ -64,12 +118,11 @@ div.qz-c { min-height: 44px; color: var(--muted); font-weight: 500; }
 .qz-cells .on { background: var(--brand); color: #fff; font-weight: 700; }
 .qz-cells .now { outline: 2px solid var(--brand); outline-offset: -2px; }
 .qz-cells .none { visibility: hidden; }
-.qz-old summary { cursor: pointer; padding: 10px 0; color: var(--ink); font-size: .85rem; font-weight: 700; }
 .qz-marks { list-style: none; padding: 0; display: flex; justify-content: center; gap: 10px; }
 .qz-marks li { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--line); color: var(--muted); }
 .qz-marks .on { border-color: var(--brand); background: var(--brand); color: #fff; }
-.qz-titles { list-style: none; padding: 0; display: grid; gap: 8px; }
-.qz-titles li { padding: 10px 14px; border-radius: 12px; background: var(--soft); }
+.qz-titles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.qz-titles li { display: grid; place-items: center; text-align: center; font-size: .88rem; padding: 10px; border-radius: 12px; background: var(--soft); }
 .qz-test { padding: 6px 14px; border: 1px dashed var(--muted); border-radius: 14px; font-size: .85rem; }
 .qz-test summary { cursor: pointer; padding: 8px 0; }
 
@@ -83,7 +136,45 @@ div.qz-c { min-height: 44px; color: var(--muted); font-weight: 500; }
 .qz-top-n > [hidden] { display: none; }
 .qz-top .qz-btn { flex: none; min-height: 44px; font-size: .9rem; }
 
+@media (max-width: 640px) { .qz-bar { grid-template-columns: 1fr 1fr; gap: 8px; } .qz .qz-find { padding-inline: 12px; font-size: 16px; } .qz-chips select { text-overflow: ellipsis; } }
+@media (min-width: 641px) { .qz-sheet { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qz-dlg { margin: auto; border-radius: 22px; } }
+@media (min-width: 1024px) {
+  .qz { gap: 18px; }
+  .qz-play { grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; }
+  .qz-main-col > .qz-card { padding: 26px 30px; gap: 18px; }
+  .qz-q { font-size: 1.45rem; }
+  .qz-choices { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .qz-c { min-height: 72px; font-size: 1.05rem; }
+  .qz-main-col .qz-main { justify-self: center; min-width: 280px; }
+  .qz-main-col .qz-text { justify-self: center; }
+  /* 答えたあと：左に選択肢、右に結果と豆知識 */
+  .qz-done { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 28px; align-items: start; }
+  .qz-done > :is(.qz-q, .qz-again) { grid-column: 1 / -1; }
+  .qz-done .qz-choices { grid-template-columns: 1fr; gap: 8px; }
+  .qz-done .qz-c { min-height: 52px; font-size: .98rem; }
+  .qz-bar { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; }
+  .qz-album { grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
+  .qz-album > .qz-keep { grid-column: 1 / -1; }
+  .qz-sheet { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 132px; gap: 12px; }
+  .qz-peek { padding: 22px; margin: 0; min-height: 420px; align-content: start; box-sizing: border-box; }
+  .qz-room { grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto 1fr; gap: 18px; align-items: start; }
+  .qz-r-stamp { grid-column: 1; grid-row: 1 / span 2; }
+  .qz-r-num, .qz-r-title { grid-column: 2; }
+  .qz-months { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+}
+@media (hover: hover) {
+  .qz-seal:hover, button.qz-c:hover, .qz-recent button:hover { background: var(--soft); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .qz-ball.roll { animation: qz-roll .6s ease-out both; }
+  html:not(.still) .qz-sheet.fwd { animation: qz-turn .28s ease-out both; }
+  html:not(.still) .qz-sheet.back { animation: qz-turn-back .28s ease-out both; }
+  html:not(.still) .qz-seal { transition: transform .18s ease-out; }
+  html:not(.still) .qz-seal:hover { transform: translateY(-3px) rotate(-1.2deg); }
   html:not(.still) .qz-stamp.pop { animation: qz-pop .5s ease-out both; }
 }
 @keyframes qz-pop { 0% { transform: scale(2.2); opacity: 0; } 60% { transform: scale(.85); opacity: 1; } 100% { transform: none; } }
+@keyframes qz-roll { from { transform: translateX(-90px) rotate(-360deg); } to { transform: none; } }
+@keyframes qz-turn { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes qz-turn-back { from { transform: translateX(-28px); opacity: 0; } to { transform: none; opacity: 1; } }

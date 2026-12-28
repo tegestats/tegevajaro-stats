@@ -11,7 +11,7 @@ export function quizData() {
   const bad = checkQuestions(questions, quizFacts(readCsv));
   if (bad.length) throw new Error('クイズの問題に直すところがある\n' + bad.join('\n'));
   const open = questions.filter(q => ['ok', 'void'].includes(q.status));
-  const parts = {};
-  for (const { fact, checked, type, cheer, about, level, status, answer, once, ...text } of open) (parts[part(text)] ||= []).push(text);
-  return { page: { questions: open.map(q => ({ id: q.id, level: q.level, status: q.status, answer: q.answer, p: part(q), ...(q.once && { once: true }) })), schedule, titles }, parts };
+  const parts = {}, genres = [...new Set(open.map(q => q.genre))];
+  for (const { fact, checked, type, cheer, about, level, status, answer, once, genre, ...text } of open) (parts[part(text)] ||= []).push(text);
+  return { page: { questions: open.map(q => ({ id: q.id, level: q.level, status: q.status, answer: q.answer, p: part(q), g: genres.indexOf(q.genre), ...(q.once && { once: true }) })), genres, schedule, titles }, parts };
 }

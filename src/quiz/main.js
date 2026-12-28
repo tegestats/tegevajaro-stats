@@ -1,4 +1,4 @@
-// クイズの画面（今日のクイズ・図鑑・記録）。計算は core.js、記録の読み書きは store.js
+// クイズの画面（今日のクイズ・図鑑・記録）。パソコンは横に並べ、スマホは縦に積む。計算は core.js、記録の読み書きは store.js
 // 問題の文は questions.json の日本語と英語（en）から出す。ボタンなどの文は、サイトの英語表示（src/quiz/dict.json）が訳す
 import { PER_TITLE, MARKS, dayQuestions, answer, findLog, isAgain, outcome, totals, zukan, award, sourceUrl, addDays, weekday } from './core.js';
 import { load, save, today, testShift, setTestShift } from './store.js';
@@ -14,6 +14,7 @@ function read(p) {
     .catch(e => { files.delete(p); throw e; }));
   return files.get(p);
 }
+for (const q of data.questions) q.genre = data.genres[q.g];
 const TEST = !!app.dataset.test;
 const root = document.documentElement;
 const en = () => root.lang === 'en';
@@ -34,10 +35,30 @@ function h(tag, props, ...kids) {
   el.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false));
   return el;
 }
+// 線の絵（24×24）。図鑑のまとまり・ボール・ゴール
+const IC = {
+  '試合の記録': ['M12 3.4a8.6 8.6 0 100 17.2 8.6 8.6 0 000-17.2z', 'M12 8.2l3.6 2.6-1.4 4.2H9.8l-1.4-4.2z', 'M12 3.6v4.6M20.3 9.8l-4.7 1M17 19l-2.8-4M7 19l2.8-4M3.7 9.8l4.7 1'],
+  '選手': ['M8.5 4L4 6.6l1.8 4L8 9.8V20h8V9.8l2.2.8 1.8-4L15.5 4a3.6 3.6 0 01-7 0z'],
+  '歴史': ['M6 21V4', 'M6 5h12l-2.6 4L18 13H6'],
+  'クラブ': ['M12 3.5l7 2.4v5.6c0 4.4-2.9 7.5-7 9-4.1-1.5-7-4.6-7-9V5.9z'],
+  '対戦相手のクラブ': ['M12 21s6.6-6 6.6-11A6.6 6.6 0 005.4 10c0 5 6.6 11 6.6 11z', 'M12 7.6a2.4 2.4 0 100 4.8 2.4 2.4 0 000-4.8z'],
+  goal: ['M3 20V5h18v15', 'M7.5 5v15M12 5v15M16.5 5v15M3 10h18M3 15h18'],
+};
+function icon(name, cls) {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', class: `qz-ic ${cls || ''}`, 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  for (const d of IC[name] || IC['クラブ']) { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); svg.append(e); }
+  return svg;
+}
 const btn = (label, cls, on, props) => h('button', { type: 'button', class: `qz-btn ${cls}`, on, ...props }, label);
 /** 問題の文（日本語・英語）。サイトの辞書では訳さない。「3-1」の途中では改行しない */
 const tx = (tag, cls, ja, e) => h(tag, { class: cls, 'data-noi18n': true }, (en() && e ? e : ja).replace(/(\d)-(?=\d)/g, '$1\u2060-\u2060'));
 const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+// 画面の広さ：パソコンは横に並べ、図鑑は1ページ12枚。スマホは8枚
+const WIDE = matchMedia('(min-width: 1024px)'), PHONE = matchMedia('(max-width: 640px)');
+const zk = { genre: '', page: 0, find: '', open: '' };   // 図鑑で見ているところ
+let monthAt = 0;   // 記録のカレンダーで、いくつ前の月を見ているか
 
 let view = location.hash === '#zukan' ? 'zukan' : location.hash === '#kiroku' ? 'kiroku' : 'today';
 let day, list, at, ui, note;
@@ -53,11 +74,13 @@ function start() {
 const sources = q => h('p', { class: 'qz-src' }, h('span', {}, '出典'), q.sources.filter(s => sourceUrl(s.url)).map(s => h('a', { href: sourceUrl(s.url), target: '_blank', rel: 'noopener noreferrer' }, s.name)));
 const trivia = q => tx('p', 'qz-trivia', q.trivia, q.en.trivia);
 
+// 答えるたびに、ボールがゴールに近づく（まちがえても進む）
 function steps(rec) {
-  return h('ol', { class: 'qz-steps' }, list.map((x, i) => {
-    const l = findLog(rec, x.k, x.q.id);
-    return h('li', {}, h('button', { type: 'button', class: `${l ? 'done' : ''}${i === at ? ' now' : ''}`, 'aria-current': i === at ? 'step' : undefined, on: () => { openQ(i); draw(true); } }, LV[x.lv], l && h('small', {}, '答えた')));
-  }));
+  const done = list.map(x => !!findLog(rec, x.k, x.q.id)), next = done.indexOf(false);
+  const ball = i => (i === next ? icon('試合の記録', `qz-ball${note ? ' roll' : ''}`) : h('span', { class: `qz-dot${done[i] ? ' on' : ''}`, 'aria-hidden': 'true' }));
+  return h('ol', { class: 'qz-steps' }, list.map((x, i) => h('li', {}, ball(i),
+    h('button', { type: 'button', class: `${done[i] ? 'done' : ''}${i === at ? ' now' : ''}`, 'aria-current': i === at ? 'step' : undefined, on: () => { openQ(i); draw(true); } }, LV[x.lv], done[i] && h('small', {}, '答えた')))),
+  h('li', { class: `qz-goal${next < 0 ? ' in' : ''}` }, icon('goal'), next < 0 && icon('試合の記録', `qz-ball${note ? ' roll' : ''}`), h('b', {}, next < 0 ? 'ゴール！' : 'ゴール')));
 }
 
 function choices(q, l) {
@@ -100,61 +123,147 @@ function result(rec, q, l) {
 }
 
 /** この画面で使う問題のうち、まだ読んでいないもの */
-const missing = rec => ({ today: at < 0 ? [] : list.map(x => x.q), zukan: zukan(rec, data.questions), kiroku: [] })[view].filter(q => !texts.has(q.id));
+const recent = rec => (WIDE.matches ? zukan(rec, data.questions).slice(0, 4) : []);
+const missing = rec => (view === 'today' ? [...(at < 0 ? [] : list.map(x => x.q)), ...recent(rec)] : []).filter(q => !texts.has(q.id));
 let failed = false;
 function waiting() {
   if (failed) return h('section', { class: 'card qz-card' }, h('p', { class: 'qz-say' }, '問題を読みこめませんでした'), h('p', { class: 'qz-small' }, '電波のよいところで、もう一度ためしてください'), btn('もう一度読みこむ', 'qz-main', () => { failed = false; draw(); }));
   return h('p', { class: 'qz-small' }, 'クイズを用意しています…');
 }
 
-function viewToday(rec) {
+/** 次の称号まで：7つの丸 */
+function toTitle(rec) {
+  const n = rec.days.length, left = PER_TITLE - (n % PER_TITLE);
+  if (rec.titles.length >= data.titles.length) return h('p', { class: 'qz-say' }, 'コンプリート');
+  return h('div', { class: 'qz-next' }, h('span', { class: 'qz-seven', 'aria-hidden': 'true' }, Array.from({ length: PER_TITLE }, (_, i) => h('i', { class: i < PER_TITLE - left ? 'on' : '' }))),
+    h('p', { class: 'qz-small' }, `あと${left}個のスタンプで、次の称号`));
+}
+/** 今日のクイズの横（スマホでは下に、称号までの丸だけ） */
+function side(rec) {
+  const now = recent(rec).map(full);
+  return h('aside', { class: 'qz-side' },
+    h('section', { class: 'card qz-card' }, WIDE.matches && [h('h2', { class: 'links-h' }, 'スタンプ'), month(rec, day.slice(0, 7))], toTitle(rec)),
+    now.length > 0 && h('section', { class: 'card qz-card' }, h('h2', { class: 'links-h' }, '最近の豆知識'),
+      h('ul', { class: 'qz-recent' }, now.map(q => h('li', {}, h('button', { type: 'button', on: () => { Object.assign(zk, { genre: '', page: 0, find: '', open: q.id }); go('zukan'); } }, icon(q.genre), tx('span', '', q.title, q.en.title)))))));
+}
+
+function viewToday(rec) { return h('div', { class: 'qz-play' }, h('div', { class: 'qz-main-col' }, playing(rec)), side(rec)); }
+function playing(rec) {
   if (at < 0) return [steps(rec), h('section', { class: 'card qz-card' },
     h('p', { class: 'qz-say', tabindex: '-1', id: 'qzSay' }, '今日の分は全部答えました'),
     h('p', { class: 'qz-small' }, '次の問題は、0時に出ます'),
     btn('図鑑を見る', 'qz-main', () => go('zukan')))];
   const { k } = list[at], q = full(list[at].q), l = findLog(rec, k, q.id);
-  return [steps(rec), h('section', { class: 'card qz-card' },
+  return [steps(rec), h('section', { class: `card qz-card${l ? ' qz-done' : ''}` },
     isAgain(rec, k, q.id) && h('p', { class: 'qz-again' }, 'おさらい'),
     tx('h2', 'qz-q', q.q, q.en.q),
     choices(q, l),
     l ? result(rec, q, l) : [btn('これで答える', 'qz-main', decide, { disabled: ui.pick < 0 }), hintBox(q)])];
 }
 
+// 図鑑：シール帳のように、1ページずつめくる。どれだけたまっても、ページの長さは変わらない
+// まとまり（genre）は小さな一覧にあるので、見ているページの分だけ文を読む。検索のときだけ全部読む
+const hitText = q => [q.title, q.choices[q.answer], q.trivia, q.en.title, q.en.choices[q.answer]].join(' ').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 function viewZukan(rec) {
-  const all = zukan(rec, data.questions).map(full);
-  if (!all.length) return [h('section', { class: 'card qz-card' }, h('p', { class: 'qz-say' }, '図鑑はこれから'), h('p', { class: 'qz-small' }, '答えた問題の豆知識が、ここにたまります'), btn('今日のクイズへ', 'qz-main', () => go('today')))];
-  const genres = [...new Set(all.map(q => q.genre))];
-  return [h('p', { class: 'qz-count' }, h('b', {}, String(all.length)), h('span', {}, '個の豆知識')),
-    genres.map(g => { const qs = all.filter(q => q.genre === g);
-      return h('section', { class: 'qz-genre' }, h('h2', { class: 'links-h' }, g),
-        h('ul', {}, qs.map(q => h('li', { class: 'card' }, tx('h3', '', q.title, q.en.title), tx('b', '', q.choices[q.answer], q.en.choices[q.answer]), trivia(q), sources(q))))); })];
+  const all = zukan(rec, data.questions);
+  if (!all.length) return h('section', { class: 'card qz-card qz-narrow' }, h('p', { class: 'qz-say' }, '図鑑はこれから'), h('p', { class: 'qz-small' }, '答えた問題の豆知識が、ここにたまります'), btn('今日のクイズへ', 'qz-main', () => go('today')));
+  const chips = h('div', { class: 'qz-chips', role: 'group', 'aria-label': '図鑑のまとまり' });
+  const find = h('input', { type: 'search', class: 'qz-find', placeholder: '豆知識をさがす', 'aria-label': '豆知識をさがす', autocomplete: 'off' });
+  const album = h('div', { class: 'qz-album' });
+  find.value = zk.find;
+  const paint = () => {
+    const names = ['', ...data.genres.filter(g => all.some(q => q.genre === g))];
+    const count = g => String(g ? all.filter(q => q.genre === g).length : all.length);
+    const pick = g => { Object.assign(zk, { genre: g, page: 0, open: '' }); paint(); };
+    if (PHONE.matches) {   // スマホは何段にもならないように、選ぶ欄1つ
+      const sel = h('select', { class: 'qz-find', 'aria-label': '図鑑のまとまり' }, names.map(g => h('option', { value: g }, `${g || '全部'}（${count(g)}）`)));
+      sel.value = zk.genre;
+      sel.addEventListener('change', () => { pick(sel.value); chips.querySelector('select').focus(); });
+      chips.replaceChildren(sel);
+    } else {
+      chips.replaceChildren(...names.map(g => h('button', { type: 'button', 'aria-pressed': String(zk.genre === g), on: () => { pick(g); chips.children[names.indexOf(g)].focus(); } }, g && icon(g), h('span', {}, g || '全部'), h('b', { 'data-noi18n': true }, count(g)))));
+    }
+    fill();
+  };
+  let turned = 0;
+  const fill = () => {
+    const word = zk.find.normalize('NFKC').toLowerCase().replace(/\s+/g, ''), size = PHONE.matches ? 8 : 12;
+    let qs = all.filter(q => !zk.genre || q.genre === zk.genre);
+    const get = xs => { const need = xs.filter(q => !texts.has(q.id)); if (!need.length) return true;
+      if (failed) album.replaceChildren(waiting());
+      else Promise.all([...new Set(need.map(q => q.p))].map(read)).then(fill, () => { failed = true; fill(); });
+      return false; };
+    if (word) { if (!get(qs)) return; qs = qs.filter(q => hitText(full(q)).includes(word)); }
+    const pages = Math.max(1, Math.ceil(qs.length / size));
+    zk.page = Math.min(zk.page, pages - 1);
+    const here = qs.slice(zk.page * size, (zk.page + 1) * size);
+    if (!get(here)) return;
+    const wide = WIDE.matches, sel = here.find(q => q.id === zk.open) || (wide ? here[0] : null);
+    const turn = n => {
+      zk.page += n;
+      zk.open = '';
+      turned = n;
+      fill();
+    };
+    const sheet = h('ul', { class: 'qz-sheet' }, here.map(full).map(q => h('li', {}, h('button', { type: 'button', class: 'qz-seal', 'data-id': q.id, 'aria-pressed': wide ? String(q.id === sel?.id) : undefined,
+      on: () => { zk.open = q.id; if (wide) { fill(); album.querySelector(`[data-id="${q.id}"]`)?.focus({ preventScroll: true }); } else openSeal(q, here); } },
+    icon(q.genre), tx('span', '', q.title, q.en.title), tx('b', '', q.choices[q.answer], q.en.choices[q.answer])))),
+    !word && zk.page === pages - 1 && Array.from({ length: size - here.length }, () => h('li', { class: 'qz-empty', 'aria-hidden': 'true' })));
+    const pager = pages > 1 && h('div', { class: 'qz-pager' }, btn('前のページ', 'qz-sub', () => turn(-1), { disabled: zk.page === 0 }),
+      h('span', { 'data-noi18n': true, 'aria-live': 'polite' }, `${zk.page + 1} / ${pages}`), btn('次のページ', 'qz-sub', () => turn(1), { disabled: zk.page === pages - 1 }));
+    album.replaceChildren(...(here.length ? [h('div', { class: 'qz-book' }, sheet, pager || ''), ...(wide && sel ? [h('section', { class: 'card qz-card qz-peek', 'aria-live': 'polite' }, seal(full(sel)))] : [])] : [h('p', { class: 'qz-small qz-keep' }, '見つかりませんでした')]));
+    if (!wide && sel) openSeal(full(sel), here);
+    if (!turned) return;
+    // めくったとき：1回だけ動かし、押したボタンに注目を残す（文の読みこみを待ったあとでも）
+    album.querySelector('.qz-sheet')?.classList.add(turned > 0 ? 'fwd' : 'back');
+    const [prev, next] = album.querySelectorAll('.qz-pager button'), to = turned > 0 ? next : prev;
+    (to.disabled ? (to === next ? prev : next) : to).focus({ preventScroll: true });
+    turned = 0;
+  };
+  find.addEventListener('input', () => { Object.assign(zk, { find: find.value, page: 0, open: '' }); fill(); });
+  paint();
+  return [h('div', { class: 'qz-bar' }, chips, find), album];
+}
+const seal = q => [h('p', { class: 'qz-kind' }, icon(q.genre), h('span', {}, q.genre)), tx('h2', 'qz-seal-t', q.title, q.en.title), tx('p', 'qz-ask', q.q, q.en.q), tx('b', 'qz-ans', q.choices[q.answer], q.en.choices[q.answer]), trivia(q), sources(q)];
+/** スマホ：シールを押すと、下からくわしい豆知識が出る。前へ・次へで、そのページの中をめくれる */
+function openSeal(q, here) {
+  app.querySelector('.qz-dlg')?.remove();
+  const i = here.findIndex(x => x.id === q.id), box = h('dialog', { class: 'qz-dlg', 'aria-label': '豆知識' });
+  const to = n => { zk.open = here[n].id; openSeal(full(here[n]), here); };
+  box.append(h('div', { class: 'qz-card' }, seal(q), h('div', { class: 'qz-dlg-row' }, btn('前へ', 'qz-sub', () => to(i - 1), { disabled: i === 0 }), btn('閉じる', 'qz-main', () => box.close(), { autofocus: true }), btn('次へ', 'qz-sub', () => to(i + 1), { disabled: i === here.length - 1 }))));
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  box.addEventListener('close', () => { if (box.isConnected) { zk.open = ''; box.remove(); app.querySelector(`[data-id="${q.id}"]`)?.focus({ preventScroll: true }); } });
+  app.append(box);
+  box.showModal();
 }
 
+function month(rec, m) {
+  const cells = [], d0 = `${m}-01`, set = new Set(rec.days);
+  for (let i = 0; i < weekday(d0); i++) cells.push(h('i', { class: 'none' }));
+  for (let d = d0; d.startsWith(m); d = addDays(d, 1)) cells.push(h('i', { class: `${set.has(d) ? 'on' : ''}${d === day ? ' now' : ''}` }, String(+d.slice(8))));
+  const n = rec.days.filter(d => d.startsWith(m)).length;
+  return h('div', { class: 'qz-month', role: 'img', 'aria-label': `${+m.slice(5)}月のスタンプ：${n}個` }, h('p', {}, `${+m.slice(0, 4)}年${+m.slice(5)}月`), h('div', { class: 'qz-cells', 'aria-hidden': 'true', 'data-noi18n': true }, cells));
+}
+/** カレンダー：スマホは1か月、パソコンは3か月ずつ。ボタンで前の月へ */
 function months(rec) {
-  const first = rec.days[0] || day, out = [], set = new Set(rec.days);
-  for (let m = day.slice(0, 7); m >= first.slice(0, 7); m = addDays(`${m}-01`, -1).slice(0, 7)) out.push(m);
-  const one = m => {
-    const cells = [], d0 = `${m}-01`;
-    for (let i = 0; i < weekday(d0); i++) cells.push(h('i', { class: 'none' }));
-    for (let d = d0; d.startsWith(m); d = addDays(d, 1)) cells.push(h('i', { class: `${set.has(d) ? 'on' : ''}${d === day ? ' now' : ''}` }, String(+d.slice(8))));
-    const n = rec.days.filter(d => d.startsWith(m)).length;
-    return h('div', { class: 'qz-month', role: 'img', 'aria-label': `${+m.slice(5)}月のスタンプ：${n}個` }, h('p', {}, `${+m.slice(0, 4)}年${+m.slice(5)}月`), h('div', { class: 'qz-cells', 'aria-hidden': 'true', 'data-noi18n': true }, cells));
-  };
-  return [h('div', { class: 'qz-months' }, out.slice(0, 3).map(one)),
-    out.length > 3 && h('details', { class: 'qz-old' }, h('summary', {}, '前の月も見る'), h('div', { class: 'qz-months' }, out.slice(3).map(one)))];
+  const first = (rec.days[0] || day).slice(0, 7), all = [], n = WIDE.matches ? 3 : 1;
+  for (let m = day.slice(0, 7); m >= first; m = addDays(`${m}-01`, -1).slice(0, 7)) all.push(m);
+  monthAt = Math.max(0, Math.min(monthAt, all.length - n));
+  const move = k => { monthAt += k; draw(); };
+  return [h('div', { class: 'qz-months' }, all.slice(monthAt, monthAt + n).reverse().map(m => month(rec, m))),
+    all.length > n && h('div', { class: 'qz-pager' }, btn('前の月', 'qz-sub', () => move(1), { disabled: monthAt + n >= all.length }), btn('次の月', 'qz-sub', () => move(-1), { disabled: monthAt === 0 }))];
 }
 
 function viewKiroku(rec) {
   const t = totals(rec, data.questions), n = rec.days.length;
   const got = rec.titles.map(x => data.titles.find(y => y.id === x.id)).filter(Boolean);
   const num = (label, v) => h('div', {}, h('dt', {}, label), h('dd', {}, String(v)));
-  return [
-    h('section', { class: 'card qz-card' }, h('dl', { class: 'qz-nums' }, num('累計正解', t.right), num('ノーヒント正解', t.clean), num('難問の正解', t.hard))),
-    h('section', { class: 'card qz-card' }, h('h2', { class: 'links-h' }, 'スタンプ'), h('p', { class: 'qz-count' }, h('b', {}, String(n)), h('span', {}, '個')), months(rec),
+  return h('div', { class: 'qz-room' },
+    h('section', { class: 'card qz-card qz-r-num' }, h('dl', { class: 'qz-nums' }, num('累計正解', t.right), num('ノーヒント正解', t.clean), num('難問の正解', t.hard))),
+    h('section', { class: 'card qz-card qz-r-stamp' }, h('h2', { class: 'links-h' }, 'スタンプ'), h('p', { class: 'qz-count' }, h('b', {}, String(n)), h('span', {}, '個')), months(rec),
       h('ul', { class: 'qz-marks', 'aria-label': '記念の刻印' }, MARKS.map(m => h('li', { class: n >= m ? 'on' : '' }, h('b', {}, String(m)), h('span', { class: 'vh' }, n >= m ? '刻印ずみ' : 'これから'))))),
-    h('section', { class: 'card qz-card' }, h('h2', { class: 'links-h' }, 'テゲサポ称号'),
-      got.length >= data.titles.length ? h('p', { class: 'qz-say' }, 'コンプリート') : h('p', { class: 'qz-small' }, `あと${PER_TITLE - n % PER_TITLE}個のスタンプで、次の称号`),
-      got.length > 0 && h('ul', { class: 'qz-titles' }, got.map(x => h('li', {}, titleName(x)))))];
+    h('section', { class: 'card qz-card qz-r-title' }, h('h2', { class: 'links-h' }, 'テゲサポ称号'), toTitle(rec),
+      got.length > 0 && h('ul', { class: 'qz-titles' }, got.map(x => h('li', {}, titleName(x))))));
 }
 
 // テスト用サイトだけの道具：日付をずらす・スタンプを足す・記録を消す
@@ -175,14 +284,14 @@ function testTools(rec) {
 let testOpen = false;
 
 const TABS = [['today', '今日のクイズ'], ['zukan', '図鑑'], ['kiroku', '記録']];
-function go(v) { view = v; failed = false; if (v === 'today') start(); draw(true); }
+function go(v) { view = v; failed = false; monthAt = 0; if (v === 'today') start(); draw(true); }
 /** 描き直す。focus＝画面が変わったので、上まで戻して見出しに注目を置く */
 function draw(focus) {
   const rec = load(), need = missing(rec);
   if (need.length && !failed) Promise.all([...new Set(need.map(q => q.p))].map(read)).then(() => draw(focus), () => { failed = true; draw(); });
   app.replaceChildren(
     h('div', { class: 'qz-tabs', role: 'group', 'aria-label': 'クイズの画面' }, TABS.map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === view), on: () => go(v) }, l))),
-    ...(need.length ? [waiting()] : { today: viewToday, zukan: viewZukan, kiroku: viewKiroku }[view](rec).flat(3).filter(Boolean)),
+    ...(need.length ? [waiting()] : [{ today: viewToday, zukan: viewZukan, kiroku: viewKiroku }[view](rec)].flat(3).filter(Boolean)),
     h('p', { class: 'qz-small qz-keep' }, '記録はこのスマホの中だけに残ります'),
     ...(TEST ? [testTools(rec)] : []));
   if (!focus || need.length) return;
@@ -192,6 +301,7 @@ function draw(focus) {
 }
 
 start(); draw();
+for (const m of [WIDE, PHONE]) m.addEventListener('change', () => { zk.open = ''; draw(); });
 // 英語に切りかわったら、問題の文も入れかえる
 new MutationObserver(() => draw()).observe(root, { attributes: true, attributeFilter: ['lang'] });
 // 日付が変わってから戻ってきたら、新しい問題にする（答えを選んでいる途中は、そのまま）
