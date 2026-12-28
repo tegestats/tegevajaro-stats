@@ -3,12 +3,13 @@
 import Base from '../layouts/Base.astro';
 import '../styles/quiz.css';
 import { SITE } from '../config/site.js';
+import { href } from '../lib/util.js';
 import { quizData } from './data.js';
-const data = quizData();
+const data = quizData().page;
 ---
 <Base current="quiz" title="クイズ" description="テゲバジャーロ宮崎のクイズを1日3問。答えると豆知識が図鑑にたまります（非公式サポーターサイト）。">
   <Fragment slot="lead">1日3問、日本時間の0時に入れかわります。土曜と日曜は超難問も出ます。</Fragment>
   <script type="application/json" id="quiz-data" is:inline set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
-  <div id="quizApp" class="qz" data-test={SITE.test ? '1' : undefined}><p class="qz-small">クイズを用意しています…</p></div>
+  <div id="quizApp" class="qz" data-src={href('quiz/q/')} data-test={SITE.test ? '1' : undefined}><p class="qz-small">クイズを用意しています…</p></div>
   <script>import './main.js';</script>
 </Base>

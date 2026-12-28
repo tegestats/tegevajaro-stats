@@ -6,6 +6,9 @@ const STATUS = ['draft', 'ok', 'void', 'off'];   // 確認まち・確認ずみ�
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const norm = s => String(s).normalize('NFKC').replace(/\s+/g, '').toLowerCase();
 
+// 得点の分（45+2・77 など）を、問題の書き方（前半45+2分・後半32分）にする
+const minuteText = t => { const [, a, b = ''] = String(t).match(/^(\d+)(\+\d+)?$/) || []; return !a ? '' : a <= 45 ? `前半${a}${b}分` : a <= 90 ? `後半${a - 45}${b}分` : `${a}分`; };
+
 /** 公開できない問題の理由を並べる（空ならOK）。facts があれば、公式の試合記録（CSV）とも突き合わせる */
 export function checkQuestions(list, facts = {}) {
   const { historyGoals = [], matches = [], history = [], goals = [], profiles = [] } = facts;
@@ -36,7 +39,9 @@ export function checkQuestions(list, facts = {}) {
     if (!f) continue;
     const right = q.choices[q.answer], { m, g } = game(f);
     if (f.goal && norm(g[f.goal - 1]?.scorer || '') !== norm(right)) no('得点者が試合記録と合わない');
-    if (f.minute && norm(g[f.minute - 1]?.time || '') !== norm(right)) no('得点の時間が試合記録と合わない');
+    if (f.minute && norm(g[f.minute - 1]?.time || minuteText(g[f.minute - 1]?.minute)) !== norm(right)) no('得点の時間が試合記録と合わない');
+    if (f.venue && norm(m?.venue || '') !== norm(right)) no('会場が試合記録と合わない');
+    if (f.opponent && (norm(m?.opponent || '') !== norm(right) || Number(m.gf) <= Number(m.ga))) no('対戦相手が試合記録と合わない');
     if (f.score && (!m || `${m.gf}-${m.ga}` !== right)) no('スコアが試合記録と合わない');
     if (f.attendance) {
       const d = f.attendance.map(a => Math.abs(a - Number(m?.attendance)));
@@ -47,6 +52,8 @@ export function checkQuestions(list, facts = {}) {
       const hit = q.choices.filter(c => { const p = profiles.find(x => x.name === c); return p && Object.entries(f.where).every(([k, v]) => (k === 'birth' ? String(p[k]).endsWith(v) : String(p[k]) === v)); });
       if (hit.length !== 1 || hit[0] !== right || q.choices.some(c => !profiles.some(p => p.name === c))) no('選手名鑑と合わない');
     }
+    if (f.no && f.player && right !== `${profiles.find(p => p.name === f.player)?.no}番`) no('背番号が選手名鑑と合わない');
+    if (f.birthplace && f.player && (profiles.find(p => p.name === f.player)?.birthplace !== f.birthplace || !right.startsWith(f.birthplace))) no('出身地が選手名鑑と合わない');
     if (f.height && (String(profiles.find(p => p.name === f.player)?.height) !== String(f.height) || right !== `${f.height}cm`)) no('身長が選手名鑑と合わない');
   }
   return bad;
@@ -63,12 +70,14 @@ export function makePlan({ questions, matchDays = [], old = { days: {}, super: {
   const last = new Map();   // 問題 → 最後に出した日
   for (const [d, ids] of [...Object.entries(plan.days), ...Object.entries(plan.super).map(([d, id]) => [d, [id]])])
     for (const id of ids) if ((last.get(id) || '') < d) last.set(id, d);
+  const about = new Map();   // 試合 → その試合の問題を最後に出した日（答えのヒントになるので、2週間はあける）
+  for (const [id, d] of last) { const a = by.get(id)?.about; if (a && (about.get(a) || '') < d) about.set(a, d); }
   const hot = new Set(matchDays.flatMap(d => [d, addDays(d, -1)]));
   const pick = (lv, d, near) => {
-    const score = q => (near.includes(q.type) ? 100 : 0) + (hot.has(d) && !q.cheer ? 20 : 0) + (last.has(q.id) ? 10 : 0);
+    const score = q => (near.includes(q.type) ? 100 : 0) + (about.has(q.about) && about.get(q.about) > addDays(d, -14) ? 50 : 0) + (hot.has(d) && !q.cheer ? 20 : 0) + (last.has(q.id) ? 30 : 0);
     const c = questions.filter(q => q.level === lv && q.status === 'ok' && !(q.once && last.has(q.id)))
       .sort((a, b) => score(a) - score(b) || (last.get(a.id) || '').localeCompare(last.get(b.id) || '') || a.id.localeCompare(b.id))[0];
-    if (c) last.set(c.id, d);
+    if (c) { last.set(c.id, d); if (c.about) about.set(c.about, d); }
     return c;
   };
   for (let d = from; d <= to; d = addDays(d, 1)) {

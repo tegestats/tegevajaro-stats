@@ -96,3 +96,17 @@ test('こわれた記録でも遊べる。出典のリンクは公式だけ', ()
   assert.ok(sourceUrl('https://jfa.jp/match/')); assert.ok(sourceUrl('https://www.jleague.jp/club/'));
   assert.equal(sourceUrl('javascript:alert(1)'), ''); assert.equal(sourceUrl('https://evil.jp/jfa.jp/'), '');
 });
+
+test('ページに入れるのは小さな一覧だけ。問題の文は、公開する分だけを25問ずつのファイルに分ける', () => {
+  const src = fs.readFileSync('src/quiz/data.js', 'utf8');
+  assert.match(src, /\['ok', 'void'\]\.includes\(q\.status\)/);
+  assert.doesNotMatch(fs.readFileSync('src/quiz/quiz.astro', 'utf8'), /quizData\(\)(?!\.page)/);
+});
+
+test('出題表づくり：同じ試合の問題は、2週間あける', () => {
+  const q = (id, level, type, about) => ({ id, level, type, about, status: 'ok' });
+  const list = ['easy', 'normal', 'hard'].flatMap((lv, i) => [0, 1, 2, 3].map(n => q(`${lv}${n}`, lv, `${i}${n}`, n < 2 ? 'g1' : `x${i}${n}`)));
+  const { days } = makePlan({ questions: list, from: '2027-01-04', to: '2027-01-05' });
+  const used = Object.values(days).flat().map(id => list.find(x => x.id === id).about).filter(a => a === 'g1');
+  assert.ok(used.length <= 1);
+});

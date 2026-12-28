@@ -41,7 +41,9 @@ export const quizPages = (on = SITE.test) => ({
   name: 'quiz-pages',
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
-      if (on) injectRoute({ pattern: '/quiz', entrypoint: './src/quiz/quiz.astro' });
+      if (!on) return;
+      injectRoute({ pattern: '/quiz', entrypoint: './src/quiz/quiz.astro' });
+      injectRoute({ pattern: '/quiz/q/[n].json', entrypoint: './src/quiz/part.json.js' });
     },
   },
 });

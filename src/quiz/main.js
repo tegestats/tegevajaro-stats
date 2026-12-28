@@ -5,6 +5,15 @@ import { load, save, today, testShift, setTestShift } from './store.js';
 
 const app = document.getElementById('quizApp');
 const data = JSON.parse(document.getElementById('quiz-data').textContent);
+// 問題の文は25問ずつ別のファイル（part.json.js）。使うファイルだけを1回読んで、ここに覚える
+const texts = new Map(), files = new Map();
+const full = q => ({ ...q, ...texts.get(q.id) });
+function read(p) {
+  if (!files.has(p)) files.set(p, fetch(`${app.dataset.src}${p}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(list => { for (const q of list) texts.set(q.id, q); })
+    .catch(e => { files.delete(p); throw e; }));
+  return files.get(p);
+}
 const TEST = !!app.dataset.test;
 const root = document.documentElement;
 const en = () => root.lang === 'en';
@@ -90,12 +99,20 @@ function result(rec, q, l) {
     next >= 0 ? btn('次の問題', 'qz-main', () => { openQ(next); draw(true); }) : btn('図鑑を見る', 'qz-main', () => go('zukan')));
 }
 
+/** この画面で使う問題のうち、まだ読んでいないもの */
+const missing = rec => ({ today: at < 0 ? [] : list.map(x => x.q), zukan: zukan(rec, data.questions), kiroku: [] })[view].filter(q => !texts.has(q.id));
+let failed = false;
+function waiting() {
+  if (failed) return h('section', { class: 'card qz-card' }, h('p', { class: 'qz-say' }, '問題を読みこめませんでした'), h('p', { class: 'qz-small' }, '電波のよいところで、もう一度ためしてください'), btn('もう一度読みこむ', 'qz-main', () => { failed = false; draw(); }));
+  return h('p', { class: 'qz-small' }, 'クイズを用意しています…');
+}
+
 function viewToday(rec) {
   if (at < 0) return [steps(rec), h('section', { class: 'card qz-card' },
     h('p', { class: 'qz-say', tabindex: '-1', id: 'qzSay' }, '今日の分は全部答えました'),
     h('p', { class: 'qz-small' }, '次の問題は、0時に出ます'),
     btn('図鑑を見る', 'qz-main', () => go('zukan')))];
-  const { k, q } = list[at], l = findLog(rec, k, q.id);
+  const { k } = list[at], q = full(list[at].q), l = findLog(rec, k, q.id);
   return [steps(rec), h('section', { class: 'card qz-card' },
     isAgain(rec, k, q.id) && h('p', { class: 'qz-again' }, 'おさらい'),
     tx('h2', 'qz-q', q.q, q.en.q),
@@ -104,7 +121,7 @@ function viewToday(rec) {
 }
 
 function viewZukan(rec) {
-  const all = zukan(rec, data.questions);
+  const all = zukan(rec, data.questions).map(full);
   if (!all.length) return [h('section', { class: 'card qz-card' }, h('p', { class: 'qz-say' }, '図鑑はこれから'), h('p', { class: 'qz-small' }, '答えた問題の豆知識が、ここにたまります'), btn('今日のクイズへ', 'qz-main', () => go('today')))];
   const genres = [...new Set(all.map(q => q.genre))];
   return [h('p', { class: 'qz-count' }, h('b', {}, String(all.length)), h('span', {}, '個の豆知識')),
@@ -158,16 +175,17 @@ function testTools(rec) {
 let testOpen = false;
 
 const TABS = [['today', '今日のクイズ'], ['zukan', '図鑑'], ['kiroku', '記録']];
-function go(v) { view = v; if (v === 'today') start(); draw(true); }
+function go(v) { view = v; failed = false; if (v === 'today') start(); draw(true); }
 /** 描き直す。focus＝画面が変わったので、上まで戻して見出しに注目を置く */
 function draw(focus) {
-  const rec = load();
+  const rec = load(), need = missing(rec);
+  if (need.length && !failed) Promise.all([...new Set(need.map(q => q.p))].map(read)).then(() => draw(focus), () => { failed = true; draw(); });
   app.replaceChildren(
     h('div', { class: 'qz-tabs', role: 'group', 'aria-label': 'クイズの画面' }, TABS.map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === view), on: () => go(v) }, l))),
-    ...{ today: viewToday, zukan: viewZukan, kiroku: viewKiroku }[view](rec).flat(3).filter(Boolean),
+    ...(need.length ? [waiting()] : { today: viewToday, zukan: viewZukan, kiroku: viewKiroku }[view](rec).flat(3).filter(Boolean)),
     h('p', { class: 'qz-small qz-keep' }, '記録はこのスマホの中だけに残ります'),
     ...(TEST ? [testTools(rec)] : []));
-  if (!focus) return;
+  if (!focus || need.length) return;
   const say = document.getElementById('qzSay');
   if (say && note) { say.focus({ preventScroll: true }); say.scrollIntoView({ block: 'center' }); }
   else if (app.getBoundingClientRect().top < 0) app.scrollIntoView();
