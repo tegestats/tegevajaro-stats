@@ -52,7 +52,7 @@ Cloudflare のアカウントを替えるときは、Worker と D1 を作り直�
 
 - `dashboard/`・`docs/dashboard.md`・`tools/minify_dash.py`：個人のダッシュボードの控え
 - `docs/token-saving.md`・`.claude/`：Claude Code で作業するときの設定（`CLAUDE.md` はサイトのルールが書いてあるので残す）
-- `src/card/`・`worker-card/`・`docs/card.md`：開発中のテゲサポカード。渡すかどうかを決める
+- `src/card/`・`worker-card/`・`docs/card.md`（テゲサポカード）、`src/quiz/`・`docs/quiz.md`（クイズ）：開発中の機能。渡すかどうかを決める
 
 ## 5. 受け取った人が最初にすること
 

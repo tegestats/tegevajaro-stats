@@ -46,6 +46,9 @@ export function i18nData() {
   // テゲサポカードの文は、テスト用サイトのときだけ入れる（本番の辞書には、公開するときに入れる。docs/card.md）
   if (process.env.PUBLIC_TEGESTA_TEST === '1')
     Object.assign(dict, JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/card/dict.json'), 'utf8')));
+  // クイズも同じ（docs/quiz.md）
+  if (process.env.PUBLIC_TEGESTA_TEST === '1')
+    Object.assign(dict, JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/quiz/dict.json'), 'utf8')));
   const names = { ...readJson('names.json'), ...playerNames() };
   return { dict, names };
 }

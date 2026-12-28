@@ -12,7 +12,8 @@ import { flatPost } from '../src/lib/util.js';
 import { renderPostCardJpg } from '../src/lib/shareimg.js';
 import { sameBdayText } from '../src/lib/bday.js';
 
-const DIST = path.resolve(process.cwd(), 'dist');
+// テスト用サイト（npm run build:test）は dist-test/ に出力されるので、そちらを書きかえる
+const DIST = path.resolve(process.cwd(), SITE.test ? 'dist-test' : 'dist');
 // 行き先のページ → カードの左上の種類
 const TAGS = {
   '': 'TOPIC',

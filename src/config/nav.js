@@ -29,6 +29,7 @@ const ALL = [
       ['history', '歴代'],
     ],
   },
+  { path: 'quiz/', id: 'quiz', label: 'クイズ', icon: 'quiz', desc: '1日3問、テゲバのクイズ', test: true },
   {
     path: 'players/',
     id: 'players',
@@ -103,6 +104,7 @@ export const NAV_IC = {
   food: '<path d="M7 3v7.5a2 2 0 002 2V21M5 3v5.5a2 2 0 002 2M9 3v5.5a2 2 0 01-2 2"/><path d="M17 21V3c-2.2 1.2-3.3 3.6-3.3 6.5V13H17"/>',
   target: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
   card: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10.6" r="1.9"/><path d="M6 16c.4-1.7 1.5-2.6 3-2.6s2.6.9 3 2.6M14.5 10h3.2M14.5 13.6h3.2"/>',
+  quiz: '<circle cx="12" cy="12" r="8.6"/><path d="M9.4 9.6a2.7 2.7 0 115 1.4c-.7 1-2.3 1.4-2.3 3"/><path d="M12.1 17v.1"/>',
   hearts:
     '<path d="M9.3 18.3S3 14.7 3 10.1a3.2 3.2 0 016.1-1.4"/><path d="M15 20.3s-5.6-3.3-5.6-7.3a2.9 2.9 0 015.6-1.4 2.9 2.9 0 015.6 1.4c0 4-5.6 7.3-5.6 7.3z"/>',
   pin: '<path d="M12 21s-6.2-6-6.2-11.2a6.2 6.2 0 0112.4 0C18.2 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.2"/>',

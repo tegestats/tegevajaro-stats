@@ -18,6 +18,7 @@ import { faqItems, faqLd } from '../lib/seo.js';
 import Toc from '../components/Toc.astro';
 import RankChart from '../components/RankChart.astro';
 import Matchday from '../components/Matchday.astro';
+import QuizToday from '../quiz/QuizToday.astro';
 import Replay from '../components/Replay.astro';
 import { replayMatch } from '../lib/replay.js';
 const fs = formSummary(getData().matches);
@@ -53,6 +54,8 @@ const faq = faqItems(getData(), readCsv('fixtures'));
       ] as [string, string][]
     }
   />
+  {/* 今日のクイズ：まだテスト用サイトだけ（docs/quiz.md） */}
+  {SITE.test && <QuizToday />}
   <Matchday />
   {/* パソコンでは「次の試合」のまとまり（次の相手との通算成績・この日のテゲバ＋スコア予想）と、
       「今の調子」のまとまり（直近5試合＋J2順位の推移）を、それぞれ左右に並べる（横に長い余白を作らない） */}
