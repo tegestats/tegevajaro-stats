@@ -563,31 +563,69 @@ document.addEventListener('click', e => {
 }
 
 
-/* ---------- ランキングの「?」：PC（マウス）はカーソルを重ねると説明が吹き出しで出る。押すと出たままになる ---------- */
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+/* ---------- 説明の吹き出しの位置：押した「?」「出典」のすぐ下に出す。「?」は、PC（マウス）ならカーソルを重ねても出て、押すと出たままになる ---------- */
+{
+  const GAP = 6;
+  const EDGE = 8;
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const place = (b, p) => {
-    const r = b.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
-    // 吹き出しの左下を「?」の右上に合わせる（画面からはみ出すときだけずらす）
-    const left = Math.max(8, Math.min(r.right, innerWidth - w - 8));
-    const top = r.top - h < 8 ? r.bottom : r.top - h;
+    const r = b.getBoundingClientRect();
+    const w = p.offsetWidth;
+    const h = p.offsetHeight;
+    // 左右は「?」を真ん中に（画面からはみ出すときだけずらす）。下に入りきらず、上なら入るときだけ上に出す
+    const left = Math.max(
+      EDGE,
+      Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - EDGE),
+    );
+    const below = r.bottom + GAP;
+    const above = r.top - GAP - h;
+    const top = below + h > innerHeight - EDGE && above >= EDGE ? above : below;
     Object.assign(p.style, { position: 'fixed', inset: 'auto', margin: '0', left: `${left}px`, top: `${top}px` });
+    p.style.visibility = '';
   };
-  for (const b of document.querySelectorAll('button.info[popovertarget]')) {
+  // カードがふわっと現れる途中で開いても離れないように、開いている間は「?」に合わせ続ける
+  const follow = (b, p) => {
+    if (!p.matches(':popover-open')) return;
+    place(b, p);
+    requestAnimationFrame(() => follow(b, p));
+  };
+  for (const b of document.querySelectorAll('button[popovertarget]')) {
     const p = document.getElementById(b.getAttribute('popovertarget'));
-    if (!p || !p.showPopover) continue;
+    if (!p?.matches('.pop') || !p.showPopover) continue;
+    // 位置が決まるまで見せない（画面の真ん中に一瞬出るのを防ぐ）
+    p.addEventListener('beforetoggle', e => {
+      if (e.newState === 'open') p.style.visibility = 'hidden';
+    });
+    p.addEventListener('toggle', e => {
+      if (e.newState === 'closed') {
+        p.classList.remove('hov');
+        p.removeAttribute('style');
+      } else follow(b, p);
+    });
+    if (!canHover || !b.matches('.info')) continue;
     let t = 0;
     b.addEventListener('mouseenter', () => {
       clearTimeout(t);
       if (p.matches(':popover-open')) return;
-      p.classList.add('hov'); p.showPopover(); place(b, p);
+      p.classList.add('hov');
+      p.showPopover();
+      place(b, p);
     });
-    b.addEventListener('mouseleave', () => { if (p.classList.contains('hov')) t = setTimeout(() => { if (p.classList.contains('hov')) p.hidePopover(); }, 100); });
+    b.addEventListener('mouseleave', () => {
+      if (p.classList.contains('hov'))
+        t = setTimeout(() => {
+          if (p.classList.contains('hov')) p.hidePopover();
+        }, 100);
+    });
     // 重ねて出ているときに押したら、閉じずに出したままにする
-    b.addEventListener('click', e => { if (p.classList.contains('hov')) { e.preventDefault(); p.classList.remove('hov'); } });
-    p.addEventListener('toggle', e => { if (e.newState === 'closed') { p.classList.remove('hov'); p.removeAttribute('style'); } else place(b, p); });
+    b.addEventListener('click', e => {
+      if (p.classList.contains('hov')) {
+        e.preventDefault();
+        p.classList.remove('hov');
+      }
+    });
   }
 }
-
 
 /* ---------- 説明の吹き出し（「?」「出典」）：画面をスクロールしたら閉じる（出したままだと、ずっとついてくる） ---------- */
 {
