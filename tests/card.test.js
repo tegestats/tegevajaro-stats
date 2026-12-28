@@ -7,7 +7,8 @@ import qrcode from 'qrcode-generator';
 import { cardData } from '../src/card/data.js';
 import { PLAYERS } from '../src/lib/cardnames.js';
 import { build } from '../tools/card_names.mjs';
-import { makeQr } from '../src/card/qr.js';
+import { makeQr, fitQr, QR_CELLS } from '../src/card/qr.js';
+import { makePen, readPen, slimPen, penBytes, bytesPen, penPaths, PEN_POINTS, PEN_W, PEN_H } from '../src/lib/cardpen.js';
 import { newCard, freshKeys, pubOf, reportNo, normalizeCard, publicView, qrBody, encodeQr, decodeQr, qrAlive, dayOf, dateOf, statsSince, titleKey, titleText, commonDays, makeFriend, normalizeFriend, friendKey, b32, unb32, sameOshi, SHOW, ERA_TITLES } from '../src/lib/cardcore.js';
 import { readCsv } from '../src/lib/data.js';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
@@ -198,4 +199,38 @@ test('X・Instagram：QR で届き、交換したカードにも残る。おか�
   assert.deepEqual((await decodeQr(await encodeQr(full({ acc: { ig: 'tege' } }), NOW), PLAYERS)).view.acc, { ig: 'tege' });
   assert.equal(card().acc, null); assert.ok(!('acc' in publicView(card())));
   const b = qrBody({ name: 'テゲ', acc: { x: 'intent/post?text=a' } }, PUB, NOW); assert.equal((await decodeQr(b32([...b, ...await sign(KEY, b)]), PLAYERS)).ok, false);
+});
+// サインらしい線：輪を続けて書いた線・下線・点
+const PEN = (() => {
+  const a = [], b = [];
+  for (let t = 0; t <= 1; t += 0.004) a.push([20 + t * 260 + 22 * Math.sin(t * 38), 80 + 50 * Math.cos(t * 38) * (1 - 0.5 * t) + 18 * Math.sin(t * 9)]);
+  for (let t = 0; t <= 1; t += 0.02) b.push([30 + t * 270, 150 - 20 * t + 8 * Math.sin(t * 5)]);
+  return makePen([a, b, [[40, 10], [41, 10]]]);
+})();
+test('サイン：どんな線でも小さな文字になり、同じ線に戻る。おかしな文字は読まない', () => {
+  assert.equal(readPen(PEN).length, 3); assert.equal(bytesPen(penBytes(PEN)), PEN);
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 300; i++) {
+    const p = makePen(Array.from({ length: 1 + Math.floor(rnd() * 32) }, () => Array.from({ length: 1 + Math.floor(rnd() * 60) }, () => [rnd() * 300, rnd() * 180]))), l = readPen(p);
+    assert.ok(l && l.flat().length <= PEN_POINTS && p.length <= 400); assert.equal(bytesPen(penBytes(p)), p);
+    assert.ok(l.flat().every(([x, y]) => x >= 0 && y >= 0 && x < PEN_W && y < PEN_H));
+  }
+  assert.equal(makePen([]), ''); assert.equal(makePen([[[5, 5]]]), '');
+  for (const v of ['', 'A', '<svg>', PEN + 'A', PEN.slice(0, -4), 'x'.repeat(500), null, {}, 5]) assert.equal(readPen(v), null, String(v));
+  assert.ok(penPaths(readPen(PEN)).every(d => /^[MCh\d .-]+$/.test(d)));
+  assert.equal(normalizeCard({ ...newCard({ key: KEY }), name: 'テゲ太', sign: 'こわれた' }, PLAYERS).ok, false);
+});
+test('サイン：QR で届き、交換したカードにも残る。見せないときは入らない', async () => {
+  const c = full({ sign: PEN }), r = await decodeQr(await encodeQr(c, NOW), PLAYERS);
+  assert.equal(r.view.sign, PEN); assert.equal(normalizeFriend(makeFriend(r.view, null, D.matches, NOW), PLAYERS).value.sign, PEN);
+  const off = full({ sign: PEN, show: { ...c.show, sign: false } }); assert.ok(!('sign' in publicView(off)));
+  assert.deepEqual(qrBody(publicView(off), PUB, NOW), qrBody(publicView(full()), PUB, NOW));
+});
+test('サイン：項目が多いカードでも、QR は81マス以下のまま。入りきらないときは線を減らす', async () => {
+  const long = full({ sign: PEN, m: D.matches.map(m => m.id), ms: D.matches.map(m => m.id), bio: 'あ'.repeat(20), style: 'い'.repeat(15), acc: { x: 'a'.repeat(15), ig: 'b'.repeat(30) } });
+  for (const [n, c] of [['ふつう', full({ sign: PEN, m: [], ms: [], hp: null })], ['いちばん多い', long]]) {
+    const q = await fitQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', pen => encodeQr(c, NOW, pen));
+    console.log(`  サイン入り ${n}：${q.n}マス・${q.signed ? 'サインあり' : 'サインなし'}`); assert.ok(q.n <= QR_CELLS, String(q.n));
+  }
+  assert.ok(readPen(slimPen(PEN, 35)).flat().length <= 35);
 });

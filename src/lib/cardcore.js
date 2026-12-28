@@ -5,12 +5,13 @@
 // ・QR に入れるのは publicView で、見せる項目だけ。見せない項目は「未入力」とまったく同じ中身になる
 // ・QR には電子署名を付ける（cardsign.js）。同じ人かどうかは、署名を確かめた公開鍵（pub）だけで決める
 import { makeKeys, goodKeys, pubOf, pubBytes, sign, verify } from './cardsign.js';
+import { readPen, slimPen, penBytes, bytesPen } from './cardpen.js';
 import { checkName, checkBio, checkStyle, checkHinata, checkSns, SNS_KEYS, cleanMemo, cleanText } from './cardtext.js';
 
 export { makeKeys, pubOf } from './cardsign.js';
 export const CARD_V = 1, QR_V = 1;
 export const QR_MINUTES = 30, FRIEND_MAX = 500, MATCH_MAX = 1500;
-export const SHOW = ['oshi', 'first', 'style', 'bio', 'acc', 'hp'];   // acc：X・Instagram のアカウント { x, ig }（@ なし。ないものは入れない）
+export const SHOW = ['oshi', 'first', 'style', 'bio', 'acc', 'sign', 'hp'];   // acc：X・Instagram のアカウント { x, ig }（@ なし。ないものは入れない）。sign：手書きのサイン（cardpen.js の文字）
 const shown = (c, k) => c.show?.[k] !== false;
 export const PRE = 0;                     // はじめての試合が、J参入（2021年）より前
 
@@ -28,7 +29,7 @@ const oshiOf = o => (o && int(o.id, 1, 0xffffff) && int(o.no, 0, 999) ? { id: o.
 // ---- 自分のカード ----
 /** key：QRに署名する鍵 */
 export const newCard = ({ key = null } = {}) => ({ v: CARD_V, key, name: '', oshi: null, first: null, m: [], ms: [], mAsk: false, mDef: false,
-  style: 0, bio: '', acc: null, hp: null, hpAsk: 0, show: Object.fromEntries(SHOW.map(k => [k, true])), skip: [], warned: false });
+  style: 0, bio: '', acc: null, sign: '', hp: null, hpAsk: 0, show: Object.fromEntries(SHOW.map(k => [k, true])), skip: [], warned: false });
 
 export const freshKeys = async () => ({ key: await makeKeys() });
 const hexOf = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -51,6 +52,7 @@ function fields(d, players, prev = null) {
   // 応援スタイル：一覧の番号か、自分の言葉（文字）
   const own = typeof d.style === 'string', style = !own || same('style', d.style) ? { ok: true, value: own || int(d.style, 1, 255) ? d.style : 0 } : checkStyle(d.style); if (!style.ok) return style;
   const acc = {}; for (const k of SNS_KEYS) { const r = checkSns(k, d.acc?.[k]); if (!r.ok) return r; if (r.value) acc[k] = r.value; }
+  if (d.sign && !readPen(d.sign)) return { ok: false, error: 'サインを読み取れませんでした' };
   let hp = null;
   if (d.hp) {
     const old = prev?.hp && d.hp.no === prev.hp.no && (d.hp.back || '') === prev.hp.back;
@@ -59,7 +61,7 @@ function fields(d, players, prev = null) {
     hp = { ...r.value, s: d.hp.s };
   }
   return { ok: true, value: { name: name.value, oshi: oshiOf(d.oshi), first: d.first === PRE || int(d.first, 1, DAY_MAX) ? d.first : null,
-    style: style.value || 0, bio: bio.value, acc: Object.keys(acc).length ? acc : null, hp } };
+    style: style.value || 0, bio: bio.value, acc: Object.keys(acc).length ? acc : null, sign: d.sign || '', hp } };
 }
 /** 自分のカードの点検。だめなら { ok:false, error }。決めた項目だけを取り出す（知らない項目は捨てる） */
 export function normalizeCard(raw, players = [], prev = null) {
@@ -84,6 +86,7 @@ const pickView = (c, on) => {
   if (on('style') && c.style) v.style = c.style;
   if (on('bio') && c.bio) v.bio = c.bio;
   if (on('acc') && c.acc) v.acc = { ...c.acc };
+  if (on('sign') && c.sign) v.sign = c.sign;
   if (on('hp') && c.hp) v.hp = { ...c.hp };
   return v;
 };
@@ -164,7 +167,7 @@ function bytesDays(b) {
   return out;
 }
 const T0 = Date.UTC(2026, 0, 1) / 60000;
-const T = { name: 1, first: 2, style: 3, bio: 5, hp: 6, ms: 7, oshi: 8, own: 12, x: 13, ig: 14 };   // 4・10・11 は やめたグッズ、9 は やめた SNS用QR の項目。別のものに使わない（読んでも飛ばす）
+const T = { name: 1, first: 2, style: 3, bio: 5, hp: 6, ms: 7, oshi: 8, own: 12, x: 13, ig: 14, sign: 15 };   // 4・10・11 は やめたグッズ、9 は やめた SNS用QR の項目。別のものに使わない（読んでも飛ばす）
 const SIG = 64, MEET = 1, OLD_SNS = 2;   // 2 は、やめた SNS用QR。別のものに使わない
 
 /** 署名する前の中身（出した時刻つき） */
@@ -178,13 +181,15 @@ export function qrBody(view, pub, now = Date.now()) {
   if (typeof view.style === 'string' && view.style) put(T.own, textBytes(view.style)); else if (view.style) put(T.style, [view.style]);
   if (view.bio) put(T.bio, textBytes(view.bio));
   for (const k of SNS_KEYS) if (view.acc?.[k]) put(T[k], new TextEncoder().encode(view.acc[k]));
+  if (view.sign) put(T.sign, penBytes(view.sign));
   if (view.hp) put(T.hp, [view.hp.no >> 8, view.hp.no & 255, view.hp.s - 2000, ...new TextEncoder().encode(view.hp.back)]);
   if (view.ms?.length) put(T.ms, daysBytes(view.ms));
   return Uint8Array.from(out);
 }
-/** 自分のカード → 署名つきの QR の文字（A〜Z と 2〜7） */
-export async function encodeQr(card, now = Date.now()) {
-  const body = qrBody(publicView(card), pubOf(card.key), now);
+/** 自分のカード → 署名つきの QR の文字（A〜Z と 2〜7）。pen：サインの点の数の上限（0 はサインなし） */
+export async function encodeQr(card, now = Date.now(), pen = Infinity) {
+  const view = publicView(card); if (view.sign && pen < Infinity) { view.sign = pen ? slimPen(view.sign, pen) : ''; }
+  const body = qrBody(view, pubOf(card.key), now);
   return b32([...body, ...await sign(card.key, body)]);
 }
 const sha = async t => hexOf(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))));
@@ -219,6 +224,7 @@ export async function decodeQr(s, players = []) {
       else if (t === T.own) raw.style = bytesText(x);
       else if (t === T.bio) raw.bio = bytesText(x);
       else if (t === T.x || t === T.ig) raw.acc = { ...raw.acc, [t === T.x ? 'x' : 'ig']: String.fromCharCode(...x) };
+      else if (t === T.sign) raw.sign = bytesPen(x);
       else if (t === T.hp && n >= 3) raw.hp = { no: x[0] << 8 | x[1], s: 2000 + x[2], back: String.fromCharCode(...x.slice(3)) };
       else if (t === T.ms) raw.ms = bytesDays(x);
       // 知らない項目は読み飛ばす
@@ -247,7 +253,7 @@ export async function friendKey(myPub, theirPub) {
  */
 export function makeFriend(view, mine, matches, now = Date.now(), { before = null, rid = '' } = {}) {
   const day = todayNo(now), f = { v: CARD_V, name: view.name, title: titleKey(view), day, memo: before?.memo || '' };
-  for (const k of ['oshi', 'style', 'bio', 'acc', 'hp']) if (view[k]) f[k] = view[k];
+  for (const k of ['oshi', 'style', 'bio', 'acc', 'sign', 'hp']) if (view[k]) f[k] = view[k];
   if (rid) f.rid = rid;
   if (view.first !== undefined) { f.first = view.first; f.stats = statsSince(matches, view.first, day); }
   const common = commonDays(mine?.ms, view.ms, matches); if (common.length) f.common = common;

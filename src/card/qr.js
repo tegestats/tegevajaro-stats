@@ -1,4 +1,9 @@
 // QR を作る：URL の部分は普通の文字、中身は英数字モード（小さくなる）で入れる。外のサービスは使わない
+/** QR が細かくなりすぎないように、入りきらないときはサインの線を少しずつ減らす。encode(点の上限) → 中身。signed：サインが入ったか */
+export const QR_CELLS = 81;
+export async function fitQr(qrcode, prefix, encode) {
+  for (const pen of [Infinity, 80, 55, 35, 0]) { const q = makeQr(qrcode, prefix, await encode(pen)); if (q.n <= QR_CELLS || !pen) return { ...q, signed: pen > 0 }; }
+}
 /** @returns {{ n:number, d:string }} n＝1辺のマス数、d＝SVG の path（黒いマス） */
 export function makeQr(qrcode, prefix, payload) {
   let q;

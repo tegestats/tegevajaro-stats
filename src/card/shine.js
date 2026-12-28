@@ -31,6 +31,7 @@ function arrive(el, delay) {
   run(q('.cdc-title'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], { delay: at(820), duration: 420, easing: SPRING });
   run(q('.cdc-name'), [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(980), duration: 420, easing: SPRING });
   el.querySelectorAll('.cdc-stat li').forEach((x, i) => run(x, [{ transform: 'translateY(16px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(1120 + i * 110), duration: 380, easing: SPRING }));
+  el.querySelectorAll('.cdc-sign path').forEach((x, i, l) => { const ms = 900 / l.length; run(x, [{ strokeDasharray: '1 1', strokeDashoffset: 1, opacity: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0, opacity: 1 }], { delay: at(1250 + i * ms), duration: ms, easing: 'ease-in-out' }); });   // サインは、書いているように
   count(el, at(1120));
   setTimeout(() => { if (el.isConnected) burst(el, 26); }, at(720));
 }

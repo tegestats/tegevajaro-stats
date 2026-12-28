@@ -92,6 +92,8 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 - 版の番号：カードや QR の形を変えるときは `CARD_V` を上げ、`migrate` に古い版の読みかえを足す。公開したあとは `tests/fixtures/card-v1.json` を作り直さない。
 - 応援スタイル・自己紹介の例：`src/card/options.json`（30個ずつ）。応援スタイルは、一覧のほかに、自分の言葉でも書ける（15文字まで。`style` が文字で入る。QR の項目の番号は 12。点検は自己紹介と同じ）。自分の言葉の人の称号は、はじめての試合か推しから付ける。番号（`id`）は使い回さない。やめるものは `off: true`。
 - X・Instagram：カードの `acc`（`{ x, ig }`。@ なし）。QR の項目の番号は 13（X）・14（Instagram）。`sns` という名前は使わない（やめた SNS用QR の掃除 `dropOld` で消える）。本人のアカウントかどうかは確かめられないので、`/card/safety/` にそう書いてある。
+- サイン：カードの `sign`（線を小さな文字にしたもの。`src/lib/cardpen.js`）。QR の項目の番号は 15。書くところは `src/card/signpad.js`。QR が81マスをこえるときは、線の点を減らし、それでも入らなければサインなしにして、QR の下でそう伝える（`src/card/qr.js` の `fitQr`）。サーバーにも同じ文字で保存する。
+- カードの形：トレーディングカードと同じ 63.5×89mm。見た目は `src/styles/cardface.css`。項目が多いときは `src/card/view.js` の `fit` が文字を小さくして収める。
 - 称号：`cardcore.js` の `ERA_TITLES`・`OTHER_TITLES`。文を足したら `src/card/dict.json` に英語も足す（足りないと `npm test` で止まる）。
 - 選手が変わったら `npm run card:names`（選手とまちがえやすい名前を止める一覧。`npm test` で古いとわかる）。
 
@@ -111,6 +113,7 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 | 消すとサーバーからも消える・2年で消す | 同テスト「全部消す・2年」 |
 | 消してもスマホにパスキーが残る・残っていてもカードは開かない | サーバーの `card_keys` を消す（`wipe`）ので、ログインで断る。スマホの消し方は Apple（iphf538ea8d0）と Google（chrome/answer/13168025）の案内で 2026-12-28 に確認。Android は、1つだけ消すボタンの名前が案内に載っていない |
 | X・Instagram は、見せた相手が開ける・本人かは確かめていない | `tests/card.test.js`「X・Instagram」、`main.js` の `friendEl`（`link`） |
+| サインは、見せた相手に渡る・まねされることがある | `tests/card.test.js`「サイン」、`src/card/signpad.js` |
 | スマホの傾きを記録も送信もしない | `src/card/shine.js`（`onLean` は動きに使うだけ。残すのは、断られた印 `tg:lean` をそのタブの中にだけ） |
 | 控えに最長5週間ほど | 28日で消す＋週1回なので35日。Time Travel は無料7日・有料30日 |
 | 交換したカードを消しても相手に伝わらない | 相手に知らせる処理がどこにもない |

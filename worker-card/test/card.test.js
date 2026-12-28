@@ -1,4 +1,5 @@
 // テゲサポカードのサーバー：顔認証（パスキー）の確認・他人のカードに触れないこと・回数・止めるスイッチ
+import { makePen } from '../../src/lib/cardpen.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -182,6 +183,8 @@ test('X・Instagram のアカウントを保存できる。おかしな名前は
   assert.equal((await save({ x: 'Tege_Test', ig: 'tege.test' })).status, 200);
   assert.deepEqual((await call(env, 'me', {}, { token: a.token })).data.acc, { x: 'Tege_Test', ig: 'tege.test' });
   assert.notEqual((await save({ x: 'intent/post' })).status, 200);
+  const pen = sign => call(env, 'save', { data: { ...a.data, sign } }, { token: a.token }), ok = makePen([[[0, 0], [50, 30], [100, 5]]]);
+  assert.equal((await pen(ok)).status, 200); assert.equal((await call(env, 'me', {}, { token: a.token })).data.sign, ok); assert.notEqual((await pen('<svg>')).status, 200);
 });
 test('保存ずみの名前は、あとから使えない言葉になっても断らない。新しい名前は点検する。鍵は変えられない', async () => {
   const env = envOf(), a = await join(env, 'テゲ太'), sql = s => env.DB.raw.exec(s);
