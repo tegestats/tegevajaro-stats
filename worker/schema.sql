@@ -24,9 +24,9 @@ CREATE TABLE IF NOT EXISTS dup_hashes (
   PRIMARY KEY (day, hash)
 );
 
--- ハート（みやざき情報のおすすめスポット）。ログインなしで押せる。数は公開しない（並び順だけ返す）
+-- ハート（みやざき情報のおすすめスポット）。ログインなしで押せる。多い順の並びと数を返す
 CREATE TABLE IF NOT EXISTS hearts (
-  spot TEXT    PRIMARY KEY,           -- spots.csv の id（s1・s2 …）。てげ好きのいいね！も同じ表（声の番号 r2・r3 …）
+  spot TEXT    PRIMARY KEY,           -- spots.csv の id（s1・s2 …）。てげ好きのいいね！（r2・r3 …）とチャントのいいね！（c5 …）も同じ表
   n    INTEGER NOT NULL DEFAULT 0
 );
 -- 同じ回線（IP）から同じスポットへは1日1回まで。IP はハッシュだけ、2日たったら消す
@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS yosou_tally (
   PRIMARY KEY (match, gf, ga)
 );
 
--- てげ好き（テゲバの好きなところ。公開しない受け箱）。ニックネーム（任意）と本文だけ。確認して整えてから src/data/suki.csv に載せる
+-- てげ好き（テゲバの好きなところ。公開しない受け箱）。ニックネーム（任意）と本文だけ。確認して整えてから src/data/suki.json に載せる
 CREATE TABLE IF NOT EXISTS suki_submissions (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   created_at TEXT    NOT NULL,              -- ISO 8601（UTC）

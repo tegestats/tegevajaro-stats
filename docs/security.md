@@ -2,7 +2,7 @@
 
 CLAUDE.md から移したもの。
 
-- サーバー側のプログラム・データベース・フォームは置かない（静的ファイルのみ）。**例外はおすすめスポットの投稿受付だけ**で、GitHub Pages とは別の Cloudflare Workers（`worker/`）に置く。投稿の中身を返す API は作らない（取り出しは `npm run spots:pull`）。連投対策は Turnstile 毎回必須・同じ回線から1日10件まで（`worker/wrangler.toml` の `IP_DAILY_LIMIT`）・同じ日の同じ内容は受けない。同じ Worker でおすすめスポットのハート（`/api/hearts`。ログインなし・同じ回線から同じスポットへは1日1回まで数える）も受ける。ハートの数は返さず、多い順の並びだけを返す。
+- サーバー側のプログラム・データベース・フォームは置かない（静的ファイルのみ）。**例外は投稿受付（`worker/`。おすすめスポット・リンク・てげ好き・ほしい機能・掲載をやめる依頼・お問い合わせ・スコア予想・ハート）とテゲサポカード（`worker-card/`）だけ**で、GitHub Pages とは別の Cloudflare Workers に置く。投稿の中身を返す API は作らない（取り出しは `npm run spots:pull`）。投稿の連投対策は Turnstile 毎回必須・同じ回線から1日10件まで（`worker/wrangler.toml` の `IP_DAILY_LIMIT`）・同じ日の同じ内容は受けない。同じ Worker でおすすめスポットのハート（`/api/hearts`。ログインなし・同じ回線から同じスポットへは1日1回まで数える）も受ける。返すのは、多い順の並びとハートの数だけ。
 - CSP は `astro.config.mjs` の `security.csp`。HTML に `style="..."` 属性やインラインのイベント属性を書かない（CSP で止まる）。幅や色はクラス（`w0`〜`w100`、`pos-GK` など）で指定する。
 - 外部からは何も読み込まない（フォントも端末の標準フォント。Web フォントは使わない）。スクリプトの CDN は使わない（npm で入れてバンドルする）。例外：おすすめスポットのボット対策の Cloudflare Turnstile（スクリプトと iframe）と、アクセス解析の Cloudflare Web Analytics（Cookie を使わない。トークンは `src/config/site.js` の `cfBeacon`、CSP は `astro.config.mjs`）だけ。地図は外のサービスを埋め込まない。おすすめスポットの地図は、市町村の形（`src/data/miyazaki-map.json`。国土数値情報（行政区域データ）を加工。フッターの出典に書く）を自前の SVG で描く（`src/components/SpotMap.astro`）。くわしい場所は各スポットから Google マップを開く。
 - 部品の追加は最小限に。`npm install --save-exact` で版を固定し、出て2週間以内の版は避ける。
