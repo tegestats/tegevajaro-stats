@@ -10,6 +10,8 @@ import { makeQr, fitQr } from './qr.js';
 import { signPad } from './signpad.js';
 import { h, s, cardEl, fitCard, shirt, cardImage } from './view.js';
 import { icon } from './icons.js';
+import { quizResult } from './quiz.js';
+import { load as quizRec } from '../quiz/store.js';
 import { alive, turnOut, turnIn } from './shine.js';
 import { S, change, watch, ready, friendOf, setApi, api, setCard, setFriend, setMemo, dropFriend, sync, refresh, inApp, canPasskey, register, addKey, login, useMove, wipeAll, handoff, readHandoff, useHandoff, unsaved, pending, isMine, isStopped, closeHere, closeOthers } from './store.js';
 
@@ -94,8 +96,8 @@ function model(v, { stats, title, sample = false, link = false } = {}) {
     style: styleName(v.style), own: typeof v.style === 'string', bio: v.bio || '', sign: v.sign || '',
     acc: SNS_KEYS.filter(k => v.acc?.[k]).map(k => ({ k, id: v.acc[k], href: link ? snsUrl(k, v.acc[k]) : '' })) };
 }
-// 自分のカードの画面とポスト用の画像だけに、交換した枚数を小さく出す（相手には渡さない。0枚のときは出さない）
-const myModel = () => ({ ...model(publicView(S.card)), swaps: S.order.length });
+// 自分のカードの画面とポスト用の画像だけに、交換した枚数とクイズの結果を小さく出す（相手には渡さない。0のときは出さない）
+const myModel = () => ({ ...model(publicView(S.card)), swaps: S.order.length, quiz: quizResult(D.quiz, quizRec()) });
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
 const liveEl = (m, o = {}) => alive(cardEl(m, o), { enter: o.enter, delay: o.enter && m.hp ? 1400 : 0 });
 // 自分のカードは、表（カード）と裏（交換用のQR）の1枚。画面を作り直しても同じ入れ物を使い続ける（動きが途中で切れないように）
@@ -622,6 +624,9 @@ const dropOld = () => {
   if (!S.cand && ![S.card, S.draft, ...Object.values(S.friends)].some(old)) return;
   change(s => { delete s.cand; if (old(s.draft)) cut(s.draft); if (old(s.card)) { cut(s.card); s.dirty = true; } for (const [k, f] of Object.entries(s.friends)) if (old(f)) { cut(f); s.dirtyF = [...new Set([...s.dirtyF, k])]; } });
 };
+// クイズから「戻る」で帰ってきたとき・別のタブで答えたときも、新しい結果にする
+addEventListener('pageshow', e => { if (e.persisted && view === 'home') render(); });
+addEventListener('storage', e => { if (e.key === 'tg:quiz' && view === 'home') render(); });
 ready().then(() => { dropOld(); takeHash(); base(); render(); refresh(); });
 addEventListener('hashchange', () => { if (takeHash()) { base(); document.querySelectorAll('.cd-dlg[open]').forEach(d => d.close()); render(); } });
 // お休みかどうか。5分以内に聞いていれば、もう聞かない（QRを読むたびにページが開くので）

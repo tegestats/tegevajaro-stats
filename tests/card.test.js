@@ -235,3 +235,12 @@ test('サイン：項目が多いカードでも、QR は81マス以下のまま
   }
   assert.ok(readPen(slimPen(PEN, 35)).flat().length <= 35);
 });
+test('クイズの結果：正解した数と新しい称号だけ。QR・相手に渡るカードには入らない', async () => {
+  const { quizResult } = await import('../src/card/quiz.js'), info = { all: [{ id: 'q9', level: 'easy', status: 'void', answer: 0 }], titles: [{ id: 't01', name: 'A' }, { id: 't02', name: 'B' }] };
+  const log = (q, r, c = 1) => ({ k: '2026-12-28', q, lv: 'easy', c, h: 0, r }), rec = { days: [], log: [log('q1', 'n'), log('q2', 'h'), log('q3', 'x'), log('q9', 'x'), log('q1', 'n')], titles: [{ id: 't02' }, { id: 't01' }] };
+  assert.deepEqual(quizResult(info, rec), { right: 3, title: 'A' });   // 同じ問題は1回・「全員正解」は正解に数える
+  assert.equal(quizResult(info, { ...rec, log: [log('q3', 'x')] }), null); assert.equal(quizResult(null, rec), null);
+  assert.deepEqual(quizResult(info, { ...rec, titles: [] }), { right: 3, title: '' });
+  assert.ok(!('quiz' in publicView({ ...full(), quiz: { right: 3 } }))); assert.ok(!('quiz' in normalizeCard({ ...full(), quiz: { right: 3 } }, PLAYERS).value));
+  const m = fs.readFileSync('src/card/main.js', 'utf8'); assert.equal(m.match(/quizResult\(/g).length, 1); assert.match(m, /const myModel = [^\n]*quizResult\(/);   // 使うのは自分のカードだけ
+});

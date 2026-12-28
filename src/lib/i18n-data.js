@@ -48,8 +48,10 @@ export function i18nData() {
   if (process.env.PUBLIC_TEGESTA_TEST === '1')
     Object.assign(dict, JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/card/dict.json'), 'utf8')));
   // クイズの文は、クイズを出すサイトだけに入れる（docs/quiz.md）
-  if (SITE.quiz)
-    Object.assign(dict, JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/quiz/dict.json'), 'utf8')));
+  if (SITE.quiz) {
+    const quiz = f => JSON.parse(fs.readFileSync(path.resolve(process.cwd(), `src/quiz/${f}.json`), 'utf8'));
+    Object.assign(dict, quiz('dict'), Object.fromEntries(quiz('titles').map(t => [t.name, t.en]))); // 称号の名前は、カードにも出る
+  }
   const names = { ...readJson('names.json'), ...playerNames() };
   return { dict, names };
 }

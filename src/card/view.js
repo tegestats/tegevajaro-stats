@@ -73,7 +73,7 @@ const snsEl = ({ k, id, href }) => {
 };
 /** 手書きのサイン（黒いペン。ピンクの面では白） */
 export const signEl = sign => { const l = readPen(sign); return l && s('svg', { viewBox: `0 0 ${PEN_W} ${PEN_H}`, class: 'cdc-sign', role: 'img', 'aria-label': 'サイン' }, ...penPaths(l).map(d => s('path', { d, pathLength: 1 }))); };
-/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, firstLine, stat:{from,p,w,g}|null, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, swaps（交換した枚数。自分のカードだけ） } */
+/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, firstLine, stat:{from,p,w,g}|null, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, swaps（交換した枚数。自分のカードだけ）, quiz:{right,title}|null（クイズの結果。自分のカードだけ） } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
   const title = h('p', { class: 'cdc-title' }, m.title), name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
@@ -91,6 +91,7 @@ export function cardEl(m, { enter = false } = {}) {
       (m.style || m.acc?.length > 0) && h('div', { class: 'cdc-row' },
         m.style && h('p', { class: 'cdc-style', 'data-noi18n': !!m.own }, m.style), m.acc?.map(snsEl)),
       m.bio && h('p', { class: 'cdc-bio', 'data-noi18n': '' }, m.bio),
+      m.quiz && h('p', { class: 'cdc-quiz' }, h('span', { class: 'cdc-tag' }, 'クイズ'), h('span', {}, `${m.quiz.right}問正解`), m.quiz.title && h('span', {}, m.quiz.title)),
       m.swaps !== undefined && h('div', { class: 'cdc-foot' }, m.swaps > 0 && h('p', { class: 'cdc-swaps' }, `交換したカード：${m.swaps}枚`))),
     enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), [deco('cdc-sheen'), deco('cdc-glare')]);
   return fitCard(el);
@@ -123,7 +124,7 @@ export async function cardImage(m, logoUrl) {
   const lines = []; g.font = `700 44px ${F}`;
   for (const c of m.bio || '') { const l = lines.at(-1); if (l === undefined || (g.measureText(l + c).width > 860 && !/[、。！？!?）」ー…]/.test(c))) lines.push(c); else lines[lines.length - 1] = l + c; }
   // サイン：ほかの項目が多いときは、少し小さくして収める
-  const pen = m.sign && readPen(m.sign), rest = (hp ? 660 : 260) + (m.oshi ? 96 : 0) + (m.stat ? 330 : 0) + (m.style ? 78 : 0) + lines.length * 64 + (m.swaps > 0 ? 48 : 0), penH = Math.max(150, Math.min(400, END - TOP - rest - 120));
+  const pen = m.sign && readPen(m.sign), rest = (hp ? 660 : 260) + (m.oshi ? 96 : 0) + (m.stat ? 330 : 0) + (m.style ? 78 : 0) + lines.length * 64 + (m.quiz ? 64 : 0) + (m.swaps > 0 ? 48 : 0), penH = Math.max(150, Math.min(400, END - TOP - rest - 120));
   // 上から並べるもの：[高さ, 描き方(上の位置)]。余った高さは、間と上下に分ける
   const list = [
     hp && [430, y => { g.save(); g.shadowColor = 'rgba(150,20,90,.28)'; g.shadowBlur = 34; g.shadowOffsetY = 16; g.fillStyle = PINK; g.translate(CX - 235, y - 10); g.scale(4.7, 4.7); g.fill(new Path2D(BODY)); g.restore(); draw({ ...hp, hp: true }, CX - 235, y - 10, 470); }],
@@ -149,6 +150,12 @@ export async function cardImage(m, logoUrl) {
     }],
     m.style && [78, y => { g.font = `700 40px ${F}`; const w = Math.min(860, g.measureText(m.style).width + 76); g.fillStyle = '#FFFFFF'; box(CX - w / 2, y, w, 78, 39); g.fill(); mid(m.style, CX, y + 53, w - 50, 700, 40, hp ? PINK : '#3A3236', 24); }],
     lines.length > 0 && [lines.length * 64, y => lines.forEach((t, i) => mid(t, CX, y + 48 + i * 64, 900, 700, 44, FG))],
+    m.quiz && [64, y => {   // クイズ → 正解の数 → 称号
+      const t = [`${m.quiz.right}問正解`, m.quiz.title].filter(Boolean).join('　'); g.font = `700 40px ${F}`;
+      const tw = Math.min(680, g.measureText(t).width), x0 = CX - (150 + 18 + tw) / 2;
+      g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, y + 4, 150, 56, 28); g.fill(); mid('クイズ', x0 + 75, y + 44, 126, 800, 34, hp ? PINK : '#FFFFFF');
+      fit(t, x0 + 168, y + 46, tw + 2, 700, 40, FG);
+    }],
     m.swaps > 0 && [48, y => mid(`交換したカード：${m.swaps}枚`, CX, y + 36, 860, 700, 36, SUB)],
   ].filter(Boolean);
   const sum = list.reduce((a, [n]) => a + n, 0), joints = list.length - 1 - (hp ? 1 : 0), gap = Math.min(64, (END - TOP - sum) / Math.max(1, joints));   // シャツと称号はくっつける

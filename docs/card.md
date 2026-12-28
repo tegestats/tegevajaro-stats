@@ -94,6 +94,7 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 - X・Instagram：カードの `acc`（`{ x, ig }`。@ なし）。QR の項目の番号は 13（X）・14（Instagram）。`sns` という名前は使わない（やめた SNS用QR の掃除 `dropOld` で消える）。本人のアカウントかどうかは確かめられないので、`/card/safety/` にそう書いてある。
 - サイン：カードの `sign`（線を小さな文字にしたもの。`src/lib/cardpen.js`）。QR の項目の番号は 15。書くところは `src/card/signpad.js`。QR が81マスをこえるときは、線の点を減らし、それでも入らなければサインなしにして、QR の下でそう伝える（`src/card/qr.js` の `fitQr`）。サーバーにも同じ文字で保存する。
 - カードの形：トレーディングカードと同じ 63.5×89mm。見た目は `src/styles/cardface.css`。項目が多いときは `src/card/view.js` の `fit` が文字を小さくして収める。
+- クイズの結果（`src/card/quiz.js`）：正解の数と、いちばん新しいクイズの称号を、自分のカードとポスト用の画像だけに小さく出す（1問も正解していなければ出さない）。クイズの記録は「このスマホの中だけ」と約束しているので、QR・相手のカード・サーバーには入れない。別のスマホに移したときは、新しいスマホの記録で出る。
 - 称号：`cardcore.js` の `ERA_TITLES`・`OTHER_TITLES`。文を足したら `src/card/dict.json` に英語も足す（足りないと `npm test` で止まる）。
 - 選手が変わったら `npm run card:names`（選手とまちがえやすい名前を止める一覧。`npm test` で古いとわかる）。
 

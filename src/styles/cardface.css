@@ -51,6 +51,8 @@
 .cdc-sns svg { width: 50%; }
 a.cdc-sns::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
 a.cdc-sns:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.cdc-quiz { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1em .6em; font-size: .86em; font-weight: 700; }
+.cdc-quiz .cdc-tag { font-size: .86em; }
 .cdc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1em 1.2em; }
 .cdc-foot:empty { display: none; }
 .cdc-swaps, .cdc-tap { font-size: .78em; font-weight: 700; color: var(--muted); }
