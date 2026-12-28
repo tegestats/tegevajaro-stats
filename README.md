@@ -53,7 +53,7 @@ src/data/ の CSV ─→ src/lib/calcs.js（計算）─→ src/lib/data.js（�
 ## 説明書
 
 - はじめに読む：[サイトのルール（CLAUDE.md）](CLAUDE.md)・[ファイルのくわしい説明](docs/structure.md)
-- 試合のあとの更新：[docs/update-match.md](docs/update-match.md)、選手の加入・退団：[docs/roster.md](docs/roster.md)、ランキングを足す：[docs/ranking.md](docs/ranking.md)
+- 試合のあとの更新：[docs/update-match.md](docs/update-match.md)、スマホだけで更新：[docs/phone.md](docs/phone.md)、選手の加入・退団：[docs/roster.md](docs/roster.md)、ランキングを足す：[docs/ranking.md](docs/ranking.md)
 - 見た目を直す：[docs/design-rules.md](docs/design-rules.md)、英語：[docs/i18n.md](docs/i18n.md)
 - 受付のしくみ：[worker/README.md](worker/README.md)、安全のきまり：[docs/security.md](docs/security.md)
 - 公開・ドメインの設定：[docs/publish.md](docs/publish.md)、運営を引き渡すとき：[docs/handover.md](docs/handover.md)
