@@ -12,17 +12,16 @@
 .cdc-ray { position: absolute; left: 50%; top: 27%; width: 230cqw; height: 230cqw; margin: -115cqw; background: repeating-conic-gradient(rgba(230, 46, 139, .2) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(#000 8%, transparent 62%); mask: radial-gradient(#000 8%, transparent 62%); }
 .cdc-holo { position: absolute; inset: -10% -100%; opacity: .34; background: repeating-linear-gradient(115deg, #FFC4E1 0, #D9CCFF 70px, #BDEBFF 140px, #D2F7EC 210px, #FFC4E1 280px); transform: translateX(var(--hx, 0px)); }
 .cdc-k { font-size: .74em; font-weight: 800; letter-spacing: .12em; color: var(--ink); }
-/* 上の大きなところ：称号と名前とサイン（ひなたプレーヤーは、自分の番号のシャツとサイン）。余った高さは、ここに回す */
+/* 上の大きなところ：名前とサイン（ひなたプレーヤーは、自分の番号のシャツとサイン）。余った高さは、ここに回す */
 .cdc-c > .cdc-hero { position: relative; flex: 1 0 auto; align-self: stretch; display: grid; place-items: center; align-content: center; perspective: 700px; }
 .cdc-shirt { width: 10em; }
 .cdc-shirt .cd-shirt { filter: drop-shadow(0 8px 9px rgba(150, 20, 90, .26)); }
 .cdc-duo { grid-template-columns: 9em 1fr; }
 .cdc-duo .cdc-shirt { width: 9em; }
 .cdc-me > :is(p, .cdc-sign) { position: relative; }
-.cdc-title { max-width: 100%; box-sizing: border-box; padding: .32em 1.75em; background: var(--brand); color: #fff; font-weight: 800; font-size: 1.02em; clip-path: polygon(0 0, 100% 0, calc(100% - .7em) 50%, 100% 100%, 0 100%, .7em 50%); }
 .cdc-name { font-size: 2.3em; font-weight: 800; line-height: 1.2; letter-spacing: .02em; overflow-wrap: anywhere; text-shadow: 0 0 10px #fff, 0 0 4px #fff; }
 .cdc-n2 { font-size: 1.85em; } .cdc-n3 { font-size: 1.45em; }
-.cdc-me .cdc-name { margin-top: .14em; font-size: 3em; }
+.cdc-me .cdc-name { font-size: 3.2em; }
 .cdc-me .cdc-n2 { font-size: 2.2em; } .cdc-me .cdc-n3 { font-size: 1.7em; }
 /* 手書きのサイン：カードの真ん中に、幅の6割くらいで大きく（黒いペン。ピンクの面では白） */
 .cdc-sign { display: block; width: 14em; height: auto; overflow: visible; color: #111; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -47,9 +46,7 @@ a.cdc-sns::after { content: ''; position: absolute; inset: -5px; border-radius: 
 a.cdc-sns:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .cdc-quiz { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1em .6em; font-size: .86em; font-weight: 700; }
 .cdc-quiz .cdc-tag { font-size: .86em; }
-.cdc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1em 1.2em; }
-.cdc-foot:empty { display: none; }
-.cdc-swaps, .cdc-tap { font-size: .78em; font-weight: 700; color: var(--muted); }
+.cdc-tap { font-size: .78em; font-weight: 700; color: var(--muted); }
 button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; }
 .cdc-sheen, .cdc-glare { position: absolute; inset: 0; pointer-events: none; }
 .cdc-sheen { width: 46%; inset: -20% auto -20% 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .8), rgba(255, 255, 255, 0)); transform: translateX(-160%) skewX(-18deg); }
@@ -57,9 +54,9 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
 /* ひなたプレーヤーのカード（ピンクの面） */
 .cdc-hp { color: #fff; }
 .cdc-hp .cdc-b { background: var(--brand); }
-.cdc-hp :is(.cdc-k, .cdc-swaps, .cdc-tap) { color: #fff; }
+.cdc-hp :is(.cdc-k, .cdc-tap) { color: #fff; }
 .cdc-hp .cdc-name { text-shadow: none; }
-.cdc-hp :is(.cdc-title, .cdc-tag) { background: #fff; color: var(--ink); }
+.cdc-hp .cdc-tag { background: #fff; color: var(--ink); }
 .cdc-hp .cdc-holo { opacity: .24; }
 .cdc-hp .cdc-ray { background: repeating-conic-gradient(rgba(255, 255, 255, .26) 0 9deg, transparent 9deg 18deg); }
 .cdc-hp .cdc-s { fill: #fff; }

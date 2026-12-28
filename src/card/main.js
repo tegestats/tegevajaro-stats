@@ -1,6 +1,6 @@
 // テゲサポカードの画面（/card/）。計算は src/lib/cardcore.js、保存と顔認証は store.js、カードの絵は view.js
 import qrcode from 'qrcode-generator';
-import { SHOW, PRE, normalizeCard, publicView, sameOshi, titleKey, titleText, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, todayNo, FRIEND_MAX } from '../lib/cardcore.js';
+import { SHOW, normalizeCard, publicView, sameOshi, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, FRIEND_MAX } from '../lib/cardcore.js';
 import { checkName, checkBio, checkStyle, checkHinata, checkSns, snsUrl, snsName, SNS_KEYS, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
@@ -86,15 +86,15 @@ const busy = async (b, msg, fn) => { b.disabled = true; msg.textContent = ''; tr
 const msgEl = () => h('p', { class: 'cd-msg', role: 'status' });
 
 /** カードの中身 → 見た目の材料。link：X・Instagram のアイコンを押せるようにする（登録した相手のカードだけ） */
-function model(v, { title, sample = false, link = false } = {}) {
+function model(v, { sample = false, link = false } = {}) {
   const p = v.oshi?.id ? byId.get(v.oshi.id) : null;
-  return { name: v.name, sample, title: titleText(title || titleKey(v), O.styles), hp: v.hp || null,
+  return { name: v.name, sample, hp: v.hp || null,
     oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}` } : { no: 0, pos: '', name: '箱推し' },
     style: styleName(v.style), own: typeof v.style === 'string', bio: v.bio || '', sign: v.sign || '',
     acc: SNS_KEYS.filter(k => v.acc?.[k]).map(k => ({ k, id: v.acc[k], href: link ? snsUrl(k, v.acc[k]) : '' })) };
 }
-// 自分のカードの画面とポスト用の画像だけに、交換した枚数とクイズの結果を小さく出す（相手には渡さない。0のときは出さない）
-const myModel = () => ({ ...model(publicView(S.card)), swaps: S.order.length, quiz: quizResult(D.quiz, quizRec()) });
+// クイズの結果は、自分のカードの画面とポスト用の画像だけに小さく出す（相手には渡さない。0のときは出さない）
+const myModel = () => ({ ...model(publicView(S.card)), quiz: quizResult(D.quiz, quizRec()) });
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
 const liveEl = (m, o = {}) => alive(cardEl(m, o), { enter: o.enter, delay: o.enter && m.hp ? 1400 : 0 });
 // 自分のカードは、表（カード）と裏（交換用のQR）の1枚。画面を作り直しても同じ入れ物を使い続ける（動きが途中で切れないように）
@@ -102,7 +102,7 @@ const flip = h('div', { class: 'cd-flip' });
 let homeCard = null, homeKey = '', backSide = null;
 const frontCard = () => {
   const m = myModel(), k = JSON.stringify([m, S.stopped]);
-  if (k !== homeKey || !homeCard) { homeCard = alive(cardEl(m, { enter: true }), { enter: true, delay: m.hp ? 1400 : 0, tap: S.stopped ? null : () => startExchange() }); if (!S.stopped) homeCard.querySelector('.cdc-foot').append(h('button', { type: 'button', class: 'cdc-tap' }, 'タップするとQRが出ます')); homeKey = k; }
+  if (k !== homeKey || !homeCard) { homeCard = alive(cardEl(m, { enter: true }), { enter: true, delay: m.hp ? 1400 : 0, tap: S.stopped ? null : () => startExchange() }); if (!S.stopped) homeCard.querySelector('.cdc-c').append(h('button', { type: 'button', class: 'cdc-tap' }, 'タップするとQRが出ます')); homeKey = k; }
   return homeCard;
 };
 // 見えていない面も重ねて置いておき、表と裏をいつも同じ大きさにする（高いほうにそろう）
@@ -201,21 +201,11 @@ function takeView() {
 }
 
 // ---- 後から足す項目 ----
-const ITEMS = { oshi: '推し', first: 'はじめての試合', m: '行った試合', style: '応援スタイル', bio: '自己紹介', acc: 'X・Instagram', sign: 'サイン', hp: 'ひなたプレーヤー' };
-const EXTRA = ['sign', 'first', 'm', 'style', 'bio', 'acc', 'hp'];   // 「プロフィールを直す」に並べる順
-const filled = { oshi: c => c.oshi !== null, first: c => c.first !== null, m: c => c.m.length > 0, style: c => !!c.style, bio: c => !!c.bio, acc: c => !!c.acc, sign: c => !!c.sign, hp: c => !!c.hp };
+const ITEMS = { oshi: '推し', style: '応援スタイル', bio: '自己紹介', acc: 'X・Instagram', sign: 'サイン', hp: 'ひなたプレーヤー' };
+const EXTRA = ['sign', 'style', 'bio', 'acc', 'hp'];   // 「プロフィールを直す」に並べる順
+const filled = { oshi: c => c.oshi !== null, style: c => !!c.style, bio: c => !!c.bio, acc: c => !!c.acc, sign: c => !!c.sign, hp: c => !!c.hp };
 const showBox = (k, text = '交換するときに見せる') => { const i = h('input', { type: 'checkbox', checked: S.card.show[k] !== false }); return { on: () => i.checked, el: h('label', { class: 'cd-check' }, i, h('span', {}, text)) }; };
 
-function addDays(c, days, yes) { const m = new Set(c.m), ms = new Set(c.ms); for (const d of days) { if (!m.has(d)) { m.add(d); if (yes) ms.add(d); } } c.m = [...m].sort((a, b) => a - b); c.ms = [...ms].sort((a, b) => a - b); }
-/** 行った試合を足す。はじめて登録したときに1回だけ、見せ合うかを聞く */
-async function went(days) {
-  if (!days.length) return;
-  setCard(c => addDays(c, days, c.mDef));
-  if (S.card.mAsk) return;
-  const yes = await ask('一緒だった試合を見せ合いますか？', '交換した相手も「見せる」にした試合だけが、お互いのカードに出ます。見せると、いつどこにいたかが相手に伝わります。あとから1試合ずつ変えられます。', '見せ合う', '見せない');
-  setCard(c => { c.mAsk = true; c.mDef = yes === true; c.ms = yes ? [...c.m] : []; });
-}
-const seasonSel = (cur, extra = []) => h('select', { 'aria-label': 'シーズン' }, [...extra, ...D.seasons.map(x => [x.id, x.label])].map(([v, l]) => h('option', { value: v, selected: v === cur }, l)));
 
 /**
  * 自分の言葉で書く欄（いつも見せておく）と、例の縦のリスト。どちらか1つが選ばれ、選ばれているほうがピンクになる。
@@ -246,18 +236,9 @@ function pickOrWrite(label, rows, sel, value, max, msg) {
   };
 }
 function editor(k, done) {
-  const c = S.card, msg = msgEl(), box = k === 'm' ? null : showBox(k);
+  const c = S.card, msg = msgEl(), box = showBox(k);
   const save = fn => () => { try { fn(); } catch (e) { msg.textContent = e.message; } };
-  const commit = fn => { setCard(x => { fn(x); if (box) x.show[k] = box.on(); }); done(); };
-  if (k === 'first') {
-    const cur = c.first ? byDay.get(c.first)?.s : c.first === PRE ? 'pre' : '', sea = seasonSel(cur || '', [['', '時期を選ぶ'], ['pre', '2020年以前から']]), list = h('select', { 'aria-label': '試合' });
-    const fill = () => { const l = D.matches.filter(m => m.s === sea.value && played(m)); list.hidden = !l.length; list.replaceChildren(...l.map(m => h('option', { value: String(m.day), selected: m.day === c.first }, `${jpDate(m.day)} ${m.opp}戦（${m.ha === 'H' ? 'ホーム' : 'アウェイ'}）`))); };
-    sea.addEventListener('change', fill); fill();
-    return [h('p', { class: 'cd-hint' }, '称号を決めるのに使います。日付はカードに出ません。だいたいで大丈夫なので、いちばん近い試合を選んでください'), sea, list, box.el, msg, saveRow(save(() => {
-      const day = !sea.value ? null : sea.value === 'pre' ? PRE : Number(list.value);
-      const moved = day !== c.first; commit(x => { x.first = day; }); if (day && moved) went([day]);   // 変えずに保存したときは、行った試合に足さない
-    }), c.first !== null && btn('消す', () => commit(x => { x.first = null; })))];
-  }
+  const commit = fn => { setCard(x => { fn(x); x.show[k] = box.on(); }); done(); };
   if (k === 'style') {
     const own = typeof c.style === 'string', w = pickOrWrite(ITEMS[k], [[0, 'まだ決めていない'], ...O.styles.filter(o => !o.off || o.id === c.style).map(o => [o.id, o.name])], own ? null : c.style, own ? c.style : '', STYLE_MAX, msg);
     return [...w.els, box.el, msg, saveRow(save(() => {
@@ -294,31 +275,6 @@ function editor(k, done) {
       h('label', { for: 'cdHpNo' }, '背番号（1〜999）'), n, h('label', { for: 'cdHpBack' }, '背ネーム（ローマ字の大文字・なくてもOK）'), b, box.el, msg,
       saveRow(save(() => { if (!n.value.trim() && !b.value.trim()) { commit(x => { x.hp = null; }); return; } const r = checkHinata(n.value, b.value, PLAYERS); if (!r.ok) throw new Error(r.error); commit(x => { x.hp = { ...r.value, s: D.season }; x.hpAsk = D.season; }); }), c.hp && btn('消す', () => commit(x => { x.hp = null; })))];
   }
-  return picker(done);
-}
-/** 行った試合：シーズンごとにまとめて選び、行っていない試合だけ外す */
-function picker(done) {
-  const now = todayNo(), sea = seasonSel(D.seasons[0].id), list = h('ul', { class: 'cd-ms' }), sum = h('p', { class: 'cd-hint' });
-  const rows = () => D.matches.filter(m => m.s === sea.value && m.day <= now).reverse();
-  // まとめて選ぶボタン：全部選ばれているときは「外す」に変わり、もう一度押すと解除できる
-  const of = ha => rows().filter(x => x.ha === ha).map(x => x.day), full = ha => { const l = of(ha), m = new Set(S.card.m); return l.length > 0 && l.every(d => m.has(d)); };
-  const drop = days => setCard(c => { const x = new Set(days); c.m = c.m.filter(d => !x.has(d)); c.ms = c.ms.filter(d => !x.has(d)); });
-  const all = ha => btn('', async () => { if (full(ha)) drop(of(ha)); else await went(of(ha)); paint(); }), home = all('H'), away = all('A');
-  const eyes = btn('', () => { setCard(c => { const on = !c.ms.length; c.ms = on ? [...c.m] : []; c.mDef = on; }); paint(); });
-  const paint = () => {
-    home.textContent = full('H') ? 'ホームを外す' : 'ホームは全部'; away.textContent = full('A') ? 'アウェイを外す' : 'アウェイは全部'; home.disabled = !of('H').length; away.disabled = !of('A').length;
-    eyes.hidden = !S.card.m.length; eyes.textContent = S.card.ms.length ? '全部「見せない」にする' : '全部「見せる」にする';
-    const m = new Set(S.card.m), ms = new Set(S.card.ms); sum.textContent = `行った試合：${m.size}試合`;
-    list.replaceChildren(...rows().map(x => {
-      const on = m.has(x.day);
-      return h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: on, on: { change: async e => { if (e.target.checked) await went([x.day]); else drop([x.day]); paint(); } } }), matchLine(x.day)),
-        on && h('button', { type: 'button', class: 'cd-eye', 'aria-pressed': String(ms.has(x.day)), on: { click: () => { setCard(c => { c.ms = ms.has(x.day) ? c.ms.filter(d => d !== x.day) : [...c.ms, x.day].sort((a, b) => a - b); }); paint(); } } }, ms.has(x.day) ? '見せる' : '見せない'));
-    }));
-  };
-  sea.addEventListener('change', paint); paint();
-  return [sea, h('div', { class: 'cd-row' }, home, away), h('p', { class: 'cd-hint' }, '行っていない試合だけ、印を外してください'),
-    h('p', { class: 'cd-hint' }, '「見せる」にすると、いつどこにいたかが相手に伝わります'), list, sum,
-    h('div', { class: 'cd-row' }, eyes), saveRow(done)];
 }
 const edit = k => dialog(ITEMS[k], close => editor(k, close), { back: false });
 
@@ -327,11 +283,6 @@ function seasonBox() {
   const c = S.card; if (!c.hp || c.hp.s >= D.season || c.hpAsk === D.season) return null;
   return panel(`${D.seasonLabel}も同じ番号ですか？`, h('p', { class: 'cd-p' }, `背番号${c.hp.no}`), h('div', { class: 'cd-row' },
     main('同じ番号', () => { setCard(x => { x.hp.s = D.season; x.hpAsk = D.season; }); render(); }), btn('番号を変える', () => { setCard(x => { x.hpAsk = D.season; }); edit('hp'); }), btn('今季はなし', () => { setCard(x => { x.hp = null; x.hpAsk = D.season; }); render(); })));
-}
-function todayBox() {
-  const m = byDay.get(todayNo());
-  if (!m || S.card.m.includes(m.day)) return null;
-  return panel('今日は試合の日！', h('p', { class: 'cd-p' }, `${m.opp}戦（${m.ha === 'H' ? 'ホーム' : 'アウェイ'}）`), h('div', { class: 'cd-row' }, main('今日の試合に行った', async () => { await went([m.day]); render(); })));
 }
 
 // ---- 交換 ----
@@ -350,7 +301,6 @@ function showView() {
   const c = S.card, preview = h('div', {}); const paint = () => preview.replaceChildren(ownEl()); paint();
   const rows = SHOW.filter(k => filled[k](c)).map(k => h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: c.show[k] !== false, on: { change: e => { setCard(x => { x.show[k] = e.target.checked; }); paint(); } } }), h('span', {}, ITEMS[k]))));
   return [panel('見せる項目', h('p', { class: 'cd-hint' }, '名前は、いつも相手に渡ります'), rows.length > 0 && h('ul', { class: 'cd-ms' }, rows),
-    c.m.length > 0 && h('div', { class: 'cd-row' }, btn('試合ごとに選ぶ', () => edit('m'))),
     arg ? h('div', { class: 'cd-row' }, main('QRを出す', startExchange)) : saveRow(() => go(stack.at(-2) || 'home'))),
     h('p', { class: 'cd-lab' }, '相手に渡るカード'), preview, h('p', { class: 'cd-links' }, safety())];
 }
@@ -392,9 +342,8 @@ function qrSide() {
 }
 /** いま見せる面。まわりの表示は、表でも裏でも同じ */
 const sideEl = () => (view === 'qr' ? qrSide() : homeEl());
-const commonEl = f => f.common?.length && h('div', { class: 'cd-common' }, h('h3', {}, `一緒だった試合：${f.common.length}試合`), h('ul', {}, f.common.map(d => h('li', {}, matchLine(d)))));
 const pairEl = f => f.sameOshi && h('div', { class: 'cd-pair' }, h('h3', {}, 'おそろい'), h('ul', {}, h('li', {}, model(f).oshi?.name || '')));
-const friendEl = (f, { link = false, ...o } = {}) => liveEl(model(f, { title: f.title, link }), o);
+const friendEl = (f, { link = false, ...o } = {}) => liveEl(model(f, { link }), o);
 let dec = { p: null, r: null, who: null };
 function scanView() {
   if (dec.p !== S.scan.p) {   // 署名と中身を確かめてから出す
@@ -418,7 +367,6 @@ function scanView() {
     const fk = setFriend(who, r.pub, make, x0 === false), f = S.friends[fk];
     change(x => { x.scan = null; });
     if (f.sameOshi) await pairStage(f);
-    if (f.common) await stage(next => [h('div', { class: 'cd-st-box' }, commonEl(f), pairEl(f), main('次へ', next))], 'cd-st-plain');
     go('next');
   }));
   return [h('p', { class: 'cd-lab' }, '届いたカード'), friendEl(make(null), { enter: true }), panel('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row' }, ok), m, h('p', { class: 'cd-links' }, safety())), bar(end)];
@@ -458,7 +406,7 @@ function friendDialog(fk) {
     const memo = h('textarea', { rows: 3, maxLength: 200, id: 'cdMemo', 'data-noi18n': '' }, f.memo || ''); let t = 0;
     const put = () => { clearTimeout(t); if ((S.friends[fk]?.memo ?? '') !== memo.value && S.friends[fk]) setMemo(fk, memo.value); };
     memo.addEventListener('input', () => { clearTimeout(t); t = setTimeout(put, 600); }); memo.addEventListener('blur', put);
-    return [friendEl(f, { enter: true, link: true }), commonEl(f), pairEl(f),
+    return [friendEl(f, { enter: true, link: true }), pairEl(f),
       h('p', { class: 'cd-hint' }, `交換した日：${jpDate(f.day)}`), f.game && byDay.get(f.game) && h('p', { class: 'cd-hint' }, 'その日の試合：', matchLine(f.game)),
       h('label', { class: 'cd-lab', for: 'cdMemo' }, '自分用メモ（相手には渡りません）'), memo, h('p', { class: 'cd-hint' }, '人を傷つけることは書かないでください'),
       f.rid && h('p', { class: 'cd-hint' }, '報告番号：', h('span', { 'data-noi18n': '' }, f.rid)),
@@ -472,7 +420,7 @@ function friendsBox() {
   if (!S.order.length) return view === 'friends' ? panel('交換したカード', h('p', { class: 'cd-p' }, 'まだありません。交換すると、ここに並びます。')) : null;
   const box = h('div', { class: 'cd-panel' });
   const row = k => {
-    const f = S.friends[k], m = model(f, { title: f.title });
+    const f = S.friends[k], m = model(f);
     return h('li', {}, h('button', { type: 'button', on: { click: () => friendDialog(k) } }, f.hp ? shirt({ ...f.hp, hp: true }) : shirt(m.oshi || { no: null }), h('span', { class: 'cd-fn', 'data-noi18n': '' }, f.name), h('span', { class: 'cd-fd' }, jpDate(f.day))));
   };
   const paint = () => {
@@ -548,9 +496,9 @@ function othersDialog() {
 const rowsEl = l => h('ul', { class: 'cd-rows' }, l.filter(Boolean).map(([t, fn, v, own]) => h('li', {}, h('button', { type: 'button', on: { click: fn } }, h('span', { class: 'cd-rows-t' }, t), v !== undefined && h('span', { class: 'cd-rows-v' + (v ? '' : ' cd-rows-0'), 'data-noi18n': own && v ? '' : false }, v || 'まだ')))));
 // 直す画面は「もどる」ではなく、いつも「保存する」で終わる（中身は、項目ごとに「保存する」を押したときに保存してある）
 let fixFrom = null, saved = false;
-const fixOf = c => JSON.stringify([c.name, c.oshi, c.first, c.m, c.ms, c.style, c.bio, c.acc, c.sign, c.hp, SHOW.map(k => c.show[k])]), fixed = () => fixFrom !== null && fixFrom !== fixOf(S.card);
+const fixOf = c => JSON.stringify([c.name, c.oshi, c.style, c.bio, c.acc, c.sign, c.hp, SHOW.map(k => c.show[k])]), fixed = () => fixFrom !== null && fixFrom !== fixOf(S.card);
 function fixView() {
-  const c = S.card, now = { first: c.first === null ? '' : c.first === PRE ? '2020年以前から' : jpDate(c.first), m: c.m.length ? `${c.m.length}試合` : '', style: styleName(c.style), bio: c.bio, acc: SNS_KEYS.filter(k => c.acc?.[k]).map(k => `@${c.acc[k]}`).join(' '), sign: c.sign ? 'あり' : '', hp: c.hp ? `背番号${c.hp.no}` : '' };
+  const c = S.card, now = { style: styleName(c.style), bio: c.bio, acc: SNS_KEYS.filter(k => c.acc?.[k]).map(k => `@${c.acc[k]}`).join(' '), sign: c.sign ? 'あり' : '', hp: c.hp ? `背番号${c.hp.no}` : '' };
   fixFrom ??= fixOf(c);
   return [panel('プロフィールを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio' || k === 'acc' || (k === 'style' && typeof c.style === 'string')])]),
     saveRow(() => { saved = fixed(); fixFrom = null; go('home'); })), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
@@ -567,7 +515,7 @@ function home() {
   const card = sideEl(), small = (t, fn) => h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: fn } }, t);
   if (S.stopped) return [card, panel('このカードは、いま使えません', h('p', { class: 'cd-p' }, '「テゲスタ！への連絡」からご連絡ください'), h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), h('p', { class: 'cd-links' }, small('設定', () => go('settings')))];
   const done = saved && h('p', { class: 'cd-msg ok cd-saved', role: 'status' }, 'プロフィールを直しました'); saved = false;
-  return [card, done, newsBox(), unsavedBox(), appBox() || saveBox(), todayBox(), seasonBox(),
+  return [card, done, newsBox(), unsavedBox(), appBox() || saveBox(), seasonBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
       tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => go('friends'))),

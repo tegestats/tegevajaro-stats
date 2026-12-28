@@ -174,7 +174,7 @@ export const pending = () => waiting();
 export const closeOthers = keys => api('close-others', { keys });
 
 // ---- 別のブラウザへの引き継ぎ（本人が押したときだけ作る。# より後ろなので、サーバーには送られない） ----
-// 入れるのは 名前・推し・読み取ったカード だけ。鍵・友達・メモ・行った試合・見せない項目は入れない。鍵は、受け取った側で必ず新しく作る
+// 入れるのは 名前・推し・読み取ったカード だけ。鍵・友達・メモ・見せない項目は入れない。鍵は、受け取った側で必ず新しく作る
 export function handoffOf(card, scan) {
   const d = { n: card.name || '', o: card.oshi && card.show?.oshi !== false ? card.oshi : null, s: scan ? { p: scan.p, at: scan.at } : null };
   return 'D' + b64u(new TextEncoder().encode(JSON.stringify(d)));

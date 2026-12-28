@@ -72,24 +72,23 @@ const snsEl = ({ k, id, href }) => {
 };
 /** 手書きのサイン（黒いペン。ピンクの面では白） */
 export const signEl = sign => { const l = readPen(sign); return l && s('svg', { viewBox: `0 0 ${PEN_W} ${PEN_H}`, class: 'cdc-sign', role: 'img', 'aria-label': 'サイン' }, ...penPaths(l).map(d => s('path', { d, pathLength: 1 }))); };
-/** m：{ name, sample, title, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, swaps（交換した枚数。自分のカードだけ）, quiz:{right,title}|null（クイズの結果。自分のカードだけ） } */
+/** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, quiz:{right,title}|null（クイズの結果。自分のカードだけ） } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
-  const title = h('p', { class: 'cdc-title' }, m.title), name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
+  const name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
   const sign = m.sign && signEl(m.sign), shirtEl = m.hp && h('div', { class: 'cdc-shirt' }, shirt({ no: m.hp.no, back: m.hp.back, hp: true }));
   // 中身は .cdc-c に入れ、カードの形（63.5×89mm）からはみ出すときは fitCard が文字を小さくする
   const el = h('article', { class: `cdc${m.hp ? ' cdc-hp' : ''}${enter && m.hp ? ' cdc-in' : ''}` }, h('div', { class: 'cdc-b' },
     [deco('cdc-ray'), deco('cdc-holo')],
     h('div', { class: 'cdc-c' },
       h('p', { class: 'cdc-k' }, 'テゲサポカード'),
-      m.hp ? h('div', { class: 'cdc-hero' + (sign ? ' cdc-duo' : '') }, glints(), shirtEl, sign) : h('div', { class: 'cdc-hero cdc-me' }, glints(), title, name, sign),
-      m.hp && [title, name],
+      m.hp ? h('div', { class: 'cdc-hero' + (sign ? ' cdc-duo' : '') }, glints(), shirtEl, sign) : h('div', { class: 'cdc-hero cdc-me' }, glints(), name, sign),
+      m.hp && name,
       m.oshi && h('p', { class: 'cdc-oshi' }, h('span', { class: 'cdc-tag' }, '推し'), shirt(m.oshi, 'cd-mini'), h('span', {}, m.oshi.name)),
       (m.style || m.acc?.length > 0) && h('div', { class: 'cdc-row' },
         m.style && h('p', { class: 'cdc-style', 'data-noi18n': !!m.own }, m.style), m.acc?.map(snsEl)),
       m.bio && h('p', { class: 'cdc-bio', 'data-noi18n': '' }, m.bio),
-      m.quiz && h('p', { class: 'cdc-quiz' }, h('span', { class: 'cdc-tag' }, 'クイズ'), h('span', {}, `${m.quiz.right}問正解`), m.quiz.title && h('span', {}, m.quiz.title)),
-      m.swaps !== undefined && h('div', { class: 'cdc-foot' }, m.swaps > 0 && h('p', { class: 'cdc-swaps' }, `交換したカード：${m.swaps}枚`))),
+      m.quiz && h('p', { class: 'cdc-quiz' }, h('span', { class: 'cdc-tag' }, 'クイズ'), h('span', {}, `${m.quiz.right}問正解`), m.quiz.title && h('span', {}, m.quiz.title))),
     enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), [deco('cdc-sheen'), deco('cdc-glare')]);
   return fitCard(el);
 }
@@ -121,15 +120,10 @@ export async function cardImage(m, logoUrl) {
   const lines = []; g.font = `700 44px ${F}`;
   for (const c of m.bio || '') { const l = lines.at(-1); if (l === undefined || (g.measureText(l + c).width > 860 && !/[、。！？!?）」ー…]/.test(c))) lines.push(c); else lines[lines.length - 1] = l + c; }
   // サイン：ほかの項目が多いときは、少し小さくして収める
-  const pen = m.sign && readPen(m.sign), rest = (hp ? 660 : 260) + (m.oshi ? 96 : 0) + (m.style ? 78 : 0) + lines.length * 64 + (m.quiz ? 64 : 0) + (m.swaps > 0 ? 48 : 0), penH = Math.max(150, Math.min(480, END - TOP - rest - 120));
+  const pen = m.sign && readPen(m.sign), rest = (hp ? 560 : 160) + (m.oshi ? 96 : 0) + (m.style ? 78 : 0) + lines.length * 64 + (m.quiz ? 64 : 0), penH = Math.max(150, Math.min(480, END - TOP - rest - 120));
   // 上から並べるもの：[高さ, 描き方(上の位置)]。余った高さは、間と上下に分ける
   const list = [
     hp && [430, y => { g.save(); g.shadowColor = 'rgba(150,20,90,.28)'; g.shadowBlur = 34; g.shadowOffsetY = 16; g.fillStyle = PINK; g.translate(CX - 235, y - 10); g.scale(4.7, 4.7); g.fill(new Path2D(BODY)); g.restore(); draw({ ...hp, hp: true }, CX - 235, y - 10, 470); }],
-    [100, y => {
-      g.font = `800 54px ${F}`; const w = Math.min(700, g.measureText(m.title).width + 140), x0 = CX - w / 2;
-      g.fillStyle = hp ? '#FFFFFF' : PINK; g.beginPath(); [[0, 0], [w, 0], [w - 28, 50], [w, 100], [0, 100], [28, 50]].forEach(([x, dy]) => g.lineTo(x0 + x, y + dy)); g.closePath(); g.fill();
-      mid(m.title, CX, y + 69, w - 100, 800, 54, hp ? PINK : '#FFFFFF');
-    }],
     [hp ? 130 : 160, y => mid(m.name, CX, y + (hp ? 112 : 138), 880, 800, hp ? 116 : 148, FG)],
     pen && [penH, y => {
       const k = penH / PEN_H; g.save(); g.translate(CX - PEN_W * k / 2, y); g.scale(k, k); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 2.6; g.strokeStyle = hp ? '#FFFFFF' : '#111111';
@@ -148,12 +142,11 @@ export async function cardImage(m, logoUrl) {
       g.fillStyle = hp ? '#FFFFFF' : PINK; box(x0, y + 4, 150, 56, 28); g.fill(); mid('クイズ', x0 + 75, y + 44, 126, 800, 34, hp ? PINK : '#FFFFFF');
       fit(t, x0 + 168, y + 46, tw + 2, 700, 40, FG);
     }],
-    m.swaps > 0 && [48, y => mid(`交換したカード：${m.swaps}枚`, CX, y + 36, 860, 700, 36, SUB)],
   ].filter(Boolean);
-  const sum = list.reduce((a, [n]) => a + n, 0), joints = list.length - 1 - (hp ? 1 : 0), gap = Math.min(64, (END - TOP - sum) / Math.max(1, joints));   // シャツと称号はくっつける
-  let y = TOP + (END - TOP - sum - gap * joints) / 2; const at = list.map(([n], i) => { const v = y; y += n + (hp && i === 0 ? 0 : gap); return v; });
+  const sum = list.reduce((a, [n]) => a + n, 0), joints = list.length - 1, gap = Math.min(64, (END - TOP - sum) / Math.max(1, joints));
+  let y = TOP + (END - TOP - sum - gap * joints) / 2; const at = list.map(([n]) => { const v = y; y += n + gap; return v; });
   // 虹色に光る枠 → 中の面 → うすい虹色 → 光の筋
-  const HY = at[0] + (hp ? 200 : 130);   // 光の真ん中
+  const HY = at[0] + (hp ? 200 : 80);   // 光の真ん中
   g.fillStyle = foil(36, 36, W - 36, 1780, 10); box(36, 36, W - 72, 1744, 76); g.fill();
   g.save(); box(58, 58, W - 116, 1700, 56); g.clip(); g.fillStyle = hp ? PINK : '#FFFFFF'; g.fillRect(0, 0, W, H);
   g.globalAlpha = hp ? 0.28 : 0.3; g.fillStyle = foil(0, 0, W, 1780, 9); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
@@ -162,8 +155,8 @@ export async function cardImage(m, logoUrl) {
   g.restore();
   // きらきらとハート：文字に重ならないよう、左右の端に
   const T = at[0];
-  (hp ? [[170, T + 70, 78], [905, T + 40, 96], [890, T + 330, 58], [200, T + 350, 50], [790, T - 10, 34]] : [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [945, T + 112, 54], [130, T + 118, 46]]).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, hp ? '#FFFFFF' : ['#FF8CC6', '#C3B1FF', '#8FDCFF'][i % 3]));
-  heart(HEART, hp ? 130 : 125, T + (hp ? 215 : 30), 64, hp ? '#FFFFFF' : '#E62E8B'); heart(HEART, hp ? 950 : 955, T + (hp ? 195 : 20), 54, hp ? '#FFFFFF' : '#FF8CC6');
+  (hp ? [[170, T + 70, 78], [905, T + 40, 96], [890, T + 330, 58], [200, T + 350, 50], [790, T - 10, 34]] : [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [950, T - 20, 54], [125, T + 190, 46]]).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, hp ? '#FFFFFF' : ['#FF8CC6', '#C3B1FF', '#8FDCFF'][i % 3]));
+  heart(HEART, hp ? 130 : 125, T + (hp ? 215 : -10), 64, hp ? '#FFFFFF' : '#E62E8B'); heart(HEART, hp ? 950 : 955, T + (hp ? 195 : 190), 54, hp ? '#FFFFFF' : '#FF8CC6');
   mid('テゲサポカード', CX, 138, 800, 800, 40, INK);
   list.forEach(([, fn], i) => fn(at[i]));
   try { const im = new Image(); im.src = logoUrl; await im.decode(); g.drawImage(im, 60, 1812, 316, 71); } catch { /* ロゴがなくても作る */ }

@@ -23,7 +23,7 @@ if (cmd === 'stats') {
   if (!isReportNo(rid) || !reason) { console.error(`使い方：npm run card:${cmd} ABCDE-FGHIJ 理由（理由は記録に残ります）`); process.exit(1); }
   run('INSERT INTO card_views (at, rid, what, reason) VALUES (?1, ?2, ?3, ?4)', new Date().toISOString(), rid, cmd, reason.slice(0, 200));
   if (cmd !== 'show') run('UPDATE cards SET status = ?1 WHERE rid = ?2', cmd === 'stop' ? 'stopped' : 'ok', rid);
-  // 鍵・行った試合・友達・メモは取り出さない
+  // 鍵・友達・メモは取り出さない
   const [c] = run("SELECT status, created_day, used_day, json_extract(data, '$.name') AS name, json_extract(data, '$.bio') AS bio, json_extract(data, '$.oshi.no') AS oshi, json_extract(data, '$.hp.no') AS hp_no, json_extract(data, '$.hp.back') AS hp_back, json_extract(data, '$.style') AS style FROM cards WHERE rid = ?1 LIMIT 1", rid);
   if (!c) { console.log('この報告番号のカードは見つかりませんでした（まだ保存していないか、消したカードです）'); process.exit(0); }
   const O = JSON.parse(fs.readFileSync('src/card/options.json', 'utf8'));

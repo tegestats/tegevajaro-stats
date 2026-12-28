@@ -18,5 +18,5 @@ export function cardData() {
     .filter(p => p.id).sort((a, b) => a.no - b.no);
   // クイズの結果に使う分だけ：「全員正解」にした問題（あとから正解に数える）と、称号の名前
   const quiz = SITE.quiz ? { all: questions.filter(q => q.status === 'void').map(({ id, level, status, answer }) => ({ id, level, status, answer })), titles: titles.map(({ id, name }) => ({ id, name })) } : null;
-  return { matches: list, seasons: seasons.map(s => ({ id: s.season, label: s.season === '2026特別' ? '2026 百年構想リーグ' : s.label })).reverse(), season: Number(String(now.label).slice(0, 4)), seasonLabel: now.label, players, quiz };
+  return { matches: list, season: Number(String(now.label).slice(0, 4)), seasonLabel: now.label, players, quiz };
 }

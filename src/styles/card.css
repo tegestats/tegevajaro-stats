@@ -38,8 +38,6 @@
 .cd-ms li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cd-ms li + li, .cd-friends li + li { border-top: 1px solid var(--line); }
 .cd-dlg .cd-ms { max-height: 46vh; overflow-y: auto; }
-.cd-eye { all: unset; box-sizing: border-box; cursor: pointer; flex: none; min-width: 76px; text-align: center; font-size: .78rem; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: #F5F2F3; color: var(--muted); }
-.cd-eye[aria-pressed='true'] { background: var(--soft); color: var(--ink); }
 .cd-edit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .cd-friends button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; }
 .cd-fn { font-weight: 700; overflow-wrap: anywhere; }
@@ -51,8 +49,7 @@
 .cd-secret { font-size: 1.7rem; font-weight: 800; color: var(--bad); text-align: center; }
 .cd-links { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; margin: 0; }
 .cd-link { color: var(--ink); font-weight: 700; font-size: .88rem; padding: 8px 0; }
-.cd-common h3, .cd-pair h3 { margin: 0 0 4px; font-size: .92rem; color: var(--ink); }
-.cd-common ul { margin: 0; padding-left: 1.2em; font-size: .88rem; line-height: 1.8; max-height: 9.2em; overflow-y: auto; }
+.cd-pair h3 { margin: 0 0 4px; font-size: .92rem; color: var(--ink); }
 .cd-ts:empty { display: none; }
 .cd-dlg { box-sizing: border-box; width: min(520px, calc(100vw - 20px)); max-height: 90dvh; overflow-y: auto; border: 0; border-radius: 18px; padding: 16px; color: var(--fg); background: #fff; }
 .cd-dlg[open] { display: grid; grid-auto-rows: max-content; gap: 10px; }   /* 行を中身の高さのままにする（窓の高さの上限で、カードの行がつぶれて重ならないように） */
@@ -79,11 +76,6 @@
 .cd-stage p { margin: 0; }
 .cd-off { visibility: hidden; }
 .cd-st-t { font-size: clamp(1.6rem, 8vw, 2.6rem); font-weight: 800; text-align: center; color: var(--ink); }
-.cd-st-plain[open] { grid-template-columns: min(480px, 100%); overflow-y: auto; }
-.cd-st-plain > * { width: 100%; box-sizing: border-box; }
-.cd-st-plain .cd-btn { width: auto; }
-.cd-st-box { display: grid; gap: 14px; justify-items: center; }
-.cd-st-box > div { width: 100%; }
 .cd-st-pinkbg { background: var(--brand); }
 .cd-st-bg { position: absolute; inset: 0; background: var(--brand); visibility: hidden; }
 .cd-st-bg.on { visibility: visible; }
@@ -106,7 +98,6 @@
 .cd-ph-b { position: absolute; inset: auto 0 20px; justify-content: center; }
 .cd-ghost { background: transparent; color: #fff; border: 1px solid #fff; }
 .cd-ghost[aria-pressed='true'] { background: #fff; color: var(--ink); }
-.cd-st-box .cd-common ul { max-height: none; }
 .cd-chips[hidden] { display: none; }
 .cd-n { margin-left: 8px; }
 .cd-linkb { background: none; border: 0; font-family: inherit; line-height: inherit; text-decoration: underline; cursor: pointer; }

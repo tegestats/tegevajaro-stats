@@ -33,7 +33,7 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 | 控えを取る（週1回） | `npm run card:backup` |
 | 控えから戻せるか確かめる | `npm run card:backup:check` |
 
-- 見た・止めた日と理由は `card_views` に残る。友達の一覧・メモ・行った試合・鍵は出さない。全員の名前や友達関係の一覧を出す機能は作らない。
+- 見た・止めた日と理由は `card_views` に残る。友達の一覧・メモ・鍵は出さない。全員の名前や友達関係の一覧を出す機能は作らない。
 - 報告番号は、交換したカードの画面に出る10文字。「このカードについて連絡する」から来ると、連絡フォームの「内容」に自動で入る（URL には載せず、`sessionStorage` の `tg:report` で渡す。テスト用サイトだけ）。
 - 止めたカードは、新しく友達に登録できなくなり、本人は保存と交換ができなくなる（消すことはできる）。もう渡したカードは、相手のスマホに残る。電波がないときは登録を進めて、つながったあとで確かめて外す。
 
@@ -90,12 +90,12 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 
 ## 直すとき
 - 版の番号：カードや QR の形を変えるときは `CARD_V` を上げ、`migrate` に古い版の読みかえを足す。公開したあとは `tests/fixtures/card-v1.json` を作り直さない。
-- 応援スタイル・自己紹介の例：`src/card/options.json`（30個ずつ）。応援スタイルは、一覧のほかに、自分の言葉でも書ける（15文字まで。`style` が文字で入る。QR の項目の番号は 12。点検は自己紹介と同じ）。自分の言葉の人の称号は、はじめての試合か推しから付ける。番号（`id`）は使い回さない。やめるものは `off: true`。
+- 応援スタイル・自己紹介の例：`src/card/options.json`（30個ずつ）。応援スタイルは、一覧のほかに、自分の言葉でも書ける（15文字まで。`style` が文字で入る。QR の項目の番号は 12。点検は自己紹介と同じ）。番号（`id`）は使い回さない。やめるものは `off: true`。
 - X・Instagram：カードの `acc`（`{ x, ig }`。@ なし）。QR の項目の番号は 13（X）・14（Instagram）。`sns` という名前は使わない（やめた SNS用QR の掃除 `dropOld` で消える）。本人のアカウントかどうかは確かめられないので、`/card/safety/` にそう書いてある。
 - サイン：カードの `sign`（線を小さな文字にしたもの。`src/lib/cardpen.js`）。QR の項目の番号は 15。書くところは `src/card/signpad.js`。QR が81マスをこえるときは、線の点を減らし、それでも入らなければサインなしにして、QR の下でそう伝える（`src/card/qr.js` の `fitQr`）。サーバーにも同じ文字で保存する。
 - カードの形：トレーディングカードと同じ 63.5×89mm。見た目は `src/styles/cardface.css`。項目が多いときは `src/card/view.js` の `fit` が文字を小さくして収める。
 - クイズの結果（`src/card/quiz.js`）：正解の数と、いちばん新しいクイズの称号を、自分のカードとポスト用の画像だけに小さく出す（1問も正解していなければ出さない）。クイズの記録は「このスマホの中だけ」と約束しているので、QR・相手のカード・サーバーには入れない。別のスマホに移したときは、新しいスマホの記録で出る。
-- 称号：`cardcore.js` の `ERA_TITLES`・`OTHER_TITLES`。文を足したら `src/card/dict.json` に英語も足す（足りないと `npm test` で止まる）。
+- カードに出すのは、名前・推し・サイン・応援スタイル・自己紹介・X・Instagram・ひなたプレーヤーの番号・クイズの結果（自分のカードだけ）。はじめての試合・行った試合・称号・交換した枚数は、設定が面倒なので 2026-12-28 にやめた。前のカードや QR に入っていても、読み飛ばす。QR の項目の番号 2・7 は別のものに使わない。
 - 選手が変わったら `npm run card:names`（選手とまちがえやすい名前を止める一覧。`npm test` で古いとわかる）。
 
 ## 安全の説明と、実際の動きの照らし合わせ（2026-12-27）
@@ -104,7 +104,6 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 | `/card/safety/` の文 | 確かめた場所 |
 |---|---|
 | 「見せない」にした項目は QR に入らない | `tests/card.test.js`「見せない項目は、未入力とまったく同じ」 |
-| 「見せる」にした試合は、共通でないものも QR に入る・残るのは共通だけ | 同「一緒だった試合」 |
 | QRは1分ごとに新しくなり、古いQRは2分ほどで使えない | 同「期限」、`main.js` の `qrSide` |
 | 署名で確かめるのは、同じカードかどうかだけ | 同「署名」 |
 | 顔や指紋・メール・位置情報・パスワードを預からない | `store.js`（送るものは `sync`・`create` の中身だけ）、`schema.sql` に欄がない |
@@ -121,7 +120,7 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 | 別のスマホから全部閉じられる | `worker-card/test/card.test.js`「ほかのスマホを全部閉じる」 |
 
 ## 本番に出すとき（まだしない）
-1. 安全の文を決める（称号は 2026-12-27 に決定ずみ）。`src/card/safety.astro` と個人情報の文を見直す。
+1. 安全の文を決める。`src/card/safety.astro` と個人情報の文を見直す。
 2. `worker-card/wrangler.toml` に `[env.production]` を足し（`TEST_MODE` なし・`ALLOWED_ORIGIN` は `https://tegestats.com` だけ）、本番のデータベースと秘密の値を作る。
 3. `site.js` の `cardApi`・`astro.config.mjs` の `cardPages`・`nav.js` の `test: true`・`i18n-data.js`・`about.astro` の `SITE.test` を外し、`sitemap.xml.ts` に `card/` を足す。`tests/card.test.js` の「本番のビルドには入らない」も直す。
 4. `tools/card_admin.mjs`・`card_backup.mjs` の `TARGET` を本番に変える。

@@ -10,7 +10,7 @@ import { newCard, freshKeys, normalizeCard, makeFriend, publicView, pubOf, repor
 const dir = path.resolve(process.argv[2] || '.card-load'), PORT = 8798, ORIGIN = 'http://localhost:4321', W = ['--yes', 'wrangler@4.150.0'];
 fs.mkdirSync(dir, { recursive: true });
 const args = ['--env', 'test', '--persist-to', dir], CARDS = 10000, SAMPLE = 400;
-const card = normalizeCard({ ...newCard(await freshKeys()), name: 'テゲ太', bio: '声出し担当です！', style: 1, first: 1584, m: Array.from({ length: 60 }, (_, i) => 1500 + i * 3), ms: [] }).value;
+const card = normalizeCard({ ...newCard(await freshKeys()), name: 'テゲ太', bio: '声出し担当です！', style: 1 }).value;
 const friend = makeFriend(publicView({ ...card, show: { ...card.show } }), null, [], Date.now(), { rid: await reportNo(pubOf(card.key)) }), q = s => `'${s.replace(/'/g, "''")}'`;
 const tok = i => crypto.createHash('sha256').update('load' + i).digest('base64url'), hash = t => crypto.createHash('sha256').update(t).digest('hex');
 const N = (n, from = 0) => `WITH RECURSIVE c(i) AS (SELECT ${from} UNION ALL SELECT i + 1 FROM c WHERE i < ${from + n - 1})`;
