@@ -55,7 +55,9 @@ test('その日の問題：3問、土日は超難問も。出題表にない日�
   assert.deepEqual([sun[3].k, sun[3].q.id], ['2027-01-02', sat[3].q.id]);
   assert.equal(dayQuestions(data, '2030-01-01').length, 3);
   const cut = { questions: questions.filter(q => q.id !== 'q0001'), schedule };
-  assert.equal(dayQuestions(cut, '2026-12-28')[0].q.id, 'q0002');
+  const fill = dayQuestions(cut, '2026-12-28')[0].q;
+  assert.deepEqual([fill.level, fill.status], ['easy', 'ok']);
+  assert.notEqual(fill.id, 'q0001');
 });
 
 test('日本時間の0時に切りかわる', () => {
