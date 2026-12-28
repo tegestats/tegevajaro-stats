@@ -175,3 +175,8 @@ test('グッズはやめた：前のカードとQRは、グッズだけ飛ばし
   const f = normalizeFriend({ ...makeFriend(old.view, null, D.matches, NOW), goods: [1], sameGoods: [1], title: 'o:goods' }, PLAYERS).value; assert.ok(!('goods' in f) && !('sameGoods' in f)); assert.equal(titleText('o:goods'), titleText('o:none'));
   for (const x of ['src/card/view.js', 'src/card/safety.astro', 'src/card/options.json', 'src/card/dict.json']) assert.doesNotMatch(fs.readFileSync(x, 'utf8'), /グッズ|ゆずれる|さがしてる/, x);
 });
+test('スマホの傾き：立てて持っても急に飛ばず、右・手前に傾けると同じ向きに動く', async () => {
+  const { lean } = await import('../src/card/shine.js'), near = (a, b, d) => assert.ok(a.every((v, i) => Math.abs(v - b[i]) < d), `${a} / ${b}`);
+  near(lean(45, 0), [0, 45], 0.01); assert.ok(lean(45, 20)[0] > 10); assert.ok(lean(45, -20)[0] < -10); assert.ok(lean(60, 0)[1] > lean(30, 0)[1]);
+  near(lean(89, 1), lean(91, 1), 3);   // まっすぐ立てた前後
+});

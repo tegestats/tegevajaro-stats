@@ -311,6 +311,7 @@
 "報告番号を入れました。番号の下に、困ったことを書いてください。": "The report number is filled in. Please write what happened below it.",
 "番号の下に、困ったことを書いてください": "Please write what happened below the number",
 "交換したカード：{0}枚": "Swapped cards: {0}",
+"スマホの傾きは、カードを動かして見せるためだけに使います。記録も送信もしません。iPhoneでは、はじめにカードを押したときに許可を聞きます。許可しなくても、カードは全部使えます。": "We use your phone's tilt only to make the card move. It isn't recorded or sent. On iPhone, you're asked for permission the first time you tap the card. Everything works even if you say no.",
 "困ったとき": "If you have a problem",
 "交換したカードはいつでも消せます。相手には伝わりません。": "You can delete a swapped card anytime. They won't be told.",
 "メモに、人を傷つけることを書かないでください。メモは相手には渡りません。": "Don't write hurtful things in notes. Notes are never shared.",

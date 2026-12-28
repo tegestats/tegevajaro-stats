@@ -109,6 +109,7 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 | 通報のときに1枚だけ見て、日と理由を記録 | `tools/card_admin.mjs` |
 | 消すとサーバーからも消える・2年で消す | 同テスト「全部消す・2年」 |
 | 消してもスマホにパスキーが残る・残っていてもカードは開かない | サーバーの `card_keys` を消す（`wipe`）ので、ログインで断る。スマホの消し方は Apple（iphf538ea8d0）と Google（chrome/answer/13168025）の案内で 2026-12-28 に確認。Android は、1つだけ消すボタンの名前が案内に載っていない |
+| スマホの傾きを記録も送信もしない | `src/card/shine.js`（`onLean` は動きに使うだけ。残すのは、断られた印 `tg:lean` をそのタブの中にだけ） |
 | 控えに最長5週間ほど | 28日で消す＋週1回なので35日。Time Travel は無料7日・有料30日 |
 | 交換したカードを消しても相手に伝わらない | 相手に知らせる処理がどこにもない |
 | 別のスマホから全部閉じられる | `worker-card/test/card.test.js`「ほかのスマホを全部閉じる」 |

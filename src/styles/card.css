@@ -177,7 +177,8 @@
 /* 動き：いつも動くのは、枠の光・光の筋・きらきら・ときどき走る光だけ（位置・大きさ・濃さだけを動かす） */
 .cdc-live { cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; transition: transform .35s var(--ease); }
 .cdc-live.cdc-on { transition-duration: .08s; }
-.cdc-glare { transition: opacity .25s; } .cdc-on .cdc-glare { opacity: 1; }
+.cdc-glare { transition: opacity .25s; } .cdc-on .cdc-glare { opacity: 1; } .cdc-tilt:not(.cdc-on) .cdc-glare { opacity: var(--go, 0); transition: none; }
+.cdc-live.cdc-tilt { transition-duration: 0s; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.still) .cdc-live::before { animation: cdc-turn 9s linear infinite; }
   html:not(.still) .cdc-live .cdc-ray { animation: cdc-turn 48s linear infinite; }

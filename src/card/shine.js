@@ -43,18 +43,51 @@ function cheer(el) {
 }
 const tilt = (el, x, y) => { const p = el.style; p.setProperty('--ry', `${x * 18}deg`); p.setProperty('--rx', `${-y * 12}deg`); p.setProperty('--hx', `${x * 150}px`); p.setProperty('--gx', `${(x + 0.5) * 100}%`); p.setProperty('--gy', `${(y + 0.5) * 100}%`); };
 
+// ---- スマホの傾き ----
+// 持っている角度を「まっすぐ」とみなし、そこからの傾きだけでカードを動かす。まっすぐは、持ち方に合わせてゆっくりなじむ。値は動きに使うだけで、残さない・送らない
+const RAD = Math.PI / 180, half = v => Math.max(-0.5, Math.min(0.5, v / 30)), turn = d => ((d + 540) % 360) - 180;
+let rest = null, goal = [0, 0], now = [0, 0], frame = 0, listening = false, asked = false, felt = false;
+/** 傾き（度）：[左右, 前後]。重力の向きから出すので、スマホを立てて持っても急に飛ばない */
+export const lean = (beta, gamma) => { const b = beta * RAD, g = gamma * RAD; return [Math.asin(Math.max(-1, Math.min(1, Math.cos(b) * Math.sin(g)))) / RAD, Math.atan2(Math.sin(b), Math.cos(b) * Math.cos(g)) / RAD]; };
+const cards = () => [...document.querySelectorAll('.cdc-live:not(.cd-under)')];
+function follow() {
+  frame = 0; if (calm()) { level(); return; }
+  now = now.map((v, i) => v + (goal[i] - v) * 0.16);
+  for (const e of cards()) if (!e.classList.contains('cdc-on')) { e.classList.add('cdc-tilt'); tilt(e, now[0], now[1]); e.style.setProperty('--go', Math.min(0.9, Math.hypot(...now) * 2).toFixed(2)); }   // 指でさわっているあいだは、指のほうに合わせる
+  if (now.some((v, i) => Math.abs(goal[i] - v) > 0.002)) frame = requestAnimationFrame(follow);
+}
+function level() { rest = null; goal = [0, 0]; now = [0, 0]; document.querySelectorAll('.cdc-tilt').forEach(e => { e.classList.remove('cdc-tilt'); tilt(e, 0, 0); }); }
+function onLean(e) {
+  if (e.beta === null || e.gamma === null) return;   // センサーのないパソコンなど
+  felt = true;
+  if (calm() || (screen.orientation?.angle ?? 0) !== 0) { if (rest) level(); return; }   // 横向きのときは動かさない
+  const at = lean(e.beta, e.gamma); rest ??= at;
+  const d = at.map((v, i) => turn(v - rest[i])); rest = rest.map((v, i) => v + d[i] * 0.004); goal = d.map(half);
+  if (!frame) frame = requestAnimationFrame(follow);
+}
+const listen = () => { removeEventListener('deviceorientation', onLean); addEventListener('deviceorientation', onLean); if (listening) return; listening = true; document.addEventListener('visibilitychange', () => { if (document.hidden) level(); }); };
+const touch = () => matchMedia('(pointer: coarse)').matches;
+/** iPhone は、押したときに1回だけ許可を聞く決まり。もう傾きが届いているときは聞かない。断られたら、このタブではもう聞かない */
+function askLean() {
+  const D = window.DeviceOrientationEvent; if (asked || felt || calm() || !touch() || typeof D?.requestPermission !== 'function') return; asked = true;
+  try { if (sessionStorage.getItem('tg:lean') === 'no') return; } catch { /* 記録できない画面では、開くたびに聞く */ }
+  D.requestPermission().then(r => { if (r === 'granted') listen(); else try { sessionStorage.setItem('tg:lean', 'no'); } catch { /* 同上 */ } }).catch(() => {});
+}
+/** 先に受け取り始める。許可のいらないスマホ（Android など）はこれだけで動き、iPhone は許可するまで何も届かない */
+const startLean = () => { if (window.DeviceOrientationEvent && touch()) listen(); };
+
 let watching = false;
 /** スクロールに合わせて、カードの虹色が流れる（スマホでも光って見えるように） */
 function watch() {
-  if (watching) return; watching = true; let q = 0;
-  addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; if (!calm()) document.querySelectorAll('.cdc-live').forEach(e => e.style.setProperty('--hx', `${(e.getBoundingClientRect().top * 0.6).toFixed(0)}px`)); }); }, { passive: true });
+  if (watching) return; watching = true; startLean(); let q = 0;
+  addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; if (!calm()) document.querySelectorAll('.cdc-live:not(.cdc-tilt)').forEach(e => e.style.setProperty('--hx', `${(e.getBoundingClientRect().top * 0.6).toFixed(0)}px`)); }); }, { passive: true });
 }
 /** カードを動くようにする。tap：タップしたときにすること（ないときは、シャツか名前が回る）。enter：登場の動きもつける。delay：入場の幕が開くまで待つ時間 */
 export function alive(el, { enter = false, delay = 0, tap = null } = {}) {
   el.classList.add('cdc-live'); watch();
   el.addEventListener('pointermove', e => { if (calm()) return; const r = el.getBoundingClientRect(); el.classList.add('cdc-on'); tilt(el, (e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5); });
   for (const n of ['pointerleave', 'pointercancel', 'pointerup']) el.addEventListener(n, e => { if (n === 'pointerup' && e.pointerType === 'mouse') return; el.classList.remove('cdc-on'); tilt(el, 0, 0); });
-  el.addEventListener('click', () => { if (tap) tap(); else if (!calm()) cheer(el); });
+  el.addEventListener('click', () => { askLean(); if (tap) tap(); else if (!calm()) cheer(el); });
   if (enter) setTimeout(() => { el.classList.remove('cdc-in'); el.querySelector('.cdc-enter')?.remove(); }, 2600);   // 入場の幕は1回だけ
   if (enter && !calm()) { let n = 0; const go = () => { if (el.isConnected) arrive(el, delay); else if (n++ < 30) requestAnimationFrame(go); }; queueMicrotask(go); }
   return el;
