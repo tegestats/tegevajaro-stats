@@ -2,11 +2,16 @@
 // ブラウザでは import.meta.env、astro.config.mjs（Node）では process.env から読む
 const ENV = import.meta.env || (typeof process !== 'undefined' ? process.env : {});
 const TEST = ENV.PUBLIC_TEGESTA_TEST === '1';
+// クイズを本番に出す日（'2027-01-05' のような日付）。空のあいだは、テスト用サイトだけに出る（docs/quiz.md「本番に出すとき」）
+// 公開の前に手元で確かめるときは PUBLIC_QUIZ_OPEN=日付 npm run build
+const QUIZ_OPEN = ENV.PUBLIC_QUIZ_OPEN || '';
 
 // サイト全体の設定。試合ごとの更新では、ここの「時点」の項目も書き換える（docs/update-match.md。tools/apply_match.mjs が自動で書きかえる）。
 export const SITE = {
   name: 'テゲスタ！',
   test: TEST,
+  quiz: TEST || !!QUIZ_OPEN,
+  quizOpen: QUIZ_OPEN,
   // テゲサポカードの受付（投稿受付とは別の Worker。worker-card/・docs/card.md）。本番はまだ空。手元で試すときは PUBLIC_CARD_API で変えられる
   cardApi: TEST ? process.env.PUBLIC_CARD_API || 'https://test-tegesta-card.tegestats.workers.dev/api/card/' : '',
   tagline: 'テゲバのスタッツ',

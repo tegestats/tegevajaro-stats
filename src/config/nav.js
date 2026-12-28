@@ -6,6 +6,7 @@
 //   chips: ページの中のまとまりへ直接飛ぶチップ [アンカー, 名前]（アコーディオンの id。たたまれていたら開く）
 //   wide: 「メニュー」のタイルを横いっぱいにする（チップがあるページは自動で横いっぱい）
 //   since: 公開した日（サイトを組み立てた日から見て NEW_DAYS 日のあいだ、タイルに NEW を付ける）
+//   off: true のあいだは、どのサイトにも出さない
 //   test: true にすると、テスト用サイトだけに出す（本番に出す前のページ）
 // 英語表示：label・desc・チップの名前を変えたら src/i18n/dict-pages.json にも足す（npm run i18n:check）
 import { SITE } from './site.js';
@@ -29,7 +30,15 @@ const ALL = [
       ['history', '歴代'],
     ],
   },
-  { path: 'quiz/', id: 'quiz', label: 'クイズ', icon: 'quiz', desc: '1日3問、テゲバのクイズ', test: true },
+  {
+    path: 'quiz/',
+    id: 'quiz',
+    label: 'クイズ',
+    icon: 'quiz',
+    desc: '1日3問、テゲバのクイズ',
+    off: !SITE.quiz,
+    since: SITE.quizOpen,
+  },
   {
     path: 'players/',
     id: 'players',
@@ -70,7 +79,7 @@ const ALL = [
   },
 ];
 
-export const NAV = ALL.filter(n => !n.test || SITE.test);
+export const NAV = ALL.filter(n => !n.off && (!n.test || SITE.test));
 /** 「メニュー」のタイルを横いっぱいにするか */
 export const isWide = n => !!(n.chips || n.wide);
 

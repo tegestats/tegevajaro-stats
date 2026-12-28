@@ -55,8 +55,8 @@ const faq = faqItems(getData(), readCsv('fixtures'));
       ] as [string, string][]
     }
   />
-  {/* 今日のクイズ：まだテスト用サイトだけ（docs/quiz.md） */}
-  {SITE.test && <QuizToday />}
+  {/* 今日のクイズ：出すかどうかは site.js の QUIZ_OPEN（docs/quiz.md） */}
+  {SITE.quiz && <QuizToday />}
   <Matchday />
   {/* パソコンでは「次の試合」のまとまり（次の相手との通算成績・この日のテゲバ＋スコア予想）と、
       「今の調子」のまとまり（直近5試合＋J2順位の推移）を、それぞれ左右に並べる（横に長い余白を作らない） */}

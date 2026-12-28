@@ -2,6 +2,7 @@
 // ・src/i18n/dict-*.json … 文の型 → 英語の型（書き方は src/lib/i18n.js の上）
 // ・src/i18n/names.json   … 固有名詞（クラブ・学校・地名など）→ 英語
 // ・選手名は profiles.csv の romaji から自動で作る（「茂木 秀」「茂木秀」→「Shu Mogi」、名字だけ「茂木」→「Mogi」）
+import { SITE } from '../config/site.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readCsv } from './data.js';
@@ -46,8 +47,8 @@ export function i18nData() {
   // テゲサポカードの文は、テスト用サイトのときだけ入れる（本番の辞書には、公開するときに入れる。docs/card.md）
   if (process.env.PUBLIC_TEGESTA_TEST === '1')
     Object.assign(dict, JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/card/dict.json'), 'utf8')));
-  // クイズも同じ（docs/quiz.md）
-  if (process.env.PUBLIC_TEGESTA_TEST === '1')
+  // クイズの文は、クイズを出すサイトだけに入れる（docs/quiz.md）
+  if (SITE.quiz)
     Object.assign(dict, JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/quiz/dict.json'), 'utf8')));
   const names = { ...readJson('names.json'), ...playerNames() };
   return { dict, names };

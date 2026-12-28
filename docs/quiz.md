@@ -1,6 +1,6 @@
 # クイズ（`/quiz/`）
 
-**いまはテスト用サイトだけ。** 本人の OK が出るまで本番に出さない。コードは `src/quiz/`、見た目は `src/styles/quiz.css`。
+**いまはテスト用サイトだけ。** 本人の OK が出るまで本番に出さない（本番用の準備はできている。いちばん下の手順で出す）。コードは `src/quiz/`、見た目は `src/styles/quiz.css`。
 
 ## しくみ
 - 1日3問（やさしい・ふつう・難問）。日本時間の0時に切りかわり、全員に同じ問題。超難問は土曜に出て、日曜の終わりまで答えられる。
@@ -31,5 +31,11 @@
 ## 称号（`titles.json`）
 20個とも本人が確認ずみ（2026-12-28）。名前を変えるときも `id` は変えない。
 
-## 本番に出すとき（OK が出てから）
-`astro.config.mjs` の `quizPages`、`nav.js` の `test: true`（`since` を足す）、`index.astro`・`Base.astro` の `SITE.test`、`i18n-data.js` の辞書の条件を外す。`sitemap.xml.ts`・`og.js`・`updates.json` に足す。
+## 本番に出すとき（本人の OK が出てから）
+出すかどうかは `src/config/site.js` の `QUIZ_OPEN` の1か所で決まる。空のあいだは、main を push しても本番に出ない。
+1. `const QUIZ_OPEN = ENV.PUBLIC_QUIZ_OPEN || '';` の `''` に公開する日（`'2027-01-05'` など）を入れる。ページ・メニュー（30日間 NEW）・トップ・サイトマップ・サムネイル・フッターの出典・英語の辞書が、まとめて出る。
+2. `src/data/updates.json` のいちばん上に「1日3問の「クイズ」を追加」（`path: "quiz/"`）を足し、英語も足す（`npm run i18n:check`）。
+3. この文書のはじめと `CLAUDE.md` の「テスト用サイトだけ」を直す。
+4. `npm test`・`npm run build` を通してコミットし、push する。
+- 先に手元で確かめる：`PUBLIC_QUIZ_OPEN=2027-01-05 npm run build`
+- 止めるときは `''` にもどして push する（遊んだ人の記録はスマホに残る）。

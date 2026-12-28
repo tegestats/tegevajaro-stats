@@ -5,6 +5,7 @@ export const GET = () => {
   const pages = [
     '',
     'ranking/',
+    ...(SITE.quiz ? ['quiz/'] : []),
     'players/',
     'goals/',
     'schedule/',

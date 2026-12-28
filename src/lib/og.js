@@ -63,6 +63,7 @@ export async function renderLogoPng() {
 // ページごとのサムネイル（og/p-<key>.png）。リンクを貼ったときに、どのページかが分かるように。名前はページの見出しと同じ
 export const OG_PAGES = {
   ranking: '選手ランキング',
+  ...(SITE.quiz && { quiz: 'クイズ' }),
   players: '選手一覧・選手名鑑',
   goals: 'スタメン・試合ハイライト',
   schedule: '試合日程・次の試合',

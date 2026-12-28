@@ -36,8 +36,8 @@ export const cardPages = (on = SITE.test) => ({
   },
 });
 
-// クイズ：同じく、テスト用サイトのときだけページを作る。公開するときは docs/quiz.md
-export const quizPages = (on = SITE.test) => ({
+// クイズ：出すか出さないかは site.js の QUIZ_OPEN で決める（docs/quiz.md）
+export const quizPages = (on = SITE.quiz) => ({
   name: 'quiz-pages',
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
