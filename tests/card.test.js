@@ -17,7 +17,7 @@ import { newCard, freshKeys, pubOf, reportNo, normalizeCard, publicView, qrBody,
 import { readCsv } from '../src/lib/data.js';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
 import { sign } from '../src/lib/cardsign.js';
-import { checkName, checkBio, checkStyle, checkSns, snsUrl, checkWeb, webUrl, webHost, WEB_MAX } from '../src/lib/cardtext.js';
+import { checkName, checkBio, checkStyle, checkSns, snsUrl, checkWeb, webUrl, webHost, sortLink, WEB_MAX } from '../src/lib/cardtext.js';
 
 const FIX = JSON.parse(fs.readFileSync('tests/fixtures/card-v1.json', 'utf8'));   // テスト専用の鍵
 const D = cardData(), { key: KEY } = FIX.card, PUB = pubOf(KEY), NOW = Date.UTC(2026, 11, 27, 3);
@@ -201,6 +201,13 @@ test('Webサイト：https のふつうの URL を1つだけ。あぶない形�
   for (const v of ['テゲ', '@tege', 'javascript:alert(1)', 'data:text/html,a', 'ftp://example.com/', 'tel:0985', 'https://user:pw@example.com/', 'https://x.com@evil.com/', 'https://example.com:8443/', 'https://127.0.0.1/', 'https://[::1]/', 'https://2130706433/', 'http://localhost/', 'https://a.local/', 'https://テゲ.com/', 'https://xn--80ak6aa92e.com/', 'https://exa mple.com/', 'https:\\\\evil.com', 'https://example.com/a.apk', 'https://example.com/p.mobileconfig',
     'https://bit.ly/abc', 'https://t.co/abc', 'https://amzn.to/abc', 'https://line.me/ti/p/abc', 'https://lin.ee/abc', 'https://discord.gg/abc', 'https://tegestats.com.evil.com/', 'https://tegestats-login.com/', 'https://tegevajaro.net/', 'https://example.com/fuck', 'https://example.com/' + 'a'.repeat(WEB_MAX)]) { assert.equal(checkWeb(v).ok, false, v); assert.equal(webUrl(v), '', v); }
   assert.equal(webHost('https://www.youtube.com/@a'), 'youtube.com'); assert.equal(webHost('x'), '');
+});
+test('コピーしたリンクの貼り付け：X・Instagram・Webサイトを見分けて、合う欄の形にする', () => {
+  const ok = (t, k, value) => assert.deepEqual(sortLink(t), { ok: true, k, value }, t);
+  ok('https://x.com/Tege_Test?s=21&t=abc', 'x', 'Tege_Test'); ok('https://twitter.com/Tege_Test', 'x', 'Tege_Test'); ok('https://mobile.twitter.com/Tege_Test', 'x', 'Tege_Test');
+  ok('https://www.instagram.com/tege.test?igsh=abc&utm_source=qr', 'ig', 'tege.test'); ok('Instagramでテゲ太をフォローしよう！ https://www.instagram.com/tege.test/ です', 'ig', 'tege.test');
+  ok('https://youtube.com/@tege?si=abc', 'web', 'https://youtube.com/@tege'); ok('note.com/tege', 'web', 'https://note.com/tege'); ok('ブログ「https://example.com/a」、見てね', 'web', 'https://example.com/a');
+  for (const t of ['', null, 'こんにちは', '@tege', 'https://x.com/', 'https://x.com/home', 'https://www.instagram.com/p/abc/', 'https://bit.ly/abc', 'https://line.me/ti/p/abc', 'javascript:alert(1)', 'https://x.com.evil.com:99/tege']) { const r = sortLink(t); assert.equal(r.ok, false, String(t)); assert.ok(r.error); }
 });
 test('Webサイト：QR で届き、交換したカードにも残る。あぶない URL の QR は断る。開く前に行き先を見せる', async () => {
   const acc = { x: 'Tege_Test', web: 'https://note.com/tege' }, r = await decodeQr(await encodeQr(full({ acc }), NOW), PLAYERS);

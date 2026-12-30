@@ -99,6 +99,7 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 - 版の番号：カードや QR の形を変えるときは `CARD_V` を上げ、`migrate` に古い版の読みかえを足す。公開したあとは `tests/fixtures/card-v1.json` を作り直さない。
 - 応援スタイル・自己紹介の例：`src/card/options.json`（30個ずつ）。応援スタイルは、一覧のほかに、自分の言葉でも書ける（15文字まで。`style` が文字で入る。QR の項目の番号は 12。点検は自己紹介と同じ）。番号（`id`）は使い回さない。やめるものは `off: true`。
 - X・Instagram・Webサイト：カードの `acc`（`{ x, ig, web }`。x・ig は @ なし、web は `checkWeb` を通した https の URL）。QR の項目の番号は 13（X）・14（Instagram）・16（Webサイト。`https://` は省く）。断る短縮URLや連絡先は `src/lib/cardtext.js` の `WEB_SHORT`・`WEB_TALK` に足す。`sns` という名前は使わない（やめた SNS用QR の掃除 `dropOld` で消える）。本人のアカウントかどうかは確かめられないので、`/card/safety/` にそう書いてある。
+- 「コピーしたリンクを貼り付ける」：押したときだけクリップボードを1回読み、`sortLink` で X・Instagram・Webサイトを見分けて欄に入れる（読んだ文字は残さない・送らない）。アプリのログイン情報からアカウント名を取ることはできない。
 - X・Instagram・Webサイトは、はじめは「見せない」（`newCard` と `main.js` の `showBox`）。知らない人に渡ってしまわないようにするため。
 - 別のスマホに移す：新しいスマホがQRを読む（`move-use`）→ 両方の画面に同じ4けたの番号 → 前のスマホで「許可する」（`move-ok`）→ 新しいスマホで開く（`move-get`）。QRを他人に先に読まれても、許可しなければ開けない。
 - サイン：カードの `sign`（線を小さな文字にしたもの。`src/lib/cardpen.js`）。QR の項目の番号は 15。書くところは `src/card/signpad.js`。QR が81マスをこえるときは、線の点を減らし、それでも入らなければサインなしにして、QR の下でそう伝える（`src/card/qr.js` の `fitQr`）。サーバーにも同じ文字で保存する。

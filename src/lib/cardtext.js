@@ -118,5 +118,14 @@ export function checkWeb(raw) {
 export const webUrl = v => { const r = checkWeb(v); return r.ok ? r.value : ''; };
 /** 画面に出すサイトの名前（ドメイン） */
 export const webHost = v => { try { return new URL(v).hostname.replace(/^www\./, ''); } catch { return ''; } };
+/** コピーした文字 → どの欄の何か。{ ok, k: 'x' | 'ig' | 'web', value }。アプリの「共有」は、リンクの前に文が付くことがあるので、文の中のリンクを探す */
+export function sortLink(raw) {
+  const s = (typeof raw === 'string' ? raw : '').slice(0, 2000).trim(), url = s.match(/https?:\/\/[\p{L}\p{N}\-._~:/?#@!$&*+,;=%]+/iu)?.[0] || (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/\S*)?$/i.test(s) ? s : '');
+  if (!url) return { ok: false, error: 'リンクが見つかりませんでした。プロフィールのリンクをコピーしてから、もう一度押してください' };
+  const h = url.replace(/^https?:\/\//i, '').split(/[/?#]/)[0].toLowerCase().replace(/^(?:www|mobile|m)\./, ''), k = SNS_KEYS.find(n => SNS[n].host.test(h)) || 'web';
+  const r = k === 'web' ? checkWeb(url) : checkSns(k, url);
+  if (r.ok && !r.value) return { ok: false, error: `${SNS[k].name}のアカウント名を確かめてください` };
+  return r.ok ? { ok: true, k, value: r.value } : r;
+}
 /** 自分用メモ（相手には渡らない）。長さだけ見る */
 export const cleanMemo = s => [...cleanText(s)].slice(0, MEMO_MAX).join('');

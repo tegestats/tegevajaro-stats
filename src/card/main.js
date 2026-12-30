@@ -1,7 +1,7 @@
 // テゲサポカードの画面（/card/）。計算は src/lib/cardcore.js、保存と顔認証は store.js、カードの絵は view.js
 import qrcode from 'qrcode-generator';
 import { SHOW, normalizeCard, publicView, sameOshi, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, FRIEND_MAX } from '../lib/cardcore.js';
-import { checkName, checkBio, checkStyle, checkSns, snsUrl, snsName, SNS_KEYS, checkWeb, webUrl, webHost, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
+import { checkName, checkBio, checkStyle, checkSns, snsUrl, snsName, SNS_KEYS, checkWeb, webUrl, webHost, sortLink, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
 import { stage } from './stage.js';
@@ -275,9 +275,18 @@ function editor(k, done) {
   if (k === 'acc') {
     const inputs = SNS_KEYS.map(n => [n, h('input', { type: 'text', id: `cdSns-${n}`, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', value: c.acc?.[n] ? `@${c.acc[n]}` : '' })]);
     const web = h('input', { type: 'text', inputmode: 'url', id: 'cdWeb', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', value: c.acc?.web || '' });
-    return [h('p', { class: 'cd-hint' }, 'X・Instagramは、「@」から始まる名前を入れてください。プロフィールのURLを貼っても大丈夫です'),
+    // コピーしたリンクを、押したときに1回だけ読み、合う欄に入れる（読んだ文字は残さない・送らない。保存は「保存する」を押したとき）
+    const told = msgEl(), paste = btn('コピーしたリンクを貼り付ける', () => busy(paste, told, async () => {
+      told.classList.remove('ok');
+      const text = await navigator.clipboard.readText().catch(() => { throw new Error('貼り付けできませんでした。欄を長押しして、貼り付けてください'); });
+      const r = sortLink(text); if (!r.ok) throw new Error(r.error);
+      if (r.k === 'web') web.value = r.value; else inputs.find(([n]) => n === r.k)[1].value = `@${r.value}`;
+      msg.textContent = ''; told.classList.add('ok'); told.textContent = r.k === 'web' ? 'Webサイトの欄に入れました' : `${snsName(r.k)}の欄に入れました`;
+    }), 'cd-sub cd-paste');
+    return [...(navigator.clipboard?.readText ? [h('p', { class: 'cd-hint' }, 'アプリで自分のプロフィールのリンクをコピーしてから押すと、X・Instagram・Webサイトの合う欄に入ります'), paste, told] : []),
+      h('p', { class: 'cd-hint' }, '自分で書くときは、X・Instagramは「@」から始まる名前を入れてください'),
       ...inputs.flatMap(([n, i]) => [h('label', { class: 'cd-lab', for: i.id }, snsName(n)), i]),
-      h('label', { class: 'cd-lab', for: 'cdWeb' }, 'Webサイト（1つだけ）'), web, h('p', { class: 'cd-hint' }, '自分のYouTubeやブログ、おすすめのサイトなどのURLを貼ってください。広告や紹介料が入るリンクは入れないでください'), box.el,
+      h('label', { class: 'cd-lab', for: 'cdWeb' }, 'Webサイト'), web, h('p', { class: 'cd-hint' }, '自分のYouTubeやブログ、おすすめのサイトなどのURLを貼ってください。広告や紹介料が入るリンクは入れないでください'), box.el,
       h('p', { class: 'cd-hint' }, 'はじめは、カードに出ません。上の印を付けると出て、交換した相手がアカウントやサイトを開けます。渡したあとは取り消せません'),
       h('p', { class: 'cd-hint' }, '中学生以下の方は、入れる前に保護者と相談してください'), msg,
       saveRow(save(() => {
