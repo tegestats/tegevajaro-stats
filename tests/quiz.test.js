@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readCsv } from '../src/lib/data.js';
-import { dayQuestions, superDay, fresh, parse, answer, totals, outcome, isAgain, award, zukan, sourceUrl, jstDay, addDays } from '../src/quiz/core.js';
+import { dayQuestions, superDay, fresh, parse, answer, totals, outcome, isAgain, award, zukan, sourceUrl, jstDay, addDays, backup, readBackup, restore } from '../src/quiz/core.js';
 import { quizFacts, checkQuestions, makePlan, outdated, restOutdated } from '../src/quiz/plan.js';
 import { seal, unseal, readVault } from '../src/quiz/vault.js';
 const titles = JSON.parse(fs.readFileSync('src/quiz/titles.json', 'utf8'));
@@ -126,6 +126,35 @@ test('称号：スタンプ7個ごとに1つ、重ならず、20個で終わり'
   const r = fresh();
   for (let i = 1; i <= 150; i++) { r.days.push(addDays('2026-01-01', i)); award(r, titles, 'd'); assert.equal(r.titles.length, Math.min(20, Math.floor(i / 7))); }
   assert.equal(new Set(r.titles.map(t => t.id)).size, 20);
+});
+
+test('控え：書き出して、消えた記録に戻せる。いまの記録には足し合わせ、減らさない', () => {
+  const day = '2027-03-01', r = fresh();
+  for (let i = 0; i < 15; i++) answer(r, { k: addDays('2027-01-01', i), q: questions[i % 7], c: i % 4, h: i % 2, day: addDays('2027-01-01', i), titles });
+  const text = backup(r), none = fresh();
+  assert.deepEqual(restore(none, readBackup(text, day), titles, day), { stamps: 15, facts: 7 });
+  assert.deepEqual(none, r);
+  assert.deepEqual(restore(none, readBackup(text, day), titles, day), { stamps: 0, facts: 0 });   // 2回戻しても増えない
+  assert.deepEqual(none, r);
+  // 消えたあとに遊んだ分も残る。日付の順にならび、称号は7個に1つのまま重ならない
+  const now = fresh();
+  for (let i = 0; i < 7; i++) answer(now, { k: addDays('2027-02-01', i), q: questions[0], c: 0, h: 0, day: addDays('2027-02-01', i), titles });
+  const mine = now.titles[0].id;
+  restore(now, readBackup(text, day), titles, day);
+  assert.equal(now.days.length, 22); assert.equal(now.log.length, 22); assert.equal(now.titles.length, 3);
+  assert.equal(new Set(now.titles.map(t => t.id)).size, 3); assert.ok(now.titles.some(t => t.id === mine));
+  assert.deepEqual(now.log.map(l => l.k), now.log.map(l => l.k).sort());
+});
+
+test('控え：ちがうファイル・こわれた中身・先の日付は入れない', () => {
+  const day = '2027-03-01', ok = { app: 'tegesta-quiz', v: 1, days: ['2027-01-01'], log: [], titles: [] }, read = o => readBackup(JSON.stringify({ ...ok, ...o }), day);
+  assert.ok(read({}));
+  for (const s of ['', '{', 'null', '[]', '{"v":1,"days":["2027-01-01"]}']) assert.equal(readBackup(s, day), null);
+  for (const o of [{ app: 'x' }, { v: 2 }, { v: '<b>' }, { days: [] }, { days: ['2027-02-30', '2027-13-01', '2028-01-01', 5, null] }]) assert.equal(read(o), null);
+  const l = { k: '2027-01-01', q: 'q0001', lv: 'easy', c: 0, h: 0, r: 'n' };
+  assert.deepEqual(read({ log: [{ ...l, z: 1 }, { ...l, q: '<img>' }, { ...l, c: 9 }, { ...l, k: '2028-01-01' }, { ...l, lv: 'x' }, { ...l, r: 'z' }, null], titles: [null, { id: 5, d: day }, { id: 'nai', d: day }] }).log, [l]);
+  const r = fresh(); restore(r, read({ days: Array.from({ length: 7 }, (_, i) => addDays('2027-01-01', i)), titles: [{ id: 'nai', d: day }] }), titles, day);
+  assert.ok(titles.some(t => t.id === r.titles[0].id));
 });
 
 test('こわれた記録でも遊べる。出典のリンクは公式だけ', () => {

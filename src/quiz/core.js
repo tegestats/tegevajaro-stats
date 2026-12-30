@@ -41,6 +41,34 @@ export function parse(text) {
   } catch { return fresh(); }
 }
 
+// 控え：記録に印（app）を付けただけのファイル。読むときは、外から来たものとして1つずつ形を確かめる
+const APP = 'tegesta-quiz';
+export const backup = rec => JSON.stringify({ app: APP, ...rec });
+const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && addDays(d, 0) === d;
+/** 控えの文字を記録にする。クイズの控えでない・新しい版のもの・中身がないものは null。day より先の日付は入れない */
+export function readBackup(text, day) {
+  let r;
+  try { r = JSON.parse(text); } catch { return null; }
+  if (r?.app !== APP || !(r.v >= 1 && r.v <= VERSION)) return null;
+  const arr = x => (Array.isArray(x) ? x : []), ok = d => isDay(d) && d <= day;
+  const days = [...new Set(arr(r.days).filter(ok))].sort();
+  const log = arr(r.log).filter(l => l && ok(l.k) && /^q\d{4,6}$/.test(l.q) && [...LEVELS, 'super'].includes(l.lv) && [0, 1, 2, 3].includes(l.c) && ['n', 'h', 'x'].includes(l.r))
+    .map(({ k, q, lv, c, h, r: res }) => ({ k, q, lv, c, h: h ? 1 : 0, r: res }));
+  const got = arr(r.titles).filter(t => t && typeof t.id === 'string' && ok(t.d)).map(({ id, d }) => ({ id, d }));
+  return days.length ? { v: VERSION, days, log, titles: got } : null;
+}
+/** 控えを、いまの記録に足し合わせる（いまの記録は減らない）。増えたスタンプと豆知識の数を返す */
+export function restore(rec, back, titles, day, rand) {
+  const n = rec.days.length, m = new Set(rec.log.map(l => l.q)).size, had = new Set(rec.log.map(l => `${l.k} ${l.q}`));
+  rec.days = [...new Set([...rec.days, ...back.days])].sort();
+  for (const l of back.log) { const key = `${l.k} ${l.q}`; if (!had.has(key)) { had.add(key); rec.log.push(l); } }
+  rec.log.sort((a, b) => a.k.localeCompare(b.k));   // 図鑑の並びと「はじめて答えたとき」は、日付の順で決まる
+  // 称号は、スタンプ7個に1つの数まで。控えのものを先に戻し、足りない分だけ新しく選ぶ
+  for (const t of back.titles) if (rec.titles.length < Math.floor(rec.days.length / PER_TITLE) && titles.some(x => x.id === t.id) && !rec.titles.some(x => x.id === t.id)) rec.titles.push(t);
+  award(rec, titles, day, rand);
+  return { stamps: rec.days.length - n, facts: new Set(rec.log.map(l => l.q)).size - m };
+}
+
 /** 結果：n＝ノーヒント正解・h＝ヒントあり正解・x＝不正解。「全員正解」（status: void）にした問題は、あとからでも正解になる */
 export const outcome = (l, q) => (!q ? l.r : q.status === 'void' || l.c === q.answer ? (l.h ? 'h' : 'n') : 'x');
 export const findLog = (rec, k, id) => rec.log.find(l => l.k === k && l.q === id);

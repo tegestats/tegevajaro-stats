@@ -1,6 +1,6 @@
 // クイズの画面（今日のクイズ・図鑑・記録）。パソコンは横に並べ、スマホは縦に積む。計算は core.js、記録の読み書きは store.js
 // 問題の文は questions.json の日本語と英語（en）から出す。ボタンなどの文は、サイトの英語表示（src/quiz/dict.json）が訳す
-import { PER_TITLE, MARKS, dayQuestions, answer, findLog, isAgain, outcome, totals, zukan, award, sourceUrl, addDays, weekday } from './core.js';
+import { PER_TITLE, MARKS, dayQuestions, answer, findLog, isAgain, outcome, totals, zukan, award, sourceUrl, addDays, weekday, backup, readBackup, restore } from './core.js';
 import { load, save, today, testShift, setTestShift } from './store.js';
 
 const app = document.getElementById('quizApp');
@@ -265,6 +265,38 @@ function months(rec) {
     all.length > n && h('div', { class: 'qz-pager' }, btn('前の月', 'qz-sub', () => move(1), { disabled: monthAt + n >= all.length }), btn('次の月', 'qz-sub', () => move(-1), { disabled: monthAt === 0 }))];
 }
 
+// 記録の控え：ファイルに書き出し、あとから足し合わせて戻す。どこにも送らない
+let told = '';   // 控えのボタンの下に出す知らせ
+async function keepRecord() {
+  const file = new File([backup(load())], `tegesta-quiz-${day}.json`, { type: 'application/json' });
+  // スマホは共有の画面から保存先を選ぶ。使えないときと、パソコンはダウンロード
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(file);
+  h('a', { href: url, download: file.name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function returnRecord(file) {
+  const back = file.size < 5e6 ? readBackup(await file.text().catch(() => ''), day) : null;
+  if (!back) told = 'クイズの控えではないようです';
+  else {
+    const rec = load(), n = restore(rec, back, data.titles, day);
+    save(rec);
+    told = n.stamps || n.facts ? `スタンプ${n.stamps}個と豆知識${n.facts}個が戻りました` : '控えの中身は、もう全部入っています';
+  }
+  draw();
+  document.getElementById('qzTold')?.focus({ preventScroll: true });
+}
+function keeper(rec) {
+  const pick = h('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': '控えのファイル' });
+  pick.addEventListener('change', () => { if (pick.files[0]) returnRecord(pick.files[0]); });
+  return h('section', { class: 'card qz-card qz-r-keep' }, h('h2', { class: 'links-h' }, '記録の控え'),
+    h('p', { class: 'qz-small' }, 'スマホをかえるときや、記録が消えたときに戻せます'),
+    h('div', { class: 'qz-row' }, btn('控えを保存', 'qz-sub', keepRecord, { disabled: !rec.days.length }), btn('控えから戻す', 'qz-sub', () => pick.click())), pick,
+    told && h('p', { class: 'qz-told', id: 'qzTold', tabindex: '-1', role: 'status' }, told));
+}
+
 function viewKiroku(rec) {
   const t = totals(rec, data.questions), n = rec.days.length;
   const got = rec.titles.map(x => data.titles.find(y => y.id === x.id)).filter(Boolean);
@@ -274,7 +306,8 @@ function viewKiroku(rec) {
     h('section', { class: 'card qz-card qz-r-stamp' }, h('h2', { class: 'links-h' }, 'スタンプ'), h('p', { class: 'qz-count' }, h('b', {}, String(n)), h('span', {}, '個')), months(rec),
       h('ul', { class: 'qz-marks', 'aria-label': '記念の刻印' }, MARKS.map(m => h('li', { class: n >= m ? 'on' : '' }, h('b', {}, String(m)), h('span', { class: 'vh' }, n >= m ? '刻印ずみ' : 'これから'))))),
     h('section', { class: 'card qz-card qz-r-title' }, h('h2', { class: 'links-h' }, 'テゲサポ称号'), toTitle(rec),
-      got.length > 0 && h('ul', { class: 'qz-titles' }, got.map(x => h('li', {}, titleName(x))))));
+      got.length > 0 && h('ul', { class: 'qz-titles' }, got.map(x => h('li', {}, titleName(x))))),
+    keeper(rec));
 }
 
 // テスト用サイトだけの道具：日付をずらす・スタンプを足す・記録を消す
@@ -295,7 +328,7 @@ function testTools(rec) {
 let testOpen = false;
 
 const TABS = [['today', '今日のクイズ'], ['zukan', '図鑑'], ['kiroku', '記録']];
-function go(v) { view = v; failed = false; monthAt = 0; if (v === 'today') start(); draw(true); }
+function go(v) { view = v; failed = false; told = ''; monthAt = 0; if (v === 'today') start(); draw(true); }
 /** 描き直す。focus＝画面が変わったので、上まで戻して見出しに注目を置く */
 function draw(focus) {
   const rec = load(), need = missing(rec);
