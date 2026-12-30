@@ -95,6 +95,7 @@ export function makePlan({ questions, matchDays = [], old = { days: {}, super: {
   const hot = new Set(matchDays.flatMap(d => [d, addDays(d, -1)]));
   const talk = q => q.genre !== GAME, fresh = lv => questions.filter(q => q.level === lv && q.status === 'ok' && talk(q) && !last.has(q.id)).length;
   const due = Object.fromEntries(LEVELS.map(lv => [lv, 0]));   // 試合の記録ではない問題を、どの難しさであと何問ぶん出すころか
+  if (!Object.keys(plan.days).length) due[LEVELS[0]] = 1;   // はじまりの日は、試合の記録だけにしない（やさしいクラブの問題から）
   let host = '', got = false, prev = [];   // その日に試合の記録ではない問題を出す難しさ・前の日に出たまとまり
   const pick = (lv, d, near) => {
     const spread = q => (lv === 'super' ? 0 : last.has(q.id) && lv !== host ? (!host && talk(q) && !got ? -5 : 0) : (talk(q) !== (lv === host) ? 10 : 0) + (talk(q) && prev.includes(q.genre) ? 5 : 0));

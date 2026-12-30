@@ -44,10 +44,11 @@ GitHub のリポジトリは誰でも見られるので、**問題と出題表�
 20個とも本人が確認ずみ（2026-12-28）。名前を変えるときも `id` は変えない。
 
 ## 本番に出すとき（本人の OK が出てから）
+公開日は **2027-01-01**（本人が決めた。2026-12-30）。出題表（2）と更新履歴（3）は、この日で用意ずみ。日を変えるときは、2 と `updates.json` の日付を直す。
 出すかどうかは `src/config/site.js` の `QUIZ_OPEN` の1か所で決まる。空のあいだは、main を push しても本番に出ない。
 1. `const QUIZ_OPEN = ENV.PUBLIC_QUIZ_OPEN || '';` の `''` に公開する日（`'2027-01-05'` など）を入れる。ページ・メニュー（30日間 NEW）・トップ・サイトマップ・サムネイル・フッターの出典・英語の辞書が、まとめて出る。
 2. `npm run quiz:plan -- 365 2027-01-05`（公開する日を付ける）で、出題表を公開の日から作り直す。付けないと、はじめの2週間に固まっているクラブの基本の問題が、公開の前に終わってしまう。
-3. `src/data/updates.json` のいちばん上に「1日3問の「クイズ」を追加」（`path: "quiz/"`）を足し、英語も足す（`npm run i18n:check`）。
+3. `src/data/updates.json` の「1日3問の「クイズ」を追加」（`path: "quiz/"`）の日付を、公開の日にそろえる。`QUIZ_OPEN` が空のあいだは、この項目は本番に出ない（`src/lib/updates.js` の `shownUpdates`）。
 4. この文書のはじめと `CLAUDE.md` の「テスト用サイトだけ」を直す。
 5. GitHub で本番を組み立てられるように、鍵を渡す（本人）：リポジトリの Settings → Secrets and variables → Actions に `QUIZ_KEY` の名前で `~/.tegesta/quiz.key` の中身を入れる。`.github/workflows/deploy.yml` の `npm test` と `npm run build` に `env: QUIZ_KEY: ${{ secrets.QUIZ_KEY }}` を足す（ないと、組み立てが「クイズの鍵がない」で止まる）。
 6. `npm test`・`npm run build` を通してコミットし、push する。

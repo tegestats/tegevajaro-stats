@@ -6,6 +6,13 @@ const md = s => {
   return `${m}/${d}`;
 };
 
+/** 載せる更新（新しい順）。クイズを本番に出すまでは、クイズの項目を外す（用意だけ先にしておけるように） */
+export const shownUpdates = (list, quiz) =>
+  list
+    .map(u => ({ ...u, items: u.items.filter(i => quiz || i.path !== 'quiz/') }))
+    .filter(u => u.items.length)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
 /** 1日分の更新 → ボタンの名前とポスト文 */
 export function updatePost(u) {
   return {

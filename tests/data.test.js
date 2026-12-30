@@ -6,7 +6,7 @@ import { RECORDS } from '../src/lib/meta.js';
 import { xLength, SPOT_GENRES } from '../src/lib/util.js';
 import { SITE } from '../src/config/site.js';
 import fs from 'node:fs';
-import { updatePost } from '../src/lib/updates.js';
+import { updatePost, shownUpdates } from '../src/lib/updates.js';
 
 const n = v => Number(v) || 0;
 const players = readCsv('players'),
@@ -555,4 +555,14 @@ test('リンクカード（tools/postcards.mjs）：1行目が見出し、「／
     ).slug,
     c.slug,
   );
+});
+
+test('更新履歴：クイズの項目は、本番に出すまで載せない', () => {
+  const list = [
+    { date: '2026-12-30', items: [{ text: 'a', path: 'spots/' }] },
+    { date: '2027-01-01', items: [{ text: 'q', path: 'quiz/' }] },
+    { date: '2027-01-02', items: [{ text: 'b', path: '' }, { text: 'q', path: 'quiz/' }] },
+  ];
+  assert.deepEqual(shownUpdates(list, false).map(u => [u.date, u.items.length]), [['2027-01-02', 1], ['2026-12-30', 1]]);
+  assert.deepEqual(shownUpdates(list, true).map(u => u.items.length), [2, 1, 1]);
 });

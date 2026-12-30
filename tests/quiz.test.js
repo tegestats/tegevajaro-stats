@@ -182,6 +182,7 @@ test('出題表づくり：試合の記録ではない問題を、かためず�
   const { days } = makePlan({ questions: list, from: '2027-01-04', to: '2027-02-02' });   // 30日に26問
   const n = Object.values(days).map(ids => ids.filter(id => list.find(q => q.id === id).genre === '選手').length);
   assert.equal(Math.max(...n), 1);
+  assert.equal(n[0], 1);   // はじまりの日
   assert.equal(n.filter(x => !x).length, 4);
   assert.ok(!n.some((x, i) => !x && n[i - 1] === 0));
 });
