@@ -6,7 +6,7 @@ import { dateOf } from './cardcore.js';
  * id は、Jリーグの選手番号（7けた）とも箱推し（0）とも重ならない小さい数。保存ずみのカードが使うので、変えない・使い回さない（監督が替わったら、新しい id で足す）
  */
 export const OTHERS = [
-  { id: 1, no: 0, name: 'ジャーロくん', yo: 'じゃーろくん', mark: 'face' },
+  { id: 1, no: 0, name: 'ジャーロくん', yo: 'じゃーろくん', mark: 'dog' },
   { id: 2, no: 0, name: '大熊監督', yo: 'おおくまかんとく 大熊裕司', mark: 'board' },
 ];
 
