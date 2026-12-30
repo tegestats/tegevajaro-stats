@@ -1,5 +1,5 @@
 // 遊び方のイラスト（オリジナルの絵。文字は入れない：英語でもそのまま使えるように）。どれも SVG の文字列で返す
-// 人の服は、背番号のシャツの絵（shirtart.js）。実際のユニフォームやエンブレムは使わない
+// 人は顔だけを描く（体やユニフォームは付けない。2026-12-30 に本人が決めた）。シャツの絵（shirtart.js）は、カードの中と背番号の説明だけに使う
 import { BODY, LINES, LINE_W, NUM_W } from './shirtart.js';
 import { numLayout, GLINT, HEART } from './view.js';
 
@@ -42,13 +42,12 @@ const HAIR = [
   'M27 27C24 6 38 1 51 1S77 6 73 27C70 18 64 15 57 14 46 17 33 16 27 27Z',
   'M26 40C19 10 33 1 50 1S81 10 74 40L68 42C71 28 68 19 60 14 50 20 38 20 33 22 31 28 31 34 32 42Z',
 ];
-/** 人（胸から上）。100×118 の中の絵。happy：目を細めて笑う */
-function person(x, y, k, { no = 12, hair = 0, color = '#5B4A45', happy = false } = {}) {
-  const eye = happy ? line('M37 28q4-5 8 0M55 28q4-5 8 0', INK, 2.6) : dot(41, 28, 2.8, INK) + dot(59, 28, 2.8, INK);
-  return g(x, y, k, box(42, 40, 16, 16, 6, SKIN), shirt(4, 42, 92, no, '#FFFFFF', PINK), dot(50, 26, 23, SKIN), `<path d="${HAIR[hair]}" fill="${color}"/>`, eye, dot(34, 34, 3.6, MID), dot(66, 34, 3.6, MID),
-    happy ? `<path d="M42 35h16q-1 9-8 9t-8-9z" fill="${PINK}"/>` : line('M44 36q6 5 12 0', INK, 2.6));
+/** 人（顔だけ。体や服は描かない）。cx・cy：顔の真ん中、r：顔の大きさ。happy：目を細めて笑う */
+function face(cx, cy, r, { hair = 0, color = '#5B4A45', happy = false } = {}) {
+  const k = r / 23, eye = happy ? line('M37 28q4-5 8 0M55 28q4-5 8 0', INK, 2.6) : dot(41, 28, 2.8, INK) + dot(59, 28, 2.8, INK);
+  return g(cx - 50 * k, cy - 26 * k, k, dot(50, 26, 23, SKIN), `<path d="${HAIR[hair]}" fill="${color}"/>`, eye, dot(34, 34, 3.6, MID), dot(66, 34, 3.6, MID), happy ? `<path d="M42 35h16q-1 9-8 9t-8-9z" fill="${PINK}"/>` : line('M44 36q6 5 12 0', INK, 2.6));
 }
-const A = { no: 12, hair: 0 }, B = { no: 4, hair: 1, color: '#8A5A3C' };
+const A = { hair: 0 }, B = { hair: 1, color: '#8A5A3C' };
 /** つながっているしるし（矢印は使わない） */
 const dots = (x, y) => [-9, 0, 9].map((d) => dot(x + d, y, 3, PINK)).join('');
 const scene = (...a) => svg(320, 190, box(0, 0, 320, 190, 16, PALE), ...a);
@@ -60,16 +59,16 @@ export const stepSwap = () => svg(100, 80, turn(-8, 26, 42, phone(10, 12, 32, g(
 export const stepKeep = () => svg(100, 80, turn(-14, 50, 80, card(14, 14, 36, { no: 3, rim: ROSE })), turn(12, 50, 80, card(50, 14, 36, { no: 4, rim: LILAC })), card(31, 8, 38, { no: 12, rim: PINK }), glint(80, 2, 14), glint(6, 6, 11));
 
 // ---- 遊び方のページの絵 ----
-export const make = () => scene(person(14, 46, 1.2, { ...A, happy: true }), card(168, 16, 112, { no: 12 }), pencil(284, 118, 1.7), glint(148, 22, 20), glint(140, 120, 14, MID));
+export const make = () => scene(face(78, 100, 46, { ...A, happy: true }), card(168, 16, 112, { no: 12 }), pencil(284, 118, 1.7), glint(148, 22, 20), glint(140, 120, 14, MID));
 export const show = () => scene(phone(56, 14, 84, g(12, 20, 0.76, card(0, 0, 100, { no: 12 }))), tap(104, 84, 0.95), phone(186, 14, 84, g(10, 40, 1, qr(0, 0, 80)), box(26, 140, 48, 10, 5, MID)), dots(163, 100));
-export const read = () => scene(person(-4, 62, 1.1, { ...B }), phone(86, 48, 62, g(12, 40, 1, qr(0, 0, 76))), person(212, 62, 1.1, { ...A }), phone(172, 48, 62, g(14, 42, 1, qr(0, 0, 72)), line('M4 60V32H32M68 32H96V60M96 98v28H68M32 126H4V98', PINK, 6)), dots(160, 90));
+export const read = () => scene(face(44, 106, 33, { ...B }), phone(86, 48, 62, g(12, 40, 1, qr(0, 0, 76))), face(276, 106, 33, { ...A }), phone(172, 48, 62, g(14, 42, 1, qr(0, 0, 72)), line('M4 60V32H32M68 32H96V60M96 98v28H68M32 126H4V98', PINK, 6)), dots(160, 90));
 export const open = () => scene(turn(-6, 92, 100, card(44, 24, 98, { back: true })), tap(122, 134, 0.8), turn(5, 236, 100, card(188, 24, 98, { no: 4, rim: PINK })), glint(164, 20, 22), glint(292, 30, 18), glint(168, 140, 16, MID), heart(290, 160, 16));
-export const both = () => scene(person(14, 52, 1.2, { ...B, happy: true }), person(186, 52, 1.2, { ...A, happy: true }), turn(-8, 134, 110, card(112, 72, 46, { no: 12 })), turn(8, 186, 110, card(162, 72, 46, { no: 4 })), heart(160, 34, 26), glint(120, 16, 16), glint(186, 14, 16));
+export const both = () => scene(face(58, 108, 42, { ...B, happy: true }), face(262, 108, 42, { ...A, happy: true }), turn(-8, 134, 110, card(112, 72, 46, { no: 12 })), turn(8, 186, 110, card(162, 72, 46, { no: 4 })), heart(160, 34, 26), glint(120, 16, 16), glint(186, 14, 16));
 export const book = () => scene(box(46, 18, 228, 154, 12, '#FFFFFF', `stroke="${MID}" stroke-width="3"`), box(62, 30, 70, 8, 4, PINK), ...[[62, 5, MID], [116, 10, ROSE], [170, 9, LILAC], [224, 24, MID]].map(([x, no, rim]) => card(x, 46, 40, { no, rim })), box(62, 112, 54, 8, 4, PINK), ...[[62, 15, LILAC], [116, 6, MID]].map(([x, no, rim]) => g(0, 0, 1, card(x, 126, 28, { no, rim }))), turn(12, 250, 140, line('M236 132a13 13 0 1026 0a13 13 0 10-26 0M259 142l12 12', PINK, 5)));
 const DEEP = [['#FEF6FA', '#FFFFFF', '#F9BAD7'], ['#FBDFEC', '#FCE3EF', PINK], ['#F7C1DB', '#F5A0CA', '#FFFFFF'], [PINK, PINK, '#FFFFFF']];
 export const numbers = () => scene(...DEEP.map(([t, b, n], i) => box(14 + i * 74, 52, 68, 86, 12, t, i ? '' : `stroke="${MID}" stroke-width="2"`) + shirt(18 + i * 74, 62, 60, 12, b, n)), ...[1, 2, 3, 5].map((n, i) => Array.from({ length: n }, (_, j) => dot(48 + i * 74 + (j - (n - 1) / 2) * 12, 34, 4.5, PINK)).join('')), glint(284, 58, 14, '#FFFFFF'));
 export const glow = () => scene(...[[22, MID, 0], [122, ROSE, 1], [224, PINK, 2]].map(([x, rim, i]) => (i ? box(x - i * 6, 40 - i * 6, 74 + i * 12, 104 + i * 12, 14, rim, 'opacity=".28"') : '') + card(x, 40, 74, { no: 12, rim })), glint(196, 22, 14, ROSE), glint(292, 10, 24), glint(210, 150, 18), glint(296, 140, 18));
-export const again = () => scene(person(28, 56, 1.15, { ...B, happy: true }), person(176, 56, 1.15, { ...A, happy: true }), ...[0, 1, 2].map(i => heart(124 + i * 36, 34, 24, i === 2 ? PINK : MID)), glint(212, 10, 16));
+export const again = () => scene(face(98, 116, 46, { ...B, happy: true }), face(222, 116, 46, { ...A, happy: true }), ...[0, 1, 2].map(i => heart(124 + i * 36, 34, 24, i === 2 ? PINK : MID)), glint(212, 10, 16));
 export const same = () => scene(turn(-6, 110, 100, shirt(42, 36, 124, 12, '#FFFFFF', PINK)), turn(6, 210, 100, shirt(154, 36, 124, 12, '#FFFFFF', PINK)), heart(160, 28, 26), glint(28, 26, 22), glint(272, 26, 22), glint(150, 156, 18, MID));
 
 // ---- 安心ガイドの、小さな絵 ----
@@ -77,8 +76,8 @@ const small = (...a) => svg(160, 100, box(0, 0, 160, 100, 12, PALE), ...a);
 const cross = (x, y, r) => dot(x, y, r, PINK) + line(`M${x - r * 0.4} ${y - r * 0.4}l${r * 0.8} ${r * 0.8}m0 ${-r * 0.8}l${-r * 0.8} ${r * 0.8}`, '#FFFFFF', r * 0.24);
 const lock = (x, y, k) => g(x, y, k, line('M8 16V9a8 8 0 0116 0v7', INK, 4), box(2, 15, 28, 22, 5, MID, `stroke="${INK}" stroke-width="2.6"`), dot(16, 24, 3, INK), line('M16 26v5', INK, 2.6));
 export const safeName = () => small(card(34, 12, 54, { no: 12, rim: PINK }), pencil(108, 62, 1.3), glint(120, 12, 16), glint(12, 30, 14, MID));
-export const safeQr = () => small(person(0, 32, 0.6, { ...B }), phone(60, 12, 40, g(12, 40, 1, qr(0, 0, 76))), person(100, 32, 0.6, { ...A }));
-export const safeKeep = () => small(person(12, 26, 0.68, { ...B, happy: true }), turn(8, 110, 50, card(88, 16, 46, { no: 12, rim: PINK })), heart(84, 20, 16));
-export const safeKid = () => small(person(18, 16, 0.78, { ...B, happy: true }), person(88, 46, 0.52, { ...A, happy: true }), heart(96, 22, 18));
+export const safeQr = () => small(face(31, 54, 22, { ...B }), phone(60, 12, 40, g(12, 40, 1, qr(0, 0, 76))), face(129, 54, 22, { ...A }));
+export const safeKeep = () => small(face(44, 54, 28, { ...B, happy: true }), turn(8, 110, 50, card(88, 16, 46, { no: 12, rim: PINK })), heart(84, 20, 16));
+export const safeKid = () => small(face(56, 52, 30, { ...B, happy: true }), face(112, 64, 19, { ...A, happy: true }), heart(96, 22, 18));
 export const safeFake = () => small(phone(38, 10, 42, g(26, 58, 1.5, lock(0, 0, 1))), cross(100, 50, 22));
 export const safeHelp = () => small(box(38, 16, 84, 54, 16, '#FFFFFF', `stroke="${INK}" stroke-width="3"`), `<path d="M62 68l-4 18 20-18z" fill="#FFFFFF" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, box(60, 64, 20, 5, 0, '#FFFFFF'), line('M80 28v18', PINK, 7), dot(80, 58, 4, PINK));
