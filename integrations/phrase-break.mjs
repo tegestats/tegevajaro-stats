@@ -20,8 +20,16 @@ const enc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
 export const splitSentences = t => t.split(/(?<=[。！？!?／])/).filter(Boolean);
 // 文の中は「、」「：」で区切った節も同じく箱にする（文 → 節 → 文節 の順に優先して改行）
 export const splitClauses = t => t.split(/(?<=[、，：])/).filter(Boolean);
+// 「 などの始まりのかっこは次の文節に、」や、などは前の文節につける（行の終わりに「 だけが残らないように）
+export const joinMarks = list =>
+  list
+    .join('\u0000')
+    .replace(/([「『（〈《【［(]+)\u0000/g, '\u0000$1')
+    .replace(/\u0000([」』）〉》】］)、。，！？]+)/g, '$1\u0000')
+    .split('\u0000')
+    .filter(Boolean);
 export function breakText(text) {
-  const phr = s => enc(parser.parse(s).join('\u0000')).replace(/\u0000/g, '<wbr>');
+  const phr = s => enc(joinMarks(parser.parse(s)).join('\u0000')).replace(/\u0000/g, '<wbr>');
   const group = (parts, f) =>
     parts.length < 2 ? f(parts[0] ?? '') : parts.map(p => `<span class="ss">${f(p)}</span>`).join('<wbr>');
   return group(splitSentences(text), s => group(splitClauses(s), phr));

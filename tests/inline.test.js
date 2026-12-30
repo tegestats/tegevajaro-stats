@@ -11,3 +11,14 @@ test('プログラムの中の「<」をタグと読みまちがえず、その�
     assert.match(out, /<p>.*<wbr>.*<\/p>/);
   }
 });
+test('かっこ：行の終わりに「 だけ、行のはじめに 」や、だけが残る切れ目を入れない', () => {
+  for (const t of [
+    'カードをタップして表にして、「友達に登録」を押します。',
+    '前のスマホの「設定」から「別のスマホに移す」を押してください。',
+  ]) {
+    const html = addPhraseBreaks(`<p>${t}</p>`);
+    assert.doesNotMatch(html, /[「『（(](<[^>]*>)*<wbr>/);
+    assert.doesNotMatch(html, /<wbr>(<[^>]*>)*[」』）)、。]/);
+    assert.equal(html.replace(/<[^>]*>/g, ''), t);
+  }
+});
