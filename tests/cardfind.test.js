@@ -44,7 +44,7 @@ test('背番号あつめの色：人数で10段階。100人で最後', () => {
 test('遊び方のページ：書いてあるボタンの名前が画面と同じ。絵に文字を入れない。絵の番号は、いまの選手にいない', async () => {
   const g = fs.readFileSync('src/card/guide.astro', 'utf8'), m = fs.readFileSync('src/card/main.js', 'utf8'), names = [...new Set([...g.matchAll(/「([^」]+)」/g)].map(x => x[1]))];
   assert.ok(names.length >= 5); for (const n of names) assert.ok(m.includes(`'${n}'`), n);
-  const art = await import('../src/card/guideart.js'); for (const [k, f] of Object.entries(art)) { const s = f(); assert.doesNotMatch(s, /<text|style=|NaN|undefined/, k); assert.match(s, /^<svg [^>]*aria-hidden/); }
+  const art = await import('../src/card/guideart.js'); for (const [k, f] of Object.entries(art).filter(x => x[0] !== 'useFaces' && x[0] !== 'FACE_SIZE')) { const s = f(); assert.doesNotMatch(s, /<text|style=|NaN|undefined/, k); assert.match(s, /^<svg [^>]*aria-hidden/); }
   const { readCsv } = await import('../src/lib/data.js'), nos = new Set(readCsv('players').map(p => Number(p.no))), src = fs.readFileSync('src/card/guideart.js', 'utf8');
   for (const n of [4, 12, 3]) assert.ok(src.includes(`no: ${n}`) && !nos.has(n), `絵の ${n} 番`);
 });
@@ -53,4 +53,9 @@ test('安心ガイド：大事な6つが上に見えていて、くわしい説�
   assert.equal((top.match(/\[art\./g) || []).length, 6); for (const w of ['ニックネーム', '保護者', '#9110', '110番', '偽物', '取り消せません']) assert.ok(top.includes(w), w);
   for (const w of ['tegestats.com', '写真に撮って送ったり', '元に戻せない形', '5週間', '2年使われていない', 'ほかのスマホを全部閉じる', '運営者', '顔や指紋の情報', '電子署名']) assert.ok(s.includes(w), w);
   assert.ok(s.includes('id="delete"') && (s.match(/open=\{false\}/g) || []).length === 2);
+});
+test('顔の画像：6つとも、書いてある大きさと合っていて軽い', async () => {
+  const { FACE_SIZE } = await import('../src/card/guideart.js'), js = fs.readFileSync('src/card/faces.js', 'utf8');
+  assert.equal(Object.keys(FACE_SIZE).length, 6);
+  for (const [k, size] of Object.entries(FACE_SIZE)) { const b = fs.readFileSync(`src/card/faces/${js.match(new RegExp(`import ${k} from './faces/([^?]+)`))[1]}`), at = b.indexOf('VP8X') + 12; assert.deepEqual([b.readUIntLE(at, 3) + 1, b.readUIntLE(at + 3, 3) + 1], size, k); assert.ok(b.length < 40000, k); }
 });

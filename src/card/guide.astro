@@ -4,6 +4,7 @@
 import Base from '../layouts/Base.astro';
 import '../styles/card.css';
 import { href } from '../lib/util.js';
+import './faces.js';
 import * as art from './guideart.js';
 const steps = [[art.stepMake, 'make', '作る', '名前と推しだけ'], [art.stepSwap, 'swap', '交換する', '会った人とQRで'], [art.stepKeep, 'collect', '集める', 'カード帳に並ぶ']] as [() => string, string, string, string][];
 const swap = [
