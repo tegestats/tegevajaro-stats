@@ -7,6 +7,7 @@ import { mountTs } from '../scripts/ts.js';
 import { stage } from './stage.js';
 import { touch } from '../scripts/postimage.js';
 import { makeQr, fitQr } from './qr.js';
+import { watchQr, cardQr } from './camera.js';
 import { signPad } from './signpad.js';
 import { h, s, GLINT, cardEl, fitCard, shirt, cardImage } from './view.js';
 import { glowOf, toNext, foilOf, putGlow } from './glow.js';
@@ -535,6 +536,22 @@ function settingsView() {
 // カードの下のボタン。tile：よく使うもの（アイコン・名前・ひとこと）、tool：たまに使うもの（アイコンと名前）。to は、押したときにすることか、ページの URL
 const tile = (ic, name, sub, fn) => h('button', { type: 'button', class: 'cd-tile', on: { click: fn } }, h('span', { class: 'cd-tile-ic' }, icon(ic)), h('span', { class: 'cd-tile-n' }, name), h('span', { class: 'cd-tile-s' }, sub));
 const tool = (ic, name, to) => h(typeof to === 'string' ? 'a' : 'button', { class: 'cd-tool', ...(typeof to === 'string' ? { href: to } : { type: 'button', on: { click: to } }) }, icon(ic), h('span', {}, name));
+// 相手のQRを読む：カメラを開き、交換用のQRが見つかったら、届いたカードの画面へ進む
+function readDialog() {
+  let stop = () => {};
+  const d = dialog('相手のQRを読む', close => {
+    const video = h('video', { class: 'cd-cam', playsinline: true, muted: true, 'aria-label': 'カメラの映像' }), m = msgEl();
+    video.muted = true;   // iPhone は、音なしと書いておかないと画面いっぱいに開いてしまう
+    stop = watchQr(video, text => {
+      const p = cardQr(text, PAGE); if (!p) { m.textContent = 'これは交換用のQRではありません'; return false; }
+      change(x => { x.scan = { p: p.slice(0, 6001), at: Date.now() }; }); close(); go('scan'); return true;
+    }, t => { video.remove(); m.textContent = t; d.querySelector('.cd-camsay').textContent = 'スマホのカメラアプリで相手のQRを読んでも、交換できます'; });
+    return [video, h('p', { class: 'cd-p cd-camsay' }, '相手の画面のQRを、枠いっぱいに映してください'), m];
+  });
+  const away = () => { if (document.hidden && d.querySelector('video')?.srcObject) d.close(); };   // 映しているあいだに画面を離れたら、カメラを止める（許可を聞いているあいだは閉じない）
+  document.addEventListener('visibilitychange', away);
+  d.addEventListener('close', () => { stop(); document.removeEventListener('visibilitychange', away); });
+}
 // 開いた画面：カードと、その下のボタンだけ。交換用のQRは、カードのタップで出す。知らせることがあるときだけ、カードのすぐ下に出す
 function home() {
   const card = sideEl(), small = (t, fn) => h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: fn } }, t);
@@ -542,7 +559,8 @@ function home() {
   const done = saved && h('p', { class: 'cd-msg ok cd-saved', role: 'status' }, 'プロフィールを直しました'); saved = false;
   const left = toNext(S.order.length), spark = () => s('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, s('path', { d: GLINT, fill: foilOf(glow() + 1)[0] }));   // きらきらは、次の光の色
   const hint = left > 0 && h('p', { class: 'cd-next' }, spark(), h('span', {}, `あと${left}人でカードの光が変わります`), spark());
-  return [card, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(), seasonBox(),
+  const read = main([icon('camera'), h('span', {}, '相手のQRを読む')], readDialog); read.classList.add('cd-read');
+  return [card, read, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(), seasonBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
       tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => go('friends'))),

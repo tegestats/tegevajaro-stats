@@ -7,6 +7,8 @@ import qrcode from 'qrcode-generator';
 import { cardData } from '../src/card/data.js';
 import { PLAYERS } from '../src/lib/cardnames.js';
 import { build } from '../tools/card_names.mjs';
+import jsQRmod from 'jsqr';
+import { cardQr } from '../src/card/camera.js';
 import { GLOW_LINES, glowOf, toNext, foilOf } from '../src/card/glow.js';
 import { FRIEND_MAX as FRIENDS } from '../src/lib/cardcore.js';
 import { makeQr, fitQr, QR_CELLS } from '../src/card/qr.js';
@@ -247,4 +249,20 @@ test('カードの光：1人で変わり、1000人まで10段階で、区切り�
   assert.equal(glowOf(0), 0); assert.equal(foilOf(0), null); assert.equal(toNext(0), 1);
   GLOW_LINES.forEach((n, i) => { assert.equal(glowOf(n), i + 1); assert.equal(glowOf(n - 1), i); assert.equal(toNext(n - 1), 1); assert.equal(foilOf(i + 1).length, 5); });
   assert.equal(toNext(FRIENDS), 0); assert.equal(glowOf(FRIENDS), 10);
+});
+
+test('カメラ：交換用のQRだけを受けつけ、映像は送らない・残さない', () => {
+  const page = 'https://tegestats.com/card/', x = 'X' + 'A'.repeat(200);
+  assert.equal(cardQr(page + '#' + x, page), 'A'.repeat(200)); assert.equal(cardQr('https://tegestats.com/card#' + x, page), 'A'.repeat(200));
+  for (const t of ['', 'こんにちは', 'https://example.com/card/#' + x, 'http://tegestats.com/card/#' + x, 'https://tegestats.com/quiz/#' + x, page + '#M' + 'A'.repeat(43), page + '#D' + 'A'.repeat(43), page + '#X<b>', 'javascript:alert(1)#' + x]) assert.equal(cardQr(t, page), '', t);
+  assert.ok(!/fetch|sendBeacon|toBlob|toDataURL|localStorage|MediaRecorder/.test(fs.readFileSync('src/card/camera.js', 'utf8')));
+});
+const qrDots = q => { const on = new Set(); for (const [, x, y, w] of q.d.matchAll(/M(\d+) (\d+)h(\d+)/g)) for (let i = 0; i < +w; i++) on.add(`${+x - 4 + i},${+y - 4}`); return (x, y) => on.has(`${x},${y}`); };
+test('カメラ：いちばん細かいQR（サインと全部の項目）も、部品で読める', async () => {
+  const jsQR = jsQRmod.default || jsQRmod, v = normalizeCard({ ...newCard(await freshKeys()), name: 'ながいなまえのてげさぽ', style: 'あいうえおかきくけこさしすせそ', bio: '宮崎で生まれて大阪で働いています。アウェイで会ったら声をかけてください', acc: { x: 'tegefuku', ig: 'tegefuku' }, show: { acc: true }, warned: true,
+    sign: makePen([Array.from({ length: 110 }, (_, i) => [i * 2 % 150, (i * 37) % 90])]) }).value;
+  const url = 'https://test-tegesta.pages.dev/card/#X', q = await fitQr(qrcode, url, pen => encodeQr(v, Date.now(), pen)); assert.ok(q.n > 60, String(q.n));
+  const k = 7, w = (q.n + 16) * k, img = new Uint8ClampedArray(w * w * 4).fill(255), on = qrDots(q);
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (on(Math.floor(x / k) - 8, Math.floor(y / k) - 8)) img.set([20, 20, 20], (y * w + x) * 4);
+  const r = jsQR(img, w, w, { inversionAttempts: 'dontInvert' }); assert.ok(r?.data.startsWith(url)); assert.equal((await decodeQr(cardQr(r.data, 'https://test-tegesta.pages.dev/card/'), PLAYERS)).ok, true);
 });

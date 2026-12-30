@@ -18,6 +18,11 @@
 .cd-acts .cd-btn { flex: 1 1 140px; }
 .cd-p { font-size: .95rem; line-height: 1.7; }
 .cd-big { font-size: 1.15rem; font-weight: 800; }
+/* 相手のQRを読む：カードのすぐ下のいちばん大きなボタンと、カメラの映像 */
+.cd-read { width: 100%; min-height: 52px; gap: 8px; font-size: 1.05rem; }
+.cd-read svg { width: 24px; height: 24px; }
+.cd-cam { display: block; width: min(100%, 60dvh); aspect-ratio: 1; margin-inline: auto !important; object-fit: cover; border-radius: 14px; background: var(--fg); }
+.cd-camsay { text-align: center; }
 /* 次の光まで、あと何人か：カードのすぐ下で目立たせる */
 .cd-next { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0 auto; padding: 10px 12px; border-radius: 999px; background: #FDE6F2; color: var(--ink); font-size: min(1.08rem, 4.1vw); font-weight: 800; line-height: 1.4; text-align: center; }
 .cd-next svg { flex: none; width: 20px; height: 20px; }
