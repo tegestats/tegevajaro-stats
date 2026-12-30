@@ -11,8 +11,8 @@ export function cardData() {
   // まだ結果のない試合（試合の日に「行った」を押せるように、日付と相手だけ）
   for (const f of readCsv('fixtures')) if (!have.has(dayOf(f.date))) list.push({ day: dayOf(f.date), opp: f.opponent, ha: f.ha, gf: null, ga: null, s: now.season });
   list.sort((a, b) => a.day - b.day);
-  const squad = new Set(readCsv('profiles').map(p => p.name));
-  const players = readCsv('players').map(p => ({ id: Number((p.jl_url.match(/player\/(\d+)\//) || [])[1]) || 0, no: Number(p.no), name: p.name, pos: p.pos, off: SITE.notInSquad.includes(p.name) || !squad.has(p.name) }))
+  const prof = new Map(readCsv('profiles').map(p => [p.name, p])), yo = n => [prof.get(n)?.kana, prof.get(n)?.romaji].filter(Boolean).join(' ');   // yo：カード帳で、よみ・ローマ字でも探せるように
+  const players = readCsv('players').map(p => ({ id: Number((p.jl_url.match(/player\/(\d+)\//) || [])[1]) || 0, no: Number(p.no), name: p.name, pos: p.pos, off: SITE.notInSquad.includes(p.name) || !prof.has(p.name), yo: yo(p.name) }))
     .filter(p => p.id).sort((a, b) => a.no - b.no);
   return { matches: list, players };
 }

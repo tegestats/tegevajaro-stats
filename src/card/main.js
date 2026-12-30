@@ -2,6 +2,7 @@
 import qrcode from 'qrcode-generator';
 import { SHOW, normalizeCard, publicView, sameOshi, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, FRIEND_MAX } from '../lib/cardcore.js';
 import { checkName, checkBio, checkStyle, checkSns, snsUrl, snsName, SNS_KEYS, checkWeb, webUrl, webHost, sortLink, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
+import { norm, indexCard, findCards, choices, filterCount, NO_FILTER } from '../lib/cardfind.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
 import { stage } from './stage.js';
@@ -24,8 +25,6 @@ const jpDate = day => { const [y, m, d] = dateOf(day).split('-').map(Number); re
 const played = m => m.gf !== null;
 const PAGE = location.origin + location.pathname;
 let off = false, view = 'home', arg = null, note = '';
-
-const norm = x => x.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 // ---- 部品 ----
 const btn = (label, fn, cls = 'cd-sub', props = {}) => h('button', { type: 'button', class: 'cd-btn ' + cls, on: { click: fn }, ...props }, label);
@@ -478,7 +477,7 @@ function friendDialog(fk) {
       h('div', { class: 'cd-row' }, btn('このカードを消す', async () => { put(); const y = await ask('交換したカードを消しますか？', '元に戻せません。相手には伝わりません。', '消す', '消さない'); if (y) { dropFriend(fk); close(); } }))];
   });
 }
-let find = '', shelf = 'cards', eye = null;
+let cond = { ...NO_FILTER }, more = false, shelf = 'cards', eye = null;   // cond：カード帳の探し方、more：しぼりこみを開いているか
 // カード帳のカードの絵。画面に近いものだけ作り、遠くなったら外す（1,200枚あっても重くならないように）。作った絵は少しのあいだ取っておき、描き直しで消えないようにする
 const made = new Map();
 const smallCard = k => {
@@ -488,30 +487,55 @@ const smallCard = k => {
   if (made.size > 80) made.delete(made.keys().next().value);
   return e;
 };
-/** カード帳：もらったカードを、会った日ごとに並べる */
-function binder(keys) {
+/** カード帳：もらったカードを並べる。会った日の順なら日ごとに分け、ほかの順なら続けて並べる */
+function binder(list) {
   eye?.disconnect();
   eye = new IntersectionObserver(l => l.forEach(x => { if (!x.isIntersecting) x.target.replaceChildren(); else if (!x.target.firstChild) x.target.append(...[smallCard(x.target.dataset.fk)].filter(Boolean)); }), { rootMargin: '500px 0px' });
-  const days = new Map(); for (const k of keys) { const d = S.friends[k].day; days.set(d, [...(days.get(d) || []), k]); }
   const cell = k => {
     const f = S.friends[k], pic = h('span', { class: 'cd-bk-c', 'data-fk': k, 'aria-hidden': 'true' }); if (made.has(k)) pic.append(smallCard(k)); eye.observe(pic);
     return h('li', {}, h('button', { type: 'button', on: { click: () => friendDialog(k) } }, pic, h('span', { class: 'cd-fn', 'data-noi18n': '' }, f.name), f.met && h('span', { class: 'cd-fd' }, `会うのは${f.met}回目`)));
   };
-  return [...days].sort((a, b) => b[0] - a[0]).map(([d, ks]) => h('section', { class: 'cd-day' }, h('h3', {}, dayLine(d)), h('ul', { class: 'cd-binder' }, ks.map(cell))));
+  const grid = xs => h('ul', { class: 'cd-binder' }, xs.map(x => cell(x.k)));
+  if (!['new', 'old'].includes(cond.sort)) return [grid(list)];
+  const days = new Map(); for (const x of list) { const d = cond.sort === 'old' ? x.f.first || x.f.day : x.f.day; if (!days.has(d)) days.set(d, []); days.get(d).push(x); }
+  return [...days].map(([d, xs]) => h('section', { class: 'cd-day' }, h('h3', {}, dayLine(d)), grid(xs)));
 }
 /** 背番号あつめ：いま持っているカードの推しに、色がつく。番号ごとの人数は出さない（選手の人気くらべにしない） */
 function numbers() {
   const ids = metIds(), all = [...D.players.filter(p => !p.off || ids.has(p.id)), { id: 0, no: 0, name: '箱推し' }], n = all.filter(p => ids.has(p.id)).length;
-  return [h('p', { class: 'cd-p cd-big' }, n === all.length ? '全部そろいました！' : `いま${n}つ`), h('p', { class: 'cd-hint' }, '交換した人の推しに、色がつきます'),
-    h('ul', { class: 'cd-zu' }, all.map(p => h('li', { class: ids.has(p.id) ? 'on' : '' }, shirt(p), h('span', {}, p.name), !ids.has(p.id) && h('span', { class: 'visually-hidden' }, 'まだ'))))];
+  return [h('p', { class: 'cd-p cd-big' }, n === all.length ? '全部そろいました！' : `いま${n}つ`), h('p', { class: 'cd-hint' }, '交換した人の推しに、色がつきます。押すと、その推しのカードが並びます'),
+    h('ul', { class: 'cd-zu' }, all.map(p => { const on = ids.has(p.id), kids = [shirt(p), h('span', {}, p.name)];
+      return h('li', { class: on ? 'on' : '' }, on ? h('button', { type: 'button', on: { click: () => { cond = { ...NO_FILTER, oshi: String(p.id) }; shelf = 'cards'; render(); } } }, kids) : [...kids, h('span', { class: 'visually-hidden' }, 'まだ')]); }))];
 }
 function friendsBox() {
   if (!S.order.length) return view === 'friends' ? panel('交換したカード', h('p', { class: 'cd-p' }, 'まだありません。交換すると、ここに並びます。')) : null;
-  const box = h('div', { class: 'cd-shelf' });
-  const paint = () => box.replaceChildren(...binder(S.order.filter(k => S.friends[k] && norm(S.friends[k].name + ' ' + (S.friends[k].memo || '')).includes(norm(find)))));
+  const box = h('div', { class: 'cd-shelf' }), many = S.order.length > 7;
   const tabs = h('div', { class: 'cd-chips cd-tabs' }, [['cards', 'カード'], ['nos', '背番号あつめ']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(shelf === k), on: { click: () => { shelf = k; render(); } } }, t)));
-  if (shelf === 'nos') box.append(...numbers()); else paint();
-  return panel('交換したカード', tabs, shelf === 'cards' && S.order.length > 7 && clearable(h('input', { type: 'search', placeholder: '名前・メモで検索', 'aria-label': '名前・メモで検索', value: find, on: { input: e => { find = e.target.value; paint(); } } })), box);
+  if (shelf === 'nos') { box.append(...numbers()); return panel('交換したカード', tabs, box); }
+  const all = S.order.filter(k => S.friends[k]).map(k => indexCard(k, S.friends[k], { player: id => byId.get(id), match: d => byDay.get(d), style: styleName })), can = choices(all);
+  for (const k of Object.keys(can)) if (cond[k] && !can[k].includes(cond[k])) cond[k] = '';   // 消したカードにしかなかった条件は外す
+  const say = h('p', { class: 'cd-hint', role: 'status' }), clear = btn('条件を消す', () => { cond = { ...NO_FILTER, sort: cond.sort }; render(); }, 'cd-sub cd-clear');
+  const open = h('button', { type: 'button', class: 'cd-btn cd-sub cd-more', 'aria-expanded': String(more), 'aria-controls': 'cdMore', on: { click: () => { more = !more; form.hidden = !more; open.setAttribute('aria-expanded', String(more)); } } });
+  const paint = () => {
+    const got = findCards(all, cond), n = filterCount(cond), on = n > 0 || !!cond.q.trim();
+    open.textContent = n ? `しぼりこみ中（${n}つ）` : 'しぼる・並べかえる'; open.classList.toggle('on', n > 0);
+    say.textContent = on ? (got.length ? `${got.length}枚見つかりました` : '合うカードがありません') : ''; say.hidden = !on; clear.hidden = !on;
+    box.replaceChildren(...binder(got));
+  };
+  const set = (k, v) => { cond[k] = v; paint(); };
+  const pick = (label, k, list, none = 'すべて') => list.length > 0 && h('label', {}, h('span', {}, label), h('select', { on: { change: e => set(k, e.target.value) } }, none && h('option', { value: '' }, none), list.map(([v, t, own]) => h('option', { value: v, selected: cond[k] === v, 'data-noi18n': !!own }, t))));
+  const flag = (k, t, has) => has && h('button', { type: 'button', 'aria-pressed': String(cond[k]), on: { click: e => { set(k, !cond[k]); e.currentTarget.setAttribute('aria-pressed', String(cond[k])); } } }, t);
+  const mine = new Set(O.styles.map(x => x.name)), oshi = id => { const f = all.find(x => String(x.f.oshi?.id) === id), o = model(f.f).oshi; return [id, o.no ? `${o.no} ${o.name}` : o.name]; };
+  const form = h('div', { class: 'cd-find', id: 'cdMore', hidden: !more },
+    pick('並び順', 'sort', [['new', '最近会った順'], ['old', 'はじめて会った順'], ['met', '会った回数が多い順'], ['name', '名前順'], ['no', '推しの背番号順']], ''),
+    pick('推し', 'oshi', can.oshi.map(oshi)), pick('会った月', 'month', can.month.map(m => [m, `${Number(m.slice(0, 4))}年${Number(m.slice(5))}月`])),
+    pick('試合の相手', 'opp', can.opp.map(x => [x, x])), pick('応援スタイル', 'style', can.style.map(x => [x, x, !mine.has(x)])),
+    h('div', { class: 'cd-chips' }, flag('again', 'また会えた人', all.some(x => x.f.met)), flag('same', '推しがおそろい', all.some(x => x.f.sameOshi)), flag('memo', 'メモあり', all.some(x => x.f.memo))));
+  let t = 0;
+  const words = many && clearable(h('input', { type: 'search', placeholder: '名前・推し・相手・日付など', 'aria-label': 'カードを探す', value: cond.q, on: { input: e => { cond.q = e.target.value; clearTimeout(t); t = setTimeout(paint, 120); } } }));
+  if (!many && !filterCount(cond)) cond = { ...NO_FILTER };
+  paint();
+  return panel('交換したカード', tabs, words, many && open, many && form, h('div', { class: 'cd-found' }, say, clear), box);
 }
 
 // ---- 画像でポスト ----
@@ -640,7 +664,7 @@ function home() {
   return [card, faint, read, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
-      tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => go('friends'))),
+      tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => { cond = { ...NO_FILTER }; more = false; shelf = 'cards'; go('friends'); })),
     h('div', { class: 'cd-tools' },
       tool('image', '画像でポスト', postDialog), tool('gear', '設定', () => go('settings')), tool('shield', '安心ガイド', root.dataset.safety))];
 }

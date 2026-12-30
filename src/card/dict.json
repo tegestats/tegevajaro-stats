@@ -417,5 +417,21 @@
 "背番号あつめに、箱推しが入りました！": "Whole-team love joined your number collection!",
 "全部そろいました！": "You've got them all!",
 "いま{0}つ": "{0} so far",
-"交換した人の推しに、色がつきます": "The favorites of people you've swapped with light up"
+"交換した人の推しに、色がつきます。押すと、その推しのカードが並びます": "The favorites of people you've swapped with light up. Tap one to see their cards",
+"条件を消す": "Clear",
+"しぼりこみ中（{0}つ）": "Filters on ({0})",
+"しぼる・並べかえる": "Filter and sort",
+"{0}枚見つかりました": "Found: {0}",
+"合うカードがありません": "No cards match",
+"最近会った順": "Most recently met",
+"はじめて会った順": "First met first",
+"会った回数が多い順": "Most times met",
+"推しの背番号順": "By favorite's number",
+"会った月": "Month met",
+"試合の相手": "Opponent",
+"また会えた人": "Met again",
+"推しがおそろい": "Same favorite",
+"メモあり": "Has a note",
+"名前・推し・相手・日付など": "Name, favorite, opponent, date…",
+"カードを探す": "Search cards"
 }

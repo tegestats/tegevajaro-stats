@@ -56,6 +56,21 @@
 .cd-ms li + li { border-top: 1px solid var(--line); }
 .cd-dlg .cd-ms { max-height: 46vh; overflow-y: auto; }
 .cd-edit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* カード帳の探すところ：言葉の欄の下に、しぼる・並べかえる（ふだんは閉じておく） */
+.cd-more { width: 100%; }
+.cd-more.on { background: var(--soft); color: var(--ink); }
+.cd-find { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cd-find[hidden] { display: none; }
+.cd-find label { display: grid; gap: 4px; min-width: 0; font-size: .82rem; font-weight: 700; }
+.cd-find select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.cd-find label:first-child, .cd-find .cd-chips { grid-column: 1 / -1; }
+.cd-find .cd-chips:empty { display: none; }
+.cd-find .cd-chips button { min-height: 44px; }
+.cd-found { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cd-found:not(:has(> :not([hidden]))) { display: none; }
+.cd-found p { margin: 0; font-weight: 700; }
+.cd-zu button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 2px; width: 100%; }
+.cd-zu button:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: 10px; }
 /* カード帳：もらったカードを、会った日ごとに並べる。絵（.cd-bk-c）は画面に近いものだけ入るので、高さは先に決めておく */
 .cd-shelf { display: grid; gap: 18px; }
 .cd-shelf > p { margin: 0; text-align: center; }
