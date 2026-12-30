@@ -9,6 +9,7 @@ export const whenTs = () =>
       s.id = 'ts-js';
       s.src = TS_SRC;
       s.async = true;
+      s.onerror = () => s.remove(); // 電波がなくて読めなかったときは外す（次に頼まれたとき、読み直せるように）
       document.head.append(s);
     }
     const t = setInterval(() => {
