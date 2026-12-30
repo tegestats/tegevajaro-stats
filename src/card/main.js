@@ -2,7 +2,7 @@
 import qrcode from 'qrcode-generator';
 import { SHOW, normalizeCard, publicView, sameOshi, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, FRIEND_MAX } from '../lib/cardcore.js';
 import { checkName, checkBio, checkStyle, checkSns, snsUrl, snsName, SNS_KEYS, checkWeb, webUrl, webHost, sortLink, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
-import { norm, indexCard, findCards, choices, filterCount, oshiLevel, NO_FILTER } from '../lib/cardfind.js';
+import { norm, indexCard, findCards, choices, filterCount, oshiLevel, OSHI_LINES, NO_FILTER } from '../lib/cardfind.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
 import { stage } from './stage.js';
@@ -13,6 +13,7 @@ import { signPad } from './signpad.js';
 import { h, s, GLINT, cardEl, giftEl, fitCard, shirt, cardImage } from './view.js';
 import { glowOf, toNext, foilOf, putGlow } from './glow.js';
 import { icon } from './icons.js';
+import { stepMake, stepSwap, stepKeep } from './guideart.js';
 import { DEMO, hasDemo, putDemo, dropDemo } from './demo.js';
 import { alive, calm, turnOut, turnIn } from './shine.js';
 import { S, change, watch, ready, friendOf, setApi, api, setCard, setFriend, setMemo, dropFriend, sync, refresh, inApp, canPasskey, register, addKey, login, useMove, gotMove, wipeAll, handoff, readHandoff, useHandoff, unsaved, pending, isMine, isStopped, closeHere, closeOthers } from './store.js';
@@ -37,6 +38,12 @@ const clearable = i => {
     s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: 'M7 7l10 10M17 7L7 17' }))));
 };
 const link = (label, href) => h('a', { class: 'cd-link', href }, label);
+/** 絵の文字列（guideart.js。自分で書いた決まった絵だけ）を、画面に置ける形にする */
+const art = html => { const t = document.createElement('template'); t.innerHTML = html; return h('span', { class: 'cd-step-a' }, t.content); };
+/** はじめての人に出す、3つのステップ。at：いまどこか（1＝作る、2＝交換する）。1回でも交換したら出さない */
+const steps = at => h('nav', { class: 'cd-steps', 'aria-label': '遊び方' }, h('ol', {}, [[stepMake, 'make', '作る', '名前と推しだけ'], [stepSwap, 'swap', '交換する', '会った人とQRで'], [stepKeep, 'collect', '集める', 'カード帳に並ぶ']].map(([a, id, t, say], i) =>
+  h('li', { class: i + 1 === at ? 'on' : '', 'aria-current': i + 1 === at && 'step' }, h('a', { href: `${root.dataset.guide}#${id}` }, art(a()), h('span', { class: 'cd-step-t' }, h('b', { 'data-noi18n': '' }, String(i + 1)), h('span', {}, t)), h('span', { class: 'cd-step-s' }, say))))),
+  h('p', { class: 'cd-links' }, link('絵で見る遊び方', root.dataset.guide)));
 const safety = () => link('安心して使うために', root.dataset.safety);
 const panel = (title, ...kids) => h('section', { class: 'card cd-panel' }, title && h('h2', { class: 'links-h' }, title), ...kids);
 /** 用が1つだけの画面：文とボタンを中央に、ボタンは横いっぱいに */
@@ -123,7 +130,7 @@ const flip = h('div', { class: 'cd-flip' });
 let homeCard = null, homeKey = '', backSide = null;
 const frontCard = () => {
   const m = myModel(), k = JSON.stringify([m, S.stopped]);
-  if (k !== homeKey || !homeCard) { homeCard = alive(cardEl(m), { enter: true, tap: S.stopped ? null : () => startExchange() }); if (!S.stopped) homeCard.querySelector('.cdc-c').append(h('button', { type: 'button', class: 'cdc-tap' }, 'タップするとQRが出ます')); homeKey = k; }
+  if (k !== homeKey || !homeCard) { homeCard = alive(cardEl(m), { enter: true, tap: S.stopped ? null : () => startExchange() }); if (!S.stopped) homeCard.querySelector('.cdc-c').append(h('button', { type: 'button', class: 'cdc-tap cdc-pill' }, icon('qr'), h('span', {}, 'タップして自分のQRを見せる'))); homeKey = k; }
   return homeCard;
 };
 // 見えていない面も重ねて置いておき、表と裏をいつも同じ大きさにする（高いほうにそろう）
@@ -464,7 +471,7 @@ async function pairStage(f) {
 const nextView = () => [solo(got.again ? 'また会えましたね！' : '友達に登録しました！',
   got.again && h('p', { class: 'cd-met' }, `会うのは${got.f.met}回目`), got.again && h('p', { class: 'cd-hint' }, `はじめて会った日：${jpDate(got.f.first)}`),
   got.pair, got.no && h('p', { class: 'cd-p' }, got.no.no ? `背番号あつめに、${got.no.no}番が入りました！` : '背番号あつめに、箱推しが入りました！'), got.deep && h('p', { class: 'cd-p' }, got.deep.no ? `背番号あつめの、${got.deep.no}番の色が濃くなりました！` : '背番号あつめの、箱推しの色が濃くなりました！'),
-  got.lit && !!S.card && h('p', { class: 'cd-p' }, 'カードの光が変わりました！'), h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
+  got.lit && !!S.card && h('p', { class: 'cd-p' }, 'カードの光が変わりました！'), h('p', { class: 'cd-p cd-big' }, '次は、あなたのカードを渡そう'), S.card && h('p', { class: 'cd-hint' }, 'もう渡していたら、これで完了です'),
   !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), duo(back(), main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest')))))];
 
 // ---- 交換したカード ----
@@ -510,7 +517,8 @@ function binder(list) {
 /** 背番号あつめ：いま持っているカードの推しに、色がつく。人数が多いほど濃い（oshiLevel の10段階）。人数の数字は出さない（選手の人気くらべにしない） */
 function numbers() {
   const ids = oshiCount(), all = [...D.players.filter(p => !p.off || ids.has(p.id)), { id: 0, no: 0, name: '箱推し' }], n = all.filter(p => ids.has(p.id)).length;
-  return [h('p', { class: 'cd-p cd-big' }, n === all.length ? '全部そろいました！' : `いま${n}つ`), h('p', { class: 'cd-hint' }, '交換した人の推しに色がつき、同じ推しの人が増えるほど濃くなります。押すと、その推しのカードが並びます'),
+  return [h('p', { class: 'cd-p cd-big' }, n === all.length ? '全部そろいました！' : `いま${n}つ`), h('p', { class: 'cd-hint' }, '交換した人の推しに、色がつきます。押すと、カードが並びます'),
+    h('div', { class: 'cd-lg' }, h('span', {}, '1人'), ...OSHI_LINES.map((_, i) => h('i', { class: `cd-z${i + 1}`, 'aria-hidden': 'true' })), h('span', {}, '100人')),
     h('ul', { class: 'cd-zu' }, all.map(p => { const on = ids.has(p.id), kids = [shirt(p), h('span', {}, p.name), oshiLevel(ids.get(p.id)) === 10 && [1, 2, 3].map(i => s('svg', { viewBox: '0 0 100 100', class: `cd-zg cd-zg${i}`, 'aria-hidden': 'true' }, s('path', { d: GLINT })))];
       return h('li', { class: on ? `on cd-z${oshiLevel(ids.get(p.id))}` : '' }, on ? h('button', { type: 'button', on: { click: () => { cond = { ...NO_FILTER, oshi: String(p.id) }; shelf = 'cards'; render(); } } }, kids) : [...kids, h('span', { class: 'visually-hidden' }, 'まだ')]); }))];
 }
@@ -672,11 +680,11 @@ function home() {
   const hint = left > 0 && h('p', { class: 'cd-next' }, spark(), h('span', {}, `あと${left}人でカードの光が変わります`), spark());
   const read = main([icon('camera'), h('span', {}, '相手のQRを読む')], readDialog); read.classList.add('cd-read');
   const faint = accOff() && h('p', { class: 'cd-hint cd-offsay' }, 'うすいアイコンは、相手には渡りません');
-  return [card, faint, read, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(),
+  return [card, faint, read, S.order.length ? hint : steps(2), done, newsBox(), unsavedBox(), appBox() || saveBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
       tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => openBook())),
-    h('div', { class: 'cd-tools' },
+    h('div', { class: 'cd-tools' }, tool('book', '遊び方', root.dataset.guide),
       tool('image', '画像でポスト', postDialog), tool('gear', '設定', () => go('settings')), tool('shield', '安心ガイド', root.dataset.safety))];
 }
 function moveView() {
@@ -710,7 +718,7 @@ function render() {
   if (view === 'qr' && S.stopped) view = 'home';
   if (['home', 'qr', 'show', 'fix', 'settings', 'friends'].includes(view) && !S.card) { view = 'home'; stack = ['home']; }
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
-    : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
+    : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), !S.order.length && steps(1), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
     : view === 'show' ? showView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
   if (!off && S.card && ['settings', 'friends'].includes(view)) parts.push(bar());
   root.replaceChildren(...parts.flat().filter(Boolean));

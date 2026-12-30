@@ -56,6 +56,37 @@
 .cd-ms li + li { border-top: 1px solid var(--line); }
 .cd-dlg .cd-ms { max-height: 46vh; overflow-y: auto; }
 .cd-edit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* はじめての人の3つのステップ：絵・番号と名前・ひとこと。いまのステップだけ、淡いピンクの面にする */
+.cd-steps { display: grid; gap: 8px; }
+.cd-steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cd-steps li { display: grid; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.cd-steps li.on { background: var(--soft); border: 2px solid var(--brand); }
+.cd-steps li a { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 4px; color: var(--fg); text-decoration: none; text-align: center; border-radius: inherit; }
+.cd-steps li a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.cd-step-a { display: block; width: min(100%, 104px); }
+.cd-step-a svg { display: block; width: 100%; height: auto; }
+.cd-step-t { display: flex; align-items: center; gap: 5px; font-size: .98rem; font-weight: 800; }
+.cd-step-t b { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; font-size: .82rem; }
+.cd-step-s { font-size: .76rem; line-height: 1.4; color: var(--muted); }
+@media (max-width: 359px) { .cd-steps li a { padding-inline: 2px; } .cd-step-t { gap: 3px; font-size: .86rem; white-space: nowrap; } .cd-step-t b { width: 18px; height: 18px; font-size: .72rem; } .cd-step-s { font-size: .68rem; } }
+/* 遊び方のページ（/card/guide/）：1つの絵に、短い文を1つか2つ */
+.cd-guide { display: grid; gap: 14px; max-width: 900px; margin-inline: auto; }
+.cd-guide section { scroll-margin-top: 70px; }
+.cd-guide .cd-steps li { background: #fff; }
+.cd-guide h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.cd-guide h2 b { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 1rem; }
+.cd-guide p { margin: 0; font-size: .95rem; line-height: 1.7; }
+.cd-g-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 20px 16px; }
+@media (min-width: 640px) { .cd-g-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cd-g-grid > li { display: grid; align-content: start; gap: 6px; }
+.cd-g-grid svg { display: block; width: 100%; height: auto; }
+.cd-g-grid h3 { margin: 4px 0 0; font-size: 1.02rem; color: var(--fg); }
+.cd-g-grid h3 span { color: var(--ink); }
+.cd-g-qa { display: grid; gap: 12px; margin: 8px 0 0; }
+.cd-g-qa dt { font-weight: 800; }
+.cd-g-qa dd { margin: 2px 0 0; font-size: .95rem; line-height: 1.7; }
+.cd-g-go { display: flex; justify-content: center; }
+.cd-g-go .cd-btn { width: 100%; max-width: 400px; min-height: 52px; font-size: 1.05rem; text-decoration: none; }
 /* カード帳の探すところ：言葉の欄の下に、しぼる・並べかえる（ふだんは閉じておく） */
 .cd-more { width: 100%; }
 .cd-more.on { background: var(--soft); color: var(--ink); }
@@ -106,6 +137,10 @@
 .cd-z9 { --t: #E62E8B; --b: #E62E8B; --n: #FFFFFF; }
 .cd-z10 { --t: #B01A67; --b: #E62E8B; --n: #FFFFFF; }
 .cd-zu li:is(.cd-z9, .cd-z10) { color: #fff; }
+/* 色の見本：左が1人、右が100人 */
+.cd-lg { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: .78rem; font-weight: 700; }
+.cd-lg i { width: 18px; height: 18px; box-sizing: border-box; border-radius: 5px; background: var(--t); border: 1px solid var(--line); }
+.cd-lg span { margin-inline: 5px; }
 .cd-zg { position: absolute; width: 13px; fill: #fff; pointer-events: none; }
 .cd-zg1 { left: 7px; top: 6px; } .cd-zg2 { right: 6px; top: 12px; width: 10px; } .cd-zg3 { right: 9px; top: 48px; }
 /* また会えたとき・推しがちがう2人が並ぶところ */
@@ -217,7 +252,7 @@
 .cd-tile-ic svg { width: 28px; height: 28px; }
 .cd-tile-n { font-size: 1rem; font-weight: 800; color: var(--fg); line-height: 1.35; }
 .cd-tile-s { font-size: .8rem; color: var(--muted); }
-.cd-tools { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 18px; background: var(--soft); }
+.cd-tools { display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; border-radius: 18px; background: var(--soft); }
 .cd .cd-tool { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 56px; padding: 7px 2px 6px; border-radius: 14px; color: var(--fg); font-size: .8rem; font-weight: 700; line-height: 1.35; text-align: center; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background .15s; }
 .cd-tool svg { width: 24px; height: 24px; color: var(--brand); }
 .cd .cd-tile:active { transform: scale(.97); background: var(--soft); }

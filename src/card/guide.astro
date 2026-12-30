@@ -1,0 +1,49 @@
+---
+// 遊び方（/card/guide/）。テスト用サイトだけ（astro.config.mjs の cardPages）。絵は guideart.js（文字は入れない）、文は短く・むずかしい言葉を使わない
+// 画面のボタンの名前や動きを変えたら、ここも直す
+import Base from '../layouts/Base.astro';
+import '../styles/card.css';
+import { href } from '../lib/util.js';
+import * as art from './guideart.js';
+const steps = [[art.stepMake, 'make', '作る', '名前と推しだけ'], [art.stepSwap, 'swap', '交換する', '会った人とQRで'], [art.stepKeep, 'collect', '集める', 'カード帳に並ぶ']] as [() => string, string, string, string][];
+const swap = [
+  [art.show, '見せる人', '自分のカードをタップ', 'カードが裏返って、QRが出ます。'],
+  [art.read, '読む人', '「相手のQRを読む」を押す', 'カメラが開くので、相手のQRを映します。'],
+  [art.open, '読んだ人', '届いたカードをめくる', 'カードをタップして表にして、「友達に登録」を押します。'],
+  [art.both, 'ふたりで', '役を入れかえて、もう1回', 'おたがいのカードが届いたら、交換は完了です。'],
+] as [() => string, string, string, string][];
+const joy = [
+  [art.book, 'カード帳', '「交換したカード」を押すと、会った日ごとに並びます。名前や推し、試合の相手でも探せます。'],
+  [art.numbers, '背番号あつめ', '交換した人の推しの番号に、色がつきます。同じ推しの人が増えるほど、濃くなります。'],
+  [art.glow, 'カードの光', '交換した人が増えると、自分のカードの光が変わります。'],
+  [art.again, 'また会えた', '別の日にもう一度交換すると、会った回数が増えます。はじめて会った日も残ります。'],
+  [art.same, '推しがおそろい', '推しが同じ人と交換すると、特別な演出が出ます。'],
+] as [() => string, string, string][];
+const qa = [
+  ['相手がまだカードを作っていないときは？', 'スマホのカメラでQRを読んでもらえば、カードを渡せます。相手は、そのあと自分のカードを作れます。'],
+  ['QRが読めないときは？', 'QRは1分ごとに新しくなります。相手に画面を明るくしてもらって、いま出ているQRを読んでください。'],
+  ['渡したあとに、カードを直したら？', '相手が持っているカードは、前のままです。次に会ったときに交換すると、新しくなります。'],
+  ['会っていない人とも交換できる？', 'できません。会った人とだけ交換する遊びです。SNSには「画像でポスト」でカードの絵を見せられます。'],
+  ['スマホを変えるときは？', '新しいスマホを用意して、前のスマホの「設定」から「別のスマホに移す」を押してください。'],
+] as [string, string][];
+---
+<Base current="card" title="テゲサポカードの遊び方" noBeacon description="テゲサポカードの遊び方を、絵で説明します。カードを作って、会った人とQRで交換して、集めます（非公式サポーターサイト）。">
+  <Fragment slot="lead">カードを作って、会ったテゲサポと交換して、集める遊びです。</Fragment>
+  <div class="cd-guide">
+    <nav class="cd-steps" aria-label="遊び方"><ol>{steps.map(([a, id, t, say], i) => <li><a href={`#${id}`}><span class="cd-step-a" set:html={a()} /><span class="cd-step-t"><b data-noi18n>{i + 1}</b><span>{t}</span></span><span class="cd-step-s">{say}</span></a></li>)}</ol></nav>
+    <section class="card" id="make"><h2 class="links-h"><b data-noi18n>1</b><span>カードを作る</span></h2>
+      <ul class="cd-g-grid cd-g-one"><li><Fragment set:html={art.make()} /><p>ニックネームと、推しを選ぶだけです。サインや自己紹介は、あとから足せます。</p></li></ul>
+    </section>
+    <section class="card" id="swap"><h2 class="links-h"><b data-noi18n>2</b><span>会った人と交換する</span></h2>
+      <ol class="cd-g-grid">{swap.map(([a, who, t, say]) => <li><Fragment set:html={a()} /><h3><span>{who}</span></h3><p><strong>{t}</strong></p><p>{say}</p></li>)}</ol>
+    </section>
+    <section class="card" id="collect"><h2 class="links-h"><b data-noi18n>3</b><span>集めて楽しむ</span></h2>
+      <ul class="cd-g-grid">{joy.map(([a, t, say]) => <li><Fragment set:html={a()} /><h3>{t}</h3><p>{say}</p></li>)}</ul>
+    </section>
+    <section class="card"><h2 class="links-h">こんなときは</h2>
+      <dl class="cd-g-qa">{qa.map(([q, a]) => <div><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+    </section>
+    <p class="cd-g-go"><a class="cd-btn cd-main" href={href('card/')}>カードの画面へ</a></p>
+    <p class="cd-links"><a class="cd-link" href={href('card/safety/')}>安心して使うために</a></p>
+  </div>
+</Base>

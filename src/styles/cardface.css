@@ -67,6 +67,9 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
 .cdc-qr { width: 89cqw; aspect-ratio: 1; display: grid; place-content: center; justify-items: center; gap: 12px; }
 .cdc-qr:has(.cd-qr) { place-content: stretch; }
 .cdc-qr .cd-qr { width: 100%; border-radius: 10px; }
+/* 自分のカードの下の「タップして自分のQRを見せる」：押せることがひと目でわかるように、ボタンの形にする */
+.cdc-c > button.cdc-pill { display: flex; align-items: center; justify-content: center; gap: .4em; box-sizing: border-box; align-self: stretch; padding: .5em .8em; border-radius: 999px; background: #fff; border: 1.5px solid var(--brand); color: var(--ink); font-size: .95em; }
+.cdc-pill svg { flex: none; width: 1.5em; height: 1.5em; }
 /* 裏向きで届いたカード：めくるまで、中身は出さない */
 .cdc-gift .cdc-heart { position: relative; width: 15em; fill: var(--brand); }
 .cdc-gift .cdc-ray { top: 50%; }

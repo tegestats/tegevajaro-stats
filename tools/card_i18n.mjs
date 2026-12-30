@@ -13,7 +13,7 @@ export function missing() {
   }
   const o = JSON.parse(read('src/card/options.json')); for (const x of o.styles) { see(x.name); } for (const b of o.bios) see(b);
   for (const b of o.bios) see(b);
-  for (const m of read('src/card/safety.astro').matchAll(/'([^'\n]*[ぁ-ん][^'\n]*)'/g)) see(m[1]);
+  for (const m of (read('src/card/safety.astro') + read('src/card/guide.astro').replace(/^\s*\/\/.*$/gm, '')).matchAll(/'([^'\n]*[ぁ-ん][^'\n]*)'/g)) see(m[1]);
   return [...out];
 }
 if (import.meta.url === new URL(process.argv[1], 'file:').href) console.log(missing().join('\n'));

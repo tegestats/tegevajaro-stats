@@ -41,3 +41,10 @@ test('背番号あつめの色：人数で10段階。100人で最後', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5, 9, 10, 20, 30, 50, 69, 70, 99, 100, 1200].map(oshiLevel), [0, 1, 2, 3, 3, 4, 4, 5, 6, 7, 8, 8, 9, 9, 10, 10]);
   const css = fs.readFileSync('src/styles/card.css', 'utf8'); OSHI_LINES.forEach((_, i) => assert.ok(css.includes(`.cd-z${i + 1} {`)));
 });
+test('遊び方のページ：書いてあるボタンの名前が画面と同じ。絵に文字を入れない。絵の番号は、いまの選手にいない', async () => {
+  const g = fs.readFileSync('src/card/guide.astro', 'utf8'), m = fs.readFileSync('src/card/main.js', 'utf8'), names = [...new Set([...g.matchAll(/「([^」]+)」/g)].map(x => x[1]))];
+  assert.ok(names.length >= 5); for (const n of names) assert.ok(m.includes(`'${n}'`), n);
+  const art = await import('../src/card/guideart.js'); for (const [k, f] of Object.entries(art)) { const s = f(); assert.doesNotMatch(s, /<text|style=|NaN|undefined/, k); assert.match(s, /^<svg [^>]*aria-hidden/); }
+  const { readCsv } = await import('../src/lib/data.js'), nos = new Set(readCsv('players').map(p => Number(p.no))), src = fs.readFileSync('src/card/guideart.js', 'utf8');
+  for (const n of [4, 12, 3]) assert.ok(src.includes(`no: ${n}`) && !nos.has(n), `絵の ${n} 番`);
+});
