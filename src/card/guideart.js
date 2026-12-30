@@ -76,4 +76,4 @@ export const safeQr = () => small(face('bSoft', 30, 52, 52), phone(60, 12, 40, g
 export const safeKeep = () => small(face('bSmile', 44, 54, 68), turn(8, 110, 50, card(88, 16, 46, { no: 12, rim: PINK })), heart(84, 20, 16));
 export const safeKid = () => small(face('bSmile', 50, 50, 76), face('cSmile', 119, 60, 56), heart(100, 20, 14));
 export const safeFake = () => small(phone(38, 10, 42, g(26, 58, 1.5, lock(0, 0, 1))), cross(100, 50, 22));
-export const safeHelp = () => small(box(38, 16, 84, 54, 16, '#FFFFFF', `stroke="${INK}" stroke-width="3"`), `<path d="M62 68l-4 18 20-18z" fill="#FFFFFF" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, box(60, 64, 20, 5, 0, '#FFFFFF'), line('M80 28v18', PINK, 7), dot(80, 58, 4, PINK));
+export const safeHelp = () => small(`<path d="M54 16h52a16 16 0 0116 16v22a16 16 0 01-16 16H78L58 86l4-16h-8a16 16 0 01-16-16V32a16 16 0 0116-16z" fill="#FFFFFF" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, line('M80 28v18', PINK, 7), dot(80, 58, 4, PINK));   // 吹き出しは、しっぽまで1本の線で描く（重ねると、つなぎ目に細い線が残る）
