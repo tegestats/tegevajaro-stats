@@ -167,6 +167,9 @@
 .cd-link { color: var(--ink); font-weight: 700; font-size: .88rem; padding: 8px 0; }
 .cd-pair h3 { margin: 0 0 4px; font-size: .92rem; color: var(--ink); }
 .cd-ts:empty { display: none; }
+.cd-ts-say { display: none; margin: 0 0 10px; font-weight: 700; line-height: 1.5; }
+.cd-ts.on { position: fixed; z-index: 60; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(340px, calc(100vw - 24px)); padding: 18px 16px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 100vmax rgba(40, 20, 32, .45); text-align: center; }   /* 保存を待っているあいだに、チェックが要るとき */
+.cd-ts.on .cd-ts-say { display: block; }
 .cd-dlg { box-sizing: border-box; width: min(520px, calc(100vw - 20px)); max-height: 90dvh; overflow-y: auto; border: 0; border-radius: 18px; padding: 16px; color: var(--fg); background: #fff; }
 .cd-dlg[open] { display: grid; grid-auto-rows: max-content; gap: 10px; }   /* 行を中身の高さのままにする（窓の高さの上限で、カードの行がつぶれて重ならないように） */
 .cd-dlg::backdrop { background: rgb(58 50 54 / .45); }

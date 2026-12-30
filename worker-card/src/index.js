@@ -29,8 +29,10 @@ async function turnstile(token, env, ip, allowed) {
   const form = new FormData(); form.append('secret', env.TURNSTILE_SECRET); form.append('response', token); if (ip) form.append('remoteip', ip);
   const hosts = [...allowed.map(o => new URL(o).hostname), ...(env.TEST_MODE === '1' ? ['example.com'] : [])];   // テスト用キーは example.com を返す
   try {
-    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form }), d = r.ok ? await r.json() : {};
-    return d.success === true && (!d.action || d.action === 'card') && hosts.includes(d.hostname);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form }), d = await r.json().catch(() => ({}));
+    const ok = d.success === true && (!d.action || d.action === 'card') && hosts.includes(d.hostname);
+    if (!ok) console.error('turnstile', r.status, (d['error-codes'] || []).join(), d.action || '', d.hostname || '');   // 断った理由だけ（人の情報は入れない）
+    return ok;
   } catch { return false; }
 }
 

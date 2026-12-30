@@ -22,7 +22,11 @@ import { S, change, watch, ready, friendOf, setApi, api, setCard, setFriend, set
 
 const root = document.getElementById('cardApp'), D = JSON.parse(document.getElementById('card-data').textContent), O = D.options;
 setApi(root.dataset.api);
-const ts = mountTs(document.getElementById('cardTs'), 'card');
+// ボット対策：人の操作（チェック）が要るときは tsAsk が立つ。保存を待っているあいだだけ、画面のまん中に出す（ふだんはページの下にあって気づけないため）
+const tsForm = document.getElementById('cardTs'); let tsAsk = false;
+const ts = mountTs(tsForm, 'card', { 'before-interactive-callback': () => { tsAsk = true; }, 'after-interactive-callback': () => { tsAsk = false; } });
+/** 保存しそうになったら、先に確認をすませておく（押してから待つと、iPhone は顔認証を出してくれないことがある） */
+const warm = () => { if (!off && navigator.onLine) { whenTs(); ts.render().catch(() => {}); } };
 const byDay = new Map(D.matches.map(m => [m.day, m])), byId = new Map(D.players.map(p => [p.id, p]));
 const styleName = v => (typeof v === 'string' ? v : O.styles.find(x => x.id === v)?.name || '');   // 一覧の番号か、自分の言葉
 const jpDate = day => { const [y, m, d] = dateOf(day).split('-').map(Number); return `${y}/${m}/${d}`; };
@@ -172,7 +176,7 @@ function maker(mode) {
   const msg = msgEl(), count = h('span', { class: 'cd-count', 'data-noi18n': '' });
   const paint = () => { const n = cardEl({ ...model(view0(), { sample: !checkName(d.name, PLAYERS).ok }), glow: 0 }); card.replaceWith(n); card = n; count.textContent = `${[...d.name.trim()].length}/12`; change(x => { x.draft = { ...x.draft, name: d.name, oshi: d.oshi }; }); };
   const input = h('input', { type: 'text', id: 'cdName', autocomplete: 'off', enterkeyhint: 'done', placeholder: SAMPLE, value: d.name, 'aria-describedby': 'cdNameHint',
-    on: { input: () => { d.name = input.value; const r = checkName(d.name, PLAYERS); msg.textContent = d.name.trim() && !r.ok ? r.error : ''; paint(); } } });
+    on: { input: () => { warm(); d.name = input.value; const r = checkName(d.name, PLAYERS); msg.textContent = d.name.trim() && !r.ok ? r.error : ''; paint(); } } });
   const nums = oshiList(d.oshi, o => { d.oshi = o; paint(); });
   requestAnimationFrame(() => { const b = nums.querySelector('[aria-pressed="true"]'); if (b) nums.scrollTop = b.offsetTop - nums.offsetTop - 60; });   // 選んである人が見えるところから
   const ok = main(mode === 'guest' ? 'このカードで交換する' : 'このカードに決めた！', () => busy(ok, msg, async () => {
@@ -185,7 +189,7 @@ function maker(mode) {
     });
     if (mode === 'guest') { const f = S.friends[S.order[0]]; if (f?.sameOshi) await pairStage(f); startExchange(); return; }
     // 顔認証をやめた・電波がないときも、カードはこのスマホにできている。ホームへ進み、あとで保存できるようにする
-    let why = ''; try { await saveCard(); } catch (e) { why = e.message; }
+    let why = ''; try { await saveCard(msg); } catch (e) { why = e.message; }
     go('home'); if (why) { note = why; render(); root.querySelector('.cd-later')?.scrollIntoView({ block: 'center' }); }
   }));
   const out = h('div', { class: 'cd-make' }, card,
@@ -200,20 +204,25 @@ function maker(mode) {
   return out;
 }
 const backBtn = () => { const m = msgEl(), b = btn('前に作ったカードを顔認証で開く', () => busy(b, m, async () => { await login(); go(S.scan ? 'scan' : 'home'); })); return h('div', {}, b, m); };
-async function saveCard() {
+async function saveCard(m) {
   if (inApp() && !canPasskey()) throw new Error('この画面では顔認証を使えませんでした。SafariかChromeで開いてください');
   if (!navigator.onLine) throw new Error('いまは電波がありません。つながったら、もう一度お試しください');
-  whenTs(); ts.render().catch(() => {});   // 待たない（部品が読めないと、いつまでも終わらないので）。読めていなければ、読み直す
-  for (let i = 0; i < 40 && !ts.token; i++) await new Promise(r => setTimeout(r, 150));
+  warm();   // 待たない（部品が読めないと、いつまでも終わらないので）。読めていなければ、読み直す
+  const from = Date.now(); if (!ts.token) m.textContent = '確認しています…';
+  try {
+    while (!ts.token && Date.now() - from < (tsAsk ? 60000 : 10000)) { tsForm.classList.toggle('on', tsAsk); await new Promise(r => setTimeout(r, 150)); }
+  } finally { tsForm.classList.remove('on'); }
   if (!ts.token) throw new Error('確認中です。少し待ってから、もう一度お試しください');
-  const t = ts.token; try { await register(t); } finally { ts.reset(); }
+  if (Date.now() - from > 2500) throw new Error('確認できました。「顔認証で保存する」を押してください');   // 押してから時間がたつと、顔認証が出ないことがある
+  m.textContent = ''; const t = ts.token; try { await register(t); } finally { ts.reset(); }
 }
 // まだ保存していないカード：顔認証をすすめる
 function saveBox() {
   if (S.token) return null;
   const m = msgEl();
   if (S.keyed) { m.classList.add('ok'); return panel('もう一度、顔認証で開いてください', h('p', { class: 'cd-p' }, 'しばらく使っていなかったので、確認をお願いします。'), backBtn(), h('p', { class: 'cd-links' }, h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: restartDialog } }, 'どうしても開けないとき'))); }
-  const b = main('顔認証で保存する', () => busy(b, m, async () => { await saveCard(); render(); }));
+  warm();
+  const b = main('顔認証で保存する', () => busy(b, m, async () => { await saveCard(m); render(); }));
   if (note) m.textContent = note; m.classList.add('cd-later');
   return panel('カードを保存しましょう', h('p', { class: 'cd-p' }, '顔認証を1回すると、自分のカードと交換したカードが自動で保存されます。'), h('p', { class: 'cd-hint' }, '保存しないままだと、しばらく開かないうちに、スマホから消えることがあります'), h('div', { class: 'cd-row' }, b), m, backBtn());
 }
@@ -776,6 +785,7 @@ const dropOld = () => {
 };
 for (const e of ['online', 'offline']) addEventListener(e, () => { if (view === 'home') render(); });
 keepPage(root.dataset.sw);
+tsForm.prepend(h('p', { class: 'cd-ts-say', role: 'status' }, 'ボット対策の確認です。チェックを入れてください'));
 ready().then(() => { dropOld(); takeHash(); base(); render(); refresh(); });
 addEventListener('hashchange', () => { if (takeHash()) { base(); document.querySelectorAll('.cd-dlg[open]').forEach(d => d.close()); render(); } });
 // お休みかどうか。5分以内に聞いていれば、もう聞かない（QRを読むたびにページが開くので）

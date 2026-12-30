@@ -1,5 +1,5 @@
 // Turnstile（ボット対策）の共通部品。1ページに複数のフォームがあっても、スクリプトは1回だけ読み込む
-// mountTs(form, action)：フォームが見えてきたら（または触ったら）その中の .ts に作る。st.token に確認の結果が入る
+// mountTs(form, action, more)：more は Turnstile に足す設定（人の操作が要るときの知らせなど）。フォームが見えてきたら（または触ったら）その中の .ts に作る。st.token に確認の結果が入る
 const TS_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 export const whenTs = () =>
   new Promise(res => {
@@ -20,7 +20,7 @@ export const whenTs = () =>
     }, 150);
   });
 
-export function mountTs(form, action) {
+export function mountTs(form, action, more = {}) {
   const st = { id: undefined, token: '', busy: false };
   st.render = async () => {
     if (st.id !== undefined || st.busy) return;
@@ -40,6 +40,7 @@ export function mountTs(form, action) {
       'error-callback': () => {
         st.token = '';
       },
+      ...more,
     });
   };
   st.reset = () => {

@@ -550,5 +550,8 @@
 "このスマホの中身を消す": "Clear this phone",
 "このスマホの中身を消して、はじめから作れるようにします。": "This clears the card data on this phone so you can start again.",
 "まだ保存していないカードとメモは、元に戻せません。サーバーに保存したカードは消えないので、顔認証が使えるようになれば、また開けます": "Cards and notes that were not saved cannot be recovered. Your saved card stays on the server, so you can open it again if Face ID works again",
-"新しいスマホで「前に作ったカードを顔認証で開く」を押すと、元に戻ります。開けないときは、前のスマホの「設定」から「別のスマホに移す」を使ってください。": "On your new phone, tap \"Open my card with Face ID\" to get it back. If that doesn't work, use \"Move to another phone\" in Settings on your old phone."
+"新しいスマホで「前に作ったカードを顔認証で開く」を押すと、元に戻ります。開けないときは、前のスマホの「設定」から「別のスマホに移す」を使ってください。": "On your new phone, tap \"Open my card with Face ID\" to get it back. If that doesn't work, use \"Move to another phone\" in Settings on your old phone.",
+"確認できました。「顔認証で保存する」を押してください": "All set. Now tap \"Save with Face ID\"",
+"ボット対策の確認です。チェックを入れてください": "Quick check that you're not a bot. Please tick the box",
+"確認しています…": "Checking…"
 }
