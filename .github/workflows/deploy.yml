@@ -34,7 +34,10 @@ jobs:
       - run: npm audit --audit-level=critical --omit=dev
       - run: npm audit --audit-level=high --omit=dev
         continue-on-error: true
+      # QUIZ_KEY：クイズの問題（暗号の src/quiz/vault.enc）を開く鍵。使うのはテストと組み立ての2つだけなので、ほかの作業には渡さない（docs/quiz.md）
       - run: npm test
+        env:
+          QUIZ_KEY: ${{ secrets.QUIZ_KEY }}
       # リンクカードの画像（約450枚）を前回のビルドから使い回す（中身が同じ画像は作り直さない。src/lib/shareimg.js）
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -42,6 +45,8 @@ jobs:
           key: share-${{ github.run_id }}
           restore-keys: share-
       - run: npm run build
+        env:
+          QUIZ_KEY: ${{ secrets.QUIZ_KEY }}
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

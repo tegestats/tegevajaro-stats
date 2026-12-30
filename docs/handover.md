@@ -43,7 +43,7 @@ Cloudflare のアカウントを替えるときは、Worker と D1 を作り直�
 | `TEST_SITE_PASSWORD` | テスト用サイト（`test-site/`） |
 | カードの控えの鍵ファイル | 控えを取るパソコン（`tools/card_backup.mjs`。場所は `CARD_BACKUP_KEY` で変えられる） |
 
-- GitHub Actions に登録する秘密の値はない。（クイズを本番に出すときだけ `QUIZ_KEY` を入れる → `docs/quiz.md`）
+- GitHub Actions に登録する秘密の値は `QUIZ_KEY` だけ（クイズの問題を開く鍵。`docs/quiz.md`）。
 - クイズの問題は暗号（`src/quiz/vault.enc`）で入っている。開く鍵は運営の PC の `~/.tegesta/quiz.key`。これだけは作り直すと開けなくなるので、引き継ぐときに直接渡す。
 - Turnstile のサイトキー・アクセス解析のトークン（`src/config/site.js`）と、IndexNow の鍵（`public/` と `.github/workflows/deploy.yml`）は、公開してよい値。持ち主のアカウントにひもづくので、これも入れかえる。
 

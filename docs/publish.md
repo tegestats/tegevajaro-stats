@@ -16,7 +16,7 @@
 ## GitHub Pages と独自ドメインのはじめの設定
 別の Organization やリポジトリで公開するときに、1回だけ行う。いまの本番も、この設定で動いている。
 
-1. リポジトリの Settings → Pages → 「Build and deployment」の Source を **GitHub Actions** にする（ブランチからの公開ではない）。`deploy.yml` に要る秘密の値はない
+1. リポジトリの Settings → Pages → 「Build and deployment」の Source を **GitHub Actions** にする（ブランチからの公開ではない）。`deploy.yml` に要る秘密の値は、クイズの鍵 `QUIZ_KEY` だけ（`docs/quiz.md`）
 2. Organization の Settings → Pages → 「Verified domains」でドメインを確認ずみにする（ほかの人に横取りされないため。表示された TXT レコードを DNS に足す）
 3. リポジトリの Settings → Pages → 「Custom domain」にドメインを入れる。Actions で公開しているので、`CNAME` ファイルは要らない
 4. ドメインを買った会社の画面で DNS を設定する
