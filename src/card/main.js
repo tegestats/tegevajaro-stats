@@ -13,6 +13,7 @@ import { signPad } from './signpad.js';
 import { h, s, GLINT, cardEl, giftEl, fitCard, shirt, cardImage } from './view.js';
 import { glowOf, toNext, foilOf, putGlow } from './glow.js';
 import { icon } from './icons.js';
+import { DEMO, hasDemo, putDemo, dropDemo } from './demo.js';
 import { alive, calm, turnOut, turnIn } from './shine.js';
 import { S, change, watch, ready, friendOf, setApi, api, setCard, setFriend, setMemo, dropFriend, sync, refresh, inApp, canPasskey, register, addKey, login, useMove, gotMove, wipeAll, handoff, readHandoff, useHandoff, unsaved, pending, isMine, isStopped, closeHere, closeOthers } from './store.js';
 
@@ -629,9 +630,13 @@ function fixView() {
   return [panel('プロフィールを直す', rowsEl(EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'name' || k === 'bio' || k === 'acc' || (k === 'style' && typeof c.style === 'string')])),
     saveRow(() => { saved = fixed(); fixFrom = null; go('home'); })), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
 }
+/** テスト用サイトだけ：カード帳を、たくさん交換した状態で試す */
+const demoPanel = () => panel('テスト用', h('p', { class: 'cd-hint' }, '見本のカードを入れて、カード帳や検索を試せます。このスマホの中だけに入り、いつでも消せます。入れているあいだは、カードの光も変わります'),
+  rowsEl([[`見本のカードを${DEMO}枚入れる`, () => { putDemo(D.players, D.matches, O.styles, S.card.show.oshi === false ? null : S.card.oshi); openBook(); }], hasDemo() && ['見本のカードを消す', () => { dropDemo(); render(); }]]));
+const openBook = () => { cond = { ...NO_FILTER }; more = false; shelf = 'cards'; go('friends'); };
 function settingsView() {
   const m = msgEl(), addPass = async () => { m.textContent = ''; m.classList.remove('ok'); try { await addKey(); m.classList.add('ok'); m.textContent = '足しました'; } catch (e) { m.textContent = e.message; } };
-  return [panel('設定', rowsEl([S.token && ['別のスマホに移す', moveDialog], S.token && ['このスマホの顔認証を足す', addPass], S.token && ['このスマホから閉じる', closeDialog], S.token && ['ほかのスマホを全部閉じる', othersDialog], ['カードを全部消す', wipeDialog]]), m, h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact)))];
+  return [panel('設定', rowsEl([S.token && ['別のスマホに移す', moveDialog], S.token && ['このスマホの顔認証を足す', addPass], S.token && ['このスマホから閉じる', closeDialog], S.token && ['ほかのスマホを全部閉じる', othersDialog], ['カードを全部消す', wipeDialog]]), m, h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), D.test && demoPanel()];
 }
 // カードの下のボタン。tile：よく使うもの（アイコン・名前・ひとこと）、tool：たまに使うもの（アイコンと名前）。to は、押したときにすることか、ページの URL
 const tile = (ic, name, sub, fn) => h('button', { type: 'button', class: 'cd-tile', on: { click: fn } }, h('span', { class: 'cd-tile-ic' }, icon(ic)), h('span', { class: 'cd-tile-n' }, name), h('span', { class: 'cd-tile-s' }, sub));
@@ -664,7 +669,7 @@ function home() {
   return [card, faint, read, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
-      tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => { cond = { ...NO_FILTER }; more = false; shelf = 'cards'; go('friends'); })),
+      tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', openBook)),
     h('div', { class: 'cd-tools' },
       tool('image', '画像でポスト', postDialog), tool('gear', '設定', () => go('settings')), tool('shield', '安心ガイド', root.dataset.safety))];
 }

@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { PLAYERS } from '../src/lib/cardnames.js';
 import { dayOf } from '../src/lib/cardcore.js';
 import { indexCard, findCards, choices, filterCount, NO_FILTER } from '../src/lib/cardfind.js';
 
@@ -25,4 +27,13 @@ test('カード帳のしぼりこみと並び順', () => {
   assert.equal(find({ sort: 'old' }), 'dcba'); assert.equal(find({ sort: 'met' }), 'bacd'); assert.equal(find({ sort: 'name' }), 'dbca'); assert.equal(find({ sort: 'no' }), 'bacd');
   assert.equal(filterCount({ ...NO_FILTER, q: 'x', sort: 'met', oshi: '0', memo: true }), 2);
   assert.deepEqual(choices(all), { oshi: ['2', '1', '0'], month: ['2026-12', '2026-11', '2026-02', '2025-12'], opp: ['栃木C', '大分'].sort((a, b) => a.localeCompare(b, 'ja')), style: ['タオルを回す', '手拍子で応援'].sort((a, b) => a.localeCompare(b, 'ja')) });
+});
+test('見本のカード：30枚とも形が正しく、しるしは demo で始まる', async () => {
+  globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+  globalThis.addEventListener ??= () => {}; globalThis.document ??= { addEventListener() {} };
+  const { demoFriends, DEMO } = await import('../src/card/demo.js'), { normalizeFriend } = await import('../src/lib/cardcore.js'), { isDemo } = await import('../src/card/store.js');
+  const O = JSON.parse(fs.readFileSync('src/card/options.json', 'utf8')), players = [...P].map(([id, p]) => ({ id, ...p, off: false })), days = [...M].map(([day, m]) => ({ day, ...m, gf: 1, ga: 0 }));
+  const l = demoFriends(players, days, O.styles, { id: 1, no: 26 }); assert.equal(l.length, DEMO); assert.equal(new Set(l.map(x => x[0])).size, DEMO);
+  for (const [k, f] of l) { assert.ok(isDemo(k)); const r = normalizeFriend(f, PLAYERS); assert.ok(r.ok, f.name + (r.error || '')); assert.equal(r.value.met, f.met); }
+  assert.ok(l.some(x => x[1].met) && l.some(x => x[1].sameOshi) && l.some(x => x[1].memo));
 });

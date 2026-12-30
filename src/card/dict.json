@@ -433,5 +433,9 @@
 "推しがおそろい": "Same favorite",
 "メモあり": "Has a note",
 "名前・推し・相手・日付など": "Name, favorite, opponent, date…",
-"カードを探す": "Search cards"
+"カードを探す": "Search cards",
+"テスト用": "For testing",
+"見本のカードを入れて、カード帳や検索を試せます。このスマホの中だけに入り、いつでも消せます。入れているあいだは、カードの光も変わります": "Add sample cards to try the collection and search. They stay on this phone only, and you can remove them anytime. Your card's glow changes while they're in",
+"見本のカードを{0}枚入れる": "Add {0} sample cards",
+"見本のカードを消す": "Remove sample cards"
 }

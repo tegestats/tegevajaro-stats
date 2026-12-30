@@ -31,6 +31,8 @@ export async function api(act, body = {}, { get = false } = {}) {
   return d;
 }
 
+/** 見本のカード（テスト用サイトだけ。demo.js）。このスマホの中だけに置き、サーバーには送らない */
+export const isDemo = fk => fk.startsWith('demo');
 export const setCard = fn => { change(s => { fn(s.card); s.dirty = true; }); push(); };
 /** 相手のしるし（fk）・報告番号・もう持っているカード */
 export async function friendOf(pub) {
@@ -48,8 +50,8 @@ export function setFriend(who, pub, make, checked) {
   if (!ok) throw new Error('このスマホに保存できませんでした。空き容量を確かめてください');
   push(); return fk;
 }
-function forget(s, fk) { for (const o of [s.friends, s.pubs, s.errs, s.chk]) delete o[fk]; for (const k of ['order', 'dirtyF', 'exF']) s[k] = s[k].filter(x => x !== fk); s.delF = [...new Set([...s.delF, fk])]; }
-export const setMemo = (fk, memo) => { change(s => { if (s.friends[fk]) { s.friends[fk].memo = memo; delete s.errs[fk]; s.dirtyF = [...new Set([...s.dirtyF, fk])]; } }); push(); };
+function forget(s, fk) { for (const o of [s.friends, s.pubs, s.errs, s.chk]) delete o[fk]; for (const k of ['order', 'dirtyF', 'exF']) s[k] = s[k].filter(x => x !== fk); if (!isDemo(fk)) s.delF = [...new Set([...s.delF, fk])]; }
+export const setMemo = (fk, memo) => { change(s => { if (s.friends[fk]) { s.friends[fk].memo = memo; delete s.errs[fk]; if (!isDemo(fk)) s.dirtyF = [...new Set([...s.dirtyF, fk])]; } }); push(); };
 export const dropFriend = fk => { change(s => forget(s, fk)); push(); };
 
 /** 止めたカードでないか。答えが来ないとき（電波・サーバー）は null：登録を進めて、つながったあとで確かめる */
@@ -136,7 +138,7 @@ export async function register(turnstile) {
   try {
     const credential = await makeKey('create'), sent = JSON.stringify(S.card);
     const d = await api('create', { data: S.card, turnstile, credential });
-    change(s => { s.token = d.token; s.keyed = true; s.stopped = false; s.rev = d.rev; s.at = 0; s.errs = {}; s.dirty = JSON.stringify(s.card) !== sent; s.dirtyF = Object.keys(s.friends); });
+    change(s => { s.token = d.token; s.keyed = true; s.stopped = false; s.rev = d.rev; s.at = 0; s.errs = {}; s.dirty = JSON.stringify(s.card) !== sent; s.dirtyF = Object.keys(s.friends).filter(k => !isDemo(k)); });
     sync();
   } catch (e) { throw quit(e); }
 }
