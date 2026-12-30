@@ -67,6 +67,10 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
 .cdc-qr { width: 89cqw; aspect-ratio: 1; display: grid; place-content: center; justify-items: center; gap: 12px; }
 .cdc-qr:has(.cd-qr) { place-content: stretch; }
 .cdc-qr .cd-qr { width: 100%; border-radius: 10px; }
+/* 裏向きで届いたカード：めくるまで、中身は出さない */
+.cdc-gift .cdc-heart { position: relative; width: 15em; fill: var(--brand); }
+.cdc-gift .cdc-ray { top: 50%; }
+.cdc-gift .cdc-tap { font-size: 1em; }
 /* 動き：いつも動くのは、枠の光・光の筋・きらきら・ときどき走る光だけ（位置・大きさ・濃さだけを動かす） */
 .cdc-live { cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; transition: transform .35s var(--ease); }
 .cdc-live.cdc-on { transition-duration: .08s; }

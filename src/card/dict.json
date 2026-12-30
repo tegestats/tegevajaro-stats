@@ -401,5 +401,21 @@
 "プロフィールのリンクをコピーしてから押すと、合う欄に入ります": "Copy your profile link, then tap here. It goes into the right box",
 "自分で書くときは、@から始まる名前を入れてください": "Typing it yourself? Enter the name that starts with @",
 "自分のカードには、保存するとすぐ出ます。上の印を付けると相手にも渡り、相手がアカウントやサイトを開けます。渡したあとは取り消せません": "They show on your own card as soon as you save. Tick the box above to share them too: people you swap with can open your accounts and site. You can't take them back once shared",
-"うすいアイコンは、相手には渡りません": "Faded icons aren't shared with others"
+"うすいアイコンは、相手には渡りません": "Faded icons aren't shared with others",
+"カードが届きました！": "A card has arrived!",
+"めくる": "Flip it",
+"タップするとめくれます": "Tap to flip",
+"{0}番と{1}番、そろいました！": "No. {0} and No. {1}, side by side!",
+"箱推しと{0}番、そろいました！": "Whole-team love and No. {0}, side by side!",
+"また会えましたね！": "You met again!",
+"会うのは{0}回目": "Times met: {0}",
+"はじめて会った日：": "First met:",
+"最近会った日：": "Last met:",
+"交換した日：": "Swapped on:",
+"背番号あつめ": "Number collection",
+"背番号あつめに、{0}番が入りました！": "No. {0} joined your number collection!",
+"背番号あつめに、箱推しが入りました！": "Whole-team love joined your number collection!",
+"全部そろいました！": "You've got them all!",
+"いま{0}つ": "{0} so far",
+"交換した人の推しに、色がつきます": "The favorites of people you've swapped with light up"
 }

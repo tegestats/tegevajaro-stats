@@ -176,12 +176,19 @@ export const qrAlive = (at, now = Date.now()) => now - at < QR_MINUTES * 60000 &
 export async function friendKey(myPub, theirPub) {
   return (await sha(`tegesapo|${myPub}|${theirPub}`)).slice(0, 32);
 }
+const MET_MAX = 9999;
+/** 会った回数（met）と、はじめて会った日（first）。日が変わってから交換したときだけ、1回ふえる。1回目のあいだは何も残さない */
+export function metOf(before, day) {
+  if (!before) return {};
+  if (day > before.day) return { met: Math.min((before.met || 1) + 1, MET_MAX), first: before.first || before.day };
+  return before.met && before.first < day ? { met: before.met, first: before.first } : {};
+}
 /**
  * 読み取ったカード → 登録するカード。matches：交換した日が試合の日なら、その日も残す
- * before：いま持っているその人のカード（メモを引き継ぐ）
+ * before：いま持っているその人のカード（メモ・会った回数・はじめて会った日を引き継ぐ）
  */
 export function makeFriend(view, mine, matches, now = Date.now(), { before = null, rid = '' } = {}) {
-  const day = todayNo(now), f = { v: CARD_V, name: view.name, day, memo: before?.memo || '' };
+  const day = todayNo(now), f = { v: CARD_V, name: view.name, day, memo: before?.memo || '', ...metOf(before, day) };
   for (const k of ['oshi', 'style', 'bio', 'acc', 'sign']) if (view[k]) f[k] = view[k];
   if (rid) f.rid = rid;
   if (matches.some(m => m.day === day)) f.game = day;
@@ -199,6 +206,7 @@ export function normalizeFriend(raw, players = [], prev = null) {
   const f = { v: CARD_V, ...view, day: d.day, memo: cleanMemo(d.memo || '') };
   if (isReportNo(d.rid)) f.rid = d.rid;
   if (int(d.game, 1, DAY_MAX)) f.game = d.game;
+  if (int(d.met, 2, MET_MAX) && int(d.first, 1, d.day - 1)) Object.assign(f, { met: d.met, first: d.first });
   if (d.sameOshi === true && view.oshi) f.sameOshi = true;
   return { ok: true, value: f };
 }

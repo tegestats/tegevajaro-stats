@@ -1,6 +1,6 @@
 // テゲサポカード：端末の記録とサーバーへの自動保存・顔認証（パスキー）
 // 先に端末（localStorage の tg:card）へ書き、あとからサーバーへ送る。電波が悪くても入力は消えない
-import { newCard, freshKeys, pubOf, friendKey, reportNo } from '../lib/cardcore.js';
+import { newCard, freshKeys, pubOf, friendKey, reportNo, metOf } from '../lib/cardcore.js';
 
 const KEY = 'tg:card';
 const blank = () => ({ card: null, draft: newCard(), friends: {}, order: [], pubs: {}, token: '', keyed: false, dirty: false, dirtyF: [], exF: [], delF: [], errs: {}, chk: {}, rev: 0, at: 0, scan: null, stopped: false });
@@ -154,6 +154,8 @@ async function open(d) {
     s.friends = Object.fromEntries(Object.entries(s.friends).map(([k, f]) => [re(k), f])); s.chk = Object.fromEntries(Object.entries(s.chk).map(([k, v]) => [re(k), v])); s.order = s.order.map(re);
     s.dirtyF = s.dirtyF.map(re); s.exF = s.exF.map(re);
     s.pubs = Object.fromEntries(Object.entries(s.pubs).map(([k, v]) => [re(k), v]));
+    // カードを開く前に、前にも会った人と交換していたら、保存してあるメモと会った回数を引き継ぐ
+    for (const { fk, data } of d.friends || []) { const f = s.friends[fk]; if (f && Object.values(moved).includes(fk)) { f.memo ||= data.memo || ''; Object.assign(f, metOf(data, f.day)); } }
     s.token = d.token; s.keyed = true; take(s, d);
   });
   sync(); onChange();

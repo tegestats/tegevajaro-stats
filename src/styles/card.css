@@ -51,12 +51,39 @@
 .cd-chips button[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
 .cd-check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: .9rem; font-weight: 500 !important; cursor: pointer; }
 .cd-check input { width: 20px; height: 20px; flex: none; accent-color: var(--brand); }
-.cd-ms, .cd-edit, .cd-friends { list-style: none; margin: 0; padding: 0; }
+.cd-ms, .cd-edit, .cd-binder, .cd-zu { list-style: none; margin: 0; padding: 0; }
 .cd-ms li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cd-ms li + li, .cd-friends li + li { border-top: 1px solid var(--line); }
+.cd-ms li + li { border-top: 1px solid var(--line); }
 .cd-dlg .cd-ms { max-height: 46vh; overflow-y: auto; }
 .cd-edit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.cd-friends button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; }
+/* カード帳：もらったカードを、会った日ごとに並べる。絵（.cd-bk-c）は画面に近いものだけ入るので、高さは先に決めておく */
+.cd-shelf { display: grid; gap: 18px; }
+.cd-shelf > p { margin: 0; text-align: center; }
+.cd-shelf:has(> .cd-zu) { gap: 8px; }
+.cd-tabs { justify-content: center; }
+.cd-tabs button { min-height: 44px; padding-inline: 20px; }
+.cd-day h3 { margin: 0 0 10px; font-size: .92rem; color: var(--ink); }
+.cd-binder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+@media (min-width: 560px) { .cd-binder { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cd-binder button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; gap: 2px; justify-items: center; text-align: center; }
+.cd-binder button:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: 12px; }
+.cd-bk-c { display: block; width: 100%; aspect-ratio: 63.5 / 89; margin-bottom: 6px; border-radius: 6.4% / 4.57%; background: var(--soft); }
+.cd-bk-c .cdc { box-shadow: 0 4px 12px rgba(230, 46, 139, .2); pointer-events: none; }
+.cd-binder .cd-fn { font-size: .88rem; line-height: 1.4; text-wrap: balance; }
+.cd-binder .cd-fd { color: var(--ink); font-weight: 700; }
+/* 背番号あつめ：まだの番号は、うすく */
+.cd-zu { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px 6px; margin-top: 8px; }
+.cd-zu li { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 2px; border-radius: 12px; font-size: .76rem; line-height: 1.35; text-align: center; color: var(--muted); }
+.cd-zu .cd-shirt { width: 56px; }
+.cd-zu li:not(.on) .cd-shirt { filter: grayscale(1); opacity: .28; }
+.cd-zu li.on { color: var(--fg); font-weight: 700; background: var(--soft); }
+.cd-zu li.on .cd-no [fill='#FFFFFF'] { fill: var(--brand); }
+/* また会えたとき・推しがちがう2人が並ぶところ */
+.cd-met { font-size: 1.3rem; font-weight: 800; color: var(--ink); text-align: center; }
+.cd-duo2 { width: 100%; overflow: clip; }
+.cd-duo2 > div { display: flex; justify-content: center; }
+.cd-duo2 span { display: block; width: 108px; margin-inline: -4px; }
+.cd-duo2 p { margin: 4px 0 0; }
 .cd-fn { font-weight: 700; overflow-wrap: anywhere; }
 .cd-fd { font-size: .78rem; color: var(--muted); }
 .cd-center { justify-items: center; text-align: center; display: grid; gap: 10px; }

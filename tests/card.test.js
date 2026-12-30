@@ -13,7 +13,7 @@ import { GLOW_LINES, glowOf, toNext, foilOf } from '../src/card/glow.js';
 import { FRIEND_MAX as FRIENDS } from '../src/lib/cardcore.js';
 import { makeQr, fitQr, QR_CELLS } from '../src/card/qr.js';
 import { makePen, readPen, slimPen, penBytes, bytesPen, penPaths, PEN_POINTS, PEN_W, PEN_H } from '../src/lib/cardpen.js';
-import { newCard, freshKeys, pubOf, reportNo, normalizeCard, publicView, qrBody, encodeQr, decodeQr, qrAlive, dayOf, dateOf, makeFriend, normalizeFriend, friendKey, b32, unb32, sameOshi, SHOW } from '../src/lib/cardcore.js';
+import { newCard, freshKeys, pubOf, reportNo, normalizeCard, publicView, qrBody, encodeQr, decodeQr, qrAlive, dayOf, dateOf, makeFriend, normalizeFriend, friendKey, b32, unb32, sameOshi, metOf, SHOW } from '../src/lib/cardcore.js';
 import { readCsv } from '../src/lib/data.js';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
 import { sign } from '../src/lib/cardsign.js';
@@ -98,6 +98,15 @@ test('推しが同じ：両方が見せているときだけ。箱推しどう�
 test('もう一度交換する：新しい中身に置きかわり、メモは残る', () => {
   const me = publicView(card()), old = { ...makeFriend(publicView(full({ bio: 'まえ' })), me, D.matches, NOW - 9 * 86400e3), memo: 'メモ' }, f = makeFriend(publicView(full({ bio: 'あと' })), me, D.matches, NOW, { before: old });
   assert.equal(f.memo, 'メモ'); assert.equal(f.bio, 'あと'); assert.equal(f.day, old.day + 9);
+});
+test('また会ったとき：日が変わると回数がふえ、はじめて会った日は残る。同じ日はふえない', () => {
+  const v = publicView(full()), at = n => NOW + n * 86400e3, a = makeFriend(v, null, D.matches, NOW); assert.ok(!('met' in a) && !('first' in a));
+  const same = makeFriend(v, null, D.matches, NOW, { before: a }); assert.ok(!('met' in same));
+  const b = makeFriend(v, null, D.matches, at(3), { before: a }), c = makeFriend(v, null, D.matches, at(9), { before: b });
+  assert.deepEqual([b.met, b.first, c.met, c.first, c.day], [2, a.day, 3, a.day, a.day + 9]);
+  assert.deepEqual(metOf(c, c.day), { met: 3, first: a.day }); assert.deepEqual(metOf(c, a.day), {});   // 時計がもどっていたら、つじつまの合わない日は残さない
+  assert.deepEqual(normalizeFriend(c, PLAYERS).value, c);
+  for (const x of [{ met: 1 }, { met: '3' }, { met: 1e9 }, { first: c.day }, { first: 0 }]) { const r = normalizeFriend({ ...c, ...x }, PLAYERS).value; assert.ok(!('met' in r) && !('first' in r)); }
 });
 test('友達のしるし：同じ相手なら同じ、人が変わればちがう値', async () => {
   assert.equal(await friendKey('a', 'b'), await friendKey('a', 'b'));

@@ -76,6 +76,10 @@ const snsEl = ({ k, id, href, open, off }) => {
 };
 /** 手書きのサイン（黒いペン） */
 export const signEl = sign => { const l = readPen(sign); return l && s('svg', { viewBox: `0 0 ${PEN_W} ${PEN_H}`, class: 'cdc-sign', role: 'img', 'aria-label': 'サイン' }, ...penPaths(l).map(d => s('path', { d, pathLength: 1 }))); };
+/** 裏向きで届いたカード。めくるまで、中身は出さない */
+export const giftEl = () => h('article', { class: 'cdc cdc-gift' }, h('div', { class: 'cdc-b' }, h('span', { class: 'cdc-ray', 'aria-hidden': 'true' }), h('span', { class: 'cdc-holo', 'aria-hidden': 'true' }),
+  h('div', { class: 'cdc-c' }, h('p', { class: 'cdc-k' }, 'テゲサポカード'), h('div', { class: 'cdc-hero' }, glints(), s('svg', { viewBox: '0 0 100 100', class: 'cdc-heart', 'aria-hidden': 'true' }, s('path', { d: HEART }))),
+    h('button', { type: 'button', class: 'cdc-tap' }, 'タップするとめくれます'))), h('span', { class: 'cdc-sheen', 'aria-hidden': 'true' }), h('span', { class: 'cdc-glare', 'aria-hidden': 'true' }));
 /** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href} か {k:'web',id,open}]（href・open があるときだけ押せる。off：相手に見せない設定。自分のカードでだけ、うすく出す）, glow（交換した人数で変わる光。自分のカードだけ。glow.js） } */
 export function cardEl(m) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
