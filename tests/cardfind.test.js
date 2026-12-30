@@ -48,3 +48,9 @@ test('遊び方のページ：書いてあるボタンの名前が画面と同�
   const { readCsv } = await import('../src/lib/data.js'), nos = new Set(readCsv('players').map(p => Number(p.no))), src = fs.readFileSync('src/card/guideart.js', 'utf8');
   for (const n of [4, 12, 3]) assert.ok(src.includes(`no: ${n}`) && !nos.has(n), `絵の ${n} 番`);
 });
+test('安心ガイド：大事な6つが上に見えていて、くわしい説明は閉じてある。安全に関わる文が残っている', () => {
+  const s = fs.readFileSync('src/card/safety.astro', 'utf8'), top = s.slice(s.indexOf('const first'), s.indexOf('const parts'));
+  assert.equal((top.match(/\[art\./g) || []).length, 6); for (const w of ['ニックネーム', '保護者', '#9110', '110番', '偽物', '取り消せません']) assert.ok(top.includes(w), w);
+  for (const w of ['tegestats.com', '写真に撮って送ったり', '元に戻せない形', '5週間', '2年使われていない', 'ほかのスマホを全部閉じる', '運営者', '顔や指紋の情報', '電子署名']) assert.ok(s.includes(w), w);
+  assert.ok(s.includes('id="delete"') && (s.match(/open=\{false\}/g) || []).length === 2);
+});

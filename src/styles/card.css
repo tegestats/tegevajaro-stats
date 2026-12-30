@@ -182,16 +182,26 @@
 .cd-dlg-f { position: sticky; bottom: -16px; z-index: 3; margin: 0 -16px -16px !important; padding: 10px 16px 16px; background: #fff; }
 .cd-bk { min-height: 44px; padding: 8px 24px; font-size: .92rem; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--brand); flex: none; }
 .cd-back .cd-bk { box-shadow: inset 0 0 0 1.5px var(--brand), 0 2px 10px rgba(230, 46, 139, .16); }
-.cd-safety { display: grid; gap: 14px; }
-.cd-safety h3 { margin: 18px 0 6px; font-size: 1rem; }
-.cd-safety p { margin: 0 0 8px; line-height: 1.8; }
-.cd-safety :is(ul, ol) + p { margin-top: 10px; }
-.cd-safety h2 + p { margin-top: 10px; }
-.cd-safety ul > li { list-style: none; position: relative; }
-.cd-safety ul > li::before { content: '・'; position: absolute; left: -1.1em; }
+.cd-safety { display: grid; gap: 14px; max-width: 900px; margin-inline: auto; }
+/* はじめの6つ：絵・見出し・ひとこと */
+.cd-s6 { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+@media (min-width: 640px) { .cd-s6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cd-s6 li { display: grid; align-content: start; gap: 3px; }
+.cd-s6 svg { display: block; width: 100%; height: auto; margin-bottom: 4px; }
+.cd-s6 strong { font-size: .95rem; line-height: 1.45; }
+.cd-s6 span { font-size: .82rem; line-height: 1.55; color: var(--muted); }
+/* くわしい説明：短い見出しと説明の組。点は付けず、うすい線で分ける */
+.cd-qa { list-style: none; margin: 0; padding: 0; display: grid; }
+.cd-qa li { display: grid; gap: 3px; padding: 12px 2px; }
+.cd-qa li + li { border-top: 1px solid var(--line); }
+.cd-qa strong { font-size: 1rem; line-height: 1.5; }
+.cd-qa span { font-size: .92rem; line-height: 1.75; }
+.cd-del h3 { margin: 18px 0 6px; font-size: 1rem; }
+.cd-del p { margin: 0 0 8px; line-height: 1.8; }
+.cd-del :is(ul, ol) { margin: 0 0 10px; padding-left: 1.5em; display: grid; gap: 8px; line-height: 1.8; }
+.cd-del li::marker { color: var(--brand); font-weight: 800; }
 .cd-safety section { scroll-margin-top: calc(var(--navh, 0px) + 16px); }
 .cd-wipe { display: grid; gap: 12px; }
-.cd-safety :is(ul, ol) { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; line-height: 1.8; }
 /* 画面いっぱいの演出 */
 .cd-stage { box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 20px; overflow: hidden; background: #fff; color: var(--fg); outline: 0; }
 .cd-stage[open] { display: grid; place-content: center; justify-items: center; gap: 18px; }

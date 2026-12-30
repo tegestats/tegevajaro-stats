@@ -71,3 +71,14 @@ export const numbers = () => scene(...DEEP.map(([t, b, n], i) => box(14 + i * 74
 export const glow = () => scene(...[[22, MID, 0], [122, ROSE, 1], [224, PINK, 2]].map(([x, rim, i]) => (i ? box(x - i * 6, 40 - i * 6, 74 + i * 12, 104 + i * 12, 14, rim, 'opacity=".28"') : '') + card(x, 40, 74, { no: 12, rim })), glint(196, 22, 14, ROSE), glint(292, 10, 24), glint(210, 150, 18), glint(296, 140, 18));
 export const again = () => scene(person(28, 56, 1.15, { ...B, happy: true }), person(176, 56, 1.15, { ...A, happy: true }), ...[0, 1, 2].map(i => heart(124 + i * 36, 34, 24, i === 2 ? PINK : MID)), glint(212, 10, 16));
 export const same = () => scene(turn(-6, 110, 100, shirt(42, 36, 124, 12, '#FFFFFF', PINK)), turn(6, 210, 100, shirt(154, 36, 124, 12, '#FFFFFF', PINK)), heart(160, 28, 26), glint(28, 26, 22), glint(272, 26, 22), glint(150, 156, 18, MID));
+
+// ---- 安心ガイドの、小さな絵 ----
+const small = (...a) => svg(160, 100, box(0, 0, 160, 100, 12, PALE), ...a);
+const cross = (x, y, r) => dot(x, y, r, PINK) + line(`M${x - r * 0.4} ${y - r * 0.4}l${r * 0.8} ${r * 0.8}m0 ${-r * 0.8}l${-r * 0.8} ${r * 0.8}`, '#FFFFFF', r * 0.24);
+const lock = (x, y, k) => g(x, y, k, line('M8 16V9a8 8 0 0116 0v7', INK, 4), box(2, 15, 28, 22, 5, MID, `stroke="${INK}" stroke-width="2.6"`), dot(16, 24, 3, INK), line('M16 26v5', INK, 2.6));
+export const safeName = () => small(card(34, 12, 54, { no: 12, rim: PINK }), pencil(108, 62, 1.3), glint(120, 12, 16), glint(12, 30, 14, MID));
+export const safeQr = () => small(person(0, 32, 0.6, { ...B }), phone(60, 12, 40, g(12, 40, 1, qr(0, 0, 76))), person(100, 32, 0.6, { ...A }));
+export const safeKeep = () => small(person(12, 26, 0.68, { ...B, happy: true }), turn(8, 110, 50, card(88, 16, 46, { no: 12, rim: PINK })), heart(84, 20, 16));
+export const safeKid = () => small(person(18, 16, 0.78, { ...B, happy: true }), person(88, 46, 0.52, { ...A, happy: true }), heart(96, 22, 18));
+export const safeFake = () => small(phone(38, 10, 42, g(26, 58, 1.5, lock(0, 0, 1))), cross(100, 50, 22));
+export const safeHelp = () => small(box(38, 16, 84, 54, 16, '#FFFFFF', `stroke="${INK}" stroke-width="3"`), `<path d="M62 68l-4 18 20-18z" fill="#FFFFFF" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, box(60, 64, 20, 5, 0, '#FFFFFF'), line('M80 28v18', PINK, 7), dot(80, 58, 4, PINK));
