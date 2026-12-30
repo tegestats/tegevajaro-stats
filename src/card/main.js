@@ -30,6 +30,12 @@ const norm = x => x.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => S
 // ---- 部品 ----
 const btn = (label, fn, cls = 'cd-sub', props = {}) => h('button', { type: 'button', class: 'cd-btn ' + cls, on: { click: fn }, ...props }, label);
 const main = (label, fn, props) => btn(label, fn, 'cd-main', props);
+/** 入力欄の右端に「×」を付ける。1回押すと中身が消え、そのまま書き直せる（execCommand で消すと、端末の「取り消す」で元に戻せる）。空のあいだは出さない（CSS の :placeholder-shown で見分けるので、placeholder をかならず持たせる） */
+const clearable = i => {
+  if (!i.placeholder) i.placeholder = ' ';
+  return h('div', { class: 'cd-clr' }, i, h('button', { type: 'button', class: 'cd-x', 'aria-label': '入力した文字を消す', on: { click: () => { i.focus(); i.select(); if (!document.execCommand('delete') || i.value) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); } } } },
+    s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: 'M7 7l10 10M17 7L7 17' }))));
+};
 const link = (label, href) => h('a', { class: 'cd-link', href }, label);
 const safety = () => link('安心して使うために', root.dataset.safety);
 const panel = (title, ...kids) => h('section', { class: 'card cd-panel' }, title && h('h2', { class: 'links-h' }, title), ...kids);
@@ -137,26 +143,28 @@ const matchLine = (day, { score = true } = {}) => {
 
 // ---- カード作り（名前と推しだけ） ----
 const SAMPLE = 'テゲ太郎';
+/** 推しの一覧（1つ選ぶ）。null＝まだ決めていない、id 0＝箱推し。退団した選手は、いま選んであるときだけ出す */
+function oshiList(now, onPick) {
+  const pick = (o, label) => h('button', { type: 'button', class: 'cd-num', 'aria-label': o?.id ? `${o.no} ${label}` : label, 'aria-pressed': String((now?.id ?? null) === (o?.id ?? null)), on: { click: e => {
+    box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); onPick(o && { id: o.id, no: o.no });
+  } } }, shirt(o || { no: null }), h('span', {}, label));
+  const box = h('div', { class: 'cd-nums', role: 'group', 'aria-label': '推し' }, pick(null, 'まだ決めていない'), pick({ id: 0, no: 0 }, '箱推し'), D.players.filter(p => !p.off || p.id === now?.id).map(p => pick(p, p.name)));
+  return box;
+}
+/** はじめてのカード作り。あとから直すのは「プロフィールを直す」の「名前」「推し」（editor） */
 function maker(mode) {
-  const edit = mode === 'edit', src = edit ? S.card : S.draft, d = { ...src, name: src.name, oshi: src.oshi };
+  const src = S.draft, d = { ...src, name: src.name, oshi: src.oshi };
   const view0 = () => ({ ...publicView({ ...d }), name: checkName(d.name, PLAYERS).ok ? checkName(d.name, PLAYERS).value : SAMPLE });
   let card = cardEl(model(view0(), { sample: !d.name }));
   const msg = msgEl(), count = h('span', { class: 'cd-count', 'data-noi18n': '' });
-  const paint = () => { const n = cardEl(model(view0(), { sample: !checkName(d.name, PLAYERS).ok })); card.replaceWith(n); card = n; count.textContent = `${[...d.name.trim()].length}/12`; if (!edit) change(x => { x.draft = { ...x.draft, name: d.name, oshi: d.oshi }; }); };
+  const paint = () => { const n = cardEl(model(view0(), { sample: !checkName(d.name, PLAYERS).ok })); card.replaceWith(n); card = n; count.textContent = `${[...d.name.trim()].length}/12`; change(x => { x.draft = { ...x.draft, name: d.name, oshi: d.oshi }; }); };
   const input = h('input', { type: 'text', id: 'cdName', autocomplete: 'off', enterkeyhint: 'done', placeholder: SAMPLE, value: d.name, 'aria-describedby': 'cdNameHint',
     on: { input: () => { d.name = input.value; const r = checkName(d.name, PLAYERS); msg.textContent = d.name.trim() && !r.ok ? r.error : ''; paint(); } } });
-  // 推し：null＝まだ決めていない、id 0＝箱推し
-  const same = o => (o === null ? d.oshi === null : d.oshi?.id === o.id);
-  const pick = (o, label) => h('button', { type: 'button', class: 'cd-num', 'aria-label': o?.id ? `${o.no} ${label}` : label, 'aria-pressed': String(same(o)), on: { click: e => {
-    d.oshi = o && { id: o.id, no: o.no };
-    nums.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); paint();
-  } } }, shirt(o || { no: null }), h('span', {}, label));
-  const nums = h('div', { class: 'cd-nums', role: 'group', 'aria-label': '推し' }, pick(null, 'まだ決めていない'), pick({ id: 0, no: 0 }, '箱推し'), D.players.filter(p => !p.off || p.id === d.oshi?.id).map(p => pick(p, p.name)));
+  const nums = oshiList(d.oshi, o => { d.oshi = o; paint(); });
   requestAnimationFrame(() => { const b = nums.querySelector('[aria-pressed="true"]'); if (b) nums.scrollTop = b.offsetTop - nums.offsetTop - 60; });   // 選んである人が見えるところから
-  const ok = main(edit ? '保存する' : mode === 'guest' ? 'このカードで交換する' : 'このカードに決めた！', () => busy(ok, msg, async () => {
+  const ok = main(mode === 'guest' ? 'このカードで交換する' : 'このカードに決めた！', () => busy(ok, msg, async () => {
     const r = normalizeCard({ ...src, name: d.name, oshi: d.oshi }, PLAYERS);
     if (!r.ok) { input.focus(); throw new Error(r.error); }
-    if (edit) { setCard(c => { c.name = r.value.name; c.oshi = r.value.oshi; }); go('fix'); return; }
     change(x => {
       x.card = r.value;
       // カードを作る前に登録した友達とも「おそろい」を確かめる
@@ -167,9 +175,9 @@ function maker(mode) {
   }));
   const out = h('div', { class: 'cd-make' }, card,
     h('div', { class: 'card cd-panel cd-form' },
-      h('label', { for: 'cdName' }, '名前', count), input, h('p', { class: 'cd-hint', id: 'cdNameHint' }, 'ニックネームで。本名は書かないでください'),
+      h('label', { for: 'cdName' }, '名前', count), clearable(input), h('p', { class: 'cd-hint', id: 'cdNameHint' }, 'ニックネームで。本名は書かないでください'),
       h('p', { class: 'cd-lab' }, '推し'), nums, msg,
-      h('div', { class: 'cd-row' + (edit ? ' cd-save' : '') }, ok),
+      h('div', { class: 'cd-row' }, ok),
       mode === 'first' && h('p', { class: 'cd-hint' }, '最後に顔認証を1回だけ。残りは、あとから少しずつ足せます'),
       mode === 'first' && h('p', { class: 'cd-hint' }, '中学生以下の方は、保護者と一緒に使ってください'),
       mode === 'first' && canPasskey() && backBtn()));
@@ -216,8 +224,8 @@ function takeView() {
 }
 
 // ---- 後から足す項目 ----
-const ITEMS = { oshi: '推し', style: '応援スタイル', bio: '自己紹介', acc: 'SNS・Webサイト', sign: 'サイン' };
-const EXTRA = ['sign', 'style', 'bio', 'acc'];   // 「プロフィールを直す」に並べる順
+const ITEMS = { name: '名前', oshi: '推し', style: '応援スタイル', bio: '自己紹介', acc: 'SNS・Webサイト', sign: 'サイン' };
+const EXTRA = ['name', 'oshi', 'sign', 'style', 'bio', 'acc'];   // 「プロフィールを直す」に並べる順
 const filled = { oshi: c => c.oshi !== null, style: c => !!c.style, bio: c => !!c.bio, acc: c => !!c.acc, sign: c => !!c.sign };
 // SNS・Webサイトだけは、はじめて入れるとき「見せない」から始める（知らない人に渡ってしまわないように）
 const showBox = (k, text = '交換するときに見せる') => { const i = h('input', { type: 'checkbox', checked: S.card.show[k] !== false && (k !== 'acc' || !!S.card.acc) }); return { on: () => i.checked, el: h('label', { class: 'cd-check' }, i, h('span', {}, text)) }; };
@@ -244,7 +252,7 @@ function pickOrWrite(label, rows, sel, value, max, msg) {
   paint();
   return {
     els: [
-      h('div', { class: 'cd-own' }, h('label', { for: 'cdOwn' }, '自分の言葉で書く', count), i, h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください')),
+      h('div', { class: 'cd-own' }, h('label', { for: 'cdOwn' }, '自分の言葉で書く', count), clearable(i), h('p', { class: 'cd-hint' }, '住所・学校・勤め先・連絡先は書かないでください')),
       h('p', { class: 'cd-or' }, 'リストから選ぶ'),
       h('div', { class: 'cd-nums cd-nums-all', role: 'group', 'aria-label': label }, list.map(x => x[1])),
     ],
@@ -256,6 +264,16 @@ function editor(k, done) {
   const c = S.card, msg = msgEl(), box = showBox(k);
   const save = fn => () => { try { fn(); } catch (e) { msg.textContent = e.message; } };
   const commit = fn => { setCard(x => { fn(x); x.show[k] = box.on(); }); done(); };
+  if (k === 'name') {
+    const count = h('span', { class: 'cd-count', 'data-noi18n': '' }), paint = () => { count.textContent = `${[...i.value.trim()].length}/12`; };
+    const i = h('input', { type: 'text', id: 'cdName', autocomplete: 'off', enterkeyhint: 'done', value: c.name, on: { input: () => { msg.textContent = ''; paint(); } } }); paint();
+    return [h('label', { class: 'cd-lab', for: 'cdName' }, '名前', count), clearable(i), h('p', { class: 'cd-hint' }, 'ニックネームで。本名は書かないでください'), msg,
+      saveRow(save(() => { const r = checkName(i.value, PLAYERS); if (!r.ok) throw new Error(r.error); setCard(x => { x.name = r.value; }); done(); }))];
+  }
+  if (k === 'oshi') {
+    let o = c.oshi; const list = oshiList(o, v => { o = v; }); list.classList.add('cd-nums-all');
+    return [list, box.el, msg, saveRow(save(() => commit(x => { x.oshi = o; })))];
+  }
   if (k === 'style') {
     const own = typeof c.style === 'string', w = pickOrWrite(ITEMS[k], [[0, 'まだ決めていない'], ...O.styles.filter(o => !o.off || o.id === c.style).map(o => [o.id, o.name])], own ? null : c.style, own ? c.style : '', STYLE_MAX, msg);
     return [...w.els, box.el, msg, saveRow(save(() => {
@@ -292,8 +310,8 @@ function editor(k, done) {
     }), 'cd-sub cd-paste');
     return [...(navigator.clipboard?.readText ? [h('p', { class: 'cd-hint' }, iPhone ? 'プロフィールのリンクをコピーしてから、ボタンを押し、続けて下に出る「ペースト」を押してください。合う欄に入ります' : 'プロフィールのリンクをコピーしてから押すと、合う欄に入ります'), paste, told] : []),
       h('p', { class: 'cd-hint' }, '自分で書くときは、@から始まる名前を入れてください'),
-      ...inputs.flatMap(([n, i]) => [h('label', { class: 'cd-lab', for: i.id }, snsName(n)), i]),
-      h('label', { class: 'cd-lab', for: 'cdWeb' }, 'Webサイト'), web, h('p', { class: 'cd-hint' }, '自分のYouTubeやブログ、おすすめのサイトなどのURLを貼ってください。広告や紹介料が入るリンクは入れないでください'), box.el,
+      ...inputs.flatMap(([n, i]) => [h('label', { class: 'cd-lab', for: i.id }, snsName(n)), clearable(i)]),
+      h('label', { class: 'cd-lab', for: 'cdWeb' }, 'Webサイト'), clearable(web), h('p', { class: 'cd-hint' }, '自分のYouTubeやブログ、おすすめのサイトなどのURLを貼ってください。広告や紹介料が入るリンクは入れないでください'), box.el,
       h('p', { class: 'cd-hint' }, '自分のカードには、保存するとすぐ出ます。上の印を付けると相手にも渡り、相手がアカウントやサイトを開けます。渡したあとは取り消せません'),
       h('p', { class: 'cd-hint' }, '中学生以下の方は、入れる前に保護者と相談してください'), msg,
       saveRow(save(() => {
@@ -429,7 +447,7 @@ function friendDialog(fk) {
     memo.addEventListener('input', () => { clearTimeout(t); t = setTimeout(put, 600); }); memo.addEventListener('blur', put);
     return [friendEl(f, { enter: true, link: true }), pairEl(f),
       h('p', { class: 'cd-hint' }, `交換した日：${jpDate(f.day)}`), f.game && byDay.get(f.game) && h('p', { class: 'cd-hint' }, 'その日の試合：', matchLine(f.game)),
-      h('label', { class: 'cd-lab', for: 'cdMemo' }, '自分用メモ（相手には渡りません）'), memo, h('p', { class: 'cd-hint' }, '人を傷つけることは書かないでください'),
+      h('label', { class: 'cd-lab', for: 'cdMemo' }, '自分用メモ（相手には渡りません）'), clearable(memo), h('p', { class: 'cd-hint' }, '人を傷つけることは書かないでください'),
       f.rid && h('p', { class: 'cd-hint' }, '報告番号：', h('span', { 'data-noi18n': '' }, f.rid)),
       // 番号は URL に載せず、このタブの中だけで連絡フォームへ渡す（受け取るのは src/scripts/contactform.js）
       f.rid && h('p', { class: 'cd-links' }, h('a', { class: 'cd-link', href: root.dataset.contact, on: { click: () => { try { sessionStorage.setItem('tg:report', f.rid); } catch { /* 渡せないときは、番号を見て書いてもらう */ } } } }, 'このカードについて連絡する')),
@@ -449,7 +467,7 @@ function friendsBox() {
     box.replaceChildren(h('ul', { class: 'cd-friends' }, hit.map(row)));
   };
   paint();
-  return panel('交換したカード', S.order.length > 7 && h('input', { type: 'search', placeholder: '名前・メモで検索', 'aria-label': '名前・メモで検索', value: find, on: { input: e => { find = e.target.value; paint(); } } }), box);
+  return panel('交換したカード', S.order.length > 7 && clearable(h('input', { type: 'search', placeholder: '名前・メモで検索', 'aria-label': '名前・メモで検索', value: find, on: { input: e => { find = e.target.value; paint(); } } })), box);
 }
 
 // ---- 画像でポスト ----
@@ -538,9 +556,9 @@ const rowsEl = l => h('ul', { class: 'cd-rows' }, l.filter(Boolean).map(([t, fn,
 let fixFrom = null, saved = false;
 const fixOf = c => JSON.stringify([c.name, c.oshi, c.style, c.bio, c.acc, c.sign, SHOW.map(k => c.show[k])]), fixed = () => fixFrom !== null && fixFrom !== fixOf(S.card);
 function fixView() {
-  const c = S.card, now = { style: styleName(c.style), bio: c.bio, acc: [...SNS_KEYS.filter(k => c.acc?.[k]).map(k => `@${c.acc[k]}`), c.acc?.web && webHost(c.acc.web)].filter(Boolean).join(' '), sign: c.sign ? 'あり' : '' };
+  const c = S.card, now = { name: c.name, oshi: c.oshi && (c.oshi.id === 0 ? '箱推し' : byId.get(c.oshi.id)?.name || `${c.oshi.no}`), style: styleName(c.style), bio: c.bio, acc: [...SNS_KEYS.filter(k => c.acc?.[k]).map(k => `@${c.acc[k]}`), c.acc?.web && webHost(c.acc.web)].filter(Boolean).join(' '), sign: c.sign ? 'あり' : '' };
   fixFrom ??= fixOf(c);
-  return [panel('プロフィールを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio' || k === 'acc' || (k === 'style' && typeof c.style === 'string')])]),
+  return [panel('プロフィールを直す', rowsEl(EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'name' || k === 'bio' || k === 'acc' || (k === 'style' && typeof c.style === 'string')])),
     saveRow(() => { saved = fixed(); fixFrom = null; go('home'); })), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
 }
 function settingsView() {
@@ -611,10 +629,10 @@ function render() {
   if (view === 'home' && S.scan) view = 'scan';
   if (view === 'scan' && !S.scan) view = 'home';
   if (view === 'qr' && S.stopped) view = 'home';
-  if (['home', 'qr', 'show', 'edit', 'fix', 'settings', 'friends'].includes(view) && !S.card) { view = 'home'; stack = ['home']; }
+  if (['home', 'qr', 'show', 'fix', 'settings', 'friends'].includes(view) && !S.card) { view = 'home'; stack = ['home']; }
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
-    : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
+    : view === 'show' ? showView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
   if (!off && S.card && ['settings', 'friends'].includes(view)) parts.push(bar());
   root.replaceChildren(...parts.flat().filter(Boolean));
 }
@@ -630,7 +648,7 @@ function takeHash() {
   if (k === 'D') { arg = readHandoff(body); view = arg ? 'take' : 'home'; }
   return true;
 }
-watch(() => { if (!['guest', 'edit', 'first', 'move', 'moved', 'take'].includes(view) && !root.contains(document.activeElement?.closest?.('input,textarea,select'))) render(); });
+watch(() => { if (!['guest', 'first', 'move', 'moved', 'take'].includes(view) && !root.contains(document.activeElement?.closest?.('input,textarea,select'))) render(); });
 // やめたもの（グッズ・SNS用QR・ひなたプレーヤーの番号）の分が残っていたら消す（スマホの中と、つぎの保存でサーバーからも）
 const OLD = ['goods', 'give', 'want', 'sameGoods', 'sk', 'ln', 'link', 'sns', 'lk', 'sday', 'hp', 'hpAsk'];
 const dropOld = () => {

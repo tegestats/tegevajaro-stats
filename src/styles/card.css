@@ -33,6 +33,15 @@
 .cd-msg:empty { display: none; }
 .cd-msg.ok { color: var(--ok); }
 .cd input[type='text'], .cd input[type='search'], .cd select, .cd-dlg input[type='text'], .cd-dlg select, .cd-dlg textarea { box-sizing: border-box; font: inherit; font-size: 16px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--fg); }
+/* 入力欄の右端の「×」：中身があるときだけ出す。押せるところは 44px */
+.cd-clr { position: relative; }
+.cd-clr.cd-clr > :is(input, textarea) { padding-right: 46px; }
+.cd-clr > textarea { display: block; }
+.cd-x { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0; background: none; cursor: pointer; }
+.cd-x svg { width: 22px; height: 22px; box-sizing: border-box; padding: 1px; border-radius: 50%; background: var(--soft); fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.cd-x:focus-visible { outline: 3px solid var(--brand); outline-offset: -4px; border-radius: 12px; }
+.cd-clr > :placeholder-shown + .cd-x { display: none; }
+.cd-clr > input::-webkit-search-cancel-button { display: none; }
 .cd-nums { display: grid; max-height: 48vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
 .cd-num { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 48px; padding: 4px 12px; font-size: .95rem; font-weight: 700; }
 .cd-num + .cd-num { border-top: 1px solid var(--line); }
