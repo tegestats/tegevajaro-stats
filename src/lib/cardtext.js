@@ -1,5 +1,5 @@
 // テゲサポカード：文字の点検（ブラウザ・Worker・テストで共用。QR を読む側でも同じ点検をもう一度する）
-export const NAME_MAX = 12, BIO_MAX = 40, STYLE_MAX = 15, MEMO_MAX = 200;
+export const NAME_MAX = 12, BIO_MAX = 40, STYLE_MAX = 15, MEMO_MAX = 200, WEB_MAX = 120;
 
 export const len = s => [...String(s)].length;
 /** 見えない文字・制御文字・重ねすぎた記号を取り除き、空白をまとめる。文字としてだけ扱う（HTML にはしない） */
@@ -29,10 +29,11 @@ const FAKE = ['公式', '運営', '事務局', 'てげすた', 'tegesta', 'offic
 export function badText(s) {
   if (URL_RE.test(s) || MAIL_RE.test(s)) return 'URLやメールアドレスは入れられません';
   if (PHONE_RE.test(s)) return '電話番号のような長い数字は入れられません';
+  return badWord(s) ? 'その言葉は使えません。別の言葉にしてください' : '';
+}
+function badWord(s) {
   const f = flat(s);
-  const words = String(s).toLowerCase().split(/[^a-z]+/);
-  if (NG_JA.some(w => f.includes(w)) || words.some(w => NG_EN.has(w)) || NG_EN.has(f)) return 'その言葉は使えません。別の言葉にしてください';
-  return '';
+  return NG_JA.some(w => f.includes(w)) || NG_EN.has(f) || String(s).toLowerCase().split(/[^a-z]+/).some(w => NG_EN.has(w));
 }
 // admin は badminton に当たらないよう単語で見る。「公式戦」は試合のことなので止めない
 const fake = v => { const f = flat(v).replaceAll('公式戦', ''); return FAKE.some(w => f.includes(w)) || String(v).toLowerCase().split(/[^a-z]+/).includes('admin'); };
@@ -86,5 +87,36 @@ export function checkSns(k, raw) {
 }
 /** アカウントのページ。形がおかしいものは ''（リンクにしない） */
 export const snsUrl = (k, id) => { const r = Object.hasOwn(SNS, k) ? checkSns(k, id) : { ok: false }; return r.ok && r.value ? SNS[k].at(r.value) : ''; };
+
+// ---- Webサイト（1つだけ） ----
+// 行き先がわからない短縮URL・広告の URL と、知らない人と直接つながる連絡先（LINE など）は受け付けない
+const WEB_SHORT = ['bit.ly', 't.co', 'tinyurl.com', 'goo.gl', 'is.gd', 'v.gd', 'ow.ly', 'x.gd', 'buff.ly', 'cutt.ly', 'rebrand.ly', 'shorturl.at', 'lnkd.in', 'rb.gy', 'onl.tl', 'onl.sc', 'onl.la', 'ux.nu', 'qr.paps.jp', 'amzn.to', 'amzn.asia', 'a.r10.to', 'r10.to', 'px.a8.net', 'hb.afl.rakuten.co.jp', 'ck.jp.ap.valuecommerce.com'];
+const WEB_TALK = ['line.me', 'lin.ee', 'discord.gg', 'discord.com', 't.me', 'telegram.me', 'wa.me', 'whatsapp.com', 'kakao.com', 'signal.me', 'signal.group', 'm.me'];
+const WEB_FILE = /\.(?:apk|exe|msi|dmg|pkg|zip|rar|7z|iso|bat|scr|jar|ipa|mobileconfig)$/i;
+const onHost = (h, list) => list.some(x => h === x || h.endsWith(`.${x}`));
+/** URL の「だれが見ても同じ形」。https だけ・ふつうの英数字のドメインだけ。追跡用の印と # から後ろは取り除く。空は「入れない」 */
+export function checkWeb(raw) {
+  const no = error => ({ ok: false, error }), s = (typeof raw === 'string' ? raw : '').slice(0, 2000).trim();
+  if (!s) return { ok: true, value: '' };
+  const bad = 'WebサイトのURLを確かめてください'; let u;
+  if (/[\s\\\p{Cc}\p{Cf}]/u.test(s) || (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^https?:\/\//i.test(s))) return no(bad);
+  try { u = new URL(/^https?:\/\//i.test(s) ? s.replace(/^http:/i, 'https:') : `https://${s}`); } catch { return no(bad); }
+  const h = u.hostname;
+  if (u.protocol !== 'https:' || u.username || u.password || u.port || !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/.test(h) || h.includes('xn--') || /\.(?:local|localhost|internal|test|invalid|example|onion)$/.test(h)) return no(bad);
+  if (onHost(h, WEB_SHORT)) return no('短くしたURLは使えません。開いた先のURLを入れてください');
+  if (onHost(h, WEB_TALK)) return no('LINEなどの連絡先は入れられません');
+  if (WEB_FILE.test(u.pathname)) return no(bad);
+  if ((h.includes('tegestats') && !onHost(h, ['tegestats.com'])) || (h.includes('tegevajaro') && !onHost(h, ['tegevajaro.com']))) return no('公式や運営とまちがえやすいURLは使えません');
+  u.hash = '';
+  const cut = [...u.searchParams.keys()].filter(k => /^(?:utm_.*|fbclid|gclid|yclid|igsh|igshid|si|feature)$/.test(k)); if (cut.length) for (const k of cut) u.searchParams.delete(k);
+  let words = u.href; try { words = decodeURIComponent(words); } catch { /* 読めない形のときは、そのまま見る */ }
+  if (badWord(words)) return no('その言葉は使えません。別の言葉にしてください');
+  if (u.href.length > WEB_MAX) return no('URLが長すぎます。トップページなど、短いURLにしてください');
+  return { ok: true, value: u.href };
+}
+/** リンクにしてよい URL。いまの決まりに合わないものは ''（リンクにしない） */
+export const webUrl = v => { const r = checkWeb(v); return r.ok ? r.value : ''; };
+/** 画面に出すサイトの名前（ドメイン） */
+export const webHost = v => { try { return new URL(v).hostname.replace(/^www\./, ''); } catch { return ''; } };
 /** 自分用メモ（相手には渡らない）。長さだけ見る */
 export const cleanMemo = s => [...cleanText(s)].slice(0, MEMO_MAX).join('');

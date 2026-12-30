@@ -56,6 +56,9 @@
 .cd-center > div:has(> .cd-qr) { width: 100%; }
 .cd-secret { font-size: 1.7rem; font-weight: 800; color: var(--bad); text-align: center; }
 .cd-links { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; margin: 0; }
+/* Webサイトを開く前の確認：ドメインを大きく、URL は全部見せる */
+.cd-web-h { margin: 0; font-size: 1.2rem; font-weight: 800; overflow-wrap: anywhere; }
+.cd-web-u { overflow-wrap: anywhere; word-break: break-all; }
 .cd-link { color: var(--ink); font-weight: 700; font-size: .88rem; padding: 8px 0; }
 .cd-pair h3 { margin: 0 0 4px; font-size: .92rem; color: var(--ink); }
 .cd-ts:empty { display: none; }

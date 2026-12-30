@@ -17,7 +17,7 @@ import { newCard, freshKeys, pubOf, reportNo, normalizeCard, publicView, qrBody,
 import { readCsv } from '../src/lib/data.js';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
 import { sign } from '../src/lib/cardsign.js';
-import { checkName, checkBio, checkStyle, checkSns, snsUrl } from '../src/lib/cardtext.js';
+import { checkName, checkBio, checkStyle, checkSns, snsUrl, checkWeb, webUrl, webHost, WEB_MAX } from '../src/lib/cardtext.js';
 
 const FIX = JSON.parse(fs.readFileSync('tests/fixtures/card-v1.json', 'utf8'));   // テスト専用の鍵
 const D = cardData(), { key: KEY } = FIX.card, PUB = pubOf(KEY), NOW = Date.UTC(2026, 11, 27, 3);
@@ -32,7 +32,7 @@ test('試合の番号は日付で決まる：同じ日の試合はなく、試�
 test('見せない項目は、未入力とまったく同じ QR になる', () => {
   const empty = { oshi: null, style: 0, bio: '', acc: null }, body = v => Buffer.from(qrBody(v, PUB, NOW)).toString('hex');
   for (const k of SHOW) {
-    const all = o => full({ acc: { x: 'tege_test', ig: 'tege.test' }, ...o });
+    const all = o => full({ acc: { x: 'tege_test', ig: 'tege.test', web: 'https://example.com/' }, ...o });
     const hidden = publicView(all({ show: { [k]: false } })), none = publicView({ ...all(), [k]: empty[k] });
     assert.deepEqual(hidden, none, k); assert.equal(body(hidden), body(none), k);
   }
@@ -109,7 +109,7 @@ test('古い版は読め、知らない新しい版・ちがう形は断る', ()
   assert.ok(!('evil' in normalizeCard({ ...full(), evil: 1 }).value));
 });
 test('いちばん大きいカードでも、スマホで読める細かさ（81マス以下）', async () => {
-  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), style: '応'.repeat(15), acc: { x: 'W'.repeat(15), ig: 'w'.repeat(30) } });
+  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), style: '応'.repeat(15), acc: { x: 'W'.repeat(15), ig: 'w'.repeat(30), web: 'https://example.com/'.padEnd(WEB_MAX, 'a') } });
   const q = makeQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', await encodeQr(c, NOW));
   console.log(`  サインなしで全部：${q.n}マス`); assert.ok(q.n <= QR_CELLS, String(q.n));
 });
@@ -193,6 +193,21 @@ test('X・Instagram：QR で届き、交換したカードにも残る。おか�
   assert.equal(card().acc, null); assert.ok(!('acc' in publicView(card())));
   const b = qrBody({ name: 'テゲ', acc: { x: 'intent/post?text=a' } }, PUB, NOW); assert.equal((await decodeQr(b32([...b, ...await sign(KEY, b)]), PLAYERS)).ok, false);
 });
+test('Webサイト：https のふつうの URL を1つだけ。あぶない形・行き先のわからない短縮URL・連絡先は断る', () => {
+  const ok = (v, want) => { assert.deepEqual(checkWeb(v), { ok: true, value: want }, v); assert.deepEqual(checkWeb(want), { ok: true, value: want }); };
+  ok('', ''); ok('example.com', 'https://example.com/'); ok('http://Example.com/Blog', 'https://example.com/Blog'); ok(' https://note.com/tege ', 'https://note.com/tege');
+  ok('https://youtu.be/abc123?si=XYZ', 'https://youtu.be/abc123'); ok('https://www.youtube.com/watch?v=abc&feature=share&utm_source=x#t=1', 'https://www.youtube.com/watch?v=abc'); ok('https://www.youtube.com/@宮崎', 'https://www.youtube.com/@%E5%AE%AE%E5%B4%8E');
+  ok('https://tegestats.com/', 'https://tegestats.com/'); ok('https://www.tegevajaro.com/', 'https://www.tegevajaro.com/');
+  for (const v of ['テゲ', '@tege', 'javascript:alert(1)', 'data:text/html,a', 'ftp://example.com/', 'tel:0985', 'https://user:pw@example.com/', 'https://x.com@evil.com/', 'https://example.com:8443/', 'https://127.0.0.1/', 'https://[::1]/', 'https://2130706433/', 'http://localhost/', 'https://a.local/', 'https://テゲ.com/', 'https://xn--80ak6aa92e.com/', 'https://exa mple.com/', 'https:\\\\evil.com', 'https://example.com/a.apk', 'https://example.com/p.mobileconfig',
+    'https://bit.ly/abc', 'https://t.co/abc', 'https://amzn.to/abc', 'https://line.me/ti/p/abc', 'https://lin.ee/abc', 'https://discord.gg/abc', 'https://tegestats.com.evil.com/', 'https://tegestats-login.com/', 'https://tegevajaro.net/', 'https://example.com/fuck', 'https://example.com/' + 'a'.repeat(WEB_MAX)]) { assert.equal(checkWeb(v).ok, false, v); assert.equal(webUrl(v), '', v); }
+  assert.equal(webHost('https://www.youtube.com/@a'), 'youtube.com'); assert.equal(webHost('x'), '');
+});
+test('Webサイト：QR で届き、交換したカードにも残る。あぶない URL の QR は断る。開く前に行き先を見せる', async () => {
+  const acc = { x: 'Tege_Test', web: 'https://note.com/tege' }, r = await decodeQr(await encodeQr(full({ acc }), NOW), PLAYERS);
+  assert.deepEqual(r.view.acc, acc); assert.deepEqual(normalizeFriend(makeFriend(r.view, null, D.matches, NOW), PLAYERS).value.acc, acc);
+  for (const web of ['https://bit.ly/abc', 'https://a@evil.com/', 'https://evil.com:99/']) { const b = qrBody({ name: 'テゲ', acc: { web } }, PUB, NOW); assert.equal((await decodeQr(b32([...b, ...await sign(KEY, b)]), PLAYERS)).ok, false, web); }
+  const m = fs.readFileSync('src/card/main.js', 'utf8'); assert.match(m, /open: link && webUrl\(/); assert.match(m, /webDialog = url => dialog\([\s\S]{0,900}rel: 'noopener noreferrer/);
+});
 // サインらしい線：輪を続けて書いた線・下線・点
 const PEN = (() => {
   const a = [], b = [];
@@ -220,8 +235,8 @@ test('サイン：QR で届き、交換したカードにも残る。見せな�
   assert.deepEqual(qrBody(publicView(off), PUB, NOW), qrBody(publicView(full()), PUB, NOW));
 });
 test('サイン：項目が多いカードでも、QR は81マス以下のまま。入りきらないときは線を減らす', async () => {
-  const long = full({ sign: PEN, bio: 'あ'.repeat(20), style: 'い'.repeat(15), acc: { x: 'a'.repeat(15), ig: 'b'.repeat(30) } });
-  for (const [n, c] of [['ふつう', full({ sign: PEN })], ['いちばん多い', long]]) {
+  const long = full({ sign: PEN, bio: 'あ'.repeat(20), style: 'い'.repeat(15), acc: { x: 'a'.repeat(15), ig: 'b'.repeat(30) } }), web = { ...long, acc: { ...long.acc, web: 'https://www.youtube.com/@miyazaki-supporter-channel' } }, max = { ...long, bio: 'あ'.repeat(40), acc: { ...long.acc, web: 'https://example.com/'.padEnd(WEB_MAX, 'a') } };
+  for (const [n, c] of [['Webサイトも', web], ['ぜんぶ上限', max], ['ふつう', full({ sign: PEN })], ['いちばん多い', long]]) {
     const q = await fitQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', pen => encodeQr(c, NOW, pen));
     console.log(`  サイン入り ${n}：${q.n}マス・${q.signed ? 'サインあり' : 'サインなし'}`); assert.ok(q.n <= QR_CELLS, String(q.n));
   }
@@ -235,8 +250,8 @@ test('X・Instagram は、はじめは「見せない」。ほかの項目は「
   const c = { ...newCard({ key: KEY }), name: 'テゲ太', acc: { x: 'tege' } }; assert.ok(!('acc' in publicView(normalizeCard(c, PLAYERS).value)));
   assert.match(fs.readFileSync('src/card/main.js', 'utf8'), /k !== 'acc' \|\| !!S\.card\.acc/);   // 前からあるカードでも、はじめて入れるときは印なしから
 });
-test('通報の確認：相手に見える項目は、サインと X・Instagram もふくめて全部見られる', async () => {
-  const src = fs.readFileSync('tools/card_admin.mjs', 'utf8'); for (const k of ['name', ...SHOW]) assert.ok(src.includes(`'$.${k}`), k);
+test('通報の確認：相手に見える項目は、サインと X・Instagram・Webサイトもふくめて全部見られる', async () => {
+  const src = fs.readFileSync('tools/card_admin.mjs', 'utf8'); for (const k of ['name', ...SHOW]) assert.ok(src.includes(`'$.${k}`), k); assert.ok(src.includes("'$.acc.web'"));
   assert.doesNotMatch(src, /\$\.key|\$\.memo|card_friends/);
   const { penText } = await import('../tools/pen_text.mjs'), t = penText(PEN); assert.ok(t.split('\n').length > 3); assert.match(t, /^[\u2800-\u28ff\n]+$/); assert.equal(penText('こわれた'), '');
 });

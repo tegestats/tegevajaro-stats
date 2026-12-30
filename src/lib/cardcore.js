@@ -6,12 +6,12 @@
 // ・QR には電子署名を付ける（cardsign.js）。同じ人かどうかは、署名を確かめた公開鍵（pub）だけで決める
 import { makeKeys, goodKeys, pubOf, pubBytes, sign, verify } from './cardsign.js';
 import { readPen, slimPen, penBytes, bytesPen } from './cardpen.js';
-import { checkName, checkBio, checkStyle, checkSns, SNS_KEYS, cleanMemo, cleanText } from './cardtext.js';
+import { checkName, checkBio, checkStyle, checkSns, SNS_KEYS, checkWeb, cleanMemo, cleanText } from './cardtext.js';
 
 export { makeKeys, pubOf } from './cardsign.js';
 export const CARD_V = 1, QR_V = 1;
 export const QR_MINUTES = 2, FRIEND_MAX = 1200;   // カードの光の最後（1000人。src/card/glow.js）に届いたあとも、続けて交換できる数
-export const SHOW = ['oshi', 'style', 'bio', 'acc', 'sign'];   // acc：X・Instagram のアカウント { x, ig }（@ なし。ないものは入れない）。sign：手書きのサイン（cardpen.js の文字）
+export const SHOW = ['oshi', 'style', 'bio', 'acc', 'sign'];   // acc：X・Instagram のアカウントと、Webサイト1つ { x, ig, web }（x・ig は @ なし、web は https の URL。ないものは入れない）。sign：手書きのサイン（cardpen.js の文字）
 const shown = (c, k) => c.show?.[k] !== false;
 
 const DAY = 86400e3, EPOCH = Date.UTC(2020, 11, 31);
@@ -49,6 +49,7 @@ function fields(d, players, prev = null) {
   // 応援スタイル：一覧の番号か、自分の言葉（文字）
   const own = typeof d.style === 'string', style = !own || same('style', d.style) ? { ok: true, value: own || int(d.style, 1, 255) ? d.style : 0 } : checkStyle(d.style); if (!style.ok) return style;
   const acc = {}; for (const k of SNS_KEYS) { const r = checkSns(k, d.acc?.[k]); if (!r.ok) return r; if (r.value) acc[k] = r.value; }
+  const web = !!prev?.acc?.web && d.acc?.web === prev.acc.web ? { ok: true, value: prev.acc.web } : checkWeb(d.acc?.web); if (!web.ok) return web; if (web.value) acc.web = web.value;
   if (d.sign && !readPen(d.sign)) return { ok: false, error: 'サインを読み取れませんでした' };
   return { ok: true, value: { name: name.value, oshi: oshiOf(d.oshi), style: style.value || 0, bio: bio.value, acc: Object.keys(acc).length ? acc : null, sign: d.sign || '' } };
 }
@@ -101,7 +102,7 @@ function bytesText(b) {
   return s;
 }
 const T0 = Date.UTC(2026, 0, 1) / 60000;
-const T = { name: 1, style: 3, bio: 5, oshi: 8, own: 12, x: 13, ig: 14, sign: 15 };   // 2・7 は やめた「はじめての試合・行った試合」、4・10・11 は やめたグッズ、9 は やめた SNS用QR、6 は やめた「ひなたプレーヤーの番号」の項目。別のものに使わない（読んでも飛ばす）
+const T = { name: 1, style: 3, bio: 5, oshi: 8, own: 12, x: 13, ig: 14, sign: 15, web: 16 };   // 2・7 は やめた「はじめての試合・行った試合」、4・10・11 は やめたグッズ、9 は やめた SNS用QR、6 は やめた「ひなたプレーヤーの番号」の項目。別のものに使わない（読んでも飛ばす）
 const SIG = 64, MEET = 1, OLD_SNS = 2;   // 2 は、やめた SNS用QR。別のものに使わない
 
 /** 署名する前の中身（出した時刻つき） */
@@ -114,6 +115,7 @@ export function qrBody(view, pub, now = Date.now()) {
   if (typeof view.style === 'string' && view.style) put(T.own, textBytes(view.style)); else if (view.style) put(T.style, [view.style]);
   if (view.bio) put(T.bio, textBytes(view.bio));
   for (const k of SNS_KEYS) if (view.acc?.[k]) put(T[k], new TextEncoder().encode(view.acc[k]));
+  if (view.acc?.web) put(T.web, new TextEncoder().encode(view.acc.web.slice(8)));   // 「https://」は、読む側で付ける
   if (view.sign) put(T.sign, penBytes(view.sign));
   return Uint8Array.from(out);
 }
@@ -154,6 +156,7 @@ export async function decodeQr(s, players = []) {
       else if (t === T.own) raw.style = bytesText(x);
       else if (t === T.bio) raw.bio = bytesText(x);
       else if (t === T.x || t === T.ig) raw.acc = { ...raw.acc, [t === T.x ? 'x' : 'ig']: String.fromCharCode(...x) };
+      else if (t === T.web) raw.acc = { ...raw.acc, web: `https://${String.fromCharCode(...x)}` };
       else if (t === T.sign) raw.sign = bytesPen(x);
       // 知らない項目は読み飛ばす
     }

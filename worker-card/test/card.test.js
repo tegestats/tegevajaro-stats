@@ -201,6 +201,8 @@ test('X・Instagram のアカウントを保存できる。おかしな名前は
   assert.equal((await save({ x: 'Tege_Test', ig: 'tege.test' })).status, 200);
   assert.deepEqual((await call(env, 'me', {}, { token: a.token })).data.acc, { x: 'Tege_Test', ig: 'tege.test' });
   assert.notEqual((await save({ x: 'intent/post' })).status, 200);
+  assert.equal((await save({ web: 'https://note.com/tege' })).status, 200); assert.deepEqual((await call(env, 'me', {}, { token: a.token })).data.acc, { web: 'https://note.com/tege' });
+  assert.equal((await save({ web: 'javascript:alert(1)' })).status, 400); assert.equal((await save({ web: 'https://bit.ly/abc' })).status, 400);
   const pen = sign => call(env, 'save', { data: { ...a.data, sign } }, { token: a.token }), ok = makePen([[[0, 0], [50, 30], [100, 5]]]);
   assert.equal((await pen(ok)).status, 200); assert.equal((await call(env, 'me', {}, { token: a.token })).data.sign, ok); assert.notEqual((await pen('<svg>')).status, 200);
 });

@@ -1,7 +1,7 @@
 // テゲサポカードの画面（/card/）。計算は src/lib/cardcore.js、保存と顔認証は store.js、カードの絵は view.js
 import qrcode from 'qrcode-generator';
 import { SHOW, normalizeCard, publicView, sameOshi, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, FRIEND_MAX } from '../lib/cardcore.js';
-import { checkName, checkBio, checkStyle, checkSns, snsUrl, snsName, SNS_KEYS, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
+import { checkName, checkBio, checkStyle, checkSns, snsUrl, snsName, SNS_KEYS, checkWeb, webUrl, webHost, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
 import { stage } from './stage.js';
@@ -87,14 +87,20 @@ const ask = (title, text, yes, no) => new Promise(ok => {
 const busy = async (b, msg, fn) => { b.disabled = true; msg.textContent = ''; try { await fn(); } catch (e) { msg.textContent = e.message; } finally { b.disabled = false; } };
 const msgEl = () => h('p', { class: 'cd-msg', role: 'status' });
 
-/** カードの中身 → 見た目の材料。link：X・Instagram のアイコンを押せるようにする（登録した相手のカードだけ） */
+/** カードの中身 → 見た目の材料。link：X・Instagram・Webサイトを押せるようにする（登録した相手のカードだけ） */
 function model(v, { sample = false, link = false } = {}) {
   const p = v.oshi?.id ? byId.get(v.oshi.id) : null;
   return { name: v.name, sample,
     oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}` } : { no: 0, pos: '', name: '箱推し' },
     style: styleName(v.style), own: typeof v.style === 'string', bio: v.bio || '', sign: v.sign || '',
-    acc: SNS_KEYS.filter(k => v.acc?.[k]).map(k => ({ k, id: v.acc[k], href: link ? snsUrl(k, v.acc[k]) : '' })) };
+    acc: [...SNS_KEYS.filter(k => v.acc?.[k]).map(k => ({ k, id: v.acc[k], href: link ? snsUrl(k, v.acc[k]) : '' })),
+      ...(v.acc?.web ? [{ k: 'web', id: webHost(v.acc.web), open: link && webUrl(v.acc.web) ? () => webDialog(webUrl(v.acc.web)) : null }] : [])] };
 }
+/** 相手が書いたWebサイトは、行き先を見せて、確かめてから開く */
+const webDialog = url => dialog('このサイトを開きますか？', close => [
+  h('p', { class: 'cd-web-h', 'data-noi18n': '' }, webHost(url)), h('p', { class: 'cd-hint cd-web-u', 'data-noi18n': '' }, url),
+  h('p', { class: 'cd-p' }, '相手が自分で入れたサイトです。テゲスタ！では中身を確かめていません。パスワードやお金のことを聞かれたら、すぐに閉じてください。'),
+  h('div', { class: 'cd-row cd-save' }, h('a', { class: 'cd-btn cd-main', href: url, target: '_blank', rel: 'noopener noreferrer nofollow', on: { click: () => setTimeout(close) } }, 'サイトを開く'))]);
 // カードの光は、交換した人数で変わる（自分のカードの表と裏・ポスト用の画像だけ。相手には渡さない。人数そのものは出さない）
 const glow = () => glowOf(S.order.length);
 const myModel = () => ({ ...model(publicView(S.card)), glow: glow() });
@@ -204,10 +210,10 @@ function takeView() {
 }
 
 // ---- 後から足す項目 ----
-const ITEMS = { oshi: '推し', style: '応援スタイル', bio: '自己紹介', acc: 'X・Instagram', sign: 'サイン' };
+const ITEMS = { oshi: '推し', style: '応援スタイル', bio: '自己紹介', acc: 'SNS・Webサイト', sign: 'サイン' };
 const EXTRA = ['sign', 'style', 'bio', 'acc'];   // 「プロフィールを直す」に並べる順
 const filled = { oshi: c => c.oshi !== null, style: c => !!c.style, bio: c => !!c.bio, acc: c => !!c.acc, sign: c => !!c.sign };
-// X・Instagram だけは、はじめて入れるとき「見せない」から始める（知らない人に渡ってしまわないように）
+// SNS・Webサイトだけは、はじめて入れるとき「見せない」から始める（知らない人に渡ってしまわないように）
 const showBox = (k, text = '交換するときに見せる') => { const i = h('input', { type: 'checkbox', checked: S.card.show[k] !== false && (k !== 'acc' || !!S.card.acc) }); return { on: () => i.checked, el: h('label', { class: 'cd-check' }, i, h('span', {}, text)) }; };
 
 
@@ -264,12 +270,15 @@ function editor(k, done) {
   }
   if (k === 'acc') {
     const inputs = SNS_KEYS.map(n => [n, h('input', { type: 'text', id: `cdSns-${n}`, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', value: c.acc?.[n] ? `@${c.acc[n]}` : '' })]);
-    return [h('p', { class: 'cd-hint' }, '「@」から始まる名前を入れてください。プロフィールのURLを貼っても大丈夫です'),
-      ...inputs.flatMap(([n, i]) => [h('label', { class: 'cd-lab', for: i.id }, snsName(n)), i]), box.el,
-      h('p', { class: 'cd-hint' }, 'はじめは、カードに出ません。上の印を付けるとアイコンが出て、交換した相手があなたのアカウントを開けます。渡したあとは取り消せません'),
+    const web = h('input', { type: 'text', inputmode: 'url', id: 'cdWeb', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', value: c.acc?.web || '' });
+    return [h('p', { class: 'cd-hint' }, 'X・Instagramは、「@」から始まる名前を入れてください。プロフィールのURLを貼っても大丈夫です'),
+      ...inputs.flatMap(([n, i]) => [h('label', { class: 'cd-lab', for: i.id }, snsName(n)), i]),
+      h('label', { class: 'cd-lab', for: 'cdWeb' }, 'Webサイト（1つだけ）'), web, h('p', { class: 'cd-hint' }, '自分のYouTubeやブログ、おすすめのサイトなどのURLを貼ってください。広告や紹介料が入るリンクは入れないでください'), box.el,
+      h('p', { class: 'cd-hint' }, 'はじめは、カードに出ません。上の印を付けると出て、交換した相手がアカウントやサイトを開けます。渡したあとは取り消せません'),
       h('p', { class: 'cd-hint' }, '中学生以下の方は、入れる前に保護者と相談してください'), msg,
       saveRow(save(() => {
         const acc = {}; for (const [n, i] of inputs) { const r = checkSns(n, i.value); if (!r.ok) throw new Error(r.error); if (r.value) acc[n] = r.value; }
+        const w = checkWeb(web.value); if (!w.ok) throw new Error(w.error); if (w.value) acc.web = w.value;
         commit(x => { x.acc = Object.keys(acc).length ? acc : null; });
       }))];
   }
@@ -508,7 +517,7 @@ const rowsEl = l => h('ul', { class: 'cd-rows' }, l.filter(Boolean).map(([t, fn,
 let fixFrom = null, saved = false;
 const fixOf = c => JSON.stringify([c.name, c.oshi, c.style, c.bio, c.acc, c.sign, SHOW.map(k => c.show[k])]), fixed = () => fixFrom !== null && fixFrom !== fixOf(S.card);
 function fixView() {
-  const c = S.card, now = { style: styleName(c.style), bio: c.bio, acc: SNS_KEYS.filter(k => c.acc?.[k]).map(k => `@${c.acc[k]}`).join(' '), sign: c.sign ? 'あり' : '' };
+  const c = S.card, now = { style: styleName(c.style), bio: c.bio, acc: [...SNS_KEYS.filter(k => c.acc?.[k]).map(k => `@${c.acc[k]}`), c.acc?.web && webHost(c.acc.web)].filter(Boolean).join(' '), sign: c.sign ? 'あり' : '' };
   fixFrom ??= fixOf(c);
   return [panel('プロフィールを直す', rowsEl([['名前・推し', () => go('edit'), c.name, true], ...EXTRA.map(k => [ITEMS[k], () => edit(k), now[k], k === 'bio' || k === 'acc' || (k === 'style' && typeof c.style === 'string')])]),
     saveRow(() => { saved = fixed(); fixFrom = null; go('home'); })), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
