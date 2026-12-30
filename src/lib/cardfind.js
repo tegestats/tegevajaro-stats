@@ -1,6 +1,15 @@
 // カード帳の中を探す・しぼる・並べる（スマホの中だけで計算する。サーバーには何も送らない）
 import { dateOf } from './cardcore.js';
 
+/**
+ * 選手のほかに、推しに選べる人。背番号はないので no は 0。mark はシャツに描く絵（src/card/view.js の MARKS）
+ * id は、Jリーグの選手番号（7けた）とも箱推し（0）とも重ならない小さい数。保存ずみのカードが使うので、変えない・使い回さない（監督が替わったら、新しい id で足す）
+ */
+export const OTHERS = [
+  { id: 1, no: 0, name: 'ジャーロくん', yo: 'じゃーろくん', mark: 'face' },
+  { id: 2, no: 0, name: '大熊監督', yo: 'おおくまかんとく 大熊裕司', mark: 'board' },
+];
+
 /** くらべるために字をそろえる：全角と半角・大文字と小文字・カタカナとひらがな */
 export const norm = x => x.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
 const daysOf = f => [...new Set([f.day, f.first].filter(Boolean))];   // 会った日：最近の日と、はじめての日
@@ -11,7 +20,7 @@ const monthOf = day => dateOf(day).slice(0, 7);
  */
 export function indexCard(k, f, { player, match, style }) {
   const p = f.oshi?.id ? player(f.oshi.id) : null, days = daysOf(f), ms = days.map(match).filter(Boolean), s = style(f.style);
-  return { k, f, style: s, no: f.oshi?.id ? (p?.no ?? f.oshi.no) : null,
+  return { k, f, style: s, no: f.oshi?.id ? (p?.no ?? f.oshi.no) || null : null,
     dates: days.map(d => dateOf(d).split('-').map(Number)), months: days.map(monthOf), opps: ms.map(m => m.opp),
     text: norm([f.name, f.memo, f.bio, s, f.oshi && (p?.name || (f.oshi.id ? '' : '箱推し')), p?.name.replace(/[\s　]/g, ''), p?.yo, ...ms.map(m => `${m.opp}戦 ${m.ha === 'H' ? 'ホーム' : 'アウェイ'}`)].filter(Boolean).join('\n')) };
 }
@@ -42,7 +51,7 @@ const SORT = {
   old: (a, b) => (a.f.first || a.f.day) - (b.f.first || b.f.day),
   met: (a, b) => (b.f.met || 1) - (a.f.met || 1) || b.f.day - a.f.day,
   name: (a, b) => norm(a.f.name).localeCompare(norm(b.f.name), 'ja'),
-  no: (a, b) => (a.no ?? (a.f.oshi ? 100 : 101)) - (b.no ?? (b.f.oshi ? 100 : 101)),   // 箱推し・推しなしは最後
+  no: (a, b) => (a.no ?? (a.f.oshi ? 100 : 101)) - (b.no ?? (b.f.oshi ? 100 : 101)),   // 背番号のない推し・推しなしは最後
 };
 /** 条件に全部合うカードを、選んだ順に。言葉は、空白で区切ると全部に合うもの */
 export function findCards(list, c) {

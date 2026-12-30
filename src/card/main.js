@@ -2,7 +2,7 @@
 import qrcode from 'qrcode-generator';
 import { SHOW, normalizeCard, publicView, sameOshi, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, FRIEND_MAX } from '../lib/cardcore.js';
 import { checkName, checkBio, checkStyle, checkSns, snsUrl, snsName, SNS_KEYS, checkWeb, webUrl, webHost, sortLink, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
-import { norm, indexCard, findCards, choices, filterCount, oshiLevel, OSHI_LINES, NO_FILTER } from '../lib/cardfind.js';
+import { norm, indexCard, findCards, choices, filterCount, oshiLevel, OSHI_LINES, NO_FILTER, OTHERS } from '../lib/cardfind.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs, whenTs } from '../scripts/ts.js';
 import { stage } from './stage.js';
@@ -27,7 +27,7 @@ const tsForm = document.getElementById('cardTs'); let tsAsk = false;
 const ts = mountTs(tsForm, 'card', { 'before-interactive-callback': () => { tsAsk = true; }, 'after-interactive-callback': () => { tsAsk = false; } });
 /** 保存しそうになったら、先に確認をすませておく（押してから待つと、iPhone は顔認証を出してくれないことがある） */
 const warm = () => { if (!off && navigator.onLine) { whenTs(); ts.render().catch(() => {}); } };
-const byDay = new Map(D.matches.map(m => [m.day, m])), byId = new Map(D.players.map(p => [p.id, p]));
+const byDay = new Map(D.matches.map(m => [m.day, m])), byId = new Map([...D.players, ...OTHERS].map(p => [p.id, p]));
 const styleName = v => (typeof v === 'string' ? v : O.styles.find(x => x.id === v)?.name || '');   // 一覧の番号か、自分の言葉
 const jpDate = day => { const [y, m, d] = dateOf(day).split('-').map(Number); return `${y}/${m}/${d}`; };
 const played = m => m.gf !== null;
@@ -114,7 +114,7 @@ const msgEl = () => h('p', { class: 'cd-msg', role: 'status' });
 function model(v, { sample = false, link = false } = {}) {
   const p = v.oshi?.id ? byId.get(v.oshi.id) : null;
   return { name: v.name, sample,
-    oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}` } : { no: 0, pos: '', name: '箱推し' },
+    oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}`, mark: p?.mark } : { no: 0, pos: '', name: '箱推し' },
     style: styleName(v.style), own: typeof v.style === 'string', bio: v.bio || '', sign: v.sign || '',
     acc: [...SNS_KEYS.filter(k => v.acc?.[k]).map(k => ({ k, id: v.acc[k], href: link ? snsUrl(k, v.acc[k]) : '' })),
       ...(v.acc?.web ? [{ k: 'web', id: webHost(v.acc.web), href: link === 'own' ? webUrl(v.acc.web) || '' : '', open: link === true && webUrl(v.acc.web) ? () => webDialog(webUrl(v.acc.web)) : null }] : [])] };
@@ -160,12 +160,12 @@ const matchLine = (day, { score = true } = {}) => {
 
 // ---- カード作り（名前と推しだけ） ----
 const SAMPLE = 'テゲ太郎';
-/** 推しの一覧（1つ選ぶ）。null＝まだ決めていない、id 0＝箱推し。退団した選手は、いま選んであるときだけ出す */
+/** 推しの一覧（1つ選ぶ）。null＝まだ決めていない、id 0＝箱推し、1・2＝ジャーロくんと監督（OTHERS）。退団した選手は、いま選んであるときだけ出す */
 function oshiList(now, onPick) {
-  const pick = (o, label) => h('button', { type: 'button', class: 'cd-num', 'aria-label': o?.id ? `${o.no} ${label}` : label, 'aria-pressed': String((now?.id ?? null) === (o?.id ?? null)), on: { click: e => {
+  const pick = (o, label) => h('button', { type: 'button', class: 'cd-num', 'aria-label': o?.no ? `${o.no} ${label}` : label, 'aria-pressed': String((now?.id ?? null) === (o?.id ?? null)), on: { click: e => {
     box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); onPick(o && { id: o.id, no: o.no });
   } } }, shirt(o || { no: null }), h('span', {}, label));
-  const box = h('div', { class: 'cd-nums', role: 'group', 'aria-label': '推し' }, pick(null, 'まだ決めていない'), pick({ id: 0, no: 0 }, '箱推し'), D.players.filter(p => !p.off || p.id === now?.id).map(p => pick(p, p.name)));
+  const box = h('div', { class: 'cd-nums', role: 'group', 'aria-label': '推し' }, pick(null, 'まだ決めていない'), pick({ id: 0, no: 0 }, '箱推し'), OTHERS.map(p => pick(p, p.name)), D.players.filter(p => !p.off || p.id === now?.id).map(p => pick(p, p.name)));
   return box;
 }
 /** はじめてのカード作り。あとから直すのは「プロフィールを直す」の「名前」「推し」（editor） */
@@ -452,17 +452,19 @@ const oshiCount = () => {
   for (const k of S.order) { const id = S.friends[k]?.oshi?.id; if (id !== undefined) n.set(id, (n.get(id) || 0) + 1); }
   return n;
 };
+/** 推しの呼び方：背番号、なければ名前（ジャーロくんなど）か「箱推し」 */
+const oshiCall = o => (o.no ? `${o.no}番` : byId.get(o.id)?.name || '箱推し');
 const deepOf = (n, f) => oshiLevel(n.get(f.oshi?.id) || 0);
 /** 推しがちがう2人：左右からユニが寄ってきて並ぶ（同じときは pairStage） */
 function duoShirts(mine, f) {
   if (!mine?.oshi || !f.oshi || f.sameOshi) return null;
-  const a = model(mine).oshi, b = model(f).oshi, l = h('span', {}, shirt(a)), r = h('span', {}, shirt(b)), [x, y] = a.no ? [b, a] : [a, b];
+  const a = model(mine).oshi, b = model(f).oshi, l = h('span', {}, shirt(a)), r = h('span', {}, shirt(b)), rank = o => (o.no ? 0x1000000 : o.id), one = rank(mine.oshi) <= rank(f.oshi), [x, y] = one ? [mine.oshi, f.oshi] : [f.oshi, mine.oshi];   // 背番号がないほうを先に言う
   if (!calm()) for (const [e, w] of [[l, -1], [r, 1]]) e.animate([{ transform: `translateX(${w * 140}px) rotate(${w * 24}deg)`, opacity: 0 }, { transform: `translateX(${w * -8}px) rotate(${w * -4}deg)`, opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'ease-out', fill: 'backwards' });
-  return h('div', { class: 'cd-duo2' }, h('div', { 'aria-hidden': 'true' }, l, r), h('p', { class: 'cd-p cd-big' }, x.no ? `${a.no}番と${b.no}番、そろいました！` : `箱推しと${y.no}番、そろいました！`));
+  return h('div', { class: 'cd-duo2' }, h('div', { 'aria-hidden': 'true' }, l, r), h('p', { class: 'cd-p cd-big' }, x.no ? `${a.no}番と${b.no}番、そろいました！` : `${oshiCall(x)}と${oshiCall(y)}、そろいました！`));
 }
 // 推しが同じ：シャツがぶつかって背番号が飛び散る → 並べて写真を撮る画面（名前・自己紹介・QR は出さない）
 async function pairStage(f) {
-  const o = model(f).oshi, box = o.no === 0, nos = box ? D.players.filter(p => !p.off).map(p => p.no) : [o.no];
+  const o = model(f).oshi, box = o.no === 0 && !o.mark, nos = box ? D.players.filter(p => !p.off).map(p => p.no) : o.mark ? [...o.name] : [o.no];
   await stage((next, move) => {
     const t = h('div', { class: 'cd-st-w' }, h('p', { class: 'cd-st-t' }, box ? '全員、推し！' : '推し、おんなじ！'), !box && h('p', { class: 'cd-st-n' }, o.name)), b = btn('次へ', next);
     if (!move) return [t, b];
@@ -487,7 +489,7 @@ async function pairStage(f) {
 }
 const nextView = () => [solo(got.again ? 'また会えましたね！' : '友達に登録しました！',
   got.again && h('p', { class: 'cd-met' }, `会うのは${got.f.met}回目`), got.again && h('p', { class: 'cd-hint' }, `はじめて会った日：${jpDate(got.f.first)}`),
-  got.pair, got.no && h('p', { class: 'cd-p' }, got.no.no ? `背番号あつめに、${got.no.no}番が入りました！` : '背番号あつめに、箱推しが入りました！'), got.deep && h('p', { class: 'cd-p' }, got.deep.no ? `背番号あつめの、${got.deep.no}番の色が濃くなりました！` : '背番号あつめの、箱推しの色が濃くなりました！'),
+  got.pair, got.no && h('p', { class: 'cd-p' }, `背番号あつめに、${oshiCall(got.no)}が入りました！`), got.deep && h('p', { class: 'cd-p' }, `背番号あつめの、${oshiCall(got.deep)}の色が濃くなりました！`),
   got.lit && !!S.card && h('p', { class: 'cd-p' }, 'カードの光が変わりました！'), h('p', { class: 'cd-p cd-big' }, '次は、あなたのカードを渡そう'), S.card && h('p', { class: 'cd-hint' }, 'もう渡していたら、続けてほかの人を読めます'),
   !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), duo(btn('続けて読む', readDialog), main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest'))))),
   h('p', { class: 'cd-links' }, h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: undo } }, '登録を取り消す')), bar()];
@@ -541,7 +543,7 @@ function binder(list) {
 }
 /** 背番号あつめ：いま持っているカードの推しに、色がつく。人数が多いほど濃い（oshiLevel の10段階）。人数の数字は出さない（選手の人気くらべにしない） */
 function numbers() {
-  const ids = oshiCount(), all = [...D.players.filter(p => !p.off || ids.has(p.id)), { id: 0, no: 0, name: '箱推し' }], n = all.filter(p => ids.has(p.id)).length;
+  const ids = oshiCount(), all = [...D.players.filter(p => !p.off || ids.has(p.id)), ...OTHERS, { id: 0, no: 0, name: '箱推し' }], n = all.filter(p => ids.has(p.id)).length;
   return [h('p', { class: 'cd-p cd-big' }, n === all.length ? '全部そろいました！' : `いま${n}つ`), h('p', { class: 'cd-hint' }, '交換した人の推しに、色がつきます。押すと、カードが並びます'),
     h('div', { class: 'cd-lg' }, h('span', {}, '1人'), ...OSHI_LINES.map((_, i) => h('i', { class: `cd-z${i + 1}`, 'aria-hidden': 'true' })), h('span', {}, '100人')),
     h('ul', { class: 'cd-zu' }, all.map(p => { const on = ids.has(p.id), kids = [shirt(p), h('span', {}, p.name), oshiLevel(ids.get(p.id)) === 10 && [1, 2, 3].map(i => s('svg', { viewBox: '0 0 100 100', class: `cd-zg cd-zg${i}`, 'aria-hidden': 'true' }, s('path', { d: GLINT })))];

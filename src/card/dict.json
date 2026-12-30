@@ -553,5 +553,17 @@
 "新しいスマホで「前に作ったカードを顔認証で開く」を押すと、元に戻ります。開けないときは、前のスマホの「設定」から「別のスマホに移す」を使ってください。": "On your new phone, tap \"Open my card with Face ID\" to get it back. If that doesn't work, use \"Move to another phone\" in Settings on your old phone.",
 "確認できました。「顔認証で保存する」を押してください": "All set. Now tap \"Save with Face ID\"",
 "ボット対策の確認です。チェックを入れてください": "Quick check that you're not a bot. Please tick the box",
-"確認しています…": "Checking…"
+"確認しています…": "Checking…",
+"ジャーロくん": "Jaro-kun",
+"ジャーロくんと{0}番、そろいました！": "Jaro-kun and No. {0}, side by side!",
+"箱推しとジャーロくん、そろいました！": "Whole-team love and Jaro-kun, side by side!",
+"背番号あつめに、ジャーロくんが入りました！": "Jaro-kun joined your number collection!",
+"背番号あつめの、ジャーロくんの色が濃くなりました！": "Jaro-kun got a deeper color in your number collection!",
+"{0}番": "No. {0}",
+"大熊監督": "Coach Okuma",
+"大熊監督と{0}番、そろいました！": "Coach Okuma and No. {0}, side by side!",
+"箱推しと大熊監督、そろいました！": "Whole-team love and Coach Okuma, side by side!",
+"ジャーロくんと大熊監督、そろいました！": "Jaro-kun and Coach Okuma, side by side!",
+"背番号あつめに、大熊監督が入りました！": "Coach Okuma joined your number collection!",
+"背番号あつめの、大熊監督の色が濃くなりました！": "Coach Okuma got a deeper color in your number collection!"
 }

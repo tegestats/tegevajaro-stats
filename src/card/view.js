@@ -21,6 +21,9 @@ export function s(tag, attrs, ...kids) { const e = document.createElementNS(NS, 
 
 // 選手ページと同じ背番号入りシャツの絵（線のデータは tools/card_shirt.mjs で作る。実際のユニフォームのデザインではない）
 export const GLINT = 'M50 0C54 34 66 46 100 50C66 54 54 66 50 100C46 66 34 54 0 50C34 46 46 34 50 0Z', HEART = 'M50 72S30 59 30 45A11 11 0 0 1 50 39A11 11 0 0 1 70 45C70 59 50 72 50 72Z';
+/** 背番号のない推しの、シャツの絵：ジャーロくんは、にっこり（マスコットの絵はまねない）。監督は、作戦ボード（笛は、小さいと背番号の6に見える） */
+const MARKS = { face: 'M36.4 45a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0ZM56.4 45a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0ZM33 54C35 73 65 73 67 54C60 62 40 62 33 54Z',
+  board: 'M39 40H44V36H56V40H61A3 3 0 0 1 64 43V70A3 3 0 0 1 61 73H39A3 3 0 0 1 36 70V43A3 3 0 0 1 39 40ZM41 48V52H59V48ZM41 56V60H59V56ZM41 64V68H53V64Z' };
 const PINK = '#E62E8B', LINE = '#111111';
 /** 背番号の置き方：数字ごとの形と横の位置、全体の倍率と左上 */
 export function numLayout(no) {
@@ -29,10 +32,10 @@ export function numLayout(no) {
   return { ds, k, x: NUM_C[0] - w * k / 2, y: NUM_C[1] - NUM_H * k / 2 };
 }
 /** no 0＝箱推し（ハート）、null＝推しを見せない（無地）。box：見せる範囲（写真用の左半分・右半分） */
-export function shirt({ no }, cls = '', box = '0 0 100 100') {
+export function shirt({ no, mark }, cls = '', box = '0 0 100 100') {
   const svg = s('svg', { viewBox: box, class: 'cd-shirt ' + cls, 'aria-hidden': 'true' });
   svg.append(s('path', { d: BODY, fill: '#FFFFFF' }), s('path', { d: LINES, fill: LINE, 'fill-rule': 'evenodd', stroke: LINE, 'stroke-width': LINE_W, 'stroke-linejoin': 'round' }));
-  if (no === 0) svg.append(s('path', { d: HEART, fill: PINK }));
+  if (no === 0) svg.append(s('path', { d: MARKS[mark] || HEART, fill: PINK }));
   else if (no) {
     const { ds, k, x, y } = numLayout(no), put = a => ds.map(([d, dx]) => s('path', { d, transform: `translate(${dx} 0)`, ...a }));
     svg.append(s('g', { class: 'cd-no' }, s('g', { transform: `translate(${x} ${y}) scale(${k})` },
@@ -119,7 +122,7 @@ export async function cardImage(m, logoUrl) {
     g.save(); g.translate(x, y); g.scale(size / 100, size / 100);
     const lines = new Path2D(LINES); g.lineJoin = 'round';
     g.fillStyle = '#FFFFFF'; g.fill(new Path2D(BODY)); g.fillStyle = g.strokeStyle = LINE; g.lineWidth = LINE_W; g.fill(lines, 'evenodd'); g.stroke(lines);
-    if (o.no === 0) { g.fillStyle = PINK; g.fill(new Path2D(HEART)); }
+    if (o.no === 0) { g.fillStyle = PINK; g.fill(new Path2D(o.MARKS[mark] || HEART)); }
     else if (o.no) {
       const { ds, k, x: nx, y: ny } = numLayout(o.no), each = fn => ds.forEach(([d, dx]) => { g.save(); g.translate(dx, 0); fn(new Path2D(d)); g.restore(); });
       g.save(); g.translate(nx, ny); g.scale(k, k); g.lineWidth = NUM_W; each(p => g.stroke(p)); g.fillStyle = '#FFFFFF'; each(p => g.fill(p)); g.restore();

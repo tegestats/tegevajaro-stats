@@ -307,3 +307,14 @@ test('カメラ：いちばん細かいQR（サインと全部の項目）も、
   for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) if (on(Math.floor(x / k) - 8, Math.floor(y / k) - 8)) img.set([20, 20, 20], (y * w + x) * 4);
   const r = jsQR(img, w, w, { inversionAttempts: 'dontInvert' }); assert.ok(r?.data.startsWith(url)); assert.equal((await decodeQr(cardQr(r.data, 'https://test-tegesta.pages.dev/card/'), PLAYERS)).ok, true);
 });
+
+test('推しのジャーロくん・大熊監督：保存・QR・友達で同じ形のまま通り、選手や箱推しと混ざらない', async () => {
+  const { OTHERS, indexCard, findCards, NO_FILTER } = await import('../src/lib/cardfind.js'), box = publicView(card({ oshi: { id: 0, no: 0 } }));
+  const ids = [0, ...OTHERS.map(p => p.id), ...D.players.map(p => p.id).filter(Boolean)]; assert.equal(new Set(ids).size, ids.length);
+  const views = OTHERS.map(p => publicView(card({ oshi: { id: p.id, no: p.no } })));
+  OTHERS.forEach((p, i) => { assert.deepEqual(views[i].oshi, { id: p.id, no: 0 }); assert.ok(!makeFriend(views[i], box, D.matches, NOW).sameOshi); assert.equal(makeFriend(views[i], views[i], D.matches, NOW).sameOshi, true); });
+  assert.equal(new Set([box, ...views].map(v => Buffer.from(qrBody(v, PUB, NOW)).toString('hex'))).size, OTHERS.length + 1);
+  const list = [...views, box].map((f, i) => indexCard(String(i), { ...f, day: 1 }, { player: id => OTHERS.find(p => p.id === id), match: () => null, style: () => '' }));
+  const find = q => findCards(list, { ...NO_FILTER, q }).map(x => x.k);
+  assert.deepEqual(find('ジャーロ'), ['0']); assert.deepEqual(find('大熊'), ['1']); assert.deepEqual(find('かんとく'), ['1']); assert.ok(list.every(x => x.no === null));
+});
