@@ -148,6 +148,15 @@ test('出題表づくり：同じ試合の問題は、2週間あける', () => {
   assert.ok(used.length <= 1);
 });
 
+test('出題表づくり：試合の記録ではない問題を、かためずに期間の終わりまで散らす', () => {
+  const list = ['easy', 'normal', 'hard'].flatMap(lv => Array.from({ length: 40 }, (_, n) => ({ id: `${lv}${100 + n}`, level: lv, type: `${lv}${n % 5}`, genre: lv !== 'hard' && n < 13 ? '選手' : '試合の記録', status: 'ok' })));
+  const { days } = makePlan({ questions: list, from: '2027-01-04', to: '2027-02-02' });   // 30日に26問
+  const n = Object.values(days).map(ids => ids.filter(id => list.find(q => q.id === id).genre === '選手').length);
+  assert.equal(Math.max(...n), 1);
+  assert.equal(n.filter(x => !x).length, 4);
+  assert.ok(!n.some((x, i) => !x && n[i - 1] === 0));
+});
+
 test('本番に出すスイッチ：QUIZ_OPEN が空なら何も出ない。日付を入れるとまとめて出て、カードは出ない', () => {
   const run = env =>
     JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `

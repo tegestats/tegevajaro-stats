@@ -76,9 +76,12 @@ export function outdated(q, { profiles = [] } = {}) {
 /** 名鑑と合わない問題を rest にした一覧 */
 export const restOutdated = (list, facts) => list.map(q => (q.status === 'ok' && outdated(q, facts) ? { ...q, status: 'rest' } : q));
 
+const GAME = '試合の記録';   // 図鑑のまとまり（genre）のうち、いちばん多いもの
+
 /**
  * 出題表を作る。from より前の日は変えない（もう出した問題はそのまま）
  * matchDays＝試合の日。前日と当日は cheer の問題を優先する。まだ出していない問題が先、足りなければ昔に出したものから再出題（once は再出題しない）
+ * 試合の記録だけの日が続かないよう、それ以外の問題（選手・クラブなど）は1日1問までにして、期間の終わりまで均等に散らす
  */
 export function makePlan({ questions, matchDays = [], old = { days: {}, super: {} }, from, to }) {
   const by = new Map(questions.map(q => [q.id, q]));
@@ -90,8 +93,12 @@ export function makePlan({ questions, matchDays = [], old = { days: {}, super: {
   const about = new Map();   // 試合 → その試合の問題を最後に出した日（答えのヒントになるので、2週間はあける）
   for (const [id, d] of last) { const a = by.get(id)?.about; if (a && (about.get(a) || '') < d) about.set(a, d); }
   const hot = new Set(matchDays.flatMap(d => [d, addDays(d, -1)]));
+  const talk = q => q.genre !== GAME, fresh = lv => questions.filter(q => q.level === lv && q.status === 'ok' && talk(q) && !last.has(q.id)).length;
+  const due = Object.fromEntries(LEVELS.map(lv => [lv, 0]));   // 試合の記録ではない問題を、どの難しさであと何問ぶん出すころか
+  let host = '', got = false, prev = [];   // その日に試合の記録ではない問題を出す難しさ・前の日に出たまとまり
   const pick = (lv, d, near) => {
-    const score = q => (near.includes(q.type) ? 100 : 0) + (about.has(q.about) && about.get(q.about) > addDays(d, -14) ? 50 : 0) + (hot.has(d) && !q.cheer ? 20 : 0) + (last.has(q.id) ? 30 : 0);
+    const spread = q => (lv === 'super' ? 0 : last.has(q.id) && lv !== host ? (!host && talk(q) && !got ? -5 : 0) : (talk(q) !== (lv === host) ? 10 : 0) + (talk(q) && prev.includes(q.genre) ? 5 : 0));
+    const score = q => spread(q) + (near.includes(q.type) ? 100 : 0) + (about.has(q.about) && about.get(q.about) > addDays(d, -14) ? 50 : 0) + (hot.has(d) && !q.cheer ? 20 : 0) + (last.has(q.id) ? 30 : 0);
     const c = questions.filter(q => q.level === lv && q.status === 'ok' && !(q.once && last.has(q.id)))
       .sort((a, b) => score(a) - score(b) || (last.get(a.id) || '').localeCompare(last.get(b.id) || '') || a.id.localeCompare(b.id))[0];
     if (c) { last.set(c.id, d); if (c.about) about.set(c.about, d); }
@@ -99,8 +106,15 @@ export function makePlan({ questions, matchDays = [], old = { days: {}, super: {
   };
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const near = (plan.days[addDays(d, -1)] || []).map(id => by.get(id)?.type);
-    const ids = [];
-    for (const lv of LEVELS) { const q = pick(lv, d, near); if (q) { ids.push(q.id); near.push(q.type); } }
+    const again = new Set(last.keys()), ids = [], left = (Date.parse(to) - Date.parse(d)) / 864e5 + 1;
+    prev = (plan.days[addDays(d, -1)] || []).map(id => by.get(id)?.genre);
+    for (const lv of LEVELS) due[lv] += fresh(lv) / left;
+    host = LEVELS.reduce((s, lv) => s + due[lv], 0) > 0.999 ? LEVELS.reduce((a, b) => (due[b] > due[a] ? b : a)) : '';
+    got = false;
+    for (const lv of LEVELS) { const q = pick(lv, d, near); if (q) { if (talk(q)) { got = true; if (!again.has(q.id)) due[lv] -= 1; } ids.push(q.id); near.push(q.type); } }
+    // 試合の前日・当日に多く出したぶんは、次の日からの足りなさにせず、残りの期間ぜんぶで分ける
+    const over = Math.min(0, LEVELS.reduce((x, lv) => x + due[lv], 0));
+    for (const lv of LEVELS) due[lv] -= over / LEVELS.length;
     if (ids.length === LEVELS.length) plan.days[d] = ids;
     if (weekday(d) === 6) { const q = pick('super', d, near); if (q) plan.super[d] = q.id; }
   }
