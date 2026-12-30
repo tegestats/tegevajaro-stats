@@ -8,8 +8,8 @@ import { stage } from './stage.js';
 import { touch } from '../scripts/postimage.js';
 import { makeQr, fitQr } from './qr.js';
 import { signPad } from './signpad.js';
-import { h, s, cardEl, fitCard, shirt, cardImage } from './view.js';
-import { glowOf, toNext, putGlow } from './glow.js';
+import { h, s, GLINT, cardEl, fitCard, shirt, cardImage } from './view.js';
+import { glowOf, toNext, foilOf, putGlow } from './glow.js';
 import { icon } from './icons.js';
 import { quizResult } from './quiz.js';
 import { load as quizRec } from '../quiz/store.js';
@@ -540,7 +540,8 @@ function home() {
   const card = sideEl(), small = (t, fn) => h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: fn } }, t);
   if (S.stopped) return [card, panel('このカードは、いま使えません', h('p', { class: 'cd-p' }, '「テゲスタ！への連絡」からご連絡ください'), h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), h('p', { class: 'cd-links' }, small('設定', () => go('settings')))];
   const done = saved && h('p', { class: 'cd-msg ok cd-saved', role: 'status' }, 'プロフィールを直しました'); saved = false;
-  const left = toNext(S.order.length), hint = left > 0 && h('p', { class: 'cd-hint cd-next' }, `あと${left}人と交換すると、カードの光が変わります`);
+  const left = toNext(S.order.length), spark = () => s('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, s('path', { d: GLINT, fill: foilOf(glow() + 1)[0] }));   // きらきらは、次の光の色
+  const hint = left > 0 && h('p', { class: 'cd-next' }, spark(), h('span', {}, `あと${left}人でカードの光が変わります`), spark());
   return [card, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(), seasonBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
