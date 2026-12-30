@@ -52,6 +52,16 @@ export function setFriend(who, pub, make, checked) {
 }
 function forget(s, fk) { for (const o of [s.friends, s.pubs, s.errs, s.chk]) delete o[fk]; for (const k of ['order', 'dirtyF', 'exF']) s[k] = s[k].filter(x => x !== fk); if (!isDemo(fk)) s.delF = [...new Set([...s.delF, fk])]; }
 export const setMemo = (fk, memo) => { change(s => { if (s.friends[fk]) { s.friends[fk].memo = memo; delete s.errs[fk]; if (!isDemo(fk)) s.dirtyF = [...new Set([...s.dirtyF, fk])]; } }); push(); };
+/** いま登録したのを取り消す。before：登録する前に持っていたカード（なければ null）、order：登録する前の並び */
+export const undoFriend = (fk, before, order) => {
+  change(s => {
+    if (!s.friends[fk]) return;   // つながったあとの確認で、もう外れている
+    if (!before) { forget(s, fk); return; }
+    s.friends[fk] = { ...before, memo: s.friends[fk].memo }; delete s.errs[fk]; s.dirtyF = [...new Set([...s.dirtyF, fk])];
+    const now = s.order; s.order = [...order.filter(k => s.friends[k]), ...now.filter(k => !order.includes(k))];
+  });
+  push();
+};
 export const dropFriend = fk => { change(s => forget(s, fk)); push(); };
 
 /** 止めたカードでないか。答えが来ないとき（電波・サーバー）は null：登録を進めて、つながったあとで確かめる */

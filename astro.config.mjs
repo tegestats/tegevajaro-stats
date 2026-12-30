@@ -32,6 +32,7 @@ export const cardPages = (on = SITE.test) => ({
       if (!on) return;
       injectRoute({ pattern: '/card', entrypoint: './src/card/card.astro' });
       injectRoute({ pattern: '/card/safety', entrypoint: './src/card/safety.astro' });
+      injectRoute({ pattern: '/card/sw.js', entrypoint: './src/card/sw.js.js' });
       injectRoute({ pattern: '/card/guide', entrypoint: './src/card/guide.astro' });
     },
   },

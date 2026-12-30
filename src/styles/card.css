@@ -85,6 +85,7 @@
 .cd-g-qa { display: grid; gap: 12px; margin: 8px 0 0; }
 .cd-g-qa dt { font-weight: 800; }
 .cd-g-qa dd { margin: 2px 0 0; font-size: .95rem; line-height: 1.7; }
+.cd-g-qa dd .ss, .cd-safety li .ss { display: inline; }   /* 文ごとに改行せず、続けて流す */
 .cd-g-go { display: flex; justify-content: center; }
 .cd-g-go .cd-btn { width: 100%; max-width: 400px; min-height: 52px; font-size: 1.05rem; text-decoration: none; }
 /* カード帳の探すところ：言葉の欄の下に、しぼる・並べかえる（ふだんは閉じておく） */

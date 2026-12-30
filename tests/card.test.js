@@ -170,7 +170,7 @@ test('本番のビルドには入らない：ページ・メニュー・英語�
     const added = []; for (const i of cfg.integrations.flat()) if (i.name === 'card-pages') await i.hooks['astro:config:setup']({ injectRoute: r => added.push(r.pattern) });
     console.log(JSON.stringify({ test: SITE.test, api: SITE.cardApi, added, menu: JSON.stringify(nav).includes('/card'), csp: JSON.stringify(cfg.security).includes('card'), dict: 'テゲサポカード' in i18nData().dict }))`], { env: { ...process.env, PUBLIC_TEGESTA_TEST: '', ...env }, encoding: 'utf8' }));
   assert.deepEqual(run({}), { test: false, api: '', added: [], menu: false, csp: false, dict: false });
-  const t = run({ PUBLIC_TEGESTA_TEST: '1' }); assert.equal(t.added.length, 3); assert.ok(t.csp && t.dict && t.test);
+  const t = run({ PUBLIC_TEGESTA_TEST: '1' }); assert.equal(t.added.length, 4); assert.ok(t.csp && t.dict && t.test);
 });
 
 test('グッズはやめた：前のカードとQRは、グッズだけ飛ばして読める。画面・説明にも残っていない', async () => {

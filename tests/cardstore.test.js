@@ -24,3 +24,14 @@ test('引き継ぎを受け取る：押すまで何も変えない。鍵は新�
 test('送り直し：だんだん長く、人によってばらばらに。30分より大きくは広がらない', () => {
   assert.equal(store.backoff(1, 0), 7500); assert.equal(store.backoff(1, 1), 22500); assert.ok(store.backoff(5, .5) > store.backoff(2, .5)); assert.equal(store.backoff(20, .5), 30 * 60000);
 });
+test('登録の取り消し：はじめての人なら外れ、前にも会った人なら前のカード・回数・並びにもどる。メモは残る', () => {
+  const f = (name, o) => ({ v: 1, name, day: 2000, memo: '', ...o });
+  store.change(s => { s.friends = { a: f('あ'), b: f('い'), c: f('う') }; s.order = ['a', 'b', 'c']; s.dirtyF = []; s.delF = []; });
+  const order = store.S.order, before = store.S.friends.c;
+  store.setFriend({ fk: 'c', rid: 'r' }, 'p', () => f('う２', { day: 2001, met: 2, first: 2000 }), true); assert.deepEqual(store.S.order, ['c', 'a', 'b']);
+  store.setMemo('c', 'メモ'); store.undoFriend('c', before, order);
+  assert.deepEqual(store.S.friends.c, { ...before, memo: 'メモ' }); assert.deepEqual(store.S.order, order); assert.ok(store.S.dirtyF.includes('c')); assert.deepEqual(store.S.delF, []);
+  store.setFriend({ fk: 'd', rid: 'r' }, 'p', () => f('え'), true); store.undoFriend('d', null, order);
+  assert.equal(store.S.friends.d, undefined); assert.deepEqual(store.S.order, order); assert.ok(store.S.delF.includes('d')); assert.ok(!store.S.dirtyF.includes('d'));
+  store.undoFriend('d', before, order); assert.equal(store.S.friends.d, undefined);   // もう外れているものは、もどさない
+});

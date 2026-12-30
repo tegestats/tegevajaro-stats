@@ -13,7 +13,7 @@ const api = SITE.cardApi;
 <Base current="card" title="テゲサポカード" noBeacon description="テゲサポが自分のカードを作り、スタジアムで会った人とQRで交換できるページです。連絡機能はありません（非公式サポーターサイト）。">
   <Fragment slot="lead">自分のカードを作って、会ったテゲサポとQRで交換できます。連絡をとり合う機能はありません。</Fragment>
   <script type="application/json" id="card-data" is:inline set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
-  <div id="cardApp" class="cd" data-api={api} data-safety={href('card/safety/')} data-guide={href('card/guide/')} data-contact={href('contact/#contact')} data-logo={href('logo-tegesta.svg')}><p class="cd-p">カードを用意しています…</p></div>
+  <div id="cardApp" class="cd" data-api={api} data-sw={import.meta.env.PROD ? href('card/sw.js') : undefined} data-safety={href('card/safety/')} data-guide={href('card/guide/')} data-contact={href('contact/#contact')} data-logo={href('logo-tegesta.svg')}><p class="cd-p">カードを用意しています…</p></div>
   <form id="cardTs" class="cd-ts" data-sitekey={SITE.spots.turnstileSiteKey}><div class="ts"></div></form>
   <script>import './main.js';</script>
 </Base>
