@@ -6,12 +6,12 @@
 // ・QR には電子署名を付ける（cardsign.js）。同じ人かどうかは、署名を確かめた公開鍵（pub）だけで決める
 import { makeKeys, goodKeys, pubOf, pubBytes, sign, verify } from './cardsign.js';
 import { readPen, slimPen, penBytes, bytesPen } from './cardpen.js';
-import { checkName, checkBio, checkStyle, checkHinata, checkSns, SNS_KEYS, cleanMemo, cleanText } from './cardtext.js';
+import { checkName, checkBio, checkStyle, checkSns, SNS_KEYS, cleanMemo, cleanText } from './cardtext.js';
 
 export { makeKeys, pubOf } from './cardsign.js';
 export const CARD_V = 1, QR_V = 1;
 export const QR_MINUTES = 2, FRIEND_MAX = 1200;   // カードの光の最後（1000人。src/card/glow.js）に届いたあとも、続けて交換できる数
-export const SHOW = ['oshi', 'style', 'bio', 'acc', 'sign', 'hp'];   // acc：X・Instagram のアカウント { x, ig }（@ なし。ないものは入れない）。sign：手書きのサイン（cardpen.js の文字）
+export const SHOW = ['oshi', 'style', 'bio', 'acc', 'sign'];   // acc：X・Instagram のアカウント { x, ig }（@ なし。ないものは入れない）。sign：手書きのサイン（cardpen.js の文字）
 const shown = (c, k) => c.show?.[k] !== false;
 
 const DAY = 86400e3, EPOCH = Date.UTC(2020, 11, 31);
@@ -26,7 +26,7 @@ const oshiOf = o => (o && int(o.id, 1, 0xffffff) && int(o.no, 0, 999) ? { id: o.
 
 // ---- 自分のカード ----
 /** key：QRに署名する鍵 */
-export const newCard = ({ key = null } = {}) => ({ v: CARD_V, key, name: '', oshi: null, style: 0, bio: '', acc: null, sign: '', hp: null, hpAsk: 0, show: Object.fromEntries(SHOW.map(k => [k, k !== 'acc'])), warned: false });
+export const newCard = ({ key = null } = {}) => ({ v: CARD_V, key, name: '', oshi: null, style: 0, bio: '', acc: null, sign: '', show: Object.fromEntries(SHOW.map(k => [k, k !== 'acc'])), warned: false });
 
 export const freshKeys = async () => ({ key: await makeKeys() });
 const hexOf = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -50,14 +50,7 @@ function fields(d, players, prev = null) {
   const own = typeof d.style === 'string', style = !own || same('style', d.style) ? { ok: true, value: own || int(d.style, 1, 255) ? d.style : 0 } : checkStyle(d.style); if (!style.ok) return style;
   const acc = {}; for (const k of SNS_KEYS) { const r = checkSns(k, d.acc?.[k]); if (!r.ok) return r; if (r.value) acc[k] = r.value; }
   if (d.sign && !readPen(d.sign)) return { ok: false, error: 'サインを読み取れませんでした' };
-  let hp = null;
-  if (d.hp) {
-    const old = prev?.hp && d.hp.no === prev.hp.no && (d.hp.back || '') === prev.hp.back;
-    const r = old ? { ok: true, value: { no: d.hp.no, back: prev.hp.back } } : checkHinata(d.hp.no, d.hp.back || '', players); if (!r.ok) return r;
-    if (!int(d.hp.s, 2026, 2200)) return { ok: false, error: 'シーズンを読み取れませんでした' };
-    hp = { ...r.value, s: d.hp.s };
-  }
-  return { ok: true, value: { name: name.value, oshi: oshiOf(d.oshi), style: style.value || 0, bio: bio.value, acc: Object.keys(acc).length ? acc : null, sign: d.sign || '', hp } };
+  return { ok: true, value: { name: name.value, oshi: oshiOf(d.oshi), style: style.value || 0, bio: bio.value, acc: Object.keys(acc).length ? acc : null, sign: d.sign || '' } };
 }
 /** 自分のカードの点検。だめなら { ok:false, error }。決めた項目だけを取り出す（知らない項目は捨てる） */
 export function normalizeCard(raw, players = [], prev = null) {
@@ -66,7 +59,6 @@ export function normalizeCard(raw, players = [], prev = null) {
   const f = fields(d, players, prev); if (!f.ok) return f;
   return { ok: true, value: {
     v: CARD_V, key: pickKey(d.key), ...f.value,
-    hpAsk: int(d.hpAsk, 0, 2200) ? d.hpAsk : 0,
     show: Object.fromEntries(SHOW.map(k => [k, shown(d, k)])),
     warned: !!d.warned,
   } };
@@ -80,7 +72,6 @@ const pickView = (c, on) => {
   if (on('bio') && c.bio) v.bio = c.bio;
   if (on('acc') && c.acc) v.acc = { ...c.acc };
   if (on('sign') && c.sign) v.sign = c.sign;
-  if (on('hp') && c.hp) v.hp = { ...c.hp };
   return v;
 };
 export const publicView = c => pickView(c, k => shown(c, k));
@@ -110,7 +101,7 @@ function bytesText(b) {
   return s;
 }
 const T0 = Date.UTC(2026, 0, 1) / 60000;
-const T = { name: 1, style: 3, bio: 5, hp: 6, oshi: 8, own: 12, x: 13, ig: 14, sign: 15 };   // 2・7 は やめた「はじめての試合・行った試合」、4・10・11 は やめたグッズ、9 は やめた SNS用QR の項目。別のものに使わない（読んでも飛ばす）
+const T = { name: 1, style: 3, bio: 5, oshi: 8, own: 12, x: 13, ig: 14, sign: 15 };   // 2・7 は やめた「はじめての試合・行った試合」、4・10・11 は やめたグッズ、9 は やめた SNS用QR、6 は やめた「ひなたプレーヤーの番号」の項目。別のものに使わない（読んでも飛ばす）
 const SIG = 64, MEET = 1, OLD_SNS = 2;   // 2 は、やめた SNS用QR。別のものに使わない
 
 /** 署名する前の中身（出した時刻つき） */
@@ -124,7 +115,6 @@ export function qrBody(view, pub, now = Date.now()) {
   if (view.bio) put(T.bio, textBytes(view.bio));
   for (const k of SNS_KEYS) if (view.acc?.[k]) put(T[k], new TextEncoder().encode(view.acc[k]));
   if (view.sign) put(T.sign, penBytes(view.sign));
-  if (view.hp) put(T.hp, [view.hp.no >> 8, view.hp.no & 255, view.hp.s - 2000, ...new TextEncoder().encode(view.hp.back)]);
   return Uint8Array.from(out);
 }
 /** 自分のカード → 署名つきの QR の文字（A〜Z と 2〜7）。pen：サインの点の数の上限（0 はサインなし） */
@@ -165,7 +155,6 @@ export async function decodeQr(s, players = []) {
       else if (t === T.bio) raw.bio = bytesText(x);
       else if (t === T.x || t === T.ig) raw.acc = { ...raw.acc, [t === T.x ? 'x' : 'ig']: String.fromCharCode(...x) };
       else if (t === T.sign) raw.sign = bytesPen(x);
-      else if (t === T.hp && n >= 3) raw.hp = { no: x[0] << 8 | x[1], s: 2000 + x[2], back: String.fromCharCode(...x.slice(3)) };
       // 知らない項目は読み飛ばす
     }
     const r = fields(raw, players); if (!r.ok) return { ok: false, why: 'bad' };
@@ -190,7 +179,7 @@ export async function friendKey(myPub, theirPub) {
  */
 export function makeFriend(view, mine, matches, now = Date.now(), { before = null, rid = '' } = {}) {
   const day = todayNo(now), f = { v: CARD_V, name: view.name, day, memo: before?.memo || '' };
-  for (const k of ['oshi', 'style', 'bio', 'acc', 'sign', 'hp']) if (view[k]) f[k] = view[k];
+  for (const k of ['oshi', 'style', 'bio', 'acc', 'sign']) if (view[k]) f[k] = view[k];
   if (rid) f.rid = rid;
   if (matches.some(m => m.day === day)) f.game = day;
   if (sameOshi(mine, view)) f.sameOshi = true;

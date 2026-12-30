@@ -14,5 +14,5 @@ export function cardData() {
   const squad = new Set(readCsv('profiles').map(p => p.name));
   const players = readCsv('players').map(p => ({ id: Number((p.jl_url.match(/player\/(\d+)\//) || [])[1]) || 0, no: Number(p.no), name: p.name, pos: p.pos, off: SITE.notInSquad.includes(p.name) || !squad.has(p.name) }))
     .filter(p => p.id).sort((a, b) => a.no - b.no);
-  return { matches: list, season: Number(String(now.label).slice(0, 4)), seasonLabel: now.label, players };
+  return { matches: list, players };
 }

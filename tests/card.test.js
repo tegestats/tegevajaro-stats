@@ -17,12 +17,12 @@ import { newCard, freshKeys, pubOf, reportNo, normalizeCard, publicView, qrBody,
 import { readCsv } from '../src/lib/data.js';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
 import { sign } from '../src/lib/cardsign.js';
-import { checkName, checkBio, checkStyle, checkHinata, checkSns, snsUrl } from '../src/lib/cardtext.js';
+import { checkName, checkBio, checkStyle, checkSns, snsUrl } from '../src/lib/cardtext.js';
 
 const FIX = JSON.parse(fs.readFileSync('tests/fixtures/card-v1.json', 'utf8'));   // テスト専用の鍵
 const D = cardData(), { key: KEY } = FIX.card, PUB = pubOf(KEY), NOW = Date.UTC(2026, 11, 27, 3);
 const card = o => { const r = normalizeCard({ ...newCard({ key: KEY }), show: {}, name: 'テゲ太', ...o }, PLAYERS); assert.ok(r.ok, r.error); return r.value; };   // show が空＝全部見せる
-const full = o => card({ oshi: { id: 1632475, no: 9 }, style: 1, bio: '声出し担当です！', hp: { no: 777, back: 'TEGE', s: 2026 }, ...o });
+const full = o => card({ oshi: { id: 1632475, no: 9 }, style: 1, bio: '声出し担当です！', ...o });
 
 test('試合の番号は日付で決まる：同じ日の試合はなく、試合が増えても変わらない', () => {
   assert.equal(new Set(D.matches.map(m => m.day)).size, D.matches.length);
@@ -30,7 +30,7 @@ test('試合の番号は日付で決まる：同じ日の試合はなく、試�
   for (const x of ['2021-03-14', '2024-02-29', '2027-05-23']) assert.equal(dateOf(dayOf(x)), x);
 });
 test('見せない項目は、未入力とまったく同じ QR になる', () => {
-  const empty = { oshi: null, style: 0, bio: '', acc: null, hp: null }, body = v => Buffer.from(qrBody(v, PUB, NOW)).toString('hex');
+  const empty = { oshi: null, style: 0, bio: '', acc: null }, body = v => Buffer.from(qrBody(v, PUB, NOW)).toString('hex');
   for (const k of SHOW) {
     const all = o => full({ acc: { x: 'tege_test', ig: 'tege.test' }, ...o });
     const hidden = publicView(all({ show: { [k]: false } })), none = publicView({ ...all(), [k]: empty[k] });
@@ -74,7 +74,7 @@ test('壊れた QR・作りかえた QR で止まらない', async () => {
   for (let i = 0; i < x.length - 1; i += 9) await no(x.slice(0, i) + (x[i] === 'Q' ? 'R' : 'Q') + x.slice(i + 1));
   // 正しく署名した QR でも、中身の点検で止まる・文字のままになる
   const evil = async v => { const b = qrBody(v, PUB, NOW); return decodeQr(b32([...b, ...await sign(KEY, b)]), PLAYERS); };
-  for (const v of [{ name: 'あ'.repeat(13) }, { name: 'テゲ', bio: 'い'.repeat(41) }, { name: 'テゲ', bio: 'https://evil.example' }, { name: 'テゲ', style: 'う'.repeat(16) }, { name: 'テゲ', style: 'www.example.com' }, { name: '運営' }, { name: 'テゲ', hp: { no: 1000, back: '', s: 2026 } }]) assert.equal((await evil(v)).why, 'bad');
+  for (const v of [{ name: 'あ'.repeat(13) }, { name: 'テゲ', bio: 'い'.repeat(41) }, { name: 'テゲ', bio: 'https://evil.example' }, { name: 'テゲ', style: 'う'.repeat(16) }, { name: 'テゲ', style: 'www.example.com' }, { name: '運営' }]) assert.equal((await evil(v)).why, 'bad');
   assert.equal((await evil({ name: '<b>a</b>' })).view.name, '<b>a</b>');   // 文字として出す（HTML にしない）
 });
 test('応援スタイル：自分の言葉でも書ける。QR でも同じ文字で届き、称号は次のもの（推し）になる', async () => {
@@ -85,13 +85,10 @@ test('応援スタイル：自分の言葉でも書ける。QR でも同じ文�
   assert.ok(checkStyle('あ'.repeat(15)).ok); assert.ok(!checkStyle('あ'.repeat(16)).ok); assert.ok(!checkStyle('死ね').ok); assert.ok(!checkStyle('090 1234 5678').ok);
   assert.ok(!normalizeCard({ ...c, style: 'https://evil.example' }, PLAYERS).ok);
 });
-test('名前・自己紹介・背ネームの点検', () => {
+test('名前・自己紹介の点検', () => {
   for (const s of ['テゲ太', 'みやざき🌺', 'よしねこ', 'sunshine', 'shine', 'badminton部', '公式戦だいすき', '在日のテゲサポ', '大麻町から', '車いすテゲサポ', 'ゲイのテゲ太', '韓国から応援', 'grape', '2025年から', '橋本']) assert.ok(checkName(s, PLAYERS).ok, s);
   for (const s of ['', '　', '\u200b', 'あ'.repeat(13), 'a.com', 'x@y.jp', '09012345678', '０９０-1234-5678', '公式テゲ', '公式戦の公式', 'admin', 'Admin 1', 'テゲスタ!運営', 'ﾃｹﾞｽﾀ', '橋本啓吾', '橋本 啓吾♪', 'KeigoHashimoto'.slice(0, 12) + 'xx', '死 ね']) assert.ok(!checkName(s, PLAYERS).ok, s);
   assert.ok(checkBio('').ok); assert.ok(checkBio('2021-03-14 から見てます').ok); assert.ok(!checkBio('LINEは 090 1234 5678').ok);
-  assert.deepEqual(checkHinata('１２', 'tege', PLAYERS).value, { no: 12, back: 'TEGE' });
-  for (const [n, b] of [['0', ''], ['012', ''], ['1000', ''], ['', ''], ['1.5', ''], ['7', 'テゲ'], ['7', 'OFFICIAL'], ['7', 'FUCK'], ['7', 'A'.repeat(13)], ['9', 'HASHIMOTO'], ['50', 'K HASHIMOTO KEIGO'.slice(2, 14) + 'EIGO']]) assert.ok(!checkHinata(n, b, PLAYERS).ok, n + b);
-  assert.ok(checkHinata('50', 'HASHIMOTO', PLAYERS).ok);
 });
 test('推しが同じ：両方が見せているときだけ。箱推しどうしも', () => {
   const a = publicView(full()), b = publicView(full({ show: { oshi: false } })), box = publicView(card({ oshi: { id: 0, no: 0 } }));
@@ -112,9 +109,15 @@ test('古い版は読め、知らない新しい版・ちがう形は断る', ()
   assert.ok(!('evil' in normalizeCard({ ...full(), evil: 1 }).value));
 });
 test('いちばん大きいカードでも、スマホで読める細かさ（81マス以下）', async () => {
-  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), style: '応'.repeat(15), acc: { x: 'W'.repeat(15), ig: 'w'.repeat(30) }, hp: { no: 999, back: 'ABCDEFGHIJKL', s: 2026 } });
+  const c = full({ name: '宮'.repeat(12), bio: '崎'.repeat(40), style: '応'.repeat(15), acc: { x: 'W'.repeat(15), ig: 'w'.repeat(30) } });
   const q = makeQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', await encodeQr(c, NOW));
   console.log(`  サインなしで全部：${q.n}マス`); assert.ok(q.n <= QR_CELLS, String(q.n));
+});
+test('ひなたプレーヤーの番号はやめた：前のカード・QR・交換したカードに入っていても、そこだけ飛ばして読める', async () => {
+  const hp = { no: 777, back: 'TEGE', s: 2026 }, c = normalizeCard({ ...full(), hp, hpAsk: 2026, show: { ...full().show, hp: true } }, PLAYERS);
+  assert.ok(FIX.card.hp); assert.deepEqual(c.value, full()); assert.ok(!('hp' in publicView({ ...full(), hp }))); assert.ok(!('hp' in normalizeFriend({ ...makeFriend(publicView(full()), null, D.matches, NOW), hp }, PLAYERS).value));
+  const body = Uint8Array.from([...qrBody(publicView(full()), PUB, NOW), 6, 7, 3, 9, 26, 84, 69, 71, 69]), r = await decodeQr(b32([...body, ...await sign(KEY, body)]), PLAYERS);
+  assert.ok(r.ok); assert.deepEqual(r.view, publicView(full()));
 });
 test('はじめての試合・行った試合・称号はやめた：前のカードとQRに入っていても、そこだけ飛ばして読める', async () => {
   const GONE = ['first', 'm', 'ms', 'mAsk', 'mDef', 'skip', 'title', 'stats', 'common'], old = { first: 1584, m: [1587], ms: [1587], mAsk: true, mDef: true, skip: ['m'], title: 'e:2025', stats: { p: 1, w: 1, g: 1 }, common: [1587] };
@@ -218,7 +221,7 @@ test('サイン：QR で届き、交換したカードにも残る。見せな�
 });
 test('サイン：項目が多いカードでも、QR は81マス以下のまま。入りきらないときは線を減らす', async () => {
   const long = full({ sign: PEN, bio: 'あ'.repeat(20), style: 'い'.repeat(15), acc: { x: 'a'.repeat(15), ig: 'b'.repeat(30) } });
-  for (const [n, c] of [['ふつう', full({ sign: PEN, hp: null })], ['いちばん多い', long]]) {
+  for (const [n, c] of [['ふつう', full({ sign: PEN })], ['いちばん多い', long]]) {
     const q = await fitQr(qrcode, 'https://test-tegesta.pages.dev/card/#X', pen => encodeQr(c, NOW, pen));
     console.log(`  サイン入り ${n}：${q.n}マス・${q.signed ? 'サインあり' : 'サインなし'}`); assert.ok(q.n <= QR_CELLS, String(q.n));
   }

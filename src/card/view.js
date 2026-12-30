@@ -22,23 +22,22 @@ export function s(tag, attrs, ...kids) { const e = document.createElementNS(NS, 
 // 選手ページと同じ背番号入りシャツの絵（線のデータは tools/card_shirt.mjs で作る。実際のユニフォームのデザインではない）
 export const GLINT = 'M50 0C54 34 66 46 100 50C66 54 54 66 50 100C46 66 34 54 0 50C34 46 46 34 50 0Z', HEART = 'M50 72S30 59 30 45A11 11 0 0 1 50 39A11 11 0 0 1 70 45C70 59 50 72 50 72Z';
 const PINK = '#E62E8B', LINE = '#111111';
-/** 背番号の置き方：数字ごとの形と横の位置、全体の倍率と左上。名前（back）を入れるときは、少し小さくして下げる */
-export function numLayout(no, back = '') {
+/** 背番号の置き方：数字ごとの形と横の位置、全体の倍率と左上 */
+export function numLayout(no) {
   let w = 0; const ds = [...String(no)].map(c => { const [d, a] = NUMS[c], x = w; w += a; return [d, x]; });
-  const k = Math.min(1, NUM_MAX / w) * (back ? 0.74 : 1);
-  return { ds, k, x: NUM_C[0] - w * k / 2, y: NUM_C[1] + (back ? 6 : 0) - NUM_H * k / 2 };
+  const k = Math.min(1, NUM_MAX / w);
+  return { ds, k, x: NUM_C[0] - w * k / 2, y: NUM_C[1] - NUM_H * k / 2 };
 }
 /** no 0＝箱推し（ハート）、null＝推しを見せない（無地）。box：見せる範囲（写真用の左半分・右半分） */
-export function shirt({ no, back = '', hp = false }, cls = '', box = '0 0 100 100') {
-  const svg = s('svg', { viewBox: box, class: 'cd-shirt ' + cls, 'aria-hidden': 'true' }), line = hp ? '#FFFFFF' : LINE;
-  svg.append(s('path', { d: BODY, fill: hp ? PINK : '#FFFFFF' }), s('path', { d: LINES, fill: line, 'fill-rule': 'evenodd', stroke: line, 'stroke-width': LINE_W, 'stroke-linejoin': 'round' }));
+export function shirt({ no }, cls = '', box = '0 0 100 100') {
+  const svg = s('svg', { viewBox: box, class: 'cd-shirt ' + cls, 'aria-hidden': 'true' });
+  svg.append(s('path', { d: BODY, fill: '#FFFFFF' }), s('path', { d: LINES, fill: LINE, 'fill-rule': 'evenodd', stroke: LINE, 'stroke-width': LINE_W, 'stroke-linejoin': 'round' }));
   if (no === 0) svg.append(s('path', { d: HEART, fill: PINK }));
   else if (no) {
-    const { ds, k, x, y } = numLayout(no, back), put = a => ds.map(([d, dx]) => s('path', { d, transform: `translate(${dx} 0)`, ...a }));
+    const { ds, k, x, y } = numLayout(no), put = a => ds.map(([d, dx]) => s('path', { d, transform: `translate(${dx} 0)`, ...a }));
     svg.append(s('g', { class: 'cd-no' }, s('g', { transform: `translate(${x} ${y}) scale(${k})` },
-      ...(hp ? [] : put({ fill: 'none', stroke: LINE, 'stroke-width': NUM_W, 'stroke-linejoin': 'round' })), ...put({ fill: '#FFFFFF' }))));
+      ...put({ fill: 'none', stroke: LINE, 'stroke-width': NUM_W, 'stroke-linejoin': 'round' }), ...put({ fill: '#FFFFFF' }))));
   }
-  if (back) { const t = s('text', { x: 50, y: 38, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 700, fill: '#FFFFFF', ...([...back].length > 6 ? { textLength: 42, lengthAdjust: 'spacingAndGlyphs' } : {}) }); t.textContent = back; svg.append(t); }
   return svg;
 }
 
@@ -57,7 +56,7 @@ const watchSize = () => {
 /** 画面に出たとき・大きさが変わったときに、中身を収め直すようにする */
 export const fitCard = el => { (sized ??= watchSize()).observe(el); return el; };
 
-// 上の大きなシャツは、自分の番号があるひなたプレーヤーだけ。ほかの人は、称号と名前を大きく出す（推しの背番号は、名前の下に小さく）
+// 上に、名前とサインを大きく出す（推しの背番号は、下の行に小さく）
 // シャツのまわりの、きらきらとハート（場所と大きさは card.css の .cdc-s1〜7）
 // 交換した人数が増えると、光が2つ進むごとに1つ増える（.cdc-s8〜12）
 const glints = (g = 0) => Array.from({ length: 7 + Math.floor(g / 2) }, (_, i) => i + 1).map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
@@ -72,13 +71,13 @@ const snsEl = ({ k, id, href }) => {
   return href ? h('a', { class: 'cdc-sns', href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': label, title: label, 'data-noi18n': '', on: { click: e => e.stopPropagation() } }, art)
     : h('span', { class: 'cdc-sns', role: 'img', 'aria-label': label, 'data-noi18n': '' }, art);
 };
-/** 手書きのサイン（黒いペン。ピンクの面では白） */
+/** 手書きのサイン（黒いペン） */
 export const signEl = sign => { const l = readPen(sign); return l && s('svg', { viewBox: `0 0 ${PEN_W} ${PEN_H}`, class: 'cdc-sign', role: 'img', 'aria-label': 'サイン' }, ...penPaths(l).map(d => s('path', { d, pathLength: 1 }))); };
-/** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, glow（交換した人数で変わる光。自分のカードだけ。glow.js） } */
-export function cardEl(m, { enter = false } = {}) {
+/** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, glow（交換した人数で変わる光。自分のカードだけ。glow.js） } */
+export function cardEl(m) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
   const name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
-  const sign = m.sign && signEl(m.sign), shirtEl = m.hp && h('div', { class: 'cdc-shirt' }, shirt({ no: m.hp.no, back: m.hp.back, hp: true }));
+  const sign = m.sign && signEl(m.sign);
   // 推し・応援スタイル・自己紹介は、どれも同じ形の行（左に見出し、右に中身）
   const row = (t, ...kids) => h('p', { class: 'cdc-line' }, h('span', { class: 'cdc-tag' }, t), h('span', { class: 'cdc-val' }, kids));
   const info = [
@@ -87,15 +86,13 @@ export function cardEl(m, { enter = false } = {}) {
     m.bio && row('自己紹介', h('span', { 'data-noi18n': '' }, m.bio)),
   ].filter(Boolean);
   // 中身は .cdc-c に入れ、カードの形（63.5×89mm）からはみ出すときは fitCard が文字を小さくする
-  const el = h('article', { class: `cdc${m.hp ? ' cdc-hp' : ''}${enter && m.hp ? ' cdc-in' : ''}` }, h('div', { class: 'cdc-b' },
+  const el = h('article', { class: 'cdc' }, h('div', { class: 'cdc-b' },
     [deco('cdc-ray'), deco('cdc-holo')],
     h('div', { class: 'cdc-c' },
       h('p', { class: 'cdc-k' }, 'テゲサポカード'),
-      m.hp ? h('div', { class: 'cdc-hero' + (sign ? ' cdc-duo' : '') }, glints(m.glow), shirtEl, sign) : h('div', { class: 'cdc-hero cdc-me' }, glints(m.glow), name, sign),
-      m.hp && name,
+      h('div', { class: 'cdc-hero cdc-me' }, glints(m.glow), name, sign),
       info.length > 0 && h('div', { class: 'cdc-info' }, info),
-      m.acc?.length > 0 && h('div', { class: 'cdc-row' }, m.acc.map(snsEl))),
-    enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), [deco('cdc-sheen'), deco('cdc-glare')]);
+      m.acc?.length > 0 && h('div', { class: 'cdc-row' }, m.acc.map(snsEl)))), [deco('cdc-sheen'), deco('cdc-glare')]);
   return fitCard(putGlow(el, m.glow));
 }
 
@@ -103,22 +100,21 @@ export function cardEl(m, { enter = false } = {}) {
 export async function cardImage(m, logoUrl) {
   if (document.fonts?.ready) await document.fonts.ready;
   const W = 1080, H = 1920, CX = W / 2, TOP = 190, END = 1730, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, hp = m.hp, lv = m.glow || 0, own = foilOf(lv);   // own：交換した人数で変わる色
-  const FG = hp ? '#FFFFFF' : '#3A3236', SUB = hp ? '#FFFFFF' : '#7A6E73', INK = hp ? '#FFFFFF' : '#E62E8B';
+  const g = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, lv = m.glow || 0, own = foilOf(lv);   // own：交換した人数で変わる色
+  const FG = '#3A3236', INK = '#E62E8B';
   const fit = (t, x, y, max, w, px, color, min = 20) => { do { g.font = `${w} ${px}px ${F}`; px -= 2; } while (g.measureText(t).width > max && px >= min); g.fillStyle = color; g.fillText(t, x, y, max); };
   g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
   const box = (x, y, w, h1, r) => { g.beginPath(); g.roundRect(x, y, w, h1, r); }, foil = (x0, y0, x1, y1, n) => { const f = g.createLinearGradient(x0, y0, x1, y1), C = own || ['#FF8CC6', '#C3B1FF', '#8FDCFF', '#B8F3E1', '#FFC4E1']; for (let i = 0; i <= n; i++) f.addColorStop(i / n, C[i % C.length]); return f; };
   const heart = (d, x, y, size, color) => { g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 100, size / 100); g.fillStyle = color; g.fill(new Path2D(d)); g.restore(); };
   const draw = (o, x, y, size) => {
     g.save(); g.translate(x, y); g.scale(size / 100, size / 100);
-    const line = o.hp ? '#FFFFFF' : LINE, lines = new Path2D(LINES); g.lineJoin = 'round';
-    g.fillStyle = o.hp ? PINK : '#FFFFFF'; g.fill(new Path2D(BODY)); g.fillStyle = g.strokeStyle = line; g.lineWidth = LINE_W; g.fill(lines, 'evenodd'); g.stroke(lines);
+    const lines = new Path2D(LINES); g.lineJoin = 'round';
+    g.fillStyle = '#FFFFFF'; g.fill(new Path2D(BODY)); g.fillStyle = g.strokeStyle = LINE; g.lineWidth = LINE_W; g.fill(lines, 'evenodd'); g.stroke(lines);
     if (o.no === 0) { g.fillStyle = PINK; g.fill(new Path2D(HEART)); }
     else if (o.no) {
-      const { ds, k, x: nx, y: ny } = numLayout(o.no, o.back), each = fn => ds.forEach(([d, dx]) => { g.save(); g.translate(dx, 0); fn(new Path2D(d)); g.restore(); });
-      g.save(); g.translate(nx, ny); g.scale(k, k); g.lineWidth = NUM_W; if (!o.hp) each(p => g.stroke(p)); g.fillStyle = '#FFFFFF'; each(p => g.fill(p)); g.restore();
+      const { ds, k, x: nx, y: ny } = numLayout(o.no), each = fn => ds.forEach(([d, dx]) => { g.save(); g.translate(dx, 0); fn(new Path2D(d)); g.restore(); });
+      g.save(); g.translate(nx, ny); g.scale(k, k); g.lineWidth = NUM_W; each(p => g.stroke(p)); g.fillStyle = '#FFFFFF'; each(p => g.fill(p)); g.restore();
     }
-    if (o.back) { g.textAlign = 'center'; g.font = `700 8px ${F}`; g.fillStyle = '#FFFFFF'; g.fillText(o.back, 50, 38, 42); }
     g.restore();
   };
   const mid = (t, x, y, max, w, px, color, min) => { g.textAlign = 'center'; fit(t, x, y, max, w, px, color, min); g.textAlign = 'left'; };
@@ -132,13 +128,12 @@ export async function cardImage(m, logoUrl) {
   ].filter(Boolean).map(([t, l, o]) => ({ t, l, o, h: Math.max(o ? 76 : 60, l.length * 54) }));
   const infoH = rows.length ? rows.reduce((a, r) => a + r.h, 0) + (rows.length - 1) * 20 + 68 : 0;
   // サイン：ほかの項目が多いときは、少し小さくして収める
-  const pen = m.sign && readPen(m.sign), rest = (hp ? 560 : 160) + infoH, penH = Math.max(150, Math.min(480, END - TOP - rest - 120));
+  const pen = m.sign && readPen(m.sign), rest = 160 + infoH, penH = Math.max(150, Math.min(480, END - TOP - rest - 120));
   // 上から並べるもの：[高さ, 描き方(上の位置)]。余った高さは、間と上下に分ける
   const list = [
-    hp && [430, y => { g.save(); g.shadowColor = 'rgba(150,20,90,.28)'; g.shadowBlur = 34; g.shadowOffsetY = 16; g.fillStyle = PINK; g.translate(CX - 235, y - 10); g.scale(4.7, 4.7); g.fill(new Path2D(BODY)); g.restore(); draw({ ...hp, hp: true }, CX - 235, y - 10, 470); }],
-    [hp ? 130 : 160, y => mid(m.name, CX, y + (hp ? 112 : 138), 880, 800, hp ? 116 : 148, FG)],
+    [160, y => mid(m.name, CX, y + 138, 880, 800, 148, FG)],
     pen && [penH, y => {
-      const k = penH / PEN_H; g.save(); g.translate(CX - PEN_W * k / 2, y); g.scale(k, k); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 2.6; g.strokeStyle = hp ? '#FFFFFF' : '#111111';
+      const k = penH / PEN_H; g.save(); g.translate(CX - PEN_W * k / 2, y); g.scale(k, k); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 2.6; g.strokeStyle = '#111111';
       penPaths(pen).forEach(d => g.stroke(new Path2D(d))); g.restore();
     }],
     infoH > 0 && [infoH, y => {
@@ -154,19 +149,18 @@ export async function cardImage(m, logoUrl) {
   const sum = list.reduce((a, [n]) => a + n, 0), joints = list.length - 1, gap = Math.min(64, (END - TOP - sum) / Math.max(1, joints));
   let y = TOP + (END - TOP - sum - gap * joints) / 2; const at = list.map(([n]) => { const v = y; y += n + gap; return v; });
   // 虹色に光る枠 → 中の面 → うすい虹色 → 光の筋
-  const HY = at[0] + (hp ? 200 : 80);   // 光の真ん中
+  const HY = at[0] + 80;   // 光の真ん中
   g.fillStyle = foil(36, 36, W - 36, 1780, 10); box(36, 36, W - 72, 1744, 76); g.fill();
-  const rim = 22 + lv * 1.6; g.save(); box(36 + rim, 36 + rim, W - 72 - rim * 2, 1744 - rim * 2, 56); g.clip(); g.fillStyle = hp ? PINK : '#FFFFFF'; g.fillRect(0, 0, W, H);
-  if (hp && own) g.globalCompositeOperation = 'screen';   // ピンクの面に緑や青を重ねても、くすまないように
-  g.globalAlpha = (hp ? 0.26 : 0.3) + lv * (hp ? 0.008 : 0.012); g.fillStyle = foil(0, 0, W, 1780, 9); g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  const ray = g.createRadialGradient(CX, HY, 60, CX, HY, 1050); ray.addColorStop(0, hp ? 'rgba(255,255,255,.42)' : own ? `${own[0]}4D` : 'rgba(230,46,139,.3)'); ray.addColorStop(1, hp ? 'rgba(255,255,255,0)' : own ? `${own[0]}00` : 'rgba(230,46,139,0)'); g.fillStyle = ray;
+  const rim = 22 + lv * 1.6; g.save(); box(36 + rim, 36 + rim, W - 72 - rim * 2, 1744 - rim * 2, 56); g.clip(); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+  g.globalAlpha = 0.3 + lv * 0.012; g.fillStyle = foil(0, 0, W, 1780, 9); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  const ray = g.createRadialGradient(CX, HY, 60, CX, HY, 1050); ray.addColorStop(0, own ? `${own[0]}4D` : 'rgba(230,46,139,.3)'); ray.addColorStop(1, own ? `${own[0]}00` : 'rgba(230,46,139,0)'); g.fillStyle = ray;
   for (let i = 0; i < 20; i++) { const t = i * Math.PI / 10; g.beginPath(); g.moveTo(CX, HY); g.arc(CX, HY, 1800, t, t + Math.PI / 20); g.fill(); }
   g.restore();
   // きらきらとハート：文字に重ならないよう、左右の端に
   const T = at[0];
-  (hp ? [[170, T + 70, 78], [905, T + 40, 96], [890, T + 330, 58], [200, T + 350, 50], [790, T - 10, 34]] : [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [950, T - 20, 54], [125, T + 190, 46]]).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, hp ? '#FFFFFF' : (own ? [own[0], own[2], own[4]] : ['#FF8CC6', '#C3B1FF', '#8FDCFF'])[i % 3]));
-  [[120, 250, 60], [960, 230, 50], [110, 1600, 56], [965, 1560, 66], [880, 1670, 40]].slice(0, Math.floor(lv / 2)).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, hp ? '#FFFFFF' : own[i % 5]));
-  heart(HEART, hp ? 130 : 125, T + (hp ? 215 : -10), 64, hp ? '#FFFFFF' : '#E62E8B'); heart(HEART, hp ? 950 : 955, T + (hp ? 195 : 190), 54, hp ? '#FFFFFF' : '#FF8CC6');
+  [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [950, T - 20, 54], [125, T + 190, 46]].forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, (own ? [own[0], own[2], own[4]] : ['#FF8CC6', '#C3B1FF', '#8FDCFF'])[i % 3]));
+  [[120, 250, 60], [960, 230, 50], [110, 1600, 56], [965, 1560, 66], [880, 1670, 40]].slice(0, Math.floor(lv / 2)).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, own[i % 5]));
+  heart(HEART, 125, T - 10, 64, '#E62E8B'); heart(HEART, 955, T + 190, 54, '#FF8CC6');
   mid('テゲサポカード', CX, 138, 800, 800, 40, INK);
   list.forEach(([, fn], i) => fn(at[i]));
   try { const im = new Image(); im.src = logoUrl; await im.decode(); g.drawImage(im, 60, 1812, 316, 71); } catch { /* ロゴがなくても作る */ }

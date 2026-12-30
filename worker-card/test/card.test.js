@@ -167,7 +167,7 @@ test('別のスマホに移す：作り直すと古いものは使えず、使�
 });
 test('中身の点検はサーバーでも：長すぎ・URL・HTML は文字のまま', async () => {
   const env = envOf(), a = await join(env, 'テゲ太'), s = d => call(env, 'save', { data: { ...a.data, ...d } }, { token: a.token });
-  assert.equal((await s({ name: 'あ'.repeat(13) })).status, 400); assert.equal((await s({ bio: 'www.example.com' })).status, 400); assert.equal((await s({ hp: { no: 5, back: 'FUCK', s: 2026 } })).status, 400);
+  assert.equal((await s({ name: 'あ'.repeat(13) })).status, 400); assert.equal((await s({ bio: 'www.example.com' })).status, 400);
   assert.equal((await s({ name: '<i>a</i>' })).status, 200);
   assert.equal((await call(env, 'save', { data: a.data, x: 'a'.repeat(130000) }, { token: a.token })).status, 413);
 });

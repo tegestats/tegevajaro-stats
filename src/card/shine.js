@@ -17,18 +17,17 @@ function burst(el, n = 22) {
   }
 }
 /** 数字が0から上がる */
-function arrive(el, delay) {
-  const q = c => el.querySelector(c), at = ms => delay + ms;
-  if (!delay) run(el, [{ transform: 'perspective(900px) rotateY(-100deg) scale(.7)', opacity: 0 }, { transform: 'perspective(900px) rotateY(14deg) scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'perspective(900px) rotateY(0) scale(1)', opacity: 1 }], { duration: 750, easing: 'ease-out' });
-  run(q('.cdc-shirt'), [{ transform: 'translateY(-46px) scale(1.7) rotate(-8deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(420), duration: 520, easing: SPRING });
-  run(q('.cdc-name'), [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: at(980), duration: 420, easing: SPRING });
-  el.querySelectorAll('.cdc-sign path').forEach((x, i, l) => { const ms = 900 / l.length; run(x, [{ strokeDasharray: '1 1', strokeDashoffset: 1, opacity: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0, opacity: 1 }], { delay: at(1250 + i * ms), duration: ms, easing: 'ease-in-out' }); });   // サインは、書いているように
-  setTimeout(() => { if (el.isConnected) burst(el, 26); }, at(720));
+function arrive(el) {
+  const q = c => el.querySelector(c);
+  run(el, [{ transform: 'perspective(900px) rotateY(-100deg) scale(.7)', opacity: 0 }, { transform: 'perspective(900px) rotateY(14deg) scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'perspective(900px) rotateY(0) scale(1)', opacity: 1 }], { duration: 750, easing: 'ease-out' });
+  run(q('.cdc-name'), [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { delay: 980, duration: 420, easing: SPRING });
+  el.querySelectorAll('.cdc-sign path').forEach((x, i, l) => { const ms = 900 / l.length; run(x, [{ strokeDasharray: '1 1', strokeDashoffset: 1, opacity: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0, opacity: 1 }], { delay: 1250 + i * ms, duration: ms, easing: 'ease-in-out' }); });   // サインは、書いているように
+  setTimeout(() => { if (el.isConnected) burst(el, 26); }, 720);
 }
-/** タップ：シャツ（ない人は名前）がくるっと1回転して、きらきら */
+/** タップ：名前がくるっと1回転して、きらきら */
 function cheer(el) {
   if (el.dataset.busy) return; el.dataset.busy = '1'; setTimeout(() => { delete el.dataset.busy; }, 900);
-  run(el.querySelector('.cdc-shirt') || el.querySelector('.cdc-name'), [{ transform: 'none' }, { transform: 'translateY(-16px) rotateY(180deg) scale(1.14)', offset: 0.45 }, { transform: 'rotateY(360deg)' }], { duration: 850, easing: 'cubic-bezier(.3, .7, .3, 1)' });
+  run(el.querySelector('.cdc-name'), [{ transform: 'none' }, { transform: 'translateY(-16px) rotateY(180deg) scale(1.14)', offset: 0.45 }, { transform: 'rotateY(360deg)' }], { duration: 850, easing: 'cubic-bezier(.3, .7, .3, 1)' });
   burst(el);
 }
 const tilt = (el, x, y) => { const p = el.style; p.setProperty('--ry', `${x * 18}deg`); p.setProperty('--rx', `${-y * 12}deg`); p.setProperty('--hx', `${x * 150}px`); p.setProperty('--gx', `${(x + 0.5) * 100}%`); p.setProperty('--gy', `${(y + 0.5) * 100}%`); };
@@ -73,14 +72,13 @@ function watch() {
   if (watching) return; watching = true; startLean(); let q = 0;
   addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; if (!calm()) document.querySelectorAll('.cdc-live:not(.cdc-tilt)').forEach(e => e.style.setProperty('--hx', `${(e.getBoundingClientRect().top * 0.6).toFixed(0)}px`)); }); }, { passive: true });
 }
-/** カードを動くようにする。tap：タップしたときにすること（ないときは、シャツか名前が回る）。enter：登場の動きもつける。delay：入場の幕が開くまで待つ時間 */
-export function alive(el, { enter = false, delay = 0, tap = null } = {}) {
+/** カードを動くようにする。tap：タップしたときにすること（ないときは、名前が回る）。enter：登場の動きもつける */
+export function alive(el, { enter = false, tap = null } = {}) {
   el.classList.add('cdc-live'); watch();
   el.addEventListener('pointermove', e => { if (calm()) return; const r = el.getBoundingClientRect(); el.classList.add('cdc-on'); tilt(el, (e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5); });
   for (const n of ['pointerleave', 'pointercancel', 'pointerup']) el.addEventListener(n, e => { if (n === 'pointerup' && e.pointerType === 'mouse') return; el.classList.remove('cdc-on'); tilt(el, 0, 0); });
   el.addEventListener('click', () => { askLean(); if (tap) tap(); else if (!calm()) cheer(el); });
-  if (enter) setTimeout(() => { el.classList.remove('cdc-in'); el.querySelector('.cdc-enter')?.remove(); }, 2600);   // 入場の幕は1回だけ
-  if (enter && !calm()) { let n = 0; const go = () => { if (el.isConnected) arrive(el, delay); else if (n++ < 30) requestAnimationFrame(go); }; queueMicrotask(go); }
+  if (enter && !calm()) { let n = 0; const go = () => { if (el.isConnected) arrive(el); else if (n++ < 30) requestAnimationFrame(go); }; queueMicrotask(go); }
   return el;
 }
 

@@ -1,5 +1,5 @@
 // テゲサポカード：文字の点検（ブラウザ・Worker・テストで共用。QR を読む側でも同じ点検をもう一度する）
-export const NAME_MAX = 12, BIO_MAX = 40, STYLE_MAX = 15, BACK_MAX = 12, MEMO_MAX = 200;
+export const NAME_MAX = 12, BIO_MAX = 40, STYLE_MAX = 15, MEMO_MAX = 200;
 
 export const len = s => [...String(s)].length;
 /** 見えない文字・制御文字・重ねすぎた記号を取り除き、空白をまとめる。文字としてだけ扱う（HTML にはしない） */
@@ -88,22 +88,3 @@ export function checkSns(k, raw) {
 export const snsUrl = (k, id) => { const r = Object.hasOwn(SNS, k) ? checkSns(k, id) : { ok: false }; return r.ok && r.value ? SNS[k].at(r.value) : ''; };
 /** 自分用メモ（相手には渡らない）。長さだけ見る */
 export const cleanMemo = s => [...cleanText(s)].slice(0, MEMO_MAX).join('');
-
-/** ひなたプレーヤーの背番号（1〜999。0 で始まるものは不可）と背ネーム（ローマ字の大文字・任意） */
-export function checkHinata(noRaw, backRaw, players = []) {
-  const no = String(noRaw ?? '').normalize('NFKC').trim();
-  if (!/^[1-9]\d{0,2}$/.test(no)) return { ok: false, error: '背番号は1〜999の数字で入れてください（0から始まる番号は使えません）' };
-  const back = cleanText(backRaw).toUpperCase();
-  if (len(back) > BACK_MAX) return { ok: false, error: `背ネームは${BACK_MAX}文字までです` };
-  if (back) {
-    if (!/^[A-Z][A-Z .'-]*$/.test(back)) return { ok: false, error: '背ネームはローマ字の大文字で入れてください' };
-    const bad = badText(back);
-    if (bad) return { ok: false, error: bad };
-    const f = flat(back);
-    if (fake(back) || [...NG_EN].some(w => f === w)) return { ok: false, error: '公式や運営とまちがえやすい背ネームは使えません' };
-    // 名字だけなら同じ名字の人もいるので止めない。フルネームと、名字＋その選手の背番号の組み合わせだけ止める
-    if (players.some(p => fullNames(p).some(n => f.includes(n)) || (String(p.no) === no && f === flat(String(p.romaji || '').split(/\s+/)[0]))))
-      return { ok: false, error: '選手とまちがえやすい背ネームは使えません' };
-  }
-  return { ok: true, value: { no: Number(no), back } };
-}
