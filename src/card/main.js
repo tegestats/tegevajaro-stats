@@ -65,13 +65,16 @@ addEventListener('popstate', e => {
   arg = null; open(stack.at(-1));
 });
 /** 「もどる」：どの画面でも、親指の届く左下のここだけ（画面のいちばん最後に入れる）。下に別の「おわる」「やめる」は置かない */
-const bar = (fn = () => go(stack.at(-2) || 'home')) => h('div', { class: 'cd-back' }, btn('もどる', fn, 'cd-bk'));
+const back = (fn = () => go(stack.at(-2) || 'home')) => btn('もどる', fn, 'cd-bk');
+const bar = () => h('div', { class: 'cd-back' }, back());
+/** ボタンが2つのとき：左に白（もどる・いいえ）、右にピンク。縦には積まない */
+const duo = (left, right) => h('div', { class: 'cd-duo' }, left, right);
 // 開いたときは見出しに合わせる（入力欄に合うと、スマホでキーボードが出て見づらい）
-/** back: false … 直す窓。「もどる」は出さず、中の「保存する」で閉じる */
-function dialog(title, build, { back = true } = {}) {
-  const d = h('dialog', { class: 'cd-dlg', 'aria-label': title }), close = () => d.close();
-  d.append(h('div', { class: 'cd-dlg-h' }, h('h2', { class: 'links-h', tabindex: '-1', autofocus: true }, title)), ...[build(close)].flat().filter(Boolean));
-  if (back) d.append(h('div', { class: 'cd-dlg-f' }, btn('もどる', close, 'cd-bk')));
+/** 窓の下（foot）は「もどる」。ピンクのボタンがあるときは、中身を作る側で foot.append して右に並べる。foot: false … 直す窓。中の「保存する」で閉じる */
+function dialog(title, build, { foot: has = true } = {}) {
+  const d = h('dialog', { class: 'cd-dlg', 'aria-label': title }), close = () => d.close(), foot = h('div', { class: 'cd-duo cd-dlg-f' }, back(close));
+  d.append(h('div', { class: 'cd-dlg-h' }, h('h2', { class: 'links-h', tabindex: '-1', autofocus: true }, title)), ...[build(close, foot)].flat().filter(Boolean));
+  if (has) d.append(foot);
   d.addEventListener('close', () => { d.remove(); render(); });
   d.addEventListener('click', e => { if (e.target === d) close(); });
   document.body.append(d); d.showModal(); return d;
@@ -81,7 +84,7 @@ const saveRow = (fn, ...more) => h('div', { class: 'cd-row cd-save' }, main('保
 /** はい・いいえを聞く。答えずに閉じたら null */
 const ask = (title, text, yes, no) => new Promise(ok => {
   let v = null;
-  const d = dialog(title, close => [h('p', { class: 'cd-p' }, text), h('div', { class: 'cd-row' }, main(yes, () => { v = true; close(); }), btn(no, () => { v = false; close(); }))]);
+  const d = dialog(title, (close, foot) => { foot.replaceChildren(btn(no, () => { v = false; close(); }, 'cd-bk'), main(yes, () => { v = true; close(); })); return h('p', { class: 'cd-p' }, text); });
   d.addEventListener('close', () => ok(v));
 });
 const busy = async (b, msg, fn) => { b.disabled = true; msg.textContent = ''; try { await fn(); } catch (e) { msg.textContent = e.message; } finally { b.disabled = false; } };
@@ -97,10 +100,11 @@ function model(v, { sample = false, link = false } = {}) {
       ...(v.acc?.web ? [{ k: 'web', id: webHost(v.acc.web), open: link && webUrl(v.acc.web) ? () => webDialog(webUrl(v.acc.web)) : null }] : [])] };
 }
 /** 相手が書いたWebサイトは、行き先を見せて、確かめてから開く */
-const webDialog = url => dialog('このサイトを開きますか？', close => [
-  h('p', { class: 'cd-web-h', 'data-noi18n': '' }, webHost(url)), h('p', { class: 'cd-hint cd-web-u', 'data-noi18n': '' }, url),
-  h('p', { class: 'cd-p' }, '相手が自分で入れたサイトです。テゲスタ！では中身を確かめていません。パスワードやお金のことを聞かれたら、すぐに閉じてください。'),
-  h('div', { class: 'cd-row cd-save' }, h('a', { class: 'cd-btn cd-main', href: url, target: '_blank', rel: 'noopener noreferrer nofollow', on: { click: () => setTimeout(close) } }, 'サイトを開く'))]);
+const webDialog = url => dialog('このサイトを開きますか？', (close, foot) => {
+  foot.append(h('a', { class: 'cd-btn cd-main', href: url, target: '_blank', rel: 'noopener noreferrer nofollow', on: { click: () => setTimeout(close) } }, 'サイトを開く'));
+  return [h('p', { class: 'cd-web-h', 'data-noi18n': '' }, webHost(url)), h('p', { class: 'cd-hint cd-web-u', 'data-noi18n': '' }, url),
+  h('p', { class: 'cd-p' }, '相手が自分で入れたサイトです。テゲスタ！では中身を確かめていません。パスワードやお金のことを聞かれたら、すぐに閉じてください。')];
+});
 // カードの光は、交換した人数で変わる（自分のカードの表と裏・ポスト用の画像だけ。相手には渡さない。人数そのものは出さない）
 const glow = () => glowOf(S.order.length);
 const myModel = () => ({ ...model(publicView(S.card)), glow: glow() });
@@ -206,7 +210,7 @@ function takeView() {
   const d = arg, o = d.oshi && (d.oshi.id ? byId.get(d.oshi.id)?.name : '箱推し');
   return [panel('続きから使いますか？', h('ul', { class: 'cd-edit' }, !S.card && d.name && h('li', { 'data-noi18n': '' }, d.name), !S.card && o && h('li', {}, o), d.scan && h('li', {}, '読み取ったカード')),
     h('p', { class: 'cd-p' }, '自分で開いたときだけ、続けてください。人からもらったリンクなら「使わない」を押してください。'),
-    h('div', { class: 'cd-row' }, main('続きから使う', () => { useHandoff(d); go(S.scan ? 'scan' : 'home'); }), btn('使わない', () => go('home'))))];
+    duo(btn('使わない', () => go('home'), 'cd-bk'), main('続きから使う', () => { useHandoff(d); go(S.scan ? 'scan' : 'home'); })))];
 }
 
 // ---- 後から足す項目 ----
@@ -283,7 +287,7 @@ function editor(k, done) {
       }))];
   }
 }
-const edit = k => dialog(ITEMS[k], close => editor(k, close), { back: false });
+const edit = k => dialog(ITEMS[k], close => editor(k, close), { foot: false });
 
 // ---- 交換 ----
 async function startExchange() {
@@ -301,7 +305,7 @@ function showView() {
   const c = S.card, preview = h('div', {}); const paint = () => preview.replaceChildren(ownEl()); paint();
   const rows = SHOW.filter(k => filled[k](c)).map(k => h('li', {}, h('label', { class: 'cd-check' }, h('input', { type: 'checkbox', checked: c.show[k] !== false, on: { change: e => { setCard(x => { x.show[k] = e.target.checked; }); paint(); } } }), h('span', {}, ITEMS[k]))));
   return [panel('見せる項目', h('p', { class: 'cd-hint' }, '名前は、いつも相手に渡ります'), rows.length > 0 && h('ul', { class: 'cd-ms' }, rows),
-    arg ? h('div', { class: 'cd-row' }, main('QRを出す', startExchange)) : saveRow(() => go(stack.at(-2) || 'home'))),
+    arg ? duo(back(), main('QRを出す', startExchange)) : saveRow(() => go(stack.at(-2) || 'home'))),
     h('p', { class: 'cd-lab' }, '相手に渡るカード'), preview, h('p', { class: 'cd-links' }, safety())];
 }
 const qrEl = q => s('svg', { viewBox: `0 0 ${q.n + 8} ${q.n + 8}`, class: 'cd-qr', role: 'img', 'aria-label': 'QRコード', 'shape-rendering': 'crispEdges' }, s('rect', { width: q.n + 8, height: q.n + 8, fill: '#FFFFFF' }), s('path', { d: q.d, fill: '#000000' }));
@@ -353,7 +357,7 @@ function scanView() {
     return [h('p', { class: 'cd-p' }, 'カードを確かめています…')];
   }
   const { r } = dec, end = () => { change(x => { x.scan = null; }); go('home'); };
-  const stop = (title, t) => [panel(title, h('p', { class: 'cd-p' }, t)), bar(end)];
+  const stop = (title, t) => [panel(title, h('p', { class: 'cd-p' }, t)), h('div', { class: 'cd-back' }, back(end))];
   if (r.why === 'old') return stop('このQRは、もう使えません', 'QRは、会って交換するものだけになりました。会ったときに、相手のカードのQRを読んでください');
   if (!r.ok) return r.why === 'new' ? stop('ページが新しくなっています', '一度閉じて、もう一度QRを読んでください') : stop('このQRは使えません', r.why === 'bad' ? 'カードに使えない文字や言葉が入っています' : 'QRが途中で切れているか、本物のカードではありません');
   if (!qrAlive(r.at, S.scan.at)) return stop('このQRは期限が切れています', 'QRは1分ごとに新しくなります。相手の画面のQRを、もう一度読んでください。何度も出るときは、スマホの時計が合っているか確かめてください');
@@ -370,7 +374,7 @@ function scanView() {
     if (f.sameOshi) await pairStage(f);
     go('next');
   }));
-  return [h('p', { class: 'cd-lab' }, '届いたカード'), friendEl(make(null), { enter: true }), solo('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row cd-save' }, ok), m, h('p', { class: 'cd-links' }, safety())), bar(end)];
+  return [h('p', { class: 'cd-lab' }, '届いたカード'), friendEl(make(null), { enter: true }), solo('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), duo(back(end), ok), m, h('p', { class: 'cd-links' }, safety()))];
 }
 // 推しが同じ：シャツがぶつかって背番号が飛び散る → 並べて写真を撮る画面（名前・自己紹介・QR は出さない）
 async function pairStage(f) {
@@ -398,7 +402,7 @@ async function pairStage(f) {
   }, 'cd-st-photo');
 }
 const nextView = () => [solo('友達に登録しました！', lit && !!S.card && h('p', { class: 'cd-p' }, 'カードの光が変わりました！'), h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
-  !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), h('div', { class: 'cd-row cd-save' }, main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest')))))];
+  !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), duo(back(), main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest')))))];
 
 // ---- 交換したカード ----
 function friendDialog(fk) {
@@ -446,23 +450,23 @@ async function post(b, m) {
   });
 }
 function postDialog() {
-  dialog('画像でポスト', () => {
-    const m = msgEl(), b = main('画像を作る', () => post(b, m));
-    return [cardEl(myModel()), h('p', { class: 'cd-hint' }, '画像にQRは入りません。交換は、会ったときに'), h('div', { class: 'cd-row' }, b), m, h('p', { class: 'cd-links' }, safety())];
+  dialog('画像でポスト', (close, foot) => {
+    const m = msgEl(), b = main('画像を作る', () => post(b, m)); foot.append(b);
+    return [cardEl(myModel()), h('p', { class: 'cd-hint' }, '画像にQRは入りません。交換は、会ったときに'), m, h('p', { class: 'cd-links' }, safety())];
   });
 }
 
 // ---- 設定 ----
 let moveT = 0;
 function moveDialog() {
-  dialog('別のスマホに移す', () => {
-    const m = msgEl(), box = h('div', { class: 'cd-center' }), row = h('div', { class: 'cd-row' });
+  dialog('別のスマホに移す', (close, foot) => {
+    const m = msgEl(), box = h('div', { class: 'cd-center' });
     const b = main('QRを作る', () => busy(b, m, async () => {
       const { code } = await api('move-new'); box.replaceChildren(qrEl(makeQr(qrcode, PAGE + '#M' + code, '')));
       b.textContent = '作り直す'; m.classList.add('ok'); m.textContent = '新しいスマホのカメラで読んでください。この画面は開いたままにしてください。使えるのは10分以内に1回だけです';
       watchMove();
     }));
-    const stopMove = t => { clearTimeout(moveT); box.replaceChildren(h('p', { class: 'cd-p', role: 'status' }, t)); m.textContent = ''; row.replaceChildren(b); };
+    const stopMove = t => { clearTimeout(moveT); box.replaceChildren(h('p', { class: 'cd-p', role: 'status' }, t)); m.textContent = ''; foot.replaceChildren(back(close), b); };
     // 新しいスマホが読んだら、同じ番号かを見くらべてもらう。許可するまで、新しいスマホでは開けない
     const answer = (pin, ok) => busy(b, m, async () => { m.classList.remove('ok'); await api('move-ok', { pin, ok }); stopMove(ok ? '許可しました。新しいスマホの画面を見てください' : '止めました。カードは開かれていません。もう一度QRを作ってください'); });
     const watchMove = () => {
@@ -473,42 +477,43 @@ function moveDialog() {
         if (d.gone) stopMove('QRの期限が切れました');
         else if (!d.pin) watchMove();
         else {
-          m.textContent = ''; row.replaceChildren();   // 見くらべている間は、まぎらわしいので「作り直す」を出さない
+          m.textContent = ''; foot.replaceChildren(btn('ちがう', () => answer(d.pin, false), 'cd-bk'), main('同じなので許可する', () => answer(d.pin, true)));   // 見くらべている間は、まぎらわしいので「作り直す」を出さない
           box.replaceChildren(h('p', { class: 'cd-p', role: 'status' }, '新しいスマホに、この番号が出ていますか？'), h('p', { class: 'cd-pin', 'data-noi18n': '' }, d.pin),
-            h('p', { class: 'cd-hint' }, '自分の新しいスマホの番号と同じときだけ、許可してください。人に頼まれて許可しないでください'), h('div', { class: 'cd-row' }, main('同じなので許可する', () => answer(d.pin, true)), btn('ちがう', () => answer(d.pin, false))));
+            h('p', { class: 'cd-hint' }, '自分の新しいスマホの番号と同じときだけ、許可してください。人に頼まれて許可しないでください'));
         }
       }, 3000);
     };
-    row.append(b);
+    foot.append(b);
     return [h('p', { class: 'cd-secret' }, '人に見せない'), h('p', { class: 'cd-p' }, 'このQRは、自分の新しいスマホだけで読んでください。読んだあと、このスマホで許可すると開けます'),
-      h('p', { class: 'cd-hint' }, 'いつもは、新しいスマホで「前に作ったカードを顔認証で開く」を押すだけで戻ります。それで開けないときの予備です'), box, m, row];
+      h('p', { class: 'cd-hint' }, 'いつもは、新しいスマホで「前に作ったカードを顔認証で開く」を押すだけで戻ります。それで開けないときの予備です'), box, m];
   });
 }
 function wipeDialog() {
-  dialog('カードを全部消す', close => {
+  dialog('カードを全部消す', (close, foot) => {
     const how = () => h('p', { class: 'cd-links' }, link('スマホに残る顔認証の消し方', root.dataset.safety + '#delete'));
     const box = h('div', { class: 'cd-wipe' }), m = msgEl(), b = main('全部消す', () => busy(b, m, async () => {
       const keyed = S.keyed; await wipeAll(); if (!keyed) { close(); go('home'); return; }
-      box.replaceChildren(h('p', { class: 'cd-p cd-big', role: 'status' }, 'カードを消しました'), h('p', { class: 'cd-p' }, 'スマホには、顔認証用の鍵（パスキー）が残っています。いらなければ、ご自分で消してください。'), how(), h('div', { class: 'cd-row' }, main('カードの画面へ', () => { close(); go('home'); })));
+      box.replaceChildren(h('p', { class: 'cd-p cd-big', role: 'status' }, 'カードを消しました'), h('p', { class: 'cd-p' }, 'スマホには、顔認証用の鍵（パスキー）が残っています。いらなければ、ご自分で消してください。'), how()); foot.replaceChildren(main('カードの画面へ', () => { close(); go('home'); }));
     }));
     if (S.keyed && !S.token) return [h('p', { class: 'cd-p' }, '先に、顔認証でカードを開いてください。'), backBtn()];
-    box.append(...[h('p', { class: 'cd-p' }, '元に戻せません。相手に渡したカードは残ります。自分のカード・交換したカード・メモが、このスマホとサーバーから消えます。'), S.keyed && how(), h('div', { class: 'cd-row' }, b), m].filter(Boolean)); return [box];
+    foot.append(b); box.append(...[h('p', { class: 'cd-p' }, '元に戻せません。相手に渡したカードは残ります。自分のカード・交換したカード・メモが、このスマホとサーバーから消えます。'), S.keyed && how(), m].filter(Boolean)); return [box];
   });
 }
 function closeDialog() {
-  dialog('このスマホから閉じる', close => {
+  dialog('このスマホから閉じる', (close, foot) => {
     const m = msgEl(), b = main('このスマホから閉じる', () => busy(b, m, async () => {
       if (pending()) { await sync(); if (pending() && b.dataset.sure !== '1') { b.dataset.sure = '1'; throw new Error('まだ保存できていないものがあります。もう一度押すと、その分は消えます'); } }
       await closeHere(); close(); go('home');
     }));
-    return [h('p', { class: 'cd-p' }, 'このスマホからカードの中身を消します。保存したカードは残り、顔認証でまた開けます。'), h('div', { class: 'cd-row' }, b), m];
+    foot.append(b);
+    return [h('p', { class: 'cd-p' }, 'このスマホからカードの中身を消します。保存したカードは残り、顔認証でまた開けます。'), m];
   });
 }
 function othersDialog() {
-  dialog('ほかのスマホを全部閉じる', close => {
-    const m = msgEl(), k = h('input', { type: 'checkbox' }), b = main('全部閉じる', () => busy(b, m, async () => { await closeOthers(k.checked); m.classList.add('ok'); m.textContent = '閉じました'; b.remove(); }));
+  dialog('ほかのスマホを全部閉じる', (close, foot) => {
+    const m = msgEl(), k = h('input', { type: 'checkbox' }), b = main('全部閉じる', () => busy(b, m, async () => { await closeOthers(k.checked); m.classList.add('ok'); m.textContent = '閉じました'; b.remove(); })); foot.append(b);
     return [h('p', { class: 'cd-p' }, 'ほかのスマホで開いているカードを、全部閉じます。そのスマホの中身は、次に電波が届いて、このページを開いたときに消えます。'), h('label', { class: 'cd-check' }, k, h('span', {}, 'ほかの顔認証も外す')),
-      h('p', { class: 'cd-hint' }, '外すと、このスマホで使っている顔認証のほかでは開けなくなります。iCloudなどで同じ顔認証が入っている端末では、開けます'), h('div', { class: 'cd-row' }, b), m];
+      h('p', { class: 'cd-hint' }, '外すと、このスマホで使っている顔認証のほかでは開けなくなります。iCloudなどで同じ顔認証が入っている端末では、開けます'), m];
   });
 }
 // 1行に1つずつ並べる：項目の名前と、いまの中身
@@ -563,7 +568,7 @@ function home() {
 function moveView() {
   const m = msgEl(), b = main('自分のカードを開く', () => busy(b, m, async () => {
     const { wait, pin } = await useMove(arg);
-    const p = h('div', { class: 'cd-center' }, h('p', { class: 'cd-p', role: 'status' }, '前のスマホの画面で、この番号と同じか確かめて、許可してください'), h('p', { class: 'cd-pin', 'data-noi18n': '' }, pin)); b.parentNode.replaceWith(p);
+    const p = h('div', { class: 'cd-center' }, h('p', { class: 'cd-p', role: 'status' }, '前のスマホの画面で、この番号と同じか確かめて、許可してください'), h('p', { class: 'cd-pin', 'data-noi18n': '' }, pin)); b.parentNode.before(p); b.remove();
     const look = () => setTimeout(async () => {
       if (!p.isConnected) return;
       try { if (await gotMove(wait)) { go('moved'); return; } } catch (e) { if (e.code !== 'net') { p.remove(); m.textContent = e.message; return; } }
@@ -572,11 +577,11 @@ function moveView() {
     look();
   }));
   return [panel('前のスマホから移す', h('p', { class: 'cd-p' }, '自分の前のスマホで作ったQRなら、続けてください。人からもらったQRは開かないでください。'),
-    S.card && h('p', { class: 'cd-p' }, 'このスマホにあるカードは、移したカードに置きかわります。'), h('div', { class: 'cd-row' }, b), m)];
+    S.card && h('p', { class: 'cd-p' }, 'このスマホにあるカードは、移したカードに置きかわります。'), duo(back(), b), m)];
 }
 function movedView() {
   const m = msgEl(), b = main('このスマホの顔認証を足す', () => busy(b, m, async () => { await addKey(); go('home'); }));
-  return [panel('カードを移しました', h('p', { class: 'cd-p' }, '次からこのスマホの顔認証で開けるように、1回だけお願いします。'), h('div', { class: 'cd-row' }, b), m)];
+  return [panel('カードを移しました', h('p', { class: 'cd-p' }, '次からこのスマホの顔認証で開けるように、1回だけお願いします。'), duo(back(), b), m)];
 }
 
 function offView() {
@@ -593,7 +598,7 @@ function render() {
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]
     : view === 'edit' ? [maker('edit')] : view === 'show' ? showView() : view === 'fix' ? fixView() : view === 'settings' ? settingsView() : view === 'friends' ? [friendsBox()] : home();
-  if (!off && (view === 'next' || view === 'move' || view === 'moved' || (S.card && ['settings', 'friends'].includes(view)) || (view === 'show' && arg))) parts.push(bar());
+  if (!off && S.card && ['settings', 'friends'].includes(view)) parts.push(bar());
   root.replaceChildren(...parts.flat().filter(Boolean));
 }
 

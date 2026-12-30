@@ -68,6 +68,13 @@
 .cd-dlg-h { display: flex; align-items: center; gap: 12px; position: sticky; top: -16px; z-index: 3; margin: -16px -16px 0 !important; padding: 12px 16px 8px; background: #fff; }
 /* 「もどる」：どの画面・小さな窓でも、親指の届く左下に同じ形で。長い画面でも、いつも見えるように下に付けておく（右下はサイトの「メニュー」） */
 .cd-back { position: sticky; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 8; justify-self: start; width: max-content; margin-top: 14px; }
+/* 2つのボタンは左右に：左に白、右にピンク。文字が長いほうが広くなる */
+.cd-duo { display: grid; grid-template-columns: auto auto; gap: 10px; }
+.cd-duo > .cd-btn { width: 100%; padding-inline: 12px; }
+.cd-duo > .cd-btn:only-child { grid-column: 1 / -1; }
+.cd-duo > .cd-bk:only-child { width: auto; justify-self: start; padding-inline: 24px; }
+.cd-center > .cd-duo { width: 100%; margin-top: 6px; }
+.cd-wipe > * { margin-block: 0; }
 .cd-dlg-f { position: sticky; bottom: -16px; z-index: 3; margin: 0 -16px -16px !important; padding: 10px 16px 16px; background: #fff; }
 .cd-bk { min-height: 44px; padding: 8px 24px; font-size: .92rem; background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--brand); flex: none; }
 .cd-back .cd-bk { box-shadow: inset 0 0 0 1.5px var(--brand), 0 2px 10px rgba(230, 46, 139, .16); }
