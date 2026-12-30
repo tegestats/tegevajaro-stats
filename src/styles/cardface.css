@@ -32,23 +32,20 @@
 .cdc-s4 { right: 8%; top: 80%; width: 1.9em; fill: #6CCBF5; } .cdc-s5 { left: 7%; top: 86%; width: 1.5em; fill: #B49CFF; } .cdc-s6 { right: 1%; top: 46%; width: 2em; } .cdc-s7 { left: 20%; top: -4%; width: 1.25em; fill: #6CCBF5; }
 .cdc-p { position: absolute; left: 50%; top: 50%; pointer-events: none; }
 .cdc-p svg { display: block; }
-.cdc-oshi { display: flex; align-items: center; justify-content: center; gap: .5em; font-weight: 800; }
-.cdc-oshi .cd-mini { width: 2em; }
 .cd-shirt.cd-mini { flex: none; }
-.cdc-tag { font-size: .74em; font-weight: 800; background: var(--brand); color: #fff; border-radius: 999px; padding: .15em .85em; }
+/* 推し・応援スタイル・自己紹介・クイズ：白い枠の中に、同じ形の行で並べる。見出しは同じ幅、中身は左ぞろえ */
+.cdc-info { box-sizing: border-box; align-self: stretch; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45em .6em; padding: .65em .7em; border-radius: .9em; background: rgba(255, 255, 255, .94); color: var(--fg); text-align: left; }
+.cdc-line { display: contents; }
+.cdc-tag { align-self: start; font-size: .74em; font-weight: 800; line-height: 1.6; text-align: center; white-space: nowrap; background: var(--brand); color: #fff; border-radius: 999px; padding: .15em .8em; }
+.cdc-val { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5em; font-size: .92em; font-weight: 700; line-height: 1.45; word-break: normal; line-break: strict; overflow-wrap: anywhere; }
+.cdc-val > span { min-width: 0; }
+.cdc-val .cd-mini { width: 1.7em; margin-block: -.15em; }
 .cdc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6em; }
-.cdc-style { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1em .5em; font-size: .95em; font-weight: 700; }
-.cdc-style .cdc-tag { font-size: .78em; }
-/* 自己紹介：白い枠の上のふちに、見出しの札を重ねる */
-.cdc-bio { position: relative; box-sizing: border-box; min-width: 11em; margin-top: .85em !important; padding: .95em 1.1em .5em; border-radius: 1em; background: #fff; color: var(--fg); font-size: .95em; font-weight: 700; overflow-wrap: anywhere; }
-.cdc-bio .cdc-tag { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); white-space: nowrap; }
 /* X・Instagram のアイコン：白い丸に黒1色のロゴ。押せるところは、見た目より広くする */
 .cdc-sns { position: relative; flex: none; display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; background: #fff; color: #000; box-shadow: 0 1px 6px rgba(58, 50, 54, .16); }
 .cdc-sns svg { width: 50%; }
 a.cdc-sns::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
 a.cdc-sns:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.cdc-quiz { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1em .6em; font-size: .86em; font-weight: 700; }
-.cdc-quiz .cdc-tag { font-size: .86em; }
 .cdc-tap { font-size: .78em; font-weight: 700; color: var(--muted); }
 button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; }
 .cdc-sheen, .cdc-glare { position: absolute; inset: 0; pointer-events: none; }
@@ -59,8 +56,6 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
 .cdc-hp .cdc-b { background: var(--brand); }
 .cdc-hp :is(.cdc-k, .cdc-tap) { color: #fff; }
 .cdc-hp .cdc-name { text-shadow: none; }
-.cdc-hp .cdc-tag { background: #fff; color: var(--ink); }
-.cdc-hp .cdc-bio .cdc-tag { background: var(--brand); color: #fff; }   /* 白い枠の上なので、ピンクの札 */
 .cdc-hp .cdc-holo { opacity: .24; }
 .cdc-hp .cdc-ray { background: repeating-conic-gradient(rgba(255, 255, 255, .26) 0 9deg, transparent 9deg 18deg); }
 .cdc-hp .cdc-s { fill: #fff; }
