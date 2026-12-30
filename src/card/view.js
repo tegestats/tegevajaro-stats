@@ -1,6 +1,6 @@
 // テゲサポカードの見た目：画面のカード（DOM）と、ポスト用の画像（canvas）。文字はすべて文字として入れる（HTML にしない）
 import { snsName } from '../lib/cardtext.js';
-import { BASE, foilOf, putGlow, sparksOf, rimOf } from './glow.js';
+import { BASE, GLOW_LINES, foilOf, sparkColors, putGlow, sparksOf, rimOf } from './glow.js';
 import { readPen, penPaths, PEN_W, PEN_H } from '../lib/cardpen.js';
 import { BODY, LINES, LINE_W, NUMS, NUM_H, NUM_W, NUM_C, NUM_MAX } from './shirtart.js';
 
@@ -61,7 +61,7 @@ export const fitCard = el => { (sized ??= watchSize()).observe(el); return el; }
 const glints = () => Array.from({ length: 7 }, (_, i) => i + 1).map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
 // 交換した人数で増える、きらきらの粒（glow.js）。3つの組に分けて、ずらして光らせる（1つずつ動かすより軽い）
 const spot = (x, y, z) => `translate(${(x - z / 2).toFixed(2)} ${(y - z / 2).toFixed(2)}) scale(${(z / 100).toFixed(4)})`;
-const stars = (list, cls) => list.length > 0 && s('svg', { viewBox: '0 0 63.5 89', class: `cdc-dust ${cls}`, 'aria-hidden': 'true' }, ...[0, 1, 2].map(n => s('g', {}, ...list.filter((_, i) => i % 3 === n).map(([x, y, z, c]) => s('path', { d: GLINT, transform: spot(x, y, z), class: c ? 'cdc-w' : '' })))));
+const stars = (list, cls) => list.length > 0 && s('svg', { viewBox: '0 0 63.5 89', class: `cdc-dust ${cls}`, 'aria-hidden': 'true' }, ...[0, 1, 2].map(n => s('g', {}, ...list.filter((_, i) => i % 3 === n).map(([x, y, z, c]) => s('path', { d: GLINT, transform: spot(x, y, z), class: ['', 'cdc-f2', 'cdc-w'][c] })))));
 // X・Instagram のアイコン（src/components/LinkItem.astro と同じ絵。ロゴは各サービスの決まりどおり黒1色で、色を付けない）
 const SNS_ART = {
   x: () => [s('path', { fill: 'currentColor', d: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' })],
@@ -100,7 +100,7 @@ export function cardEl(m) {
     h('div', { class: 'cdc-c' },
       h('p', { class: 'cdc-k' }, 'テゲサポカード'),
       h('div', { class: 'cdc-hero cdc-me' }, glints(), name, sign, m.acc?.length > 0 && h('div', { class: 'cdc-row' }, m.acc.map(snsEl))),
-      info.length > 0 && h('div', { class: 'cdc-info' }, info))), [deco('cdc-sheen'), stars(rimOf(m.glow || 0).map(x => [...x, 1]), 'cdc-rim'), deco('cdc-glare')]);
+      info.length > 0 && h('div', { class: 'cdc-info' }, info))), [deco('cdc-sheen'), stars(rimOf(m.glow || 0).map(x => [...x, 2]), 'cdc-rim'), deco('cdc-glare')]);
   return fitCard(putGlow(el, m.glow));
 }
 
@@ -157,18 +157,20 @@ export async function cardImage(m, logoUrl) {
   };
   const sum = list.reduce((a, [n]) => a + n, 0), joints = list.length - 1, gap = Math.min(40, (top - TOP - sum) / Math.max(1, joints));
   let y = TOP + (top - TOP - sum - gap * joints) / 2; const at = list.map(([n]) => { const v = y; y += n + gap; return v; });
-  // ピンクに光る枠 → 中の面 → うすいピンク → 光の筋 → きらきらの粒
+  // 光る枠 → 中の面 → うすい光 → 光の筋 → きらきらの粒
   const HY = at[0] + 80;   // 光の真ん中
   g.fillStyle = foil(M, M, W - M, B, 10); box(M, M, CW, CH, 64); g.fill();
   const rim = 22 + lv * 1.6; g.save(); box(M + rim, M + rim, CW - rim * 2, CH - rim * 2, 47); g.clip(); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
-  g.globalAlpha = 0.3 + lv * 0.012; g.fillStyle = foil(0, 0, W, B, 9); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
-  const ray = g.createRadialGradient(CX, HY, 60, CX, HY, 1050); ray.addColorStop(0, own ? `${own[0]}4D` : 'rgba(230,46,139,.3)'); ray.addColorStop(1, own ? `${own[0]}00` : 'rgba(230,46,139,0)'); g.fillStyle = ray;
-  for (let i = 0; i < 20; i++) { const t = i * Math.PI / 10; g.beginPath(); g.moveTo(CX, HY); g.arc(CX, HY, 1800, t, t + Math.PI / 20); g.fill(); }
+  g.globalAlpha = lv === GLOW_LINES.length ? 0.6 : 0.3 + lv * 0.015; g.fillStyle = foil(0, 0, W, B, 9); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  // 光の筋：1000人だけは、濃いピンクと白を交互にする（cardface.css の .cdc-gmax と同じ）
+  const top10 = lv === GLOW_LINES.length, beam = (c, a) => { const f = g.createRadialGradient(CX, HY, 60, CX, HY, 1050); f.addColorStop(0, c + a); f.addColorStop(1, `${c}00`); return f; };
+  const main = beam(own ? own[0] : '#E62E8B', top10 ? '8C' : '4D'), white = top10 && beam('#FFFFFF', 'A6');
+  for (let i = 0; i < 40; i++) { const f = i % 2 ? white : main, t = i * Math.PI / 20; if (!f) continue; g.fillStyle = f; g.beginPath(); g.moveTo(CX, HY); g.arc(CX, HY, 1800, t, t + Math.PI / 20); g.fill(); }
   g.restore();
-  const mm = CW / 63.5; sparksOf(lv).forEach(([x, y, z, c]) => heart(GLINT, M + x * mm, M + y * mm, z * mm, c ? '#FFFFFF' : own[0])); rimOf(lv).forEach(([x, y, z]) => heart(GLINT, M + x * mm, M + y * mm, z * mm, '#FFFFFF'));
+  const mm = CW / 63.5, dust = lv ? sparkColors(lv) : []; sparksOf(lv).forEach(([x, y, z, c]) => heart(GLINT, M + x * mm, M + y * mm, z * mm, dust[c])); rimOf(lv).forEach(([x, y, z]) => heart(GLINT, M + x * mm, M + y * mm, z * mm, '#FFFFFF'));
   // きらきらとハート：文字に重ならないよう、左右の端に
   const T = at[0];
-  [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [950, T - 20, 54], [125, T + 190, 46]].forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, own ? own[0] : '#F58FCB'));
+  [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [950, T - 20, 54], [125, T + 190, 46]].forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, own ? dust[i % 2] : '#F58FCB'));
   heart(HEART, 125, T - 10, 64, '#E62E8B'); heart(HEART, 955, T + 190, 54, '#FF8CC6');
   mid('テゲサポカード', CX, 138, 800, 800, 40, INK);
   list.forEach(([, fn], i) => fn(at[i])); if (infoH) info(top);

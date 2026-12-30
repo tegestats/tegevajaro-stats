@@ -1,4 +1,5 @@
 // カードの動き：登場・さわると傾いて光が流れる・タップするとシャツが回ってきらきらが飛ぶ。飾りだけで、情報は足さない
+// 光の面（.cdc-holo）は左右にカード1枚分ずつ余裕があるので、ずらすのはカードの幅の9割まで（こえると、端に白い帯が出る）
 // 「動きを減らす」設定・「動きを止める」のときは何もしない（見た目はそのまま）
 import { h, s, GLINT, HEART } from './view.js';
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still');
@@ -8,10 +9,11 @@ const run = (e, frames, o) => e?.animate(frames, { fill: 'backwards', ...o });
 /** シャツのうしろから、きらきらとハートが飛び出す */
 function burst(el, n = 22) {
   const box = el.querySelector('.cdc-hero'); if (!box) return;
+  const own = el.style.getPropertyValue('--foil').split(', ').filter(Boolean), colors = own.length ? own : COLORS;   // 自分のカードは、その光の色が飛ぶ
   n += Number(el.style.getPropertyValue('--lv')) * 3;   // 交換した人数が多いほど、たくさん飛ぶ
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, r = 100 + Math.random() * 120, size = 16 + Math.random() * 22, x = Math.cos(a) * r, y = Math.sin(a) * r * 0.8;
-    const p = h('span', { class: 'cdc-p', 'aria-hidden': 'true' }, s('svg', { viewBox: '0 0 100 100', width: size, height: size }, s('path', { d: i % 3 ? GLINT : HEART, fill: COLORS[i % COLORS.length] })));
+    const p = h('span', { class: 'cdc-p', 'aria-hidden': 'true' }, s('svg', { viewBox: '0 0 100 100', width: size, height: size }, s('path', { d: i % 3 ? GLINT : HEART, fill: colors[i % colors.length] })));
     box.append(p);
     p.animate([{ transform: 'translate(-50%, -50%) scale(.2)', opacity: 1 }, { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1.2) rotate(${x > 0 ? 120 : -120}deg)`, opacity: 1, offset: 0.55 }, { transform: `translate(calc(-50% + ${x * 1.15}px), calc(-50% + ${y * 1.15 + 34}px)) scale(0) rotate(${x > 0 ? 200 : -200}deg)`, opacity: 0 }],
       { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.15, .8, .3, 1)' }).finished.catch(() => {}).then(() => p.remove());
@@ -71,7 +73,7 @@ let watching = false;
 /** スクロールに合わせて、カードの光が流れる（スマホでも光って見えるように） */
 function watch() {
   if (watching) return; watching = true; startLean(); let q = 0;
-  addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; if (!calm()) document.querySelectorAll('.cdc-live:not(.cdc-tilt)').forEach(e => e.style.setProperty('--hx', `${(e.getBoundingClientRect().top * 0.6).toFixed(0)}px`)); }); }, { passive: true });
+  addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; if (!calm()) document.querySelectorAll('.cdc-live:not(.cdc-tilt)').forEach(e => e.style.setProperty('--hx', `${Math.max(-0.9, Math.min(0.9, (e.getBoundingClientRect().top * 0.6) / (e.offsetWidth || 1))) * e.offsetWidth}px`)); }); }, { passive: true });
 }
 /** カードを動くようにする。tap：タップしたときにすること（ないときは、名前が回る）。enter：登場の動きもつける */
 export function alive(el, { enter = false, tap = null } = {}) {

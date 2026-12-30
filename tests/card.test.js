@@ -9,7 +9,7 @@ import { PLAYERS } from '../src/lib/cardnames.js';
 import { build } from '../tools/card_names.mjs';
 import jsQRmod from 'jsqr';
 import { cardQr } from '../src/card/camera.js';
-import { GLOW_LINES, BASE, glowOf, toNext, foilOf, sparksOf, rimOf } from '../src/card/glow.js';
+import { GLOW_LINES, glowOf, toNext, foilOf, sparksOf, rimOf, sparkColors } from '../src/card/glow.js';
 import { FRIEND_MAX as FRIENDS } from '../src/lib/cardcore.js';
 import { makeQr, fitQr, QR_CELLS } from '../src/card/qr.js';
 import { makePen, readPen, slimPen, penBytes, bytesPen, penPaths, PEN_POINTS, PEN_W, PEN_H } from '../src/lib/cardpen.js';
@@ -279,8 +279,9 @@ test('カードの光：1人で変わり、1000人まで10段階で、区切り�
   assert.equal(glowOf(0), 0); assert.equal(foilOf(0), null); assert.equal(toNext(0), 1);
   GLOW_LINES.forEach((n, i) => { assert.equal(glowOf(n), i + 1); assert.equal(glowOf(n - 1), i); assert.equal(toNext(n - 1), 1); assert.equal(foilOf(i + 1).length, 5); });
   assert.equal(toNext(FRIENDS), 0); assert.equal(glowOf(FRIENDS), 10);
-  // 色はピンクと白だけ（赤がいちばん強く、緑がいちばん弱い＝青・緑・黄色にならない）。進むほど、きらきらが増える
-  for (const c of [...BASE, ...GLOW_LINES.flatMap((_, i) => foilOf(i + 1))]) { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); assert.ok(r >= b && b >= g, c); }
+  // どの段階にもピンクが入り、緑はない。となりの段階とは、はじめの2色がちがう（変わったことがわかるように）
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  GLOW_LINES.forEach((_, i) => { const f = foilOf(i + 1), all = [...f, ...sparkColors(i + 1)]; assert.ok(f.some(c => { const [r, g, b] = rgb(c); return r > 200 && b > g; })); for (const c of all) { const [r, g, b] = rgb(c); assert.ok(!(g > r && g > b), c); } if (i) assert.notEqual(f[0] + f[1], foilOf(i)[0] + foilOf(i)[1]); });
   assert.deepEqual(sparksOf(0), []); for (let i = 1; i <= 10; i++) { assert.ok(sparksOf(i).length > sparksOf(i - 1).length); assert.ok(rimOf(i).length >= rimOf(i - 1).length); }
   for (const f of ['src/styles/cardface.css', 'src/card/view.js', 'src/card/shine.js', 'src/card/guideart.js']) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /#(8FDCFF|C3B1FF|B8F3E1|B49CFF|6CCBF5|5B7BFF|1FD1B0|6FA8DC|6CC0A0)/i, f);
 });
