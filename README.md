@@ -43,7 +43,7 @@ src/data/ の CSV ─→ src/lib/calcs.js（計算）─→ src/lib/data.js（�
 | `src/styles/` | 見た目。`global.css` から `global/` の17ファイルを順に読む |
 | `src/i18n/` | 英語表示の辞書 |
 | `worker/` | 投稿・予想・ハートの受付（Cloudflare Workers） |
-| `src/card/`・`worker-card/`・`src/quiz/` | テゲサポカードとクイズ（開発中。テスト用サイトだけ） |
+| `src/card/`・`worker-card/`・`src/quiz/` | テゲサポカード（`docs/card.md`）とクイズ（`docs/quiz.md`） |
 | `tools/` | 試合後の更新・投稿の取り出しなどの道具 |
 | `integrations/` | ビルドの途中で動く処理（日本語の改行・ファイル名） |
 | `tests/` | テスト |

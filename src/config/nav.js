@@ -57,7 +57,7 @@ const ALL = [
   { path: 'chants/', id: 'chants', label: 'チャント', icon: 'music', desc: '選手・チームのチャントを予習' },
   { path: 'stagru/', id: 'stagru', label: 'スタグル', icon: 'food', desc: 'ホームゲームに出店したお店' },
   { path: 'yosou/', id: 'yosou', label: '予想', icon: 'target', desc: '次の試合のスタメンとスコア', join: true },
-  { path: 'card/', id: 'card', label: 'カード', icon: 'card', desc: '自分のカードをQRで交換', join: true, test: true },
+  { path: 'card/', id: 'card', label: 'カード', icon: 'card', desc: '自分のカードをQRで交換', join: true },
   {
     path: 'tegesuki/',
     id: 'tegesuki',

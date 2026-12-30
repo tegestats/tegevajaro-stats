@@ -1,7 +1,7 @@
 // テゲサポカードの運営用（docs/card.md）。数を見る・通報されたカードを1枚だけ見る・止める・戻す
 //   npm run card:stats ／ npm run card:show 報告番号 理由 ／ npm run card:stop 報告番号 理由 ／ npm run card:start 報告番号 理由
 // 名前や友達関係の一覧を出す機能は作らない。見た・止めた記録は card_views に残る
-// いまはテスト用のデータベースだけ。本番に公開したら TARGET を変える（docs/card.md）
+// 本番のデータベースを見る。テスト用を見るときは CARD_ENV=test を前に付ける（docs/card.md）
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { STAT_SQL, statDays, statLines } from '../worker-card/src/report.js';
@@ -9,7 +9,7 @@ import { isReportNo } from '../src/lib/cardcore.js';
 import { penText } from './pen_text.mjs';
 import { MATCH_DAYS } from '../src/lib/carddays.js';
 
-const TARGET = ['test-tegesta-card-db', '--env', 'test'];
+const TARGET = process.env.CARD_ENV === 'test' ? ['test-tegesta-card-db', '--env', 'test'] : ['tegesta-card-db', '--env', 'production'];
 const lit = v => `'${String(v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/'/g, "''")}'`;
 const run = (sql, ...args) => {
   const q = sql.replace(/\?(\d)/g, (_, i) => lit(args[i - 1]));

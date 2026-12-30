@@ -187,13 +187,13 @@ test('出題表づくり：試合の記録ではない問題を、かためず�
   assert.ok(!n.some((x, i) => !x && n[i - 1] === 0));
 });
 
-test('本番に出すスイッチ：QUIZ_OPEN が空なら何も出ない。日付を入れるとまとめて出て、カードは出ない', () => {
+test('本番に出すスイッチ：QUIZ_OPEN が空なら何も出ない。日付を入れるとまとめて出る', () => {
   const run = env =>
     JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
       const { SITE } = await import('./src/config/site.js'); const { default: cfg } = await import('./astro.config.mjs');
       const { NAV } = await import('./src/config/nav.js'); const { i18nData } = await import('./src/lib/i18n-data.js'); const { OG_PAGES } = await import('./src/lib/og.js');
-      const added = []; for (const i of cfg.integrations.flat()) if (/^(card|quiz)-pages$/.test(i.name)) await i.hooks['astro:config:setup']({ injectRoute: r => added.push(r.pattern) });
-      console.log(JSON.stringify({ quiz: SITE.quiz, added, menu: NAV.filter(n => ['quiz', 'card'].includes(n.id)).map(n => n.id), dict: '今日のクイズ' in i18nData().dict, og: 'quiz' in OG_PAGES }))`],
+      const added = []; for (const i of cfg.integrations.flat()) if (i.name === 'quiz-pages') await i.hooks['astro:config:setup']({ injectRoute: r => added.push(r.pattern) });
+      console.log(JSON.stringify({ quiz: SITE.quiz, added, menu: NAV.filter(n => n.id === 'quiz').map(n => n.id), dict: '今日のクイズ' in i18nData().dict, og: 'quiz' in OG_PAGES }))`],
       { env: { ...process.env, PUBLIC_TEGESTA_TEST: '', PUBLIC_QUIZ_OPEN: '', ...env }, encoding: 'utf8' }));
   const open = !!run({}).quiz;   // 公開したあとは、いつも出ている
   if (!open) assert.deepEqual(run({}), { quiz: false, added: [], menu: [], dict: false, og: false });

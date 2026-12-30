@@ -7,7 +7,7 @@
 3. 投稿の受付：`worker/wrangler.toml` の `ALLOWED_ORIGIN`（変えて `wrangler deploy`）と、Turnstile のウィジェットのドメイン
 4. `.github/workflows/deploy.yml` の最後の IndexNow（`tegestats.com` が3か所）
 5. 画像や予定表に入る文字：`src/lib/cards.js`（予想のカード）・`src/scripts/myxi.js`（スタメン予想の画像）・`src/lib/ics.js`（日程のカレンダー。`UID` を変えると、登録ずみの人の予定が二重になることがある）
-6. カード（開発中）：`src/card/safety.astro` と `src/card/dict.json`
+6. カード：`src/card/safety.astro` と `src/card/dict.json`
 7. ダッシュボード版の `SITE_URL`（`index.html` の中。使っていれば）
 
 もれは `git grep -n "tegestats\.com"` で探す（`docs/` と `tests/` の説明・例は、動きには関係しない）。

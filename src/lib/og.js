@@ -74,6 +74,7 @@ export const OG_PAGES = {
   spots: 'みやざき情報・アウェイ観戦ガイド',
   oshiete: '教えて！',
   yosou: 'みんなの予想',
+  card: 'テゲサポカード',
   tegesuki: 'てげ好き',
   updates: '更新履歴',
   about: 'このサイトについて',

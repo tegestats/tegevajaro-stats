@@ -13,7 +13,7 @@
 | サイト | tegestats.com（GitHub Pages） | test-tegesta.pages.dev（Cloudflare Pages・パスワードつき） |
 | Worker | tegesta-spots | **test-tegesta-api** |
 | データベース（D1） | tegesta-spots | **test-tegesta-db** |
-| カードの受付（`docs/card.md`） | まだない | **test-tegesta-card**（データベースは test-tegesta-card-db） |
+| カードの受付（`docs/card.md`） | tegesta-card（データベースは tegesta-card-db） | **test-tegesta-card**（データベースは test-tegesta-card-db） |
 | Turnstile | 本番のキー | Cloudflare のテスト用キー（いつも通る） |
 
 - てげ好きにまだ声がないあいだは、見本のレス約250件（`src/data/suki-sample.json`。`tools/gen_suki_sample.py` で作る。長文・中くらい・短文をまぜる）を並べる（本番には出ない）。

@@ -16,6 +16,9 @@ export const GET = () => {
     'links/',
     'oshiete/',
     'yosou/',
+    'card/',
+    'card/guide/',
+    'card/safety/',
     'tegesuki/',
     'updates/',
     'about/',
@@ -23,7 +26,12 @@ export const GET = () => {
   ];
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   // 試合の記録で変わるページはデータの時点、決まった内容のページはその更新日（about/ は src/pages/about.astro の AS_OF と同じ日にする）
-  const FIXED = { 'about/': '2026-12-04' };
+  const FIXED = {
+    'about/': '2026-12-04',
+    'card/': '2026-12-30',
+    'card/guide/': '2026-12-30',
+    'card/safety/': '2026-12-30',
+  } as Record<string, string>;
   const body = pages
     .map(p => `  <url><loc>${esc(SITE.url + '/' + p)}</loc><lastmod>${FIXED[p] || SITE.asOf}</lastmod></url>`)
     .join('\n');

@@ -24,12 +24,11 @@ const TURNSTILE = 'https://challenges.cloudflare.com';
 const CF_BEACON = 'https://static.cloudflareinsights.com';
 const CF_RUM = 'https://cloudflareinsights.com';
 
-// テゲサポカード：テスト用サイトのときだけページを作る（本番のビルドには入らない）。公開するときは docs/card.md
-export const cardPages = (on = SITE.test) => ({
+// テゲサポカード（docs/card.md）。ページは src/card/ にまとめてある
+export const cardPages = () => ({
   name: 'card-pages',
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
-      if (!on) return;
       injectRoute({ pattern: '/card', entrypoint: './src/card/card.astro' });
       injectRoute({ pattern: '/card/safety', entrypoint: './src/card/safety.astro' });
       injectRoute({ pattern: '/card/sw.js', entrypoint: './src/card/sw.js.js' });

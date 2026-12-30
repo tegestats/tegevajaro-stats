@@ -44,9 +44,8 @@ export function i18nData() {
     .filter(f => /^dict-.*\.json$/.test(f))
     .sort())
     Object.assign(dict, readJson(f));
-  // テゲサポカードの文は、テスト用サイトのときだけ入れる（本番の辞書には、公開するときに入れる。docs/card.md）
-  if (process.env.PUBLIC_TEGESTA_TEST === '1')
-    Object.assign(dict, JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/card/dict.json'), 'utf8')));
+  // テゲサポカードの文（docs/card.md）
+  Object.assign(dict, JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/card/dict.json'), 'utf8')));
   // クイズの文は、クイズを出すサイトだけに入れる（docs/quiz.md）
   if (SITE.quiz) {
     const quiz = f => JSON.parse(fs.readFileSync(path.resolve(process.cwd(), `src/quiz/${f}.json`), 'utf8'));

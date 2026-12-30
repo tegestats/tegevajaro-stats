@@ -1,5 +1,5 @@
 # テゲサポカード専用の Worker とデータベース（投稿受付の worker/ とは別。docs/card.md）
-# 本番の設定はまだ書かない：公開すると決めたら、[env.production] をここに足す
+# 環境を付け忘れて出しても何も起きないように、上の名前は使わないものにしてある。本番は --env production、テスト用は --env test
 name = "tegesta-card-not-ready"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
@@ -33,3 +33,28 @@ database_id = "00b1a8bc-f20d-4a10-86eb-e74fee87bda8"
 
 [env.test.triggers]
 crons = ["25 4 * * *"]
+
+# ---- 本番：npx wrangler@4.150.0 deploy --env production ----
+[env.production]
+name = "tegesta-card"
+workers_dev = true
+preview_urls = false
+
+[env.production.vars]
+CARD_ENABLED = "1"
+ALLOWED_ORIGIN = "https://tegestats.com"
+CARD_CREATE_DAILY = "300"
+CARD_CREATE_10MIN = "60"
+CARD_CREATE_DAILY_GAME = "1500"
+CARD_CREATE_10MIN_GAME = "300"
+LIMIT_REQ = "100000"
+LIMIT_READ = "5000000"
+LIMIT_WRITE = "100000"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "tegesta-card-db"
+database_id = "151cbad7-42a6-4637-84f0-d453642e9f4a"
+
+[env.production.triggers]
+crons = ["35 4 * * *"]

@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const TARGET = ['test-tegesta-card-db', '--env', 'test'], DIR = 'private/card-backup', KEEP_DAYS = 28, KEY = process.env.CARD_BACKUP_KEY || path.join(os.homedir(), '.tegesta', 'card-backup.key');
+const TARGET = process.env.CARD_ENV === 'test' ? ['test-tegesta-card-db', '--env', 'test'] : ['tegesta-card-db', '--env', 'production'], DIR = 'private/card-backup', KEEP_DAYS = 28, KEY = process.env.CARD_BACKUP_KEY || path.join(os.homedir(), '.tegesta', 'card-backup.key');
 export function seal(buf, key) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv), body = Buffer.concat([c.update(buf), c.final()]); return Buffer.concat([Buffer.from('TGC1'), iv, c.getAuthTag(), body]); }
 export function unseal(buf, key) { if (buf.subarray(0, 4).toString() !== 'TGC1') throw new Error('控えの形がちがいます'); const d = crypto.createDecipheriv('aes-256-gcm', key, buf.subarray(4, 16)); d.setAuthTag(buf.subarray(16, 32)); return Buffer.concat([d.update(buf.subarray(32)), d.final()]); }
 /** SQL を空のデータベースに流して、中がこわれていないかと件数を見る */

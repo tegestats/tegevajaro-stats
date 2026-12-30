@@ -164,13 +164,19 @@ test('試合の日の一覧（carddays.js）に、これからの日程が入っ
 test('画面・サーバーの文は、どれも英語がある（src/card/dict.json）', async () => {
   const { missing } = await import('../tools/card_i18n.mjs'); assert.deepEqual(missing(), []);
 });
-test('本番のビルドには入らない：ページ・メニュー・英語の辞書・接続先', async () => {
+test('本番とテスト用サイトで、受付（データベース）を分ける。本番に「テスト用」の欄を出さない', async () => {
   const run = env => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
-    const { SITE } = await import('./src/config/site.js'); const { default: cfg, cardPages } = await import('./astro.config.mjs'); const nav = await import('./src/config/nav.js'); const { i18nData } = await import('./src/lib/i18n-data.js');
+    const { SITE } = await import('./src/config/site.js'); const { default: cfg } = await import('./astro.config.mjs'); const { NAV } = await import('./src/config/nav.js'); const { i18nData } = await import('./src/lib/i18n-data.js');
     const added = []; for (const i of cfg.integrations.flat()) if (i.name === 'card-pages') await i.hooks['astro:config:setup']({ injectRoute: r => added.push(r.pattern) });
-    console.log(JSON.stringify({ test: SITE.test, api: SITE.cardApi, added, menu: JSON.stringify(nav).includes('/card'), csp: JSON.stringify(cfg.security).includes('card'), dict: 'テゲサポカード' in i18nData().dict }))`], { env: { ...process.env, PUBLIC_TEGESTA_TEST: '', ...env }, encoding: 'utf8' }));
-  assert.deepEqual(run({}), { test: false, api: '', added: [], menu: false, csp: false, dict: false });
-  const t = run({ PUBLIC_TEGESTA_TEST: '1' }); assert.equal(t.added.length, 4); assert.ok(t.csp && t.dict && t.test);
+    const csp = JSON.stringify(cfg.security);
+    console.log(JSON.stringify({ test: SITE.test, api: SITE.cardApi, added, menu: NAV.some(n => n.id === 'card'), csp: csp.includes(new URL(SITE.cardApi).origin), mixed: /test-tegesta/.test(csp), dict: 'テゲサポカード' in i18nData().dict }))`], { env: { ...process.env, PUBLIC_TEGESTA_TEST: '', PUBLIC_CARD_API: '', ...env }, encoding: 'utf8' }));
+  const pages = ['/card', '/card/safety', '/card/sw.js', '/card/guide'], same = { added: pages, menu: true, csp: true, dict: true };
+  assert.deepEqual(run({}), { test: false, api: 'https://tegesta-card.tegestats.workers.dev/api/card/', mixed: false, ...same });
+  assert.deepEqual(run({ PUBLIC_TEGESTA_TEST: '1' }), { test: true, api: 'https://test-tegesta-card.tegestats.workers.dev/api/card/', mixed: true, ...same });
+  assert.match(fs.readFileSync('src/card/main.js', 'utf8'), /D\.test && demoPanel\(\)/); assert.match(fs.readFileSync('src/card/card.astro', 'utf8'), /test: SITE\.test/);
+  const toml = fs.readFileSync('worker-card/wrangler.toml', 'utf8'), prod = toml.slice(toml.indexOf('[env.production]'));
+  assert.match(prod, /ALLOWED_ORIGIN = "https:\/\/tegestats\.com"/); assert.doesNotMatch(prod, /TEST_MODE|localhost|test-tegesta/);
+  assert.notEqual(prod.match(/database_id = "([^"]+)"/)[1], toml.slice(0, toml.indexOf('[env.production]')).match(/database_id = "([^"]+)"/)[1]);
 });
 
 test('グッズはやめた：前のカードとQRは、グッズだけ飛ばして読める。画面・説明にも残っていない', async () => {

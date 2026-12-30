@@ -12,8 +12,10 @@ export const SITE = {
   test: TEST,
   quiz: TEST || !!QUIZ_OPEN,
   quizOpen: QUIZ_OPEN,
-  // テゲサポカードの受付（投稿受付とは別の Worker。worker-card/・docs/card.md）。本番はまだ空。手元で試すときは PUBLIC_CARD_API で変えられる
-  cardApi: TEST ? process.env.PUBLIC_CARD_API || 'https://test-tegesta-card.tegestats.workers.dev/api/card/' : '',
+  // テゲサポカードの受付（投稿受付とは別の Worker。worker-card/・docs/card.md）。テスト用サイトは、本番と別の Worker・データベース。手元で試すときは PUBLIC_CARD_API で変えられる
+  cardApi: TEST
+    ? process.env.PUBLIC_CARD_API || 'https://test-tegesta-card.tegestats.workers.dev/api/card/'
+    : 'https://tegesta-card.tegestats.workers.dev/api/card/',
   tagline: 'テゲバのスタッツ',
   short: 'テゲスタ！',
   // テゲスタ！のURL。ポストに付くリンクとポスト用画像のページに使う。

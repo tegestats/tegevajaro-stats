@@ -1,6 +1,6 @@
 # テゲサポカード（/card/）
 
-いまは**テスト用サイトだけ**（`SITE.test`）。本番のページ・メニュー・サイトマップ・英語の辞書・接続先には入らない（`tests/card.test.js` で確かめている）。
+2026-12-30 に本番で公開した。受付とデータベースは、本番（`tegesta-card`・`tegesta-card-db`）とテスト用サイト（`test-tegesta-card`・`test-tegesta-card-db`）で分けてある。設定の「テスト用」の欄（見本のカード・光を試す）だけは、テスト用サイトにしか出ない（`SITE.test`）。
 
 ## しくみ
 - 中身は QR（URL の `#` より後ろ）で渡す。`#` より後ろはサーバーに送られない。計算と QR の形は `src/lib/cardcore.js`、署名は `cardsign.js`、使えない言葉は `cardtext.js`。
@@ -10,19 +10,26 @@
 - QR は、時計の分が変わるたびに新しくする（`main.js` の `qrSide`）。古い QR は最長2分で交換に使えない（`cardcore.js` の `qrAlive`）。SNS に載せた QR で、会っていない人が交換するのを防ぐため。SNS 経由かどうかは見分けられず、記録もしない。期限は、読んだスマホの時計で確かめている。中身そのものは、期限のあとでも読み取れる（安全の説明にも書いてある）。
 - 保存：先にスマホの中へ、あとからサーバーへ。続けて変えた分は1回にまとめる。失敗したら、間隔をのばし・ばらして送り直す（最長30分ほど）。ページを開いたときは番号（`rev`）だけを比べ、変わった分だけ受け取る。
 
-## テスト用に出す
+## 出し方
+受付（`worker-card/`）を直したら、テスト用に出して確かめてから、本番に出す。サイトの画面は、いつもどおり push で出る。**保存の点検が変わるときは、受付を先に、サイトをあとに出す。**
+
+```sh
+cd worker-card && npx wrangler@4.150.0 deploy --env production
+```
+
+### テスト用
 はじめの1回だけ（済んでいる）：データベース `test-tegesta-card-db` を作る → `worker-card/wrangler.toml` に番号を貼る → 表を作る → Worker を出す → 秘密の値を入れる。
 
 ```sh
 cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env test --remote --file schema.sql && npx wrangler@4.150.0 deploy --env test
 ```
 
-- 秘密の値：`TURNSTILE_SECRET`（テスト用の値）・`IP_HASH_SECRET`（長いランダムな文字列）・`DISCORD_WEBHOOK`（知らせの送り先。入れなければ送らない）。
+- 秘密の値（本番とテスト用のそれぞれに入れる）：`TURNSTILE_SECRET`（テスト用サイトはテスト用の値、本番は投稿受付と同じ値）・`IP_HASH_SECRET`（長いランダムな文字列）・`DISCORD_WEBHOOK`（知らせの送り先。入れなければ送らない）。
 - サイトは `npm run deploy:test`。
 - 手元で動かす：`worker-card/.dev.vars` に秘密の値、`npx wrangler@4.150.0 dev --env test --port 8799`、サイトは `PUBLIC_CARD_API=http://localhost:8799/api/card/ npm run build:test`。**終わったら、必ず何も付けずに作り直してから出す**（`deploy:test` は作り直すので、そのままでよい）。
 
 ## 運営がすること
-どれも、いまはテスト用のデータベースだけを見る（`tools/card_admin.mjs`・`card_backup.mjs` の `TARGET`）。
+どれも本番のデータベースを見る。テスト用を見るときは、前に `CARD_ENV=test ` を付ける。
 
 | したいこと | コマンド |
 |---|---|
@@ -35,14 +42,14 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 
 - `card:show` は、相手に見える項目を全部出す（X・Instagram・Webサイトも。サインは点の絵で出し、ファイルには残さない）。
 - 見た・止めた日と理由は `card_views` に残る。友達の一覧・メモ・鍵は出さない。全員の名前や友達関係の一覧を出す機能は作らない。
-- 報告番号は、交換したカードの画面に出る10文字。「このカードについて連絡する」から来ると、連絡フォームの「内容」に自動で入る（URL には載せず、`sessionStorage` の `tg:report` で渡す。テスト用サイトだけ）。
+- 報告番号は、交換したカードの画面に出る10文字。「このカードについて連絡する」から来ると、連絡フォームの「内容」に自動で入る（URL には載せず、`sessionStorage` の `tg:report` で渡す）。
 - 止めたカードは、新しく友達に登録できなくなり、本人は保存と交換ができなくなる（消すことはできる）。もう渡したカードは、相手のスマホに残る。電波がないときは登録を進めて、つながったあとで確かめて外す。
 
 ### スイッチ（30秒以内に効く）
 `enabled`（全体）・`create`（新しく作る受付だけ）。`'0'` で止まり、`'1'` で戻る。全体を止めている間も、顔認証で開いて消すことはできる。
 
 ```sh
-cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env test --remote --command "UPDATE card_flags SET v = '0' WHERE k = 'create'"
+cd worker-card && npx wrangler@4.150.0 d1 execute tegesta-card-db --env production --remote --command "UPDATE card_flags SET v = '0' WHERE k = 'create'"
 ```
 
 ### 同じ回線の上限
@@ -146,10 +153,4 @@ cd worker-card && npx wrangler@4.150.0 d1 execute test-tegesta-card-db --env tes
 | 交換したカードを消しても相手に伝わらない | 相手に知らせる処理がどこにもない |
 | 移すQRは、前のスマホで許可するまで開けない | 同「別のスマホに移す」 |
 | 別のスマホから全部閉じられる | `worker-card/test/card.test.js`「ほかのスマホを全部閉じる」 |
-
-## 本番に出すとき（まだしない）
-1. 安全の文を決める。`src/card/safety.astro` と個人情報の文を見直す。
-2. `worker-card/wrangler.toml` に `[env.production]` を足し（`TEST_MODE` なし・`ALLOWED_ORIGIN` は `https://tegestats.com` だけ）、本番のデータベースと秘密の値を作る。
-3. `site.js` の `cardApi`・`astro.config.mjs` の `cardPages`・`nav.js` の `test: true`・`i18n-data.js`・`about.astro` の `SITE.test` を外し、`sitemap.xml.ts` に `card/` を足す。`tests/card.test.js` の「本番のビルドには入らない」も直す。
-4. `tools/card_admin.mjs`・`card_backup.mjs` の `TARGET` を本番に変える。
-5. 顔認証の鍵は `tegestats.com` 専用。テスト用サイトのカードは本番に移せない。
+- 顔認証の鍵はドメインごと。テスト用サイトのカードは本番に移せない。
