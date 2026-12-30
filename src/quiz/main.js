@@ -14,6 +14,9 @@ function read(p) {
     .catch(e => { files.delete(p); throw e; }));
   return files.get(p);
 }
+/** その問題の文を読む。開いたままの古いページで、外した問題の文がもうないときは、読み直しをすすめる（待ち続けて固まらないように） */
+let stale = false;
+const readAll = qs => Promise.all([...new Set(qs.map(q => q.p))].map(read)).then(() => { if (qs.some(q => !texts.has(q.id))) { stale = true; throw new Error('old page'); } });
 for (const q of data.questions) q.genre = data.genres[q.g];
 const TEST = !!app.dataset.test;
 const root = document.documentElement;
@@ -134,7 +137,7 @@ const recent = rec => (WIDE.matches ? zukan(rec, data.questions).slice(0, 4) : [
 const missing = rec => (view === 'today' ? [...(at < 0 ? [] : list.map(x => x.q)), ...recent(rec)] : []).filter(q => !texts.has(q.id));
 let failed = false;
 function waiting() {
-  if (failed) return h('section', { class: 'card qz-card' }, h('p', { class: 'qz-say' }, '問題を読みこめませんでした'), h('p', { class: 'qz-small' }, '電波のよいところで、もう一度ためしてください'), btn('もう一度読みこむ', 'qz-main', () => { failed = false; draw(); }));
+  if (failed) return h('section', { class: 'card qz-card' }, h('p', { class: 'qz-say' }, '問題を読みこめませんでした'), h('p', { class: 'qz-small' }, '電波のよいところで、もう一度ためしてください'), btn('もう一度読みこむ', 'qz-main', () => { if (stale) location.reload(); else { failed = false; draw(); } }));
   return h('p', { class: 'qz-small' }, 'クイズを用意しています…');
 }
 
@@ -199,7 +202,7 @@ function viewZukan(rec) {
     let qs = all.filter(q => !zk.genre || q.genre === zk.genre);
     const get = xs => { const need = xs.filter(q => !texts.has(q.id)); if (!need.length) return true;
       if (failed) album.replaceChildren(waiting());
-      else Promise.all([...new Set(need.map(q => q.p))].map(read)).then(fill, () => { failed = true; fill(); });
+      else readAll(need).then(fill, () => { failed = true; fill(); });
       return false; };
     if (word) { if (!get(qs)) return; qs = qs.filter(q => hitText(full(q)).includes(word)); }
     const pages = Math.max(1, Math.ceil(qs.length / size));
@@ -296,7 +299,7 @@ function go(v) { view = v; failed = false; monthAt = 0; if (v === 'today') start
 /** 描き直す。focus＝画面が変わったので、上まで戻して見出しに注目を置く */
 function draw(focus) {
   const rec = load(), need = missing(rec);
-  if (need.length && !failed) Promise.all([...new Set(need.map(q => q.p))].map(read)).then(() => draw(focus), () => { failed = true; draw(); });
+  if (need.length && !failed) readAll(need).then(() => draw(focus), () => { failed = true; draw(); });
   app.replaceChildren(
     h('div', { class: 'qz-tabs', role: 'group', 'aria-label': 'クイズの画面' }, TABS.map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === view), on: () => go(v) }, l))),
     ...(need.length ? [waiting()] : [{ today: viewToday, zukan: viewZukan, kiroku: viewKiroku }[view](rec)].flat(3).filter(Boolean)),
