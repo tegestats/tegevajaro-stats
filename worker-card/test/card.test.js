@@ -8,7 +8,7 @@ import worker from '../src/index.js';
 import { fakeDevice } from '../../tools/fake_passkey.mjs';
 import { MATCH_DAYS } from '../../src/lib/carddays.js';
 import { usageAlarm, countAlarm } from '../src/report.js';
-import { newCard, freshKeys, pubOf, reportNo, makeFriend, publicView, normalizeCard } from '../../src/lib/cardcore.js';
+import { FRIEND_MAX, newCard, freshKeys, pubOf, reportNo, makeFriend, publicView, normalizeCard } from '../../src/lib/cardcore.js';
 
 const ORIGIN = 'https://test-tegesta.pages.dev', RP = 'test-tegesta.pages.dev';
 const device = () => fakeDevice(ORIGIN, RP);
@@ -138,9 +138,9 @@ test('作る上限：10分60件・1日300件は設定で変わり、保存や開
   assert.equal((await call(day, 'challenge', { kind: 'create' })).status, 429);
 });
 const daily = env => Object.fromEntries(env.DB.raw.prepare("SELECT k, n FROM card_daily WHERE k NOT IN ('req', 'rr', 'rw')").all().map(x => [x.k, x.n]));
-test('友達は500枚まで（交換しなおしは入る）。数は日ごとの数だけ', async () => {
+test('友達は上限の枚数まで（交換しなおしは入る）。数は日ごとの数だけ', async () => {
   const env = envOf(), a = await join(env, 'テゲ太'), id = env.DB.raw.prepare('SELECT id FROM cards').get().id;
-  for (let i = 0; i < 499; i++) env.DB.raw.prepare('INSERT INTO card_friends VALUES (?, ?, ?, 1, 0, ?)').run(id, String(i), '{}', ''); env.DB.raw.exec('UPDATE cards SET fn = 499');
+  for (let i = 0; i < FRIEND_MAX - 1; i++) env.DB.raw.prepare('INSERT INTO card_friends VALUES (?, ?, ?, 1, 0, ?)').run(id, String(i), '{}', ''); env.DB.raw.exec(`UPDATE cards SET fn = ${FRIEND_MAX - 1}`);
   const put = (fk, exchange = true) => call(env, 'friend', { fk, data: friendOf('友'), exchange }, { token: a.token });
   assert.equal((await put(FK)).status, 200); assert.equal((await put('cd'.repeat(16))).code, 'full'); assert.equal((await put(FK)).status, 200);
   await put(FK, false);

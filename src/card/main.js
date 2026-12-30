@@ -9,6 +9,7 @@ import { touch } from '../scripts/postimage.js';
 import { makeQr, fitQr } from './qr.js';
 import { signPad } from './signpad.js';
 import { h, s, cardEl, fitCard, shirt, cardImage } from './view.js';
+import { glowOf, toNext, putGlow } from './glow.js';
 import { icon } from './icons.js';
 import { quizResult } from './quiz.js';
 import { load as quizRec } from '../quiz/store.js';
@@ -96,7 +97,9 @@ function model(v, { sample = false, link = false } = {}) {
     acc: SNS_KEYS.filter(k => v.acc?.[k]).map(k => ({ k, id: v.acc[k], href: link ? snsUrl(k, v.acc[k]) : '' })) };
 }
 // クイズの結果は、自分のカードの画面とポスト用の画像だけに小さく出す（相手には渡さない。0のときは出さない）
-const myModel = () => ({ ...model(publicView(S.card)), quiz: quizResult(D.quiz, quizRec()) });
+// カードの光は、交換した人数で変わる（自分のカードの表と裏・ポスト用の画像だけ。相手には渡さない。人数そのものは出さない）
+const glow = () => glowOf(S.order.length);
+const myModel = () => ({ ...model(publicView(S.card)), quiz: quizResult(D.quiz, quizRec()), glow: glow() });
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
 const liveEl = (m, o = {}) => alive(cardEl(m, o), { enter: o.enter, delay: o.enter && m.hp ? 1400 : 0 });
 // 自分のカードは、表（カード）と裏（交換用のQR）の1枚。画面を作り直しても同じ入れ物を使い続ける（動きが途中で切れないように）
@@ -314,10 +317,10 @@ let qrTimer = 0, hideQr = null;
 document.addEventListener('visibilitychange', () => { if (document.hidden && view === 'qr') hideQr?.(); });
 const backEl = toFront => {
   const box = h('div', { class: 'cdc-qr' });
-  return { box, el: fitCard(h('article', { class: 'cdc cdc-back' }, h('div', { class: 'cdc-b' }, h('span', { class: 'cdc-holo', 'aria-hidden': 'true' }),
+  return { box, el: fitCard(putGlow(h('article', { class: 'cdc cdc-back' }, h('div', { class: 'cdc-b' }, h('span', { class: 'cdc-holo', 'aria-hidden': 'true' }),
     h('div', { class: 'cdc-c' }, h('p', { class: 'cdc-k' }, 'テゲサポカード'),
       h('p', { class: 'cdc-say' }, '相手のスマホのカメラで読んでもらってください'), box,
-      h('p', { class: 'cdc-say' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), btn('もどる', toFront, 'cd-bk'))))) };
+      h('p', { class: 'cdc-say' }, '会った人にだけ見せてください。このQRはSNSに載せないでください'), btn('もどる', toFront, 'cd-bk')))), glow())) };
 };
 /** カードの裏：交換用のQR。どこかを押すと表にもどる */
 function qrSide() {
@@ -348,6 +351,7 @@ const sideEl = () => (view === 'qr' ? qrSide() : homeEl());
 const pairEl = f => f.sameOshi && h('div', { class: 'cd-pair' }, h('h3', {}, 'おそろい'), h('ul', {}, h('li', {}, model(f).oshi?.name || '')));
 const friendEl = (f, { link = false, ...o } = {}) => liveEl(model(f, { link }), o);
 let dec = { p: null, r: null, who: null };
+let lit = false;   // いまの交換で、カードの光が変わったか
 function scanView() {
   if (dec.p !== S.scan.p) {   // 署名と中身を確かめてから出す
     const p = S.scan.p;
@@ -367,7 +371,7 @@ function scanView() {
     if (!before && S.order.length >= FRIEND_MAX) throw new Error(`交換したカードは${FRIEND_MAX}枚までです`);
     const x0 = before ? false : await isStopped(who.rid);
     if (x0) throw new Error('このカードは、いま登録できません');
-    const fk = setFriend(who, r.pub, make, x0 === false), f = S.friends[fk];
+    const g0 = glow(), fk = setFriend(who, r.pub, make, x0 === false), f = S.friends[fk]; lit = glow() > g0;
     change(x => { x.scan = null; });
     if (f.sameOshi) await pairStage(f);
     go('next');
@@ -399,7 +403,7 @@ async function pairStage(f) {
     return [pic, tell, h('div', { class: 'cd-row cd-ph-b' }, bs.map(x => x[1]), btn('次へ', next, 'cd-ghost'))];
   }, 'cd-st-photo');
 }
-const nextView = () => [solo('友達に登録しました！', h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
+const nextView = () => [solo('友達に登録しました！', lit && !!S.card && h('p', { class: 'cd-p' }, 'カードの光が変わりました！'), h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
   !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), h('div', { class: 'cd-row cd-save' }, main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest')))))];
 
 // ---- 交換したカード ----
@@ -536,7 +540,8 @@ function home() {
   const card = sideEl(), small = (t, fn) => h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: fn } }, t);
   if (S.stopped) return [card, panel('このカードは、いま使えません', h('p', { class: 'cd-p' }, '「テゲスタ！への連絡」からご連絡ください'), h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), h('p', { class: 'cd-links' }, small('設定', () => go('settings')))];
   const done = saved && h('p', { class: 'cd-msg ok cd-saved', role: 'status' }, 'プロフィールを直しました'); saved = false;
-  return [card, done, newsBox(), unsavedBox(), appBox() || saveBox(), seasonBox(),
+  const left = toNext(S.order.length), hint = left > 0 && h('p', { class: 'cd-hint cd-next' }, `あと${left}人と交換すると、カードの光が変わります`);
+  return [card, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(), seasonBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
       tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => go('friends'))),

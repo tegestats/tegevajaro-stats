@@ -64,6 +64,18 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
 .cdc-hp .cdc-holo { opacity: .24; }
 .cdc-hp .cdc-ray { background: repeating-conic-gradient(rgba(255, 255, 255, .26) 0 9deg, transparent 9deg 18deg); }
 .cdc-hp .cdc-s { fill: #fff; }
+/* 交換した人数で変わる光（色と段階は src/card/glow.js）。進むほど、枠が太く・まわりの光が広く・面の色が濃く・回るのが速くなる */
+.cdc-g { box-shadow: 0 0 calc(12px + var(--lv) * 3px) var(--halo), 0 12px 30px var(--halo); }
+.cdc-g::before { background: conic-gradient(var(--foil), var(--foil), var(--foil), var(--f1)); }
+.cdc-g .cdc-b { inset: calc(2.4cqw + var(--lv) * .11cqw); }
+.cdc-g .cdc-holo { opacity: calc(.3 + var(--lv) * .015); background: linear-gradient(115deg, var(--foil), var(--foil), var(--foil), var(--foil), var(--f1)); }
+.cdc-g.cdc-hp .cdc-holo { opacity: calc(.24 + var(--lv) * .008); mix-blend-mode: screen; }   /* ピンクの面に緑や青を重ねても、くすまないように */
+.cdc-g:not(.cdc-hp) .cdc-ray { background: repeating-conic-gradient(var(--ray) 0 9deg, transparent 9deg 18deg); }
+.cdc-g:not(.cdc-hp) .cdc-s { fill: var(--f1); }
+.cdc-g.cdc-back .cdc-holo { opacity: .2; }   /* QRの面は、読み取りやすさを優先 */
+.cdc-gmax { box-shadow: -14px -6px 34px #FF3D9A70, 14px -6px 34px #5B7BFF70, 0 16px 38px #1FD1B080; }
+.cdc-g5 .cdc-sheen { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85) 35%, var(--halo) 60%, transparent); }
+.cdc-s8 { left: 30%; top: 4%; width: 1.4em; } .cdc-s9 { right: 24%; top: 88%; width: 1.7em; } .cdc-s10 { right: 22%; top: -3%; width: 1.5em; } .cdc-s11 { left: 12%; top: 34%; width: 1.5em; } .cdc-s12 { left: 27%; top: 92%; width: 1.9em; }
 .cdc-enter { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 1.6em; font-weight: 800; opacity: 0; pointer-events: none; }
 /* 裏：交換用のQR。読み取りやすいように、QR は白い地のまま、上に何も重ねない（光は面の下だけ） */
 .cdc-back { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -85,6 +97,7 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
   html:not(.still) .cdc-live .cdc-shirt .cd-shirt { animation: cdc-float 3.2s ease-in-out infinite; }
   html:not(.still) .cdc-live .cdc-s { animation: cdc-tw 2.4s ease-in-out infinite; }
   html:not(.still) .cdc-live :is(.cdc-s2, .cdc-s5) { animation-delay: -.8s; } html:not(.still) .cdc-live :is(.cdc-s3, .cdc-s7) { animation-delay: -1.5s; } html:not(.still) .cdc-live :is(.cdc-s4, .cdc-s6) { animation-delay: -2s; }
+  html:not(.still) .cdc-g.cdc-live::before { animation-duration: calc(9s - var(--lv) * .5s); }
   html:not(.still) .cdc-live .cdc-sheen { animation: cdc-sheen 5s 1.6s ease-in-out infinite; }
 }
 @keyframes cd-enter { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }

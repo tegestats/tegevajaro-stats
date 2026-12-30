@@ -7,6 +7,8 @@ import qrcode from 'qrcode-generator';
 import { cardData } from '../src/card/data.js';
 import { PLAYERS } from '../src/lib/cardnames.js';
 import { build } from '../tools/card_names.mjs';
+import { GLOW_LINES, glowOf, toNext, foilOf } from '../src/card/glow.js';
+import { FRIEND_MAX as FRIENDS } from '../src/lib/cardcore.js';
 import { makeQr, fitQr, QR_CELLS } from '../src/card/qr.js';
 import { makePen, readPen, slimPen, penBytes, bytesPen, penPaths, PEN_POINTS, PEN_W, PEN_H } from '../src/lib/cardpen.js';
 import { newCard, freshKeys, pubOf, reportNo, normalizeCard, publicView, qrBody, encodeQr, decodeQr, qrAlive, dayOf, dateOf, makeFriend, normalizeFriend, friendKey, b32, unb32, sameOshi, SHOW } from '../src/lib/cardcore.js';
@@ -238,4 +240,11 @@ test('通報の確認：相手に見える項目は、サインと X・Instagram
   const src = fs.readFileSync('tools/card_admin.mjs', 'utf8'); for (const k of ['name', ...SHOW]) assert.ok(src.includes(`'$.${k}`), k);
   assert.doesNotMatch(src, /\$\.key|\$\.memo|card_friends/);
   const { penText } = await import('../tools/pen_text.mjs'), t = penText(PEN); assert.ok(t.split('\n').length > 3); assert.match(t, /^[\u2800-\u28ff\n]+$/); assert.equal(penText('こわれた'), '');
+});
+
+test('カードの光：1人で変わり、1000人まで10段階で、区切りの人数ちょうどで進む', () => {
+  assert.equal(GLOW_LINES.length, 10); assert.equal(GLOW_LINES[0], 1); assert.equal(GLOW_LINES.at(-1), 1000); assert.ok(FRIENDS > 1000);
+  assert.equal(glowOf(0), 0); assert.equal(foilOf(0), null); assert.equal(toNext(0), 1);
+  GLOW_LINES.forEach((n, i) => { assert.equal(glowOf(n), i + 1); assert.equal(glowOf(n - 1), i); assert.equal(toNext(n - 1), 1); assert.equal(foilOf(i + 1).length, 5); });
+  assert.equal(toNext(FRIENDS), 0); assert.equal(glowOf(FRIENDS), 10);
 });

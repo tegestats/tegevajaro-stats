@@ -10,7 +10,7 @@ import { checkName, checkBio, checkStyle, checkHinata, checkSns, SNS_KEYS, clean
 
 export { makeKeys, pubOf } from './cardsign.js';
 export const CARD_V = 1, QR_V = 1;
-export const QR_MINUTES = 2, FRIEND_MAX = 500;
+export const QR_MINUTES = 2, FRIEND_MAX = 1200;   // カードの光の最後（1000人。src/card/glow.js）に届いたあとも、続けて交換できる数
 export const SHOW = ['oshi', 'style', 'bio', 'acc', 'sign', 'hp'];   // acc：X・Instagram のアカウント { x, ig }（@ なし。ないものは入れない）。sign：手書きのサイン（cardpen.js の文字）
 const shown = (c, k) => c.show?.[k] !== false;
 

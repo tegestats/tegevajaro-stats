@@ -103,6 +103,8 @@
 "左用": "Left",
 "右用": "Right",
 "友達に登録しました！": "Friend added!",
+"カードの光が変わりました！": "Your card has a new glow!",
+"あと{0}人と交換すると、カードの光が変わります": "Swaps until your card gets a new glow: {0}",
 "次はあなたのQRを見せてください": "Now show them your QR",
 "名前と推しだけで、すぐにカードができます。": "All you need is a name and a favorite.",
 "自分のQRを出す": "Show my QR",

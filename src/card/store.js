@@ -75,7 +75,7 @@ async function doSync() {
   if (!S.token) return;
   const tried = new Set(); trouble = '';
   try {
-    for (let i = 0; i < 20; i++) {   // 1回に40枚まで。残りは続けて送る
+    for (let i = 0; i < 40; i++) {   // 1回に40枚まで（全部で1,200枚）。残りは続けて送る
       const card = S.dirty && S.card && !tried.has('card') ? S.card : null, del = S.delF.slice(0, 40), fks = S.dirtyF.filter(k => !tried.has(k)).slice(0, 40);
       if (i && !card && !del.length && !fks.length) break;
       if (card) tried.add('card'); fks.forEach(k => tried.add(k));

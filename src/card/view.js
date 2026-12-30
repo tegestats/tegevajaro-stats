@@ -1,5 +1,6 @@
 // テゲサポカードの見た目：画面のカード（DOM）と、ポスト用の画像（canvas）。文字はすべて文字として入れる（HTML にしない）
 import { snsName } from '../lib/cardtext.js';
+import { foilOf, putGlow } from './glow.js';
 import { readPen, penPaths, PEN_W, PEN_H } from '../lib/cardpen.js';
 import { BODY, LINES, LINE_W, NUMS, NUM_H, NUM_W, NUM_C, NUM_MAX } from './shirtart.js';
 
@@ -58,7 +59,8 @@ export const fitCard = el => { (sized ??= watchSize()).observe(el); return el; }
 
 // 上の大きなシャツは、自分の番号があるひなたプレーヤーだけ。ほかの人は、称号と名前を大きく出す（推しの背番号は、名前の下に小さく）
 // シャツのまわりの、きらきらとハート（場所と大きさは card.css の .cdc-s1〜7）
-const glints = () => [1, 2, 3, 4, 5, 6, 7].map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
+// 交換した人数が増えると、光が2つ進むごとに1つ増える（.cdc-s8〜12）
+const glints = (g = 0) => Array.from({ length: 7 + Math.floor(g / 2) }, (_, i) => i + 1).map(i => s('svg', { viewBox: '0 0 100 100', class: `cdc-s cdc-s${i}`, 'aria-hidden': 'true' }, s('path', { d: i % 3 ? GLINT : HEART })));
 // X・Instagram のアイコン（src/components/LinkItem.astro と同じ絵。ロゴは各サービスの決まりどおり黒1色で、色を付けない）
 const SNS_ART = {
   x: () => [s('path', { fill: 'currentColor', d: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' })],
@@ -72,7 +74,7 @@ const snsEl = ({ k, id, href }) => {
 };
 /** 手書きのサイン（黒いペン。ピンクの面では白） */
 export const signEl = sign => { const l = readPen(sign); return l && s('svg', { viewBox: `0 0 ${PEN_W} ${PEN_H}`, class: 'cdc-sign', role: 'img', 'aria-label': 'サイン' }, ...penPaths(l).map(d => s('path', { d, pathLength: 1 }))); };
-/** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, quiz:{right,title}|null（クイズの結果。自分のカードだけ） } */
+/** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, quiz:{right,title}|null（クイズの結果。自分のカードだけ）, glow（交換した人数で変わる光。自分のカードだけ。glow.js） } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
   const name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
@@ -82,7 +84,7 @@ export function cardEl(m, { enter = false } = {}) {
     [deco('cdc-ray'), deco('cdc-holo')],
     h('div', { class: 'cdc-c' },
       h('p', { class: 'cdc-k' }, 'テゲサポカード'),
-      m.hp ? h('div', { class: 'cdc-hero' + (sign ? ' cdc-duo' : '') }, glints(), shirtEl, sign) : h('div', { class: 'cdc-hero cdc-me' }, glints(), name, sign),
+      m.hp ? h('div', { class: 'cdc-hero' + (sign ? ' cdc-duo' : '') }, glints(m.glow), shirtEl, sign) : h('div', { class: 'cdc-hero cdc-me' }, glints(m.glow), name, sign),
       m.hp && name,
       m.oshi && h('p', { class: 'cdc-oshi' }, h('span', { class: 'cdc-tag' }, '推し'), shirt(m.oshi, 'cd-mini'), h('span', {}, m.oshi.name)),
       (m.style || m.acc?.length > 0) && h('div', { class: 'cdc-row' },
@@ -90,18 +92,18 @@ export function cardEl(m, { enter = false } = {}) {
       m.bio && h('p', { class: 'cdc-bio' }, h('span', { class: 'cdc-tag' }, '自己紹介'), h('span', { 'data-noi18n': '' }, m.bio)),
       m.quiz && h('p', { class: 'cdc-quiz' }, h('span', { class: 'cdc-tag' }, 'クイズ'), h('span', {}, `${m.quiz.right}問正解`), m.quiz.title && h('span', {}, m.quiz.title))),
     enter && m.hp && h('p', { class: 'cdc-enter', 'aria-hidden': 'true' }, `背番号${m.hp.no}、入場！`)), [deco('cdc-sheen'), deco('cdc-glare')]);
-  return fitCard(el);
+  return fitCard(putGlow(el, m.glow));
 }
 
 /** ポスト用の画像（スマホの縦画面 1080×1920）。カードと同じく、真ん中ぞろえで上から並べる。QR は入れない（QR は会った人にだけ見せる） */
 export async function cardImage(m, logoUrl) {
   if (document.fonts?.ready) await document.fonts.ready;
   const W = 1080, H = 1920, CX = W / 2, TOP = 190, END = 1730, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, hp = m.hp;
+  const g = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, hp = m.hp, lv = m.glow || 0, own = foilOf(lv);   // own：交換した人数で変わる色
   const FG = hp ? '#FFFFFF' : '#3A3236', SUB = hp ? '#FFFFFF' : '#7A6E73', INK = hp ? '#FFFFFF' : '#E62E8B';
   const fit = (t, x, y, max, w, px, color, min = 20) => { do { g.font = `${w} ${px}px ${F}`; px -= 2; } while (g.measureText(t).width > max && px >= min); g.fillStyle = color; g.fillText(t, x, y, max); };
   g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
-  const box = (x, y, w, h1, r) => { g.beginPath(); g.roundRect(x, y, w, h1, r); }, foil = (x0, y0, x1, y1, n) => { const f = g.createLinearGradient(x0, y0, x1, y1), C = ['#FF8CC6', '#C3B1FF', '#8FDCFF', '#B8F3E1', '#FFC4E1']; for (let i = 0; i <= n; i++) f.addColorStop(i / n, C[i % C.length]); return f; };
+  const box = (x, y, w, h1, r) => { g.beginPath(); g.roundRect(x, y, w, h1, r); }, foil = (x0, y0, x1, y1, n) => { const f = g.createLinearGradient(x0, y0, x1, y1), C = own || ['#FF8CC6', '#C3B1FF', '#8FDCFF', '#B8F3E1', '#FFC4E1']; for (let i = 0; i <= n; i++) f.addColorStop(i / n, C[i % C.length]); return f; };
   const heart = (d, x, y, size, color) => { g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 100, size / 100); g.fillStyle = color; g.fill(new Path2D(d)); g.restore(); };
   const draw = (o, x, y, size) => {
     g.save(); g.translate(x, y); g.scale(size / 100, size / 100);
@@ -157,14 +159,16 @@ export async function cardImage(m, logoUrl) {
   // 虹色に光る枠 → 中の面 → うすい虹色 → 光の筋
   const HY = at[0] + (hp ? 200 : 80);   // 光の真ん中
   g.fillStyle = foil(36, 36, W - 36, 1780, 10); box(36, 36, W - 72, 1744, 76); g.fill();
-  g.save(); box(58, 58, W - 116, 1700, 56); g.clip(); g.fillStyle = hp ? PINK : '#FFFFFF'; g.fillRect(0, 0, W, H);
-  g.globalAlpha = hp ? 0.28 : 0.3; g.fillStyle = foil(0, 0, W, 1780, 9); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
-  const ray = g.createRadialGradient(CX, HY, 60, CX, HY, 1050); ray.addColorStop(0, hp ? 'rgba(255,255,255,.42)' : 'rgba(230,46,139,.3)'); ray.addColorStop(1, hp ? 'rgba(255,255,255,0)' : 'rgba(230,46,139,0)'); g.fillStyle = ray;
+  const rim = 22 + lv * 1.6; g.save(); box(36 + rim, 36 + rim, W - 72 - rim * 2, 1744 - rim * 2, 56); g.clip(); g.fillStyle = hp ? PINK : '#FFFFFF'; g.fillRect(0, 0, W, H);
+  if (hp && own) g.globalCompositeOperation = 'screen';   // ピンクの面に緑や青を重ねても、くすまないように
+  g.globalAlpha = (hp ? 0.26 : 0.3) + lv * (hp ? 0.008 : 0.012); g.fillStyle = foil(0, 0, W, 1780, 9); g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  const ray = g.createRadialGradient(CX, HY, 60, CX, HY, 1050); ray.addColorStop(0, hp ? 'rgba(255,255,255,.42)' : own ? `${own[0]}4D` : 'rgba(230,46,139,.3)'); ray.addColorStop(1, hp ? 'rgba(255,255,255,0)' : own ? `${own[0]}00` : 'rgba(230,46,139,0)'); g.fillStyle = ray;
   for (let i = 0; i < 20; i++) { const t = i * Math.PI / 10; g.beginPath(); g.moveTo(CX, HY); g.arc(CX, HY, 1800, t, t + Math.PI / 20); g.fill(); }
   g.restore();
   // きらきらとハート：文字に重ならないよう、左右の端に
   const T = at[0];
-  (hp ? [[170, T + 70, 78], [905, T + 40, 96], [890, T + 330, 58], [200, T + 350, 50], [790, T - 10, 34]] : [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [950, T - 20, 54], [125, T + 190, 46]]).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, hp ? '#FFFFFF' : ['#FF8CC6', '#C3B1FF', '#8FDCFF'][i % 3]));
+  (hp ? [[170, T + 70, 78], [905, T + 40, 96], [890, T + 330, 58], [200, T + 350, 50], [790, T - 10, 34]] : [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [950, T - 20, 54], [125, T + 190, 46]]).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, hp ? '#FFFFFF' : (own ? [own[0], own[2], own[4]] : ['#FF8CC6', '#C3B1FF', '#8FDCFF'])[i % 3]));
+  [[120, 250, 60], [960, 230, 50], [110, 1600, 56], [965, 1560, 66], [880, 1670, 40]].slice(0, Math.floor(lv / 2)).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, hp ? '#FFFFFF' : own[i % 5]));
   heart(HEART, hp ? 130 : 125, T + (hp ? 215 : -10), 64, hp ? '#FFFFFF' : '#E62E8B'); heart(HEART, hp ? 950 : 955, T + (hp ? 195 : 190), 54, hp ? '#FFFFFF' : '#FF8CC6');
   mid('テゲサポカード', CX, 138, 800, 800, 40, INK);
   list.forEach(([, fn], i) => fn(at[i]));
