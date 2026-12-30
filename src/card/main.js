@@ -455,7 +455,7 @@ function friendsBox() {
 // ---- 画像でポスト ----
 async function post(b, m) {
   await busy(b, m, async () => {
-    const text = `テゲサポカードを作りました！\n${D.hashtags}`, url = D.postUrl;
+    const text = `テゲサポカードを作りました！\n会った時はQRで交換してください！\n${D.hashtags}`, url = D.postUrl;
     let file;
     try {
       file = await cardImage(myModel(), root.dataset.logo);

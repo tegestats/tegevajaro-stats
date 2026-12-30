@@ -120,7 +120,7 @@
 "交換したカードを消しますか？": "Delete this swapped card?",
 "元に戻せません。相手には伝わりません。": "This can't be undone. They won't be told.",
 "名前・メモで検索": "Search names and notes",
-"テゲサポカードを作りました！\\n{0}": "I made my Tegeva Fan Card!\\n{0}",
+"テゲサポカードを作りました！\\n会った時はQRで交換してください！\\n{0}": "I made my Tegeva Fan Card!\\nIf we meet, let's swap by QR code!\\n{0}",
 "画像を作れませんでした": "Couldn't make the image",
 "画像を保存しました。投稿画面で添付してください。": "Image saved. Attach it to your post.",
 "Xを開く": "Open X",
