@@ -528,5 +528,10 @@
 "お金やパスワードは聞かない": "We never ask for money or passwords",
 "聞かれたら偽物です": "If asked, it is fake",
 "こわいと思ったら": "If you feel unsafe",
-"相談は #{0}、危険なときは{1}番": "Call #{0} for advice, {1} in danger"
+"相談は #{0}、危険なときは{1}番": "Call #{0} for advice, {1} in danger",
+"カードの光を試しています": "Trying out card glows",
+"人数を押すと、その人数のカードになります。交換したカードは増えません": "Tap a number to see the card at that many swaps. No cards are added",
+"試すのをおわる": "Stop trying",
+"カードの光を{0}人まで試す": "Try card glows up to {0} swaps",
+"{0}人": "{0}"
 }

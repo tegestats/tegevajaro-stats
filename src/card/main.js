@@ -11,7 +11,7 @@ import { makeQr, fitQr } from './qr.js';
 import { watchQr, cardQr } from './camera.js';
 import { signPad } from './signpad.js';
 import { h, s, GLINT, cardEl, giftEl, fitCard, shirt, cardImage } from './view.js';
-import { glowOf, toNext, foilOf, putGlow } from './glow.js';
+import { GLOW_LINES, glowOf, toNext, foilOf, putGlow } from './glow.js';
 import { icon } from './icons.js';
 import { stepMake, stepSwap, stepKeep } from './guideart.js';
 import { DEMO, hasDemo, putDemo, dropDemo } from './demo.js';
@@ -119,7 +119,9 @@ const webDialog = url => dialog('このサイトを開きますか？', (close, 
   h('p', { class: 'cd-p' }, '相手が自分で入れたサイトです。テゲスタ！では中身を確かめていません。パスワードやお金のことを聞かれたら、すぐに閉じてください。')];
 });
 // カードの光は、交換した人数で変わる（自分のカードの表と裏・ポスト用の画像だけ。相手には渡さない。人数そのものは出さない）
-const glow = () => glowOf(S.order.length);
+let trial = null;   // 光を試しているときの人数（テスト用サイトの設定から。記録には残さず、開き直すと戻る）
+const swaps = () => trial ?? S.order.length;
+const glow = () => glowOf(swaps());
 const accOff = () => !!S.card.acc && S.card.show.acc === false;
 // 自分のカードには、SNS・Webサイトを入れたらすぐアイコンを出す。相手に見せない設定のあいだは、うすくする（相手に渡る中身は publicView のまま）
 const myModel = () => ({ ...model(publicView(S.card)), acc: model({ acc: S.card.acc }, { link: 'own' }).acc.map(a => ({ ...a, off: accOff() })), glow: glow() });
@@ -645,8 +647,12 @@ function fixView() {
     saveRow(() => { saved = fixed(); fixFrom = null; go('home'); })), panel('相手に渡す前に', rowsEl([['見せる項目', () => go('show')], ['設定', () => go('settings')]]))];
 }
 /** テスト用サイトだけ：カード帳を、たくさん交換した状態で試す */
+/** カードの光を試しているとき、カードのすぐ下に出す：人数を押すと、その光に変わる */
+const trialBox = () => panel('カードの光を試しています', h('p', { class: 'cd-hint' }, '人数を押すと、その人数のカードになります。交換したカードは増えません'),
+  h('div', { class: 'cd-chips' }, [0, ...GLOW_LINES].map(n => h('button', { type: 'button', 'aria-pressed': String(n === trial), on: { click: () => { trial = n; render(); } } }, `${n}人`))),
+  h('p', { class: 'cd-links' }, h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: () => { trial = null; render(); } } }, '試すのをおわる')));
 const demoPanel = () => panel('テスト用', h('p', { class: 'cd-hint' }, '見本のカードを入れて、カード帳や検索を試せます。このスマホの中だけに入り、いつでも消せます。入れているあいだは、カードの光も変わります'),
-  rowsEl([[`見本のカードを${DEMO}枚入れる`, () => { putDemo(D.players, D.matches, O.styles, S.card.show.oshi === false ? null : S.card.oshi); openBook(); }], ['背番号あつめの色を10段階で試す', () => { putDemo(D.players, D.matches, O.styles, null, true); openBook('nos'); }], hasDemo() && ['見本のカードを消す', () => { dropDemo(); render(); }]]));
+  rowsEl([['カードの光を1000人まで試す', () => { trial = GLOW_LINES.at(-1); go('home'); }], [`見本のカードを${DEMO}枚入れる`, () => { putDemo(D.players, D.matches, O.styles, S.card.show.oshi === false ? null : S.card.oshi); openBook(); }], ['背番号あつめの色を10段階で試す', () => { putDemo(D.players, D.matches, O.styles, null, true); openBook('nos'); }], hasDemo() && ['見本のカードを消す', () => { dropDemo(); render(); }]]));
 const openBook = (tab = 'cards') => { cond = { ...NO_FILTER }; more = false; shelf = tab; go('friends'); };
 function settingsView() {
   const m = msgEl(), addPass = async () => { m.textContent = ''; m.classList.remove('ok'); try { await addKey(); m.classList.add('ok'); m.textContent = '足しました'; } catch (e) { m.textContent = e.message; } };
@@ -676,11 +682,11 @@ function home() {
   const card = sideEl(), small = (t, fn) => h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: fn } }, t);
   if (S.stopped) return [card, panel('このカードは、いま使えません', h('p', { class: 'cd-p' }, '「テゲスタ！への連絡」からご連絡ください'), h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), h('p', { class: 'cd-links' }, small('設定', () => go('settings')))];
   const done = saved && h('p', { class: 'cd-msg ok cd-saved', role: 'status' }, 'プロフィールを直しました'); saved = false;
-  const left = toNext(S.order.length), spark = () => s('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, s('path', { d: GLINT, fill: foilOf(glow() + 1)[0] }));   // きらきらは、次の光の色
+  const left = toNext(swaps()), spark = () => s('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, s('path', { d: GLINT, fill: foilOf(glow() + 1)[0] }));   // きらきらは、次の光の色
   const hint = left > 0 && h('p', { class: 'cd-next' }, spark(), h('span', {}, `あと${left}人で、もっとキラキラに`), spark());
   const read = main([icon('camera'), h('span', {}, '相手のQRを読む')], readDialog); read.classList.add('cd-read');
   const faint = accOff() && h('p', { class: 'cd-hint cd-offsay' }, 'うすいアイコンは、相手には渡りません');
-  return [card, faint, read, S.order.length ? hint : steps(2), done, newsBox(), unsavedBox(), appBox() || saveBox(),
+  return [card, faint, read, trial !== null ? trialBox() : S.order.length ? hint : steps(2), done, newsBox(), unsavedBox(), appBox() || saveBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
       tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => openBook())),
