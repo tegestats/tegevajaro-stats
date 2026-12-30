@@ -95,14 +95,14 @@ const ask = (title, text, yes, no) => new Promise(ok => {
 const busy = async (b, msg, fn) => { b.disabled = true; msg.textContent = ''; try { await fn(); } catch (e) { msg.textContent = e.message; } finally { b.disabled = false; } };
 const msgEl = () => h('p', { class: 'cd-msg', role: 'status' });
 
-/** カードの中身 → 見た目の材料。link：X・Instagram・Webサイトを押せるようにする（登録した相手のカードだけ） */
+/** カードの中身 → 見た目の材料。link：X・Instagram・Webサイトを押せるようにする（true：登録した相手のカード。Webサイトは確かめてから開く／'own'：自分のカード。そのまま開くので、正しく入れたか確かめられる） */
 function model(v, { sample = false, link = false } = {}) {
   const p = v.oshi?.id ? byId.get(v.oshi.id) : null;
   return { name: v.name, sample,
     oshi: !v.oshi ? null : v.oshi.id ? { no: p?.no ?? v.oshi.no, pos: p?.pos || '', name: p?.name || `背番号${v.oshi.no}` } : { no: 0, pos: '', name: '箱推し' },
     style: styleName(v.style), own: typeof v.style === 'string', bio: v.bio || '', sign: v.sign || '',
     acc: [...SNS_KEYS.filter(k => v.acc?.[k]).map(k => ({ k, id: v.acc[k], href: link ? snsUrl(k, v.acc[k]) : '' })),
-      ...(v.acc?.web ? [{ k: 'web', id: webHost(v.acc.web), open: link && webUrl(v.acc.web) ? () => webDialog(webUrl(v.acc.web)) : null }] : [])] };
+      ...(v.acc?.web ? [{ k: 'web', id: webHost(v.acc.web), href: link === 'own' ? webUrl(v.acc.web) || '' : '', open: link === true && webUrl(v.acc.web) ? () => webDialog(webUrl(v.acc.web)) : null }] : [])] };
 }
 /** 相手が書いたWebサイトは、行き先を見せて、確かめてから開く */
 const webDialog = url => dialog('このサイトを開きますか？', (close, foot) => {
@@ -114,7 +114,7 @@ const webDialog = url => dialog('このサイトを開きますか？', (close, 
 const glow = () => glowOf(S.order.length);
 const accOff = () => !!S.card.acc && S.card.show.acc === false;
 // 自分のカードには、SNS・Webサイトを入れたらすぐアイコンを出す。相手に見せない設定のあいだは、うすくする（相手に渡る中身は publicView のまま）
-const myModel = () => ({ ...model(publicView(S.card)), acc: model({ acc: S.card.acc }).acc.map(a => ({ ...a, off: accOff() })), glow: glow() });
+const myModel = () => ({ ...model(publicView(S.card)), acc: model({ acc: S.card.acc }, { link: 'own' }).acc.map(a => ({ ...a, off: accOff() })), glow: glow() });
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
 const liveEl = (m, o = {}) => alive(cardEl(m), { enter: o.enter });
 // 自分のカードは、表（カード）と裏（交換用のQR）の1枚。画面を作り直しても同じ入れ物を使い続ける（動きが途中で切れないように）
@@ -312,7 +312,7 @@ function editor(k, done) {
       h('p', { class: 'cd-hint' }, '自分で書くときは、@から始まる名前を入れてください'),
       ...inputs.flatMap(([n, i]) => [h('label', { class: 'cd-lab', for: i.id }, snsName(n)), clearable(i)]),
       h('label', { class: 'cd-lab', for: 'cdWeb' }, 'Webサイト'), clearable(web), h('p', { class: 'cd-hint' }, '自分のYouTubeやブログ、おすすめのサイトなどのURLを貼ってください。広告や紹介料が入るリンクは入れないでください'), box.el,
-      h('p', { class: 'cd-hint' }, '自分のカードには、保存するとすぐ出ます。上の印を付けると相手にも渡り、相手がアカウントやサイトを開けます。渡したあとは取り消せません'),
+      h('p', { class: 'cd-hint' }, '自分のカードには、保存するとすぐ出ます。アイコンを押すとページが開くので、合っているか確かめてください。上の印を付けると相手にも渡り、相手がアカウントやサイトを開けます。渡したあとは取り消せません'),
       h('p', { class: 'cd-hint' }, '中学生以下の方は、入れる前に保護者と相談してください'), msg,
       saveRow(save(() => {
         const acc = {}; for (const [n, i] of inputs) { const r = checkSns(n, i.value); if (!r.ok) throw new Error(r.error); if (r.value) acc[n] = r.value; }

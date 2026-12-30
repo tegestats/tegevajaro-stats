@@ -222,7 +222,9 @@ test('Webサイト：QR で届き、交換したカードにも残る。あぶ�
   const acc = { x: 'Tege_Test', web: 'https://note.com/tege' }, r = await decodeQr(await encodeQr(full({ acc }), NOW), PLAYERS);
   assert.deepEqual(r.view.acc, acc); assert.deepEqual(normalizeFriend(makeFriend(r.view, null, D.matches, NOW), PLAYERS).value.acc, acc);
   for (const web of ['https://bit.ly/abc', 'https://a@evil.com/', 'https://evil.com:99/']) { const b = qrBody({ name: 'テゲ', acc: { web } }, PUB, NOW); assert.equal((await decodeQr(b32([...b, ...await sign(KEY, b)]), PLAYERS)).ok, false, web); }
-  const m = fs.readFileSync('src/card/main.js', 'utf8'); assert.match(m, /open: link && webUrl\(/); assert.match(m, /webDialog = url => dialog\([\s\S]{0,900}rel: 'noopener noreferrer/);
+  const m = fs.readFileSync('src/card/main.js', 'utf8'); assert.match(m, /open: link === true && webUrl\(/);   // 相手のカードは、行き先を見せてから開く
+  assert.match(m, /href: link === 'own' \? webUrl\(/);   // 自分のカードだけ、そのまま開く
+  assert.match(m, /webDialog = url => dialog\([\s\S]{0,900}rel: 'noopener noreferrer/);
 });
 // サインらしい線：輪を続けて書いた線・下線・点
 const PEN = (() => {
