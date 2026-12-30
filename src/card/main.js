@@ -2,7 +2,7 @@
 import qrcode from 'qrcode-generator';
 import { SHOW, normalizeCard, publicView, sameOshi, encodeQr, decodeQr, qrAlive, makeFriend, dateOf, FRIEND_MAX } from '../lib/cardcore.js';
 import { checkName, checkBio, checkStyle, checkSns, snsUrl, snsName, SNS_KEYS, checkWeb, webUrl, webHost, sortLink, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
-import { norm, indexCard, findCards, choices, filterCount, NO_FILTER } from '../lib/cardfind.js';
+import { norm, indexCard, findCards, choices, filterCount, oshiLevel, NO_FILTER } from '../lib/cardfind.js';
 import { PLAYERS } from '../lib/cardnames.js';
 import { mountTs } from '../scripts/ts.js';
 import { stage } from './stage.js';
@@ -405,8 +405,8 @@ function scanView() {
     if (!before && S.order.length >= FRIEND_MAX) throw new Error(`交換したカードは${FRIEND_MAX}枚までです`);
     const x0 = before ? false : await isStopped(who.rid);
     if (x0) throw new Error('このカードは、いま登録できません');
-    const g0 = glow(), had = metIds(), fk = setFriend(who, r.pub, make, x0 === false), f = S.friends[fk];
-    got = { lit: glow() > g0, f, again: (f.met || 1) > (before?.met || 1), no: f.oshi && !had.has(f.oshi.id) ? f.oshi : null, pair: duoShirts(mine, f) };
+    const g0 = glow(), had = oshiCount(), fk = setFriend(who, r.pub, make, x0 === false), f = S.friends[fk];
+    got = { lit: glow() > g0, f, again: (f.met || 1) > (before?.met || 1), no: f.oshi && !had.has(f.oshi.id) ? f.oshi : null, deep: f.oshi && had.has(f.oshi.id) && deepOf(oshiCount(), f) > deepOf(had, f) ? f.oshi : null, pair: duoShirts(mine, f) };
     dec = NONE;
     change(x => { x.scan = null; });
     if (f.sameOshi) await pairStage(f);
@@ -422,8 +422,13 @@ function scanView() {
   if (!dec.open) return [h('p', { class: 'cd-lab' }, 'カードが届きました！'), dec.box, solo('', duo(back(end), main('めくる', turn)))];
   return [h('p', { class: 'cd-lab' }, '届いたカード'), dec.box, solo('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), duo(back(end), ok), m, h('p', { class: 'cd-links' }, safety()))];
 }
-/** いま持っているカードの、推しの番号（箱推しは 0） */
-const metIds = () => new Set(S.order.map(k => S.friends[k]?.oshi?.id).filter(x => x !== undefined));
+/** いま持っているカードの、推しごとの人数（箱推しは 0） */
+const oshiCount = () => {
+  const n = new Map();
+  for (const k of S.order) { const id = S.friends[k]?.oshi?.id; if (id !== undefined) n.set(id, (n.get(id) || 0) + 1); }
+  return n;
+};
+const deepOf = (n, f) => oshiLevel(n.get(f.oshi?.id) || 0);
 /** 推しがちがう2人：左右からユニが寄ってきて並ぶ（同じときは pairStage） */
 function duoShirts(mine, f) {
   if (!mine?.oshi || !f.oshi || f.sameOshi) return null;
@@ -458,7 +463,8 @@ async function pairStage(f) {
 }
 const nextView = () => [solo(got.again ? 'また会えましたね！' : '友達に登録しました！',
   got.again && h('p', { class: 'cd-met' }, `会うのは${got.f.met}回目`), got.again && h('p', { class: 'cd-hint' }, `はじめて会った日：${jpDate(got.f.first)}`),
-  got.pair, got.no && h('p', { class: 'cd-p' }, got.no.no ? `背番号あつめに、${got.no.no}番が入りました！` : '背番号あつめに、箱推しが入りました！'), got.lit && !!S.card && h('p', { class: 'cd-p' }, 'カードの光が変わりました！'), h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
+  got.pair, got.no && h('p', { class: 'cd-p' }, got.no.no ? `背番号あつめに、${got.no.no}番が入りました！` : '背番号あつめに、箱推しが入りました！'), got.deep && h('p', { class: 'cd-p' }, got.deep.no ? `背番号あつめの、${got.deep.no}番の色が濃くなりました！` : '背番号あつめの、箱推しの色が濃くなりました！'),
+  got.lit && !!S.card && h('p', { class: 'cd-p' }, 'カードの光が変わりました！'), h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
   !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), duo(back(), main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest')))))];
 
 // ---- 交換したカード ----
@@ -501,12 +507,12 @@ function binder(list) {
   const days = new Map(); for (const x of list) { const d = cond.sort === 'old' ? x.f.first || x.f.day : x.f.day; if (!days.has(d)) days.set(d, []); days.get(d).push(x); }
   return [...days].map(([d, xs]) => h('section', { class: 'cd-day' }, h('h3', {}, dayLine(d)), grid(xs)));
 }
-/** 背番号あつめ：いま持っているカードの推しに、色がつく。番号ごとの人数は出さない（選手の人気くらべにしない） */
+/** 背番号あつめ：いま持っているカードの推しに、色がつく。人数が多いほど濃い（oshiLevel の10段階）。人数の数字は出さない（選手の人気くらべにしない） */
 function numbers() {
-  const ids = metIds(), all = [...D.players.filter(p => !p.off || ids.has(p.id)), { id: 0, no: 0, name: '箱推し' }], n = all.filter(p => ids.has(p.id)).length;
-  return [h('p', { class: 'cd-p cd-big' }, n === all.length ? '全部そろいました！' : `いま${n}つ`), h('p', { class: 'cd-hint' }, '交換した人の推しに、色がつきます。押すと、その推しのカードが並びます'),
-    h('ul', { class: 'cd-zu' }, all.map(p => { const on = ids.has(p.id), kids = [shirt(p), h('span', {}, p.name)];
-      return h('li', { class: on ? 'on' : '' }, on ? h('button', { type: 'button', on: { click: () => { cond = { ...NO_FILTER, oshi: String(p.id) }; shelf = 'cards'; render(); } } }, kids) : [...kids, h('span', { class: 'visually-hidden' }, 'まだ')]); }))];
+  const ids = oshiCount(), all = [...D.players.filter(p => !p.off || ids.has(p.id)), { id: 0, no: 0, name: '箱推し' }], n = all.filter(p => ids.has(p.id)).length;
+  return [h('p', { class: 'cd-p cd-big' }, n === all.length ? '全部そろいました！' : `いま${n}つ`), h('p', { class: 'cd-hint' }, '交換した人の推しに色がつき、同じ推しの人が増えるほど濃くなります。押すと、その推しのカードが並びます'),
+    h('ul', { class: 'cd-zu' }, all.map(p => { const on = ids.has(p.id), kids = [shirt(p), h('span', {}, p.name), oshiLevel(ids.get(p.id)) === 10 && [1, 2, 3].map(i => s('svg', { viewBox: '0 0 100 100', class: `cd-zg cd-zg${i}`, 'aria-hidden': 'true' }, s('path', { d: GLINT })))];
+      return h('li', { class: on ? `on cd-z${oshiLevel(ids.get(p.id))}` : '' }, on ? h('button', { type: 'button', on: { click: () => { cond = { ...NO_FILTER, oshi: String(p.id) }; shelf = 'cards'; render(); } } }, kids) : [...kids, h('span', { class: 'visually-hidden' }, 'まだ')]); }))];
 }
 function friendsBox() {
   if (!S.order.length) return view === 'friends' ? panel('交換したカード', h('p', { class: 'cd-p' }, 'まだありません。交換すると、ここに並びます。')) : null;
@@ -632,8 +638,8 @@ function fixView() {
 }
 /** テスト用サイトだけ：カード帳を、たくさん交換した状態で試す */
 const demoPanel = () => panel('テスト用', h('p', { class: 'cd-hint' }, '見本のカードを入れて、カード帳や検索を試せます。このスマホの中だけに入り、いつでも消せます。入れているあいだは、カードの光も変わります'),
-  rowsEl([[`見本のカードを${DEMO}枚入れる`, () => { putDemo(D.players, D.matches, O.styles, S.card.show.oshi === false ? null : S.card.oshi); openBook(); }], hasDemo() && ['見本のカードを消す', () => { dropDemo(); render(); }]]));
-const openBook = () => { cond = { ...NO_FILTER }; more = false; shelf = 'cards'; go('friends'); };
+  rowsEl([[`見本のカードを${DEMO}枚入れる`, () => { putDemo(D.players, D.matches, O.styles, S.card.show.oshi === false ? null : S.card.oshi); openBook(); }], ['背番号あつめの色を10段階で試す', () => { putDemo(D.players, D.matches, O.styles, null, true); openBook('nos'); }], hasDemo() && ['見本のカードを消す', () => { dropDemo(); render(); }]]));
+const openBook = (tab = 'cards') => { cond = { ...NO_FILTER }; more = false; shelf = tab; go('friends'); };
 function settingsView() {
   const m = msgEl(), addPass = async () => { m.textContent = ''; m.classList.remove('ok'); try { await addKey(); m.classList.add('ok'); m.textContent = '足しました'; } catch (e) { m.textContent = e.message; } };
   return [panel('設定', rowsEl([S.token && ['別のスマホに移す', moveDialog], S.token && ['このスマホの顔認証を足す', addPass], S.token && ['このスマホから閉じる', closeDialog], S.token && ['ほかのスマホを全部閉じる', othersDialog], ['カードを全部消す', wipeDialog]]), m, h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), D.test && demoPanel()];
@@ -669,7 +675,7 @@ function home() {
   return [card, faint, read, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
-      tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', openBook)),
+      tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => openBook())),
     h('div', { class: 'cd-tools' },
       tool('image', '画像でポスト', postDialog), tool('gear', '設定', () => go('settings')), tool('shield', '安心ガイド', root.dataset.safety))];
 }

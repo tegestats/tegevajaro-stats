@@ -50,3 +50,7 @@ export function findCards(list, c) {
   return list.filter(x => (!c.oshi || oshiKey(x.f) === c.oshi) && (!c.month || x.months.includes(c.month)) && (!c.opp || x.opps.includes(c.opp)) && (!c.style || x.style === c.style)
     && (!c.again || x.f.met) && (!c.same || x.f.sameOshi) && (!c.memo || x.f.memo) && words.every(w => hit(x, w))).sort(SORT[c.sort] || SORT.new);
 }
+
+// 背番号あつめの色：その選手を推している人（いま持っているカード）の数で、10段階に濃くなる。最後は100人。色は card.css の .cd-z1〜10
+export const OSHI_LINES = [1, 2, 3, 5, 10, 20, 30, 50, 70, 100];
+export const oshiLevel = n => OSHI_LINES.filter(x => n >= x).length;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PLAYERS } from '../src/lib/cardnames.js';
 import { dayOf } from '../src/lib/cardcore.js';
-import { indexCard, findCards, choices, filterCount, NO_FILTER } from '../src/lib/cardfind.js';
+import { indexCard, findCards, choices, filterCount, oshiLevel, OSHI_LINES, NO_FILTER } from '../src/lib/cardfind.js';
 
 const D = s => dayOf(s), P = new Map([[1, { no: 26, name: '宮脇 茂夫', yo: 'みやわき しげお MIYAWAKI Shigeo' }], [2, { no: 2, name: '長友 海翔', yo: 'ながとも かいと' }]]);
 const M = new Map([[D('2026-12-12'), { opp: '大分', ha: 'A' }], [D('2026-11-01'), { opp: '栃木C', ha: 'H' }]]);
@@ -36,4 +36,8 @@ test('見本のカード：30枚とも形が正しく、しるしは demo で始
   const l = demoFriends(players, days, O.styles, { id: 1, no: 26 }); assert.equal(l.length, DEMO); assert.equal(new Set(l.map(x => x[0])).size, DEMO);
   for (const [k, f] of l) { assert.ok(isDemo(k)); const r = normalizeFriend(f, PLAYERS); assert.ok(r.ok, f.name + (r.error || '')); assert.equal(r.value.met, f.met); }
   assert.ok(l.some(x => x[1].met) && l.some(x => x[1].sameOshi) && l.some(x => x[1].memo));
+});
+test('背番号あつめの色：人数で10段階。100人で最後', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 9, 10, 20, 30, 50, 69, 70, 99, 100, 1200].map(oshiLevel), [0, 1, 2, 3, 3, 4, 4, 5, 6, 7, 8, 8, 9, 9, 10, 10]);
+  const css = fs.readFileSync('src/styles/card.css', 'utf8'); OSHI_LINES.forEach((_, i) => assert.ok(css.includes(`.cd-z${i + 1} {`)));
 });

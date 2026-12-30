@@ -417,7 +417,7 @@
 "背番号あつめに、箱推しが入りました！": "Whole-team love joined your number collection!",
 "全部そろいました！": "You've got them all!",
 "いま{0}つ": "{0} so far",
-"交換した人の推しに、色がつきます。押すと、その推しのカードが並びます": "The favorites of people you've swapped with light up. Tap one to see their cards",
+"交換した人の推しに色がつき、同じ推しの人が増えるほど濃くなります。押すと、その推しのカードが並びます": "The favorites of people you've swapped with light up, and get deeper as more people share them. Tap one to see their cards",
 "条件を消す": "Clear",
 "しぼりこみ中（{0}つ）": "Filters on ({0})",
 "しぼる・並べかえる": "Filter and sort",
@@ -437,5 +437,8 @@
 "テスト用": "For testing",
 "見本のカードを入れて、カード帳や検索を試せます。このスマホの中だけに入り、いつでも消せます。入れているあいだは、カードの光も変わります": "Add sample cards to try the collection and search. They stay on this phone only, and you can remove them anytime. Your card's glow changes while they're in",
 "見本のカードを{0}枚入れる": "Add {0} sample cards",
-"見本のカードを消す": "Remove sample cards"
+"見本のカードを消す": "Remove sample cards",
+"背番号あつめの、{0}番の色が濃くなりました！": "No. {0} got a deeper color in your number collection!",
+"背番号あつめの、箱推しの色が濃くなりました！": "Whole-team love got a deeper color in your number collection!",
+"背番号あつめの色を{0}段階で試す": "Try all {0} colors in the number collection"
 }

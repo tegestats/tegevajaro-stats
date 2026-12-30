@@ -91,8 +91,23 @@
 .cd-zu li { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 2px; border-radius: 12px; font-size: .76rem; line-height: 1.35; text-align: center; color: var(--muted); }
 .cd-zu .cd-shirt { width: 56px; }
 .cd-zu li:not(.on) .cd-shirt { filter: grayscale(1); opacity: .28; }
-.cd-zu li.on { color: var(--fg); font-weight: 700; background: var(--soft); }
-.cd-zu li.on .cd-no [fill='#FFFFFF'] { fill: var(--brand); }
+/* 推している人数で、10段階に濃くなる（人数の区切りは src/lib/cardfind.js の OSHI_LINES）。--t 地・--b シャツ・--n 番号 */
+.cd-zu li.on { position: relative; color: var(--fg); font-weight: 700; background: var(--t); }
+.cd-zu li.on .cd-shirt > path:first-child { fill: var(--b); }
+.cd-zu li.on :is(.cd-no [fill='#FFFFFF'], .cd-shirt > path:nth-child(3)) { fill: var(--n); }
+.cd-z1 { --t: #FEF6FA; --b: #FFFFFF; --n: #F9BAD7; }
+.cd-z2 { --t: #FDF0F6; --b: #FFFFFF; --n: #F07DB6; }
+.cd-z3 { --t: #FCE9F2; --b: #FFFFFF; --n: #E62E8B; }
+.cd-z4 { --t: #FBDFEC; --b: #FCE3EF; --n: #E62E8B; }
+.cd-z5 { --t: #F9D2E5; --b: #F9C3DD; --n: #E62E8B; }
+.cd-z6 { --t: #F7C1DB; --b: #F5A0CA; --n: #FFFFFF; }
+.cd-z7 { --t: #F4AACF; --b: #EF70B0; --n: #FFFFFF; }
+.cd-z8 { --t: #F08CBF; --b: #E62E8B; --n: #FFFFFF; }
+.cd-z9 { --t: #E62E8B; --b: #E62E8B; --n: #FFFFFF; }
+.cd-z10 { --t: #B01A67; --b: #E62E8B; --n: #FFFFFF; }
+.cd-zu li:is(.cd-z9, .cd-z10) { color: #fff; }
+.cd-zg { position: absolute; width: 13px; fill: #fff; pointer-events: none; }
+.cd-zg1 { left: 7px; top: 6px; } .cd-zg2 { right: 6px; top: 12px; width: 10px; } .cd-zg3 { right: 9px; top: 48px; }
 /* また会えたとき・推しがちがう2人が並ぶところ */
 .cd-met { font-size: 1.3rem; font-weight: 800; color: var(--ink); text-align: center; }
 .cd-duo2 { width: 100%; overflow: clip; }
