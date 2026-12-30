@@ -2,12 +2,13 @@
 // 「動きを減らす」設定・「動きを止める」のときは何もしない（見た目はそのまま）
 import { h, s, GLINT, HEART } from './view.js';
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still');
-const COLORS = ['#E62E8B', '#FF8CC6', '#C3B1FF', '#8FDCFF', '#FFFFFF'], SPRING = 'cubic-bezier(.2, 1.5, .4, 1)';
+const COLORS = ['#E62E8B', '#F58FCB', '#F03DB4', '#F6BDEB', '#FFFFFF'], SPRING = 'cubic-bezier(.2, 1.5, .4, 1)';
 const run = (e, frames, o) => e?.animate(frames, { fill: 'backwards', ...o });
 
 /** シャツのうしろから、きらきらとハートが飛び出す */
 function burst(el, n = 22) {
   const box = el.querySelector('.cdc-hero'); if (!box) return;
+  n += Number(el.style.getPropertyValue('--lv')) * 3;   // 交換した人数が多いほど、たくさん飛ぶ
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, r = 100 + Math.random() * 120, size = 16 + Math.random() * 22, x = Math.cos(a) * r, y = Math.sin(a) * r * 0.8;
     const p = h('span', { class: 'cdc-p', 'aria-hidden': 'true' }, s('svg', { viewBox: '0 0 100 100', width: size, height: size }, s('path', { d: i % 3 ? GLINT : HEART, fill: COLORS[i % COLORS.length] })));
@@ -67,7 +68,7 @@ function askLean() {
 const startLean = () => { if (window.DeviceOrientationEvent && touch()) listen(); };
 
 let watching = false;
-/** スクロールに合わせて、カードの虹色が流れる（スマホでも光って見えるように） */
+/** スクロールに合わせて、カードの光が流れる（スマホでも光って見えるように） */
 function watch() {
   if (watching) return; watching = true; startLean(); let q = 0;
   addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; if (!calm()) document.querySelectorAll('.cdc-live:not(.cdc-tilt)').forEach(e => e.style.setProperty('--hx', `${(e.getBoundingClientRect().top * 0.6).toFixed(0)}px`)); }); }, { passive: true });

@@ -677,7 +677,7 @@ function home() {
   if (S.stopped) return [card, panel('このカードは、いま使えません', h('p', { class: 'cd-p' }, '「テゲスタ！への連絡」からご連絡ください'), h('p', { class: 'cd-links' }, link('困ったときは', root.dataset.contact))), h('p', { class: 'cd-links' }, small('設定', () => go('settings')))];
   const done = saved && h('p', { class: 'cd-msg ok cd-saved', role: 'status' }, 'プロフィールを直しました'); saved = false;
   const left = toNext(S.order.length), spark = () => s('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, s('path', { d: GLINT, fill: foilOf(glow() + 1)[0] }));   // きらきらは、次の光の色
-  const hint = left > 0 && h('p', { class: 'cd-next' }, spark(), h('span', {}, `あと${left}人でカードの光が変わります`), spark());
+  const hint = left > 0 && h('p', { class: 'cd-next' }, spark(), h('span', {}, `あと${left}人で、もっとキラキラに`), spark());
   const read = main([icon('camera'), h('span', {}, '相手のQRを読む')], readDialog); read.classList.add('cd-read');
   const faint = accOff() && h('p', { class: 'cd-hint cd-offsay' }, 'うすいアイコンは、相手には渡りません');
   return [card, faint, read, S.order.length ? hint : steps(2), done, newsBox(), unsavedBox(), appBox() || saveBox(),

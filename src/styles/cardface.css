@@ -1,16 +1,16 @@
 /* テゲサポカードの1枚の見た目（表と裏）。画面のボタンや一覧は card.css。中身は src/card/view.js の cardEl
    ・形はトレーディングカードと同じ 63.5×89mm。どの幅でも、この縦横の比を変えない
    ・中の大きさは em で書く。もとになる文字の大きさ（.cdc-b）は、カードの幅と --z（入りきらないときに view.js の fit が下げる）で決まる
-   ・スペシャルカード：虹色に光る枠・光の筋・きらきら（カードだけの例外。色はピンク〜ラベンダー〜水色。金色・星は使わない） */
-.cdc { --foil: #FF8CC6, #C3B1FF, #8FDCFF, #B8F3E1, #FFC4E1; position: relative; isolation: isolate; container-type: inline-size; box-sizing: border-box; width: 100%; max-width: 400px; min-height: 0; aspect-ratio: 63.5 / 89; margin-inline: auto; border-radius: 6.4% / 4.57%; background: #FFC4E1; text-align: center; box-shadow: 0 12px 30px rgba(230, 46, 139, .24); transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+   ・スペシャルカード：ピンクに光る枠・光の筋・きらきら（カードだけの例外。色はブーゲンビリアのピンクと白だけ。青・緑・金色は使わない） */
+.cdc { --foil: #F9A8D8, #FDE3F3, #F6BDEB, #FFF6FB, #FBC6E4; position: relative; isolation: isolate; container-type: inline-size; box-sizing: border-box; width: 100%; max-width: 400px; min-height: 0; aspect-ratio: 63.5 / 89; margin-inline: auto; border-radius: 6.4% / 4.57%; background: #FFC4E1; text-align: center; box-shadow: 0 12px 30px rgba(230, 46, 139, .24); transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 .cdc, .cdc-b { overflow: clip; }   /* hidden だと、中の文字へ移動したときに中身がずれることがある */
-.cdc::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px; background: conic-gradient(var(--foil), var(--foil), var(--foil), #FF8CC6); }
+.cdc::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px; background: conic-gradient(var(--foil), var(--foil), var(--foil), #F9A8D8); }
 .cdc p { margin: 0; }
 .cdc-b { position: absolute; inset: 1.9cqw; border-radius: 4.7cqw; background: #fff; font-size: calc(var(--z, 1) * 4.37cqw); line-height: 1.4; }
 .cdc-c { position: relative; box-sizing: border-box; height: 100%; padding: 2.6cqw 3.4cqw; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: .4em; }
 .cdc-c > * { flex: none; max-width: 100%; }
 .cdc-ray { position: absolute; left: 50%; top: 27%; width: 230cqw; height: 230cqw; margin: -115cqw; background: repeating-conic-gradient(rgba(230, 46, 139, .2) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(#000 8%, transparent 62%); mask: radial-gradient(#000 8%, transparent 62%); }
-.cdc-holo { position: absolute; inset: -10% -100%; opacity: .34; background: repeating-linear-gradient(115deg, #FFC4E1 0, #D9CCFF 70px, #BDEBFF 140px, #D2F7EC 210px, #FFC4E1 280px); transform: translateX(var(--hx, 0px)); }
+.cdc-holo { position: absolute; inset: -10% -100%; opacity: .34; background: repeating-linear-gradient(115deg, #F9A8D8 0, #FDE3F3 70px, #F6BDEB 140px, #FFF6FB 210px, #F9A8D8 280px); transform: translateX(var(--hx, 0px)); }
 .cdc-k { font-size: .74em; font-weight: 800; letter-spacing: .12em; color: var(--ink); }
 /* 上の大きなところ：名前とサイン。余った高さは、ここに回す */
 .cdc-c > .cdc-hero { position: relative; flex: 1 0 auto; align-self: stretch; display: grid; place-items: center; align-content: center; perspective: 700px; }
@@ -22,9 +22,9 @@
 /* 手書きのサイン：カードの真ん中に、幅の6割くらいで大きく（黒いペン） */
 .cdc-sign { display: block; width: 14em; height: auto; overflow: visible; color: #111; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .cdc-me .cdc-sign { margin-top: .1em; }
-.cdc-s { position: absolute; fill: #FF8CC6; }
-.cdc-s1 { left: 6%; top: 10%; width: 2.5em; } .cdc-s2 { right: 2%; top: 2%; width: 3em; fill: #B49CFF; } .cdc-s3 { left: 1%; top: 52%; width: 2.2em; fill: var(--brand); }
-.cdc-s4 { right: 8%; top: 80%; width: 1.9em; fill: #6CCBF5; } .cdc-s5 { left: 7%; top: 86%; width: 1.5em; fill: #B49CFF; } .cdc-s6 { right: 1%; top: 46%; width: 2em; } .cdc-s7 { left: 20%; top: -4%; width: 1.25em; fill: #6CCBF5; }
+.cdc-s { position: absolute; fill: #F58FCB; }
+.cdc-s1 { left: 6%; top: 10%; width: 2.5em; } .cdc-s2 { right: 2%; top: 2%; width: 3em; fill: #F39AE0; } .cdc-s3 { left: 1%; top: 52%; width: 2.2em; fill: var(--brand); }
+.cdc-s4 { right: 8%; top: 80%; width: 1.9em; } .cdc-s5 { left: 7%; top: 86%; width: 1.5em; fill: #F39AE0; } .cdc-s6 { right: 1%; top: 46%; width: 2em; } .cdc-s7 { left: 20%; top: -4%; width: 1.25em; }
 .cdc-p { position: absolute; left: 50%; top: 50%; pointer-events: none; }
 .cdc-p svg { display: block; }
 .cd-shirt.cd-mini { flex: none; }
@@ -49,7 +49,7 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
 .cdc-sheen, .cdc-glare { position: absolute; inset: 0; pointer-events: none; }
 .cdc-sheen { width: 46%; inset: -20% auto -20% 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .8), rgba(255, 255, 255, 0)); transform: translateX(-160%) skewX(-18deg); }
 .cdc-glare { opacity: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .6), transparent 45%); }
-/* 交換した人数で変わる光（色と段階は src/card/glow.js）。進むほど、枠が太く・まわりの光が広く・面の色が濃く・回るのが速くなる */
+/* 交換した人数で変わる光（色と段階は src/card/glow.js）。進むほど、枠が太く・まわりの光が広く・面の色が濃く・回るのが速くなり、きらきらの粒が増える */
 .cdc-g { box-shadow: 0 0 calc(12px + var(--lv) * 3px) var(--halo), 0 12px 30px var(--halo); }
 .cdc-g::before { background: conic-gradient(var(--foil), var(--foil), var(--foil), var(--f1)); }
 .cdc-g .cdc-b { inset: calc(2.4cqw + var(--lv) * .11cqw); }
@@ -57,9 +57,11 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
 .cdc-g .cdc-ray { background: repeating-conic-gradient(var(--ray) 0 9deg, transparent 9deg 18deg); }
 .cdc-g .cdc-s { fill: var(--f1); }
 .cdc-g.cdc-back .cdc-holo { opacity: .2; }   /* QRの面は、読み取りやすさを優先 */
-.cdc-gmax { box-shadow: -14px -6px 34px #FF3D9A70, 14px -6px 34px #5B7BFF70, 0 16px 38px #1FD1B080; }
+.cdc-gmax { box-shadow: 0 0 14px 2px #F03DB4, 0 0 44px 8px #F03DB490, 0 16px 40px #D9128A80; }
 .cdc-g5 .cdc-sheen { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85) 35%, var(--halo) 60%, transparent); }
-.cdc-s8 { left: 30%; top: 4%; width: 1.4em; } .cdc-s9 { right: 24%; top: 88%; width: 1.7em; } .cdc-s10 { right: 22%; top: -3%; width: 1.5em; } .cdc-s11 { left: 12%; top: 34%; width: 1.5em; } .cdc-s12 { left: 27%; top: 92%; width: 1.9em; }
+/* きらきらの粒：面の粒は文字の下、枠の粒はいちばん上 */
+.cdc-dust { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--f1); pointer-events: none; }
+.cdc-dust .cdc-w { fill: #fff; }
 /* 裏：交換用のQR。読み取りやすいように、QR は白い地のまま、上に何も重ねない（光は面の下だけ） */
 .cdc-back { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cdc-back .cd-bk { min-height: 40px; padding: 6px 28px; }
@@ -84,11 +86,14 @@ button.cdc-tap { border: 0; padding: 0; background: none; font-family: inherit; 
   html:not(.still) .cdc-live .cdc-ray { animation: cdc-turn 48s linear infinite; }
   html:not(.still) .cdc-live .cdc-s { animation: cdc-tw 2.4s ease-in-out infinite; }
   html:not(.still) .cdc-live :is(.cdc-s2, .cdc-s5) { animation-delay: -.8s; } html:not(.still) .cdc-live :is(.cdc-s3, .cdc-s7) { animation-delay: -1.5s; } html:not(.still) .cdc-live :is(.cdc-s4, .cdc-s6) { animation-delay: -2s; }
+  html:not(.still) .cdc-live .cdc-dust g { animation: cdc-dust calc(3.2s - var(--lv) * .16s) ease-in-out infinite; }
+  html:not(.still) .cdc-live .cdc-dust g:nth-child(2) { animation-delay: -.7s; } html:not(.still) .cdc-live .cdc-dust g:nth-child(3) { animation-delay: -1.4s; }
   html:not(.still) .cdc-g.cdc-live::before { animation-duration: calc(9s - var(--lv) * .5s); }
   html:not(.still) .cdc-live .cdc-sheen { animation: cdc-sheen 5s 1.6s ease-in-out infinite; }
 }
 @keyframes cdc-turn { to { transform: rotate(360deg); } }
 @keyframes cdc-tw { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.45) rotate(30deg); opacity: .45; } }
+@keyframes cdc-dust { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
 @keyframes cdc-sheen { 0% { transform: translateX(-160%) skewX(-18deg); } 32%, 100% { transform: translateX(330%) skewX(-18deg); } }
 /* 表と裏は、同じ場所に重ねて置く（どちらも同じ形なので、裏返しても画面がずれない） */
 .cd-flip { display: grid; width: 100%; max-width: 400px; margin-inline: auto; }
