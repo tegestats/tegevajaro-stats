@@ -249,6 +249,7 @@ function pickOrWrite(label, rows, sel, value, max, msg) {
     picked, text: () => i.value,
   };
 }
+const isApple = () => /iP(?:hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);   // iPad は Mac と名のる
 function editor(k, done) {
   const c = S.card, msg = msgEl(), box = showBox(k);
   const save = fn => () => { try { fn(); } catch (e) { msg.textContent = e.message; } };
@@ -273,18 +274,22 @@ function editor(k, done) {
       saveRow(save(() => { const v = pad.value(); if (v === null) throw new Error('もう少し大きく書いてください'); commit(x => { x.sign = v; }); }))];
   }
   if (k === 'acc') {
+    const iPhone = isApple();
     const inputs = SNS_KEYS.map(n => [n, h('input', { type: 'text', id: `cdSns-${n}`, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', value: c.acc?.[n] ? `@${c.acc[n]}` : '' })]);
     const web = h('input', { type: 'text', inputmode: 'url', id: 'cdWeb', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'done', value: c.acc?.web || '' });
     // コピーしたリンクを、押したときに1回だけ読み、合う欄に入れる（読んだ文字は残さない・送らない。保存は「保存する」を押したとき）
-    const told = msgEl(), paste = btn('コピーしたリンクを貼り付ける', () => busy(paste, told, async () => {
+    // iPhone は、読む前にかならず小さな「ペースト」を出す（安全のための決まりで、ページからは消せない）。そのあいだ、ボタンの文字で次に押すものを知らせる
+    const PASTE = 'コピーしたリンクを貼り付ける', told = msgEl(), paste = btn(PASTE, () => busy(paste, told, async () => {
       told.classList.remove('ok');
-      const text = await navigator.clipboard.readText().catch(() => { throw new Error('貼り付けできませんでした。欄を長押しして、貼り付けてください'); });
+      if (iPhone) { paste.textContent = '下に出た「ペースト」を押してください'; paste.classList.add('cd-wait'); }
+      const text = await navigator.clipboard.readText().catch(() => { throw new Error(iPhone ? 'まだ貼り付けていません。もう一度ボタンを押して、すぐ下に出る「ペースト」を押してください' : '貼り付けできませんでした。欄を長押しして、貼り付けてください'); })
+        .finally(() => { paste.textContent = PASTE; paste.classList.remove('cd-wait'); });
       const r = sortLink(text); if (!r.ok) throw new Error(r.error);
       if (r.k === 'web') web.value = r.value; else inputs.find(([n]) => n === r.k)[1].value = `@${r.value}`;
       msg.textContent = ''; told.classList.add('ok'); told.textContent = r.k === 'web' ? 'Webサイトの欄に入れました' : `${snsName(r.k)}の欄に入れました`;
     }), 'cd-sub cd-paste');
-    return [...(navigator.clipboard?.readText ? [h('p', { class: 'cd-hint' }, 'アプリで自分のプロフィールのリンクをコピーしてから押すと、X・Instagram・Webサイトの合う欄に入ります'), paste, told] : []),
-      h('p', { class: 'cd-hint' }, '自分で書くときは、X・Instagramは「@」から始まる名前を入れてください'),
+    return [...(navigator.clipboard?.readText ? [h('p', { class: 'cd-hint' }, iPhone ? 'プロフィールのリンクをコピーしてから、ボタンを押し、続けて下に出る「ペースト」を押してください。合う欄に入ります' : 'プロフィールのリンクをコピーしてから押すと、合う欄に入ります'), paste, told] : []),
+      h('p', { class: 'cd-hint' }, '自分で書くときは、@から始まる名前を入れてください'),
       ...inputs.flatMap(([n, i]) => [h('label', { class: 'cd-lab', for: i.id }, snsName(n)), i]),
       h('label', { class: 'cd-lab', for: 'cdWeb' }, 'Webサイト'), web, h('p', { class: 'cd-hint' }, '自分のYouTubeやブログ、おすすめのサイトなどのURLを貼ってください。広告や紹介料が入るリンクは入れないでください'), box.el,
       h('p', { class: 'cd-hint' }, 'はじめは、カードに出ません。上の印を付けると出て、交換した相手がアカウントやサイトを開けます。渡したあとは取り消せません'),

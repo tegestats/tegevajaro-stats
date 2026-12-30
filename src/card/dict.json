@@ -395,7 +395,10 @@
 "Webサイトの欄に入れました": "Added to Website",
 "Xの欄に入れました": "Added to X",
 "Instagramの欄に入れました": "Added to Instagram",
-"アプリで自分のプロフィールのリンクをコピーしてから押すと、X・Instagram・Webサイトの合う欄に入ります": "Copy your profile link in the app, then tap here. It goes into the right box: X, Instagram or Website",
-"自分で書くときは、X・Instagramは「@」から始まる名前を入れてください": "Typing it yourself? For X and Instagram, enter the name that starts with \"@\"",
-"「コピーしたリンクを貼り付ける」は、押したときに{0}回だけ、コピーした文字を読みます。リンクのほかは使わず、記録もしません。": "\"Paste copied link\" reads what you copied just once, when you tap it. It uses only the link and keeps no record."
+"「コピーしたリンクを貼り付ける」は、押したときに{0}回だけ、コピーした文字を読みます。リンクのほかは使わず、記録もしません。": "\"Paste copied link\" reads what you copied just once, when you tap it. It uses only the link and keeps no record.",
+"下に出た「ペースト」を押してください": "Now tap \"Paste\" just below",
+"まだ貼り付けていません。もう一度ボタンを押して、すぐ下に出る「ペースト」を押してください": "Nothing pasted yet. Tap the button again, then tap \"Paste\" just below it",
+"プロフィールのリンクをコピーしてから、ボタンを押し、続けて下に出る「ペースト」を押してください。合う欄に入ります": "Copy your profile link, tap the button, then tap the \"Paste\" that appears below. It goes into the right box",
+"プロフィールのリンクをコピーしてから押すと、合う欄に入ります": "Copy your profile link, then tap here. It goes into the right box",
+"自分で書くときは、@から始まる名前を入れてください": "Typing it yourself? Enter the name that starts with @"
 }
