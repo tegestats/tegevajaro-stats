@@ -165,9 +165,9 @@ function oshiList(now, onPick) {
 function maker(mode) {
   const src = S.draft, d = { ...src, name: src.name, oshi: src.oshi };
   const view0 = () => ({ ...publicView({ ...d }), name: checkName(d.name, PLAYERS).ok ? checkName(d.name, PLAYERS).value : SAMPLE });
-  let card = cardEl(model(view0(), { sample: !d.name }));
+  let card = cardEl({ ...model(view0(), { sample: !d.name }), glow: 0 });
   const msg = msgEl(), count = h('span', { class: 'cd-count', 'data-noi18n': '' });
-  const paint = () => { const n = cardEl(model(view0(), { sample: !checkName(d.name, PLAYERS).ok })); card.replaceWith(n); card = n; count.textContent = `${[...d.name.trim()].length}/12`; change(x => { x.draft = { ...x.draft, name: d.name, oshi: d.oshi }; }); };
+  const paint = () => { const n = cardEl({ ...model(view0(), { sample: !checkName(d.name, PLAYERS).ok }), glow: 0 }); card.replaceWith(n); card = n; count.textContent = `${[...d.name.trim()].length}/12`; change(x => { x.draft = { ...x.draft, name: d.name, oshi: d.oshi }; }); };
   const input = h('input', { type: 'text', id: 'cdName', autocomplete: 'off', enterkeyhint: 'done', placeholder: SAMPLE, value: d.name, 'aria-describedby': 'cdNameHint',
     on: { input: () => { d.name = input.value; const r = checkName(d.name, PLAYERS); msg.textContent = d.name.trim() && !r.ok ? r.error : ''; paint(); } } });
   const nums = oshiList(d.oshi, o => { d.oshi = o; paint(); });

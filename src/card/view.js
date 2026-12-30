@@ -1,6 +1,6 @@
 // テゲサポカードの見た目：画面のカード（DOM）と、ポスト用の画像（canvas）。文字はすべて文字として入れる（HTML にしない）
 import { snsName } from '../lib/cardtext.js';
-import { BASE, GLOW_LINES, foilOf, sparkColors, putGlow, sparksOf, rimOf } from './glow.js';
+import { BASE, ZERO, GLOW_LINES, foilOf, sparkColors, putGlow, sparksOf, rimOf } from './glow.js';
 import { readPen, penPaths, PEN_W, PEN_H } from '../lib/cardpen.js';
 import { BODY, LINES, LINE_W, NUMS, NUM_H, NUM_W, NUM_C, NUM_MAX } from './shirtart.js';
 
@@ -109,11 +109,11 @@ export async function cardImage(m, logoUrl) {
   if (document.fonts?.ready) await document.fonts.ready;
   // カードは (M, M) から CW×CH。B：カードの下の端、TOP〜END：中身を置けるところ
   const W = 1080, M = 36, CW = W - M * 2, CH = Math.round((CW * 89) / 63.5), B = M + CH, H = B + 139, CX = W / 2, TOP = 176, END = B - 76, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, lv = m.glow || 0, own = foilOf(lv);   // own：交換した人数で変わる色
+  const g = cv.getContext('2d'), F = getComputedStyle(document.body).fontFamily, lv = m.glow || 0, own = foilOf(lv), none = m.glow === 0;   // own：交換した人数で変わる色
   const FG = '#3A3236', INK = '#E62E8B';
   const fit = (t, x, y, max, w, px, color, min = 20) => { do { g.font = `${w} ${px}px ${F}`; px -= 2; } while (g.measureText(t).width > max && px >= min); g.fillStyle = color; g.fillText(t, x, y, max); };
   g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
-  const box = (x, y, w, h1, r) => { g.beginPath(); g.roundRect(x, y, w, h1, r); }, foil = (x0, y0, x1, y1, n) => { const f = g.createLinearGradient(x0, y0, x1, y1), C = own || BASE; for (let i = 0; i <= n; i++) f.addColorStop(i / n, C[i % C.length]); return f; };
+  const box = (x, y, w, h1, r) => { g.beginPath(); g.roundRect(x, y, w, h1, r); }, foil = (x0, y0, x1, y1, n) => { const f = g.createLinearGradient(x0, y0, x1, y1), C = own || (none ? ZERO : BASE); for (let i = 0; i <= n; i++) f.addColorStop(i / n, C[i % C.length]); return f; };
   const heart = (d, x, y, size, color) => { g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 100, size / 100); g.fillStyle = color; g.fill(new Path2D(d)); g.restore(); };
   const draw = (o, x, y, size) => {
     g.save(); g.translate(x, y); g.scale(size / 100, size / 100);
@@ -164,13 +164,13 @@ export async function cardImage(m, logoUrl) {
   g.globalAlpha = lv === GLOW_LINES.length ? 0.6 : 0.3 + lv * 0.015; g.fillStyle = foil(0, 0, W, B, 9); g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   // 光の筋：1000人だけは、濃いピンクと白を交互にする（cardface.css の .cdc-gmax と同じ）
   const top10 = lv === GLOW_LINES.length, beam = (c, a) => { const f = g.createRadialGradient(CX, HY, 60, CX, HY, 1050); f.addColorStop(0, c + a); f.addColorStop(1, `${c}00`); return f; };
-  const main = beam(own ? own[0] : '#E62E8B', top10 ? '8C' : '4D'), white = top10 && beam('#FFFFFF', 'A6');
+  const main = beam(own ? own[0] : '#E62E8B', top10 ? '8C' : none ? '1A' : '4D'), white = top10 && beam('#FFFFFF', 'A6');
   for (let i = 0; i < 40; i++) { const f = i % 2 ? white : main, t = i * Math.PI / 20; if (!f) continue; g.fillStyle = f; g.beginPath(); g.moveTo(CX, HY); g.arc(CX, HY, 1800, t, t + Math.PI / 20); g.fill(); }
   g.restore();
   const mm = CW / 63.5, dust = lv ? sparkColors(lv) : []; sparksOf(lv).forEach(([x, y, z, c]) => heart(GLINT, M + x * mm, M + y * mm, z * mm, dust[c])); rimOf(lv).forEach(([x, y, z]) => heart(GLINT, M + x * mm, M + y * mm, z * mm, '#FFFFFF'));
   // きらきらとハート：文字に重ならないよう、左右の端に
   const T = at[0];
-  [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [950, T - 20, 54], [125, T + 190, 46]].forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, own ? dust[i % 2] : '#F58FCB'));
+  [[190, T - 70, 84], [885, T - 90, 104], [700, T - 50, 38], [950, T - 20, 54], [125, T + 190, 46]].slice(0, none ? 2 : 5).forEach(([x, dy, z], i) => heart(GLINT, x, dy, z, own ? dust[i % 2] : '#F58FCB'));
   heart(HEART, 125, T - 10, 64, '#E62E8B'); heart(HEART, 955, T + 190, 54, '#FF8CC6');
   mid('テゲサポカード', CX, 138, 800, 800, 40, INK);
   list.forEach(([, fn], i) => fn(at[i])); if (infoH) info(top);
