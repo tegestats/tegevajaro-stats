@@ -21,10 +21,12 @@ export function s(tag, attrs, ...kids) { const e = document.createElementNS(NS, 
 
 // 選手ページと同じ背番号入りシャツの絵（線のデータは tools/card_shirt.mjs で作る。実際のユニフォームのデザインではない）
 export const GLINT = 'M50 0C54 34 66 46 100 50C66 54 54 66 50 100C46 66 34 54 0 50C34 46 46 34 50 0Z', HEART = 'M50 72S30 59 30 45A11 11 0 0 1 50 39A11 11 0 0 1 70 45C70 59 50 72 50 72Z';
-/** 背番号のない推しの、シャツの絵：ジャーロくんは、犬のシルエット（オリジナルの形。マスコットの絵はまねない）。監督は、作戦ボード（笛は、小さいと背番号の6に見える） */
+/** 背番号のない推しの、シャツの絵：ジャーロくんは、犬のシルエット（オリジナルの形。マスコットの絵はまねない）。監督は、黒いキャップ（笛は、小さいと背番号の6に見える） */
 const MARKS = { dog: 'M29 49C29 47 30 46 32 45.5L36 43.5L38.5 37L43.5 42C46 44 47 47 49 49H62C66 48.5 67 45 67 40.5H71C71.5 47 70 51 67.5 53.5L68.5 72H63.5L61 61.5H50.5L49 72H44L42.5 58.5C40.5 57 39.5 55 39 53H33C30.5 53 29 51.5 29 49Z',
-  board: 'M39 40H44V36H56V40H61A3 3 0 0 1 64 43V70A3 3 0 0 1 61 73H39A3 3 0 0 1 36 70V43A3 3 0 0 1 39 40ZM41 48V52H59V48ZM41 56V60H59V56ZM41 64V68H53V64Z' };
+  cap: 'M40 57V54C40 44 46.5 38.6 53 38.1A2.5 2.5 0 0 1 57.5 38.1C65 39 71 45 71 54V60A2 2 0 0 1 69 62H45C39 62 34 63.5 30 65.5C27.5 66.7 26 64.5 27.5 62.5C30 59 35 57 40 57Z' };
 const PINK = '#E62E8B', LINE = '#111111';
+/** 背番号のないシャツの絵と、その色。[形, 色] */
+const markOf = m => [MARKS[m] || HEART, m === 'cap' ? LINE : PINK];
 /** 背番号の置き方：数字ごとの形と横の位置、全体の倍率と左上 */
 export function numLayout(no) {
   let w = 0; const ds = [...String(no)].map(c => { const [d, a] = NUMS[c], x = w; w += a; return [d, x]; });
@@ -35,7 +37,7 @@ export function numLayout(no) {
 export function shirt({ no, mark }, cls = '', box = '0 0 100 100') {
   const svg = s('svg', { viewBox: box, class: 'cd-shirt ' + cls, 'aria-hidden': 'true' });
   svg.append(s('path', { d: BODY, fill: '#FFFFFF' }), s('path', { d: LINES, fill: LINE, 'fill-rule': 'evenodd', stroke: LINE, 'stroke-width': LINE_W, 'stroke-linejoin': 'round' }));
-  if (no === 0) svg.append(s('path', { d: MARKS[mark] || HEART, fill: PINK }));
+  if (no === 0) { const [d, fill] = markOf(mark); svg.append(s('path', { d, fill, class: mark === 'cap' ? 'cd-ink' : '' })); }
   else if (no) {
     const { ds, k, x, y } = numLayout(no), put = a => ds.map(([d, dx]) => s('path', { d, transform: `translate(${dx} 0)`, ...a }));
     svg.append(s('g', { class: 'cd-no' }, s('g', { transform: `translate(${x} ${y}) scale(${k})` },
@@ -122,7 +124,7 @@ export async function cardImage(m, logoUrl) {
     g.save(); g.translate(x, y); g.scale(size / 100, size / 100);
     const lines = new Path2D(LINES); g.lineJoin = 'round';
     g.fillStyle = '#FFFFFF'; g.fill(new Path2D(BODY)); g.fillStyle = g.strokeStyle = LINE; g.lineWidth = LINE_W; g.fill(lines, 'evenodd'); g.stroke(lines);
-    if (o.no === 0) { g.fillStyle = PINK; g.fill(new Path2D(o.MARKS[mark] || HEART)); }
+    if (o.no === 0) { const [d, fill] = markOf(o.mark); g.fillStyle = fill; g.fill(new Path2D(d)); }
     else if (o.no) {
       const { ds, k, x: nx, y: ny } = numLayout(o.no), each = fn => ds.forEach(([d, dx]) => { g.save(); g.translate(dx, 0); fn(new Path2D(d)); g.restore(); });
       g.save(); g.translate(nx, ny); g.scale(k, k); g.lineWidth = NUM_W; each(p => g.stroke(p)); g.fillStyle = '#FFFFFF'; each(p => g.fill(p)); g.restore();

@@ -316,5 +316,5 @@ test('推しのジャーロくん・大熊監督：保存・QR・友達で同じ
   assert.equal(new Set([box, ...views].map(v => Buffer.from(qrBody(v, PUB, NOW)).toString('hex'))).size, OTHERS.length + 1);
   const list = [...views, box].map((f, i) => indexCard(String(i), { ...f, day: 1 }, { player: id => OTHERS.find(p => p.id === id), match: () => null, style: () => '' }));
   const find = q => findCards(list, { ...NO_FILTER, q }).map(x => x.k);
-  assert.deepEqual(find('ジャーロ'), ['0']); assert.deepEqual(find('大熊'), ['1']); assert.deepEqual(find('かんとく'), ['1']); assert.ok(list.every(x => x.no === null));
+  assert.deepEqual(find('ジャーロ'), ['0']); assert.deepEqual(find('大熊'), ['1']); assert.deepEqual(find('かんとく'), ['1']); assert.deepEqual(find('大熊裕司'), ['1']); assert.deepEqual(find('大熊監督'), ['1']); assert.ok(list.every(x => x.no === null));
 });

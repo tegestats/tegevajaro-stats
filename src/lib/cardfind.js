@@ -7,7 +7,7 @@ import { dateOf } from './cardcore.js';
  */
 export const OTHERS = [
   { id: 1, no: 0, name: 'ジャーロくん', yo: 'じゃーろくん', mark: 'dog' },
-  { id: 2, no: 0, name: '大熊監督', yo: 'おおくまかんとく 大熊裕司', mark: 'board' },
+  { id: 2, no: 0, name: '大熊 裕司監督', yo: 'おおくまかんとく 大熊監督', mark: 'cap' },
 ];
 
 /** くらべるために字をそろえる：全角と半角・大文字と小文字・カタカナとひらがな */
