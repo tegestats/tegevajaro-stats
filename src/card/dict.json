@@ -383,7 +383,6 @@
 "SNS・Webサイト": "Socials & website",
 "Webサイト": "Website",
 "自分のYouTubeやブログ、おすすめのサイトなどのURLを貼ってください。広告や紹介料が入るリンクは入れないでください": "Paste a URL: your YouTube, your blog, a site you recommend. Please don't add ads or affiliate links",
-"はじめは、カードに出ません。上の印を付けると出て、交換した相手がアカウントやサイトを開けます。渡したあとは取り消せません": "These stay off your card at first. Tick the box above to show them, and people you swap with can open your accounts and site. You can't take them back once shared",
 "WebサイトのURLを確かめてください": "Please check the website URL",
 "短くしたURLは使えません。開いた先のURLを入れてください": "Shortened URLs can't be used. Please enter the full address it leads to",
 "LINEなどの連絡先は入れられません": "Contact links such as LINE can't be added",
@@ -400,5 +399,7 @@
 "まだ貼り付けていません。もう一度ボタンを押して、すぐ下に出る「ペースト」を押してください": "Nothing pasted yet. Tap the button again, then tap \"Paste\" just below it",
 "プロフィールのリンクをコピーしてから、ボタンを押し、続けて下に出る「ペースト」を押してください。合う欄に入ります": "Copy your profile link, tap the button, then tap the \"Paste\" that appears below. It goes into the right box",
 "プロフィールのリンクをコピーしてから押すと、合う欄に入ります": "Copy your profile link, then tap here. It goes into the right box",
-"自分で書くときは、@から始まる名前を入れてください": "Typing it yourself? Enter the name that starts with @"
+"自分で書くときは、@から始まる名前を入れてください": "Typing it yourself? Enter the name that starts with @",
+"自分のカードには、保存するとすぐ出ます。上の印を付けると相手にも渡り、相手がアカウントやサイトを開けます。渡したあとは取り消せません": "They show on your own card as soon as you save. Tick the box above to share them too: people you swap with can open your accounts and site. You can't take them back once shared",
+"うすいアイコンは、相手には渡りません": "Faded icons aren't shared with others"
 }

@@ -56,6 +56,7 @@
 .cd-center > div:has(> .cd-qr) { width: 100%; }
 .cd-secret { font-size: 1.7rem; font-weight: 800; color: var(--bad); text-align: center; }
 .cd-links { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; margin: 0; }
+.cd-offsay { margin: 0; text-align: center; }
 .cd-paste { width: 100%; }
 .cd-paste.cd-wait { opacity: 1; background: var(--soft); }   /* 「ペースト」が押されるのを待っているあいだ */
 /* Webサイトを開く前の確認：ドメインを大きく、URL は全部見せる */

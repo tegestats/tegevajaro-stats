@@ -67,16 +67,16 @@ const SNS_ART = {
   ig: () => [s('g', { fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2' }, s('rect', { x: 2.1, y: 2.1, width: 19.8, height: 19.8, rx: 5.8 }), s('circle', { cx: 12, cy: 12, r: 4.9 }), s('circle', { cx: 18.2, cy: 5.8, r: 1.4, fill: 'currentColor', stroke: 'none' }))],
 };
 /** アカウントのアイコン。リンクを押したときは、カードの動き（タップ）を起こさない */
-const snsEl = ({ k, id, href, open }) => {
-  const label = k === 'web' ? id : `${snsName(k)} @${id}`, art = s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, ...SNS_ART[k]());
-  // Webサイトは、どこへ行くのかわかるように、ドメインも出す。押すと、開く前に行き先を確かめる窓を出す
-  if (k === 'web') { const kids = [art, h('span', {}, id)]; return open ? h('button', { type: 'button', class: 'cdc-sns cdc-web', 'data-noi18n': '', on: { click: e => { e.stopPropagation(); open(); } } }, kids) : h('span', { class: 'cdc-sns cdc-web', 'data-noi18n': '' }, kids); }
-  return href ? h('a', { class: 'cdc-sns', href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': label, title: label, 'data-noi18n': '', on: { click: e => e.stopPropagation() } }, art)
-    : h('span', { class: 'cdc-sns', role: 'img', 'aria-label': label, 'data-noi18n': '' }, art);
+const snsEl = ({ k, id, href, open, off }) => {
+  const label = k === 'web' ? `Web ${id}` : `${snsName(k)} @${id}`, art = s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, ...SNS_ART[k]()), cls = 'cdc-sns' + (off ? ' cdc-off' : '');
+  // Webサイトは、押すと、開く前に行き先を確かめる窓を出す
+  if (open) return h('button', { type: 'button', class: cls, 'aria-label': label, title: label, 'data-noi18n': '', on: { click: e => { e.stopPropagation(); open(); } } }, art);
+  return href ? h('a', { class: cls, href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': label, title: label, 'data-noi18n': '', on: { click: e => e.stopPropagation() } }, art)
+    : h('span', { class: cls, role: 'img', 'aria-label': label, 'data-noi18n': '' }, art);
 };
 /** 手書きのサイン（黒いペン） */
 export const signEl = sign => { const l = readPen(sign); return l && s('svg', { viewBox: `0 0 ${PEN_W} ${PEN_H}`, class: 'cdc-sign', role: 'img', 'aria-label': 'サイン' }, ...penPaths(l).map(d => s('path', { d, pathLength: 1 }))); };
-/** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href} か {k:'web',id,open}]（href・open があるときだけ押せる）, glow（交換した人数で変わる光。自分のカードだけ。glow.js） } */
+/** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href} か {k:'web',id,open}]（href・open があるときだけ押せる。off：相手に見せない設定。自分のカードでだけ、うすく出す）, glow（交換した人数で変わる光。自分のカードだけ。glow.js） } */
 export function cardEl(m) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
   const name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);

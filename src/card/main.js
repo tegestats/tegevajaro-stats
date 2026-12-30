@@ -107,7 +107,9 @@ const webDialog = url => dialog('このサイトを開きますか？', (close, 
 });
 // カードの光は、交換した人数で変わる（自分のカードの表と裏・ポスト用の画像だけ。相手には渡さない。人数そのものは出さない）
 const glow = () => glowOf(S.order.length);
-const myModel = () => ({ ...model(publicView(S.card)), glow: glow() });
+const accOff = () => !!S.card.acc && S.card.show.acc === false;
+// 自分のカードには、SNS・Webサイトを入れたらすぐアイコンを出す。相手に見せない設定のあいだは、うすくする（相手に渡る中身は publicView のまま）
+const myModel = () => ({ ...model(publicView(S.card)), acc: model({ acc: S.card.acc }).acc.map(a => ({ ...a, off: accOff() })), glow: glow() });
 const ownEl = (o = {}) => cardEl(model(publicView(S.card)), o);
 const liveEl = (m, o = {}) => alive(cardEl(m), { enter: o.enter });
 // 自分のカードは、表（カード）と裏（交換用のQR）の1枚。画面を作り直しても同じ入れ物を使い続ける（動きが途中で切れないように）
@@ -292,7 +294,7 @@ function editor(k, done) {
       h('p', { class: 'cd-hint' }, '自分で書くときは、@から始まる名前を入れてください'),
       ...inputs.flatMap(([n, i]) => [h('label', { class: 'cd-lab', for: i.id }, snsName(n)), i]),
       h('label', { class: 'cd-lab', for: 'cdWeb' }, 'Webサイト'), web, h('p', { class: 'cd-hint' }, '自分のYouTubeやブログ、おすすめのサイトなどのURLを貼ってください。広告や紹介料が入るリンクは入れないでください'), box.el,
-      h('p', { class: 'cd-hint' }, 'はじめは、カードに出ません。上の印を付けると出て、交換した相手がアカウントやサイトを開けます。渡したあとは取り消せません'),
+      h('p', { class: 'cd-hint' }, '自分のカードには、保存するとすぐ出ます。上の印を付けると相手にも渡り、相手がアカウントやサイトを開けます。渡したあとは取り消せません'),
       h('p', { class: 'cd-hint' }, '中学生以下の方は、入れる前に保護者と相談してください'), msg,
       saveRow(save(() => {
         const acc = {}; for (const [n, i] of inputs) { const r = checkSns(n, i.value); if (!r.ok) throw new Error(r.error); if (r.value) acc[n] = r.value; }
@@ -466,7 +468,7 @@ async function post(b, m) {
 function postDialog() {
   dialog('画像でポスト', (close, foot) => {
     const m = msgEl(), b = main('画像を作る', () => post(b, m)); foot.append(b);
-    return [cardEl(myModel()), h('p', { class: 'cd-hint' }, '画像にQRは入りません。交換は、会ったときに'), m, h('p', { class: 'cd-links' }, safety())];
+    return [cardEl({ ...myModel(), acc: [] }), h('p', { class: 'cd-hint' }, '画像にQRは入りません。交換は、会ったときに'), m, h('p', { class: 'cd-links' }, safety())];
   });
 }
 
@@ -572,7 +574,8 @@ function home() {
   const left = toNext(S.order.length), spark = () => s('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, s('path', { d: GLINT, fill: foilOf(glow() + 1)[0] }));   // きらきらは、次の光の色
   const hint = left > 0 && h('p', { class: 'cd-next' }, spark(), h('span', {}, `あと${left}人でカードの光が変わります`), spark());
   const read = main([icon('camera'), h('span', {}, '相手のQRを読む')], readDialog); read.classList.add('cd-read');
-  return [card, read, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(),
+  const faint = accOff() && h('p', { class: 'cd-hint cd-offsay' }, 'うすいアイコンは、相手には渡りません');
+  return [card, faint, read, hint, done, newsBox(), unsavedBox(), appBox() || saveBox(),
     h('div', { class: 'cd-tiles' },
       tile('pencil', 'プロフィールを直す', '推し・自己紹介など', () => { fixFrom = null; go('fix'); }),
       tile('cards', '交換したカード', S.order.length ? `${S.order.length}枚` : 'まだありません', () => go('friends'))),
