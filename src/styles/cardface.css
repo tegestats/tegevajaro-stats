@@ -33,7 +33,7 @@
 .cdc-p { position: absolute; left: 50%; top: 50%; pointer-events: none; }
 .cdc-p svg { display: block; }
 .cd-shirt.cd-mini { flex: none; }
-/* 推し・応援スタイル・自己紹介・クイズ：白い枠の中に、同じ形の行で並べる。見出しは同じ幅、中身は左ぞろえ */
+/* 推し・応援スタイル・自己紹介：白い枠の中に、同じ形の行で並べる。見出しは同じ幅、中身は左ぞろえ */
 .cdc-info { box-sizing: border-box; align-self: stretch; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45em .6em; padding: .65em .7em; border-radius: .9em; background: rgba(255, 255, 255, .94); color: var(--fg); text-align: left; }
 .cdc-line { display: contents; }
 .cdc-tag { align-self: start; font-size: .74em; font-weight: 800; line-height: 1.6; text-align: center; white-space: nowrap; background: var(--brand); color: #fff; border-radius: 999px; padding: .15em .8em; }

@@ -74,18 +74,17 @@ const snsEl = ({ k, id, href }) => {
 };
 /** 手書きのサイン（黒いペン。ピンクの面では白） */
 export const signEl = sign => { const l = readPen(sign); return l && s('svg', { viewBox: `0 0 ${PEN_W} ${PEN_H}`, class: 'cdc-sign', role: 'img', 'aria-label': 'サイン' }, ...penPaths(l).map(d => s('path', { d, pathLength: 1 }))); };
-/** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, quiz:{right,title}|null（クイズの結果。自分のカードだけ）, glow（交換した人数で変わる光。自分のカードだけ。glow.js） } */
+/** m：{ name, sample, oshi:{no,name,pos}|null（見せない）, style, own（style が自分の言葉）, sign, bio, acc:[{k:'x'|'ig',id,href}]（href があるときだけリンクになる）, hp, glow（交換した人数で変わる光。自分のカードだけ。glow.js） } */
 export function cardEl(m, { enter = false } = {}) {
   const len = [...m.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? 0.6 : 1), 0), deco = c => h('span', { class: c, 'aria-hidden': 'true' });
   const name = h('p', { class: 'cdc-name' + (len > 9 ? ' cdc-n3' : len > 6 ? ' cdc-n2' : ''), 'data-noi18n': !m.sample }, m.name);
   const sign = m.sign && signEl(m.sign), shirtEl = m.hp && h('div', { class: 'cdc-shirt' }, shirt({ no: m.hp.no, back: m.hp.back, hp: true }));
-  // 推し・応援スタイル・自己紹介・クイズは、どれも同じ形の行（左に見出し、右に中身）
+  // 推し・応援スタイル・自己紹介は、どれも同じ形の行（左に見出し、右に中身）
   const row = (t, ...kids) => h('p', { class: 'cdc-line' }, h('span', { class: 'cdc-tag' }, t), h('span', { class: 'cdc-val' }, kids));
   const info = [
     m.oshi && row('推し', shirt(m.oshi, 'cd-mini'), h('span', {}, m.oshi.name)),
     m.style && row('応援スタイル', h('span', { 'data-noi18n': !!m.own }, m.style)),
     m.bio && row('自己紹介', h('span', { 'data-noi18n': '' }, m.bio)),
-    m.quiz && row('クイズ', h('span', {}, `${m.quiz.right}問正解`), m.quiz.title && h('span', {}, m.quiz.title)),
   ].filter(Boolean);
   // 中身は .cdc-c に入れ、カードの形（63.5×89mm）からはみ出すときは fitCard が文字を小さくする
   const el = h('article', { class: `cdc${m.hp ? ' cdc-hp' : ''}${enter && m.hp ? ' cdc-in' : ''}` }, h('div', { class: 'cdc-b' },
@@ -125,14 +124,11 @@ export async function cardImage(m, logoUrl) {
   const mid = (t, x, y, max, w, px, color, min) => { g.textAlign = 'center'; fit(t, x, y, max, w, px, color, min); g.textAlign = 'left'; };
   // 文を幅で折り返す（行の頭に「。」や小さい「ェ」などが来ないように）
   const wrap = (t, max) => { const l = []; g.font = `700 40px ${F}`; for (const c of t) { const x = l.at(-1); if (x === undefined || (g.measureText(x + c).width > max && !/[、。！？!?）」ー…ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/.test(c))) l.push(c); else l[l.length - 1] = x + c; } return l; };
-  // クイズの称号は、1行に入らないときは次の行へ
-  const quizLines = () => { const a = [`${m.quiz.right}問正解`, m.quiz.title].filter(Boolean), one = wrap(a.join('　'), 606); return one.length > 1 ? a.flatMap(t => wrap(t, 606)) : one; };
-  // 推し・応援スタイル・自己紹介・クイズ：白い枠に、同じ形の行（左に見出し、右に中身）で並べる
+  // 推し・応援スタイル・自己紹介：白い枠に、同じ形の行（左に見出し、右に中身）で並べる
   const rows = [
     m.oshi && ['推し', [m.oshi.name], m.oshi],
     m.style && ['応援スタイル', wrap(m.style, 606)],
     m.bio && ['自己紹介', wrap(m.bio, 606)],
-    m.quiz && ['クイズ', quizLines()],
   ].filter(Boolean).map(([t, l, o]) => ({ t, l, o, h: Math.max(o ? 76 : 60, l.length * 54) }));
   const infoH = rows.length ? rows.reduce((a, r) => a + r.h, 0) + (rows.length - 1) * 20 + 68 : 0;
   // サイン：ほかの項目が多いときは、少し小さくして収める

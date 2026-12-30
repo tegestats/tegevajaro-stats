@@ -396,7 +396,5 @@
 "QRは、会って交換するものだけになりました。会ったときに、相手のカードのQRを読んでください": "QR codes are now only for swapping in person. Scan their card's QR when you meet",
 "画面を離れたので、QRを隠しました": "You left this screen, so the QR was hidden",
 "QRは、会った人にだけ見せてください。QRは{0}分ごとに新しくなり、古いQRは{1}分ほどで交換に使えなくなります。それでも、中身は読み取られることがあります。写真に撮って送ったり、SNSに載せたりしないでください。": "Only show your QR to people you meet. It changes every {0} minute, and an old QR stops working for swaps after about {1} minutes. Even so, its contents can still be read. Please don't send photos of it or post it on social media.",
-"SNSには「画像でポスト」のカードを使ってください。画像にQRは入りません。": "For social media, use the card from \"Post as an image\". It has no QR.",
-"クイズ": "Quiz",
-"{0}問正解": "{0} correct"
+"SNSには「画像でポスト」のカードを使ってください。画像にQRは入りません。": "For social media, use the card from \"Post as an image\". It has no QR."
 }
