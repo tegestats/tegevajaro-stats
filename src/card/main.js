@@ -4,7 +4,7 @@ import { SHOW, normalizeCard, publicView, sameOshi, encodeQr, decodeQr, qrAlive,
 import { checkName, checkBio, checkStyle, checkSns, snsUrl, snsName, SNS_KEYS, checkWeb, webUrl, webHost, sortLink, STYLE_MAX, BIO_MAX } from '../lib/cardtext.js';
 import { norm, indexCard, findCards, choices, filterCount, oshiLevel, OSHI_LINES, NO_FILTER } from '../lib/cardfind.js';
 import { PLAYERS } from '../lib/cardnames.js';
-import { mountTs } from '../scripts/ts.js';
+import { mountTs, whenTs } from '../scripts/ts.js';
 import { stage } from './stage.js';
 import { touch } from '../scripts/postimage.js';
 import { makeQr, fitQr } from './qr.js';
@@ -76,6 +76,7 @@ addEventListener('popstate', e => {
   const d = e.state?.cd; if (d === undefined) return;
   const dlg = [...document.querySelectorAll('.cd-dlg[open], .cd-stage[open]')];
   if (dlg.length) { dlg.forEach(x => x.close()); history.pushState({ cd: stack.length - 1, v: view }, ''); return; }   // 小さな窓が開いているときは、窓だけ閉じる
+  if (view === 'scan' && S.scan) { dec = NONE; change(x => { x.scan = null; }); }   // 届いたカードの画面でスマホの「戻る」：「もどる」と同じ
   if (d === stack.length) stack.push(e.state.v); else stack.length = Math.min(d + 1, stack.length);
   arg = null; open(stack.at(-1));
 });
@@ -183,7 +184,9 @@ function maker(mode) {
       for (const k of x.order) if (x.friends[k] && sameOshi(publicView(r.value), x.friends[k])) x.friends[k].sameOshi = true;
     });
     if (mode === 'guest') { const f = S.friends[S.order[0]]; if (f?.sameOshi) await pairStage(f); startExchange(); return; }
-    await saveCard(); go('home');
+    // 顔認証をやめた・電波がないときも、カードはこのスマホにできている。ホームへ進み、あとで保存できるようにする
+    let why = ''; try { await saveCard(); } catch (e) { why = e.message; }
+    go('home'); if (why) { note = why; render(); root.querySelector('.cd-later')?.scrollIntoView({ block: 'center' }); }
   }));
   const out = h('div', { class: 'cd-make' }, card,
     h('div', { class: 'card cd-panel cd-form' },
@@ -199,7 +202,8 @@ function maker(mode) {
 const backBtn = () => { const m = msgEl(), b = btn('前に作ったカードを顔認証で開く', () => busy(b, m, async () => { await login(); go(S.scan ? 'scan' : 'home'); })); return h('div', {}, b, m); };
 async function saveCard() {
   if (inApp() && !canPasskey()) throw new Error('この画面では顔認証を使えませんでした。SafariかChromeで開いてください');
-  await ts.render();
+  if (!navigator.onLine) throw new Error('いまは電波がありません。つながったら、もう一度お試しください');
+  whenTs(); ts.render().catch(() => {});   // 待たない（部品が読めないと、いつまでも終わらないので）。読めていなければ、読み直す
   for (let i = 0; i < 40 && !ts.token; i++) await new Promise(r => setTimeout(r, 150));
   if (!ts.token) throw new Error('確認中です。少し待ってから、もう一度お試しください');
   const t = ts.token; try { await register(t); } finally { ts.reset(); }
@@ -208,9 +212,9 @@ async function saveCard() {
 function saveBox() {
   if (S.token) return null;
   const m = msgEl();
-  if (S.keyed) { m.classList.add('ok'); return panel('もう一度、顔認証で開いてください', h('p', { class: 'cd-p' }, 'しばらく使っていなかったので、確認をお願いします。'), backBtn()); }
+  if (S.keyed) { m.classList.add('ok'); return panel('もう一度、顔認証で開いてください', h('p', { class: 'cd-p' }, 'しばらく使っていなかったので、確認をお願いします。'), backBtn(), h('p', { class: 'cd-links' }, h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: restartDialog } }, 'どうしても開けないとき'))); }
   const b = main('顔認証で保存する', () => busy(b, m, async () => { await saveCard(); render(); }));
-  if (note) m.textContent = note;
+  if (note) m.textContent = note; m.classList.add('cd-later');
   return panel('カードを保存しましょう', h('p', { class: 'cd-p' }, '顔認証を1回すると、自分のカードと交換したカードが自動で保存されます。'), h('p', { class: 'cd-hint' }, '保存しないままだと、しばらく開かないうちに、スマホから消えることがあります'), h('div', { class: 'cd-row' }, b), m, backBtn());
 }
 // 保存が断られた・届いていないとき
@@ -624,8 +628,15 @@ function wipeDialog() {
       const keyed = S.keyed; await wipeAll(); if (!keyed) { close(); go('home'); return; }
       box.replaceChildren(h('p', { class: 'cd-p cd-big', role: 'status' }, 'カードを消しました'), h('p', { class: 'cd-p' }, 'スマホには、顔認証用の鍵（パスキー）が残っています。いらなければ、ご自分で消してください。'), how()); foot.replaceChildren(main('カードの画面へ', () => { close(); go('home'); }));
     }));
-    if (S.keyed && !S.token) return [h('p', { class: 'cd-p' }, '先に、顔認証でカードを開いてください。'), backBtn()];
+    if (S.keyed && !S.token) return [h('p', { class: 'cd-p' }, '先に、顔認証でカードを開いてください。'), backBtn(), h('p', { class: 'cd-links' }, h('button', { type: 'button', class: 'cd-link cd-linkb', on: { click: () => { close(); restartDialog(); } } }, 'どうしても開けないとき'))];
     foot.append(b); box.append(...[h('p', { class: 'cd-p' }, '元に戻せません。相手に渡したカードは残ります。自分のカード・交換したカード・メモが、このスマホとサーバーから消えます。'), S.keyed && how(), m].filter(Boolean)); return [box];
+  });
+}
+// 別のスマホでカードを消した・パスキーを消したなどで、もう開けないとき。このスマホだけを空にして、作り直せるようにする
+function restartDialog() {
+  dialog('カードを開けないとき', (close, foot) => {
+    const m = msgEl(), b = main('このスマホの中身を消す', () => busy(b, m, async () => { await closeHere(); close(); go('home'); })); foot.append(b);
+    return [h('p', { class: 'cd-p' }, 'このスマホの中身を消して、はじめから作れるようにします。'), h('p', { class: 'cd-hint' }, 'まだ保存していないカードとメモは、元に戻せません。サーバーに保存したカードは消えないので、顔認証が使えるようになれば、また開けます'), m];
   });
 }
 function closeDialog() {
@@ -735,6 +746,7 @@ function render() {
   if (view === 'scan' && !S.scan) view = 'home';
   if (view === 'qr' && S.stopped) view = 'home';
   if (view === 'next' && !got.f) view = 'home';
+  if (view !== 'qr') letSleep('qr');
   if (['home', 'qr', 'show', 'fix', 'settings', 'friends'].includes(view) && !S.card) { view = 'home'; stack = ['home']; }
   const parts = off ? offView() : view === 'scan' ? [appBox(), ...scanView()] : view === 'next' ? nextView() : view === 'take' ? takeView() : view === 'move' ? moveView() : view === 'moved' ? movedView()
     : view === 'guest' && !S.card ? [maker('guest')] : !S.card ? [appBox(), !S.order.length && steps(1), maker('first'), friendsBox(), h('p', { class: 'cd-links' }, safety(), link('困ったときは', root.dataset.contact))]

@@ -57,7 +57,7 @@ export const undoFriend = (fk, before, order) => {
   change(s => {
     if (!s.friends[fk]) return;   // つながったあとの確認で、もう外れている
     if (!before) { forget(s, fk); return; }
-    s.friends[fk] = { ...before, memo: s.friends[fk].memo }; delete s.errs[fk]; s.dirtyF = [...new Set([...s.dirtyF, fk])];
+    s.friends[fk] = { ...before, memo: s.friends[fk].memo }; delete s.errs[fk]; s.exF = s.exF.filter(x => x !== fk); s.dirtyF = [...new Set([...s.dirtyF, fk])];
     const now = s.order; s.order = [...order.filter(k => s.friends[k]), ...now.filter(k => !order.includes(k))];
   });
   push();
@@ -69,7 +69,7 @@ export async function isStopped(rid) {
   try { return (await Promise.race([api('check', { rid }), new Promise((_, no) => setTimeout(() => no(new Error()), 2500))])).stop === true; } catch { return null; }
 }
 async function recheck() {
-  for (const [fk, rid] of Object.entries(S.chk).slice(0, 10)) { const x = await isStopped(rid); if (x === null) return; change(s => { delete s.chk[fk]; if (x) { forget(s, fk); s.news = BLOCKED; } }); if (x) onChange(); }
+  for (const [fk, rid] of Object.entries(S.chk).slice(0, 10)) { const x = await isStopped(rid); if (x === null) return; change(s => { delete s.chk[fk]; if (x && s.friends[fk]) { forget(s, fk); s.news = BLOCKED; } }); if (x) onChange(); }
 }
 const BLOCKED = '交換したカードのうち1枚は、いま使えないカードだったので、外しました';
 

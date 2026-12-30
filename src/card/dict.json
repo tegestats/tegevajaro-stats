@@ -445,7 +445,6 @@
 "会っていない人とも交換できる？": "Can I swap with people I haven't met?",
 "できません。会った人とだけ交換する遊びです。SNSには「画像でポスト」でカードの絵を見せられます。": "No, this is only for people you meet. You can show your card online with \"Post as an image\".",
 "スマホを変えるときは？": "What if I change phones?",
-"新しいスマホを用意して、前のスマホの「設定」から「別のスマホに移す」を押してください。": "With your new phone ready, open Settings on your old phone and tap \"Move to another phone\".",
 "カードを作る": "Make your card",
 "会った人と交換する": "Swap with someone you meet",
 "集めて楽しむ": "Collect and enjoy",
@@ -544,5 +543,12 @@
 "登録を取り消しました": "Swap undone",
 "電波がなくても、QRを見せる・読むはできます": "No signal? You can still show and scan QR codes",
 "電波が弱いときは？": "What if the signal is weak?",
-"一度カードの画面を開いたことがあるスマホなら、電波がなくても交換できます。": "If your phone has opened the card page before, you can swap even with no signal."
+"一度カードの画面を開いたことがあるスマホなら、電波がなくても交換できます。": "If your phone has opened the card page before, you can swap even with no signal.",
+"いまは電波がありません。つながったら、もう一度お試しください": "No signal right now. Please try again once you're connected",
+"どうしても開けないとき": "Still can't open it?",
+"カードを開けないとき": "Can't open your card?",
+"このスマホの中身を消す": "Clear this phone",
+"このスマホの中身を消して、はじめから作れるようにします。": "This clears the card data on this phone so you can start again.",
+"まだ保存していないカードとメモは、元に戻せません。サーバーに保存したカードは消えないので、顔認証が使えるようになれば、また開けます": "Cards and notes that were not saved cannot be recovered. Your saved card stays on the server, so you can open it again if Face ID works again",
+"新しいスマホで「前に作ったカードを顔認証で開く」を押すと、元に戻ります。開けないときは、前のスマホの「設定」から「別のスマホに移す」を使ってください。": "On your new phone, tap \"Open my card with Face ID\" to get it back. If that doesn't work, use \"Move to another phone\" in Settings on your old phone."
 }

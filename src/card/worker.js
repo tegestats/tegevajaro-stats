@@ -5,6 +5,7 @@
 const STORE = 'tg-card-1';
 const HOME = new URL('./', self.location).pathname;
 const PAGES = [HOME, `${HOME}guide/`, `${HOME}safety/`];
+const WORDS = '/i18n/en.json'; // 英語の辞書。英語で見ている人のスマホにだけ置く
 const WAIT = 4000;
 const PART = /\/_astro\/[\w.-]+\.(?:js|css|webp|svg|png)(?:\?v=\w+)?/g;
 const LOGO = /\/(?:logo-tegesta|favicon)\.svg/g;
@@ -49,7 +50,7 @@ async function keep(path, res) {
 /** どの画面も使わなくなった部品を消す */
 async function tidy() {
   const store = await caches.open(STORE);
-  const used = new Set(PAGES);
+  const used = new Set([...PAGES, WORDS]);
   const walk = async text => {
     for (const u of partsOf(text)) {
       if (used.has(u)) continue;
@@ -88,7 +89,11 @@ async function page(event, path) {
     timer = setTimeout(() => ok(null), WAIT);
   });
   try {
-    return (await Promise.race([net, slow])) || (await kept()) || (await net);
+    const r = (await Promise.race([net, slow])) || (await kept()) || (await net);
+    if (r.status !== 401) return r;
+    // テスト用サイトのパスワード：係を通すと入力欄が出ないことがあるので、係を外して開き直す（開けたら、また頼まれる）
+    await self.registration.unregister();
+    return Response.redirect(self.location.origin + path);
   } catch (e) {
     const r = await kept();
     if (r) return r;
@@ -131,6 +136,23 @@ self.addEventListener('fetch', event => {
   const path = url.pathname + url.search;
   const kept = async () => (await caches.open(STORE)).match(path);
   if (fixed(path) && url.pathname.startsWith('/_astro/')) event.respondWith(kept().then(r => r || fetch(request)));
+  else if (path === WORDS)
+    event.respondWith(
+      fetch(request).then(
+        r => {
+          if (good(r)) {
+            const copy = r.clone();
+            event.waitUntil(caches.open(STORE).then(s => s.put(WORDS, copy)));
+          }
+          return r;
+        },
+        async e => {
+          const r = await kept();
+          if (r) return r;
+          throw e;
+        },
+      ),
+    );
   else if (partsOf(path).includes(path))
     event.respondWith(
       fetch(request).catch(async e => {

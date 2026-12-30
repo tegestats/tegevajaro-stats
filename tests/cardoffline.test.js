@@ -9,9 +9,9 @@ function start(site) {
   const res = (u, x) => ({ ok: x.status === 200, status: x.status, type: 'basic', redirected: !!x.redirected, body: x.body, clone() { return this; }, text: async () => x.body });
   const path = u => { const x = new URL(typeof u === 'string' ? u : u.url, O); return x.pathname + x.search; };
   const store = { match: async u => kept.get(path(u)), put: async (u, r) => void kept.set(path(u), r), keys: async () => [...kept.keys()].map(k => ({ url: O + k })), delete: async u => kept.delete(path(u)) };
-  const g = { URL, Set, Map, Promise, Error, setTimeout, clearTimeout, caches: { open: async () => store, keys: async () => ['tg-card-0', 'other'], delete: async k => { if (k === 'tg-card-1') kept.clear(); asked.push('drop ' + k); return true; } },
+  const g = { URL, Set, Map, Promise, Error, setTimeout, clearTimeout, Response: { redirect: u => ({ status: 302, to: u }) }, caches: { open: async () => store, keys: async () => ['tg-card-0', 'other'], delete: async k => { if (k === 'tg-card-1') kept.clear(); asked.push('drop ' + k); return true; } },
     fetch: async u => { const p = path(u); asked.push(p); if (!net.on) throw new TypeError('offline'); const x = site[p]; return res(u, x === undefined ? { status: 404, body: '' } : typeof x === 'string' ? { status: 200, body: x } : x); } };
-  g.self = { location: new URL('/card/sw.js', O), skipWaiting() {}, clients: { claim: async () => {} }, addEventListener: (k, f) => { on[k] = f; } };
+  g.self = { location: new URL('/card/sw.js', O), skipWaiting() {}, registration: { unregister: async () => void asked.push('off') }, clients: { claim: async () => {} }, addEventListener: (k, f) => { on[k] = f; } };
   vm.runInNewContext(code, g);
   const fire = async (k, e = {}) => { const waits = []; let answer = null; on[k]({ ...e, waitUntil: p => waits.push(p), respondWith: p => { answer = p; } }); const r = answer && (await answer.catch(() => null)); await Promise.all(waits); return { took: !!answer, r }; };
   return { kept, asked, net, fire, open: p => fire('fetch', { request: { method: 'GET', mode: 'navigate', url: O + p } }), get: (p, o = {}) => fire('fetch', { request: { method: 'GET', mode: 'cors', url: O + p, ...o } }) };
@@ -37,4 +37,12 @@ test('置かないもの：パスワードの画面・受付とのやりとり�
   assert.equal((await w.fire('fetch', { request: { method: 'GET', mode: 'cors', url: 'https://api.example/status' } })).took, false);
   assert.equal((await w.get('/_astro/a.js?v=1', { method: 'POST' })).took, false);
   delete site['/card/']; await w.open('/card/'); assert.equal(w.kept.size, 0);
+});
+test('英語の辞書：読んだ人のスマホにだけ置き、電波がなくても使える。入れかえのあとも残る', async () => {
+  const site = { ...SITE(1), '/i18n/en.json': '{}' }, w = start(site); await w.fire('install'); assert.ok(!w.kept.has('/i18n/en.json'));
+  await w.get('/i18n/en.json'); Object.assign(site, SITE(2)); await w.open('/card/'); w.net.on = false; assert.equal((await w.get('/i18n/en.json')).r.body, '{}');
+});
+test('パスワードを聞かれたら、係を外して開き直す（置いてある画面でごまかさない・QRの中身を行き先に書かない）', async () => {
+  const site = SITE(1), w = start(site); await w.fire('install'); site['/card/'] = { status: 401, body: 'pass' };
+  const { r } = await w.open('/card/#XABC'); assert.equal(r.to, O + '/card/'); assert.ok(w.asked.includes('off'));
 });
