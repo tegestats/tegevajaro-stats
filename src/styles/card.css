@@ -111,6 +111,7 @@
 /* 直したあとの「保存する」 */
 .cd-save { margin-top: 14px; }
 .cd-save .cd-btn { width: 100%; }
+.cd-center > .cd-save { width: 100%; }
 /* 窓の中では、長い一覧でも「保存する」がいつも見えるように、下に付けておく */
 .cd-dlg .cd-save { position: sticky; bottom: -16px; z-index: 3; margin: 0 -16px -16px !important; padding: 10px 16px 16px; background: #fff; }
 .cd-saved { text-align: center; }

@@ -33,6 +33,8 @@ const main = (label, fn, props) => btn(label, fn, 'cd-main', props);
 const link = (label, href) => h('a', { class: 'cd-link', href }, label);
 const safety = () => link('安心して使うために', root.dataset.safety);
 const panel = (title, ...kids) => h('section', { class: 'card cd-panel' }, title && h('h2', { class: 'links-h' }, title), ...kids);
+/** 用が1つだけの画面：文とボタンを中央に、ボタンは横いっぱいに */
+const solo = (title, ...kids) => { const e = panel(title, ...kids); e.classList.add('cd-center'); return e; };
 // 画面の行き来：開いた順に stack に積む。画面の「もどる」も、スマホやブラウザの「戻る」も、1つ前の画面へ
 const ONCE = new Set(['scan', 'next', 'take', 'move', 'moved', 'guest', 'qr']);   // 用が済んだら戻らない画面（次の画面と入れかえる）
 let stack = ['home'], skip = false;
@@ -370,7 +372,7 @@ function scanView() {
     if (f.sameOshi) await pairStage(f);
     go('next');
   }));
-  return [h('p', { class: 'cd-lab' }, '届いたカード'), friendEl(make(null), { enter: true }), panel('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row' }, ok), m, h('p', { class: 'cd-links' }, safety())), bar(end)];
+  return [h('p', { class: 'cd-lab' }, '届いたカード'), friendEl(make(null), { enter: true }), solo('', h('p', { class: 'cd-p' }, 'この内容は、相手が自分で書いたものです'), h('div', { class: 'cd-row cd-save' }, ok), m, h('p', { class: 'cd-links' }, safety())), bar(end)];
 }
 // 推しが同じ：シャツがぶつかって背番号が飛び散る → 並べて写真を撮る画面（名前・自己紹介・QR は出さない）
 async function pairStage(f) {
@@ -397,8 +399,8 @@ async function pairStage(f) {
     return [pic, tell, h('div', { class: 'cd-row cd-ph-b' }, bs.map(x => x[1]), btn('次へ', next, 'cd-ghost'))];
   }, 'cd-st-photo');
 }
-const nextView = () => [panel('友達に登録しました！', h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
-  !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), h('div', { class: 'cd-row' }, main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest')))))];
+const nextView = () => [solo('友達に登録しました！', h('p', { class: 'cd-p cd-big' }, '次はあなたのQRを見せてください'),
+  !S.card && h('p', { class: 'cd-p' }, '名前と推しだけで、すぐにカードができます。'), h('div', { class: 'cd-row cd-save' }, main(S.card ? '自分のQRを出す' : '自分のカードを作る', () => (S.card ? startExchange() : go('guest')))))];
 
 // ---- 交換したカード ----
 function friendDialog(fk) {
