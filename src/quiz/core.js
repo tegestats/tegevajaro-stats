@@ -23,9 +23,10 @@ const fallback = (qs, lv, k) => {
 /** その日の問題 [{ k, lv, q }]（やさしい→ふつう→難問→土日は超難問） */
 export function dayQuestions({ questions, schedule }, d) {
   const by = new Map(questions.map(q => [q.id, q]));
-  const out = LEVELS.map((lv, i) => ({ k: d, lv, q: by.get(schedule.days[d]?.[i]) || fallback(questions, lv, d) }));
+  const get = id => { const q = by.get(id); return q?.status === 'rest' ? null : q; };   // rest＝名鑑と合わなくなったので、もう出さない（図鑑には残る）
+  const out = LEVELS.map((lv, i) => ({ k: d, lv, q: get(schedule.days[d]?.[i]) || fallback(questions, lv, d) }));
   const s = superDay(d);
-  if (s) out.push({ k: s, lv: 'super', q: by.get(schedule.super[s]) || fallback(questions, 'super', s) });
+  if (s) out.push({ k: s, lv: 'super', q: get(schedule.super[s]) || fallback(questions, 'super', s) });
   return out.filter(x => x.q);
 }
 

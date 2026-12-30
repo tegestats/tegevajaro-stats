@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { readCsv } from '../src/lib/data.js';
 import { dayQuestions, superDay, fresh, parse, answer, totals, outcome, isAgain, award, zukan, sourceUrl, jstDay, addDays } from '../src/quiz/core.js';
-import { quizFacts, checkQuestions, makePlan } from '../src/quiz/plan.js';
+import { quizFacts, checkQuestions, makePlan, outdated, restOutdated } from '../src/quiz/plan.js';
 import { seal, unseal, readVault } from '../src/quiz/vault.js';
 const titles = JSON.parse(fs.readFileSync('src/quiz/titles.json', 'utf8'));
 const facts = quizFacts(readCsv);
@@ -34,6 +34,31 @@ test('クイズの点検：だめな問題を見つける', () => {
   bad({ answer: 1 }, /得点者/);
   bad({ once: true }, /時点/);
   bad({ status: undefined }, /確認状態/);
+});
+
+test('選手が抜けた・番号が変わった問題は、組み立てを止めずに休みにする。図鑑には残り、出題はほかの問題にかわる', () => {
+  const [a, b] = facts.profiles, f = p => ({ profiles: p });
+  const no = sample('q0008', 'easy', { choices: [a.name, b.name, facts.profiles[2].name, facts.profiles[3].name], fact: { where: { no: String(a.no) } } });
+  const hint = sample('q0009', 'easy', { choices: [a.name, 'い', 'う', 'え'], hint: `今の背番号${a.no}` });
+  for (const q of [no, hint]) {
+    assert.equal(outdated(q, facts), false);
+    assert.equal(outdated(q, f(facts.profiles.slice(1))), true);
+    assert.equal(outdated(q, f([{ ...a, no: '199' }, ...facts.profiles.slice(1)])), true);
+    assert.deepEqual(checkQuestions([q], f([])), []);
+  }
+  const list = restOutdated([by('q0001'), no], f([]));
+  assert.deepEqual(list.map(q => q.status), ['ok', 'rest']);
+  assert.equal(dayQuestions({ questions: list, schedule: { days: { '2026-12-28': ['q0008'] }, super: {} } }, '2026-12-28')[0].q.id, 'q0001');
+  assert.equal(zukan({ log: [{ k: '2026-12-28', q: 'q0008' }] }, list).length, 1);
+});
+
+test('シーズンが変わって試合の記録が過去のほうに移っても、点検は通る', () => {
+  const m = facts.matches.find(x => String(x.round) === String(goal.round)), [y, mo, d] = m.date.split('-').map(Number);
+  const q = { ...by('q0003'), q: `${y}年${mo}月${d}日の見本` };
+  const moved = { ...facts, matches: [{ ...m, date: '2028-01-01', gf: '9' }], goals: [], history: [{ ...m, id: 'j2/x' }], historyGoals: facts.goals.filter(g => String(g.round) === String(goal.round) && g.team === '宮崎').map(g => ({ ...g, id: 'j2/x' })) };
+  assert.deepEqual(checkQuestions([q], facts), []);
+  assert.deepEqual(checkQuestions([q], moved), []);
+  assert.match(checkQuestions([{ ...q, answer: 1 }], moved).join(), /得点者/);
 });
 
 test('出題表：確認ずみの問題だけを、難しさの順に出す。同じ型は、同じ日・次の日に続けない', { skip }, () => {

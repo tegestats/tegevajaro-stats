@@ -11,11 +11,17 @@ const minuteText = t => { const [, a, b = ''] = String(t).match(/^(\d+)(\+\d+)?$
 
 /** 公開できない問題の理由を並べる（空ならOK）。facts があれば、公式の試合記録（CSV）とも突き合わせる */
 export function checkQuestions(list, facts = {}) {
-  const { historyGoals = [], matches = [], history = [], goals = [], profiles = [] } = facts;
-  // fact の試合：round＝今季のリーグ戦の節、match＝過去の試合の id。テゲバのゴールを時間の順に並べる
-  const game = f => (f.round
-    ? { m: matches.find(x => String(x.round) === String(f.round)), g: goals.filter(x => String(x.round) === String(f.round) && x.team === '宮崎') }
-    : { m: history.find(x => x.id === f.match), g: historyGoals.filter(x => x.id === f.match) });
+  const { historyGoals = [], matches = [], history = [], goals = [] } = facts;
+  // fact の試合：round＝リーグ戦の節、match＝過去の試合の id。テゲバのゴールを時間の順に並べる
+  // round は問題文の日付も合うものだけ。シーズンが変わって記録が history に移ったら、日付でそちらを見る
+  const dayOf = q => { const [, y, m, d] = q.q.match(/(\d{4})年(\d+)月(\d+)日/) || []; return y && `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`; };
+  const game = q => {
+    const f = q.fact, day = dayOf(q);
+    const now = f.round && matches.find(x => String(x.round) === String(f.round) && (!day || x.date === day));
+    if (now) return { m: now, g: goals.filter(x => String(x.round) === String(f.round) && x.team === '宮崎') };
+    const m = history.find(x => (f.match ? x.id === f.match : day && x.date === day));
+    return { m, g: historyGoals.filter(x => x.id === (f.match || m?.id)) };
+  };
   const bad = [], ids = new Set(), texts = new Set();
   for (const q of list) {
     const no = m => bad.push(`${q.id}：${m}`);
@@ -37,7 +43,7 @@ export function checkQuestions(list, facts = {}) {
     if (q.once && !/第\d+節/.test(q.q)) no('変わる答えなのに「第◯節時点」がない');
     const f = q.fact;
     if (!f) continue;
-    const right = q.choices[q.answer], { m, g } = game(f);
+    const right = q.choices[q.answer], { m, g } = game(q);
     if (f.goal && norm(g[f.goal - 1]?.scorer || '') !== norm(right)) no('得点者が試合記録と合わない');
     if (f.minute && norm(g[f.minute - 1]?.time || minuteText(g[f.minute - 1]?.minute)) !== norm(right)) no('得点の時間が試合記録と合わない');
     if (f.venue && norm(m?.venue || '') !== norm(right)) no('会場が試合記録と合わない');
@@ -47,17 +53,28 @@ export function checkQuestions(list, facts = {}) {
       const d = f.attendance.map(a => Math.abs(a - Number(m?.attendance)));
       if (!m || d.filter(x => x === Math.min(...d)).length !== 1 || d.indexOf(Math.min(...d)) !== q.answer) no('入場者数が試合記録と合わない');
     }
-    // where：選手名鑑でこの条件に合うのが、4択の中で正解の1人だけか（誕生日は「-月-日」で終わるかを見る）
-    if (f.where) {
-      const hit = q.choices.filter(c => { const p = profiles.find(x => x.name === c); return p && Object.entries(f.where).every(([k, v]) => (k === 'birth' ? String(p[k]).endsWith(v) : String(p[k]) === v)); });
-      if (hit.length !== 1 || hit[0] !== right || q.choices.some(c => !profiles.some(p => p.name === c))) no('選手名鑑と合わない');
-    }
-    if (f.no && f.player && right !== `${profiles.find(p => p.name === f.player)?.no}番`) no('背番号が選手名鑑と合わない');
-    if (f.birthplace && f.player && (profiles.find(p => p.name === f.player)?.birthplace !== f.birthplace || !right.startsWith(f.birthplace))) no('出身地が選手名鑑と合わない');
-    if (f.height && (String(profiles.find(p => p.name === f.player)?.height) !== String(f.height) || right !== `${f.height}cm`)) no('身長が選手名鑑と合わない');
   }
   return bad;
 }
+
+/**
+ * 選手名鑑と合わなくなった問題か（退団・背番号の変更など）。合わない問題は status を rest にして、もう出さない。答えた人の図鑑には残る
+ * 選手が入れかわるたびにサイトの組み立てが止まらないよう、点検（checkQuestions）とは分けている
+ */
+export function outdated(q, { profiles = [] } = {}) {
+  const f = q.fact || {}, right = q.choices[q.answer], get = n => profiles.find(p => p.name === n);
+  const no = q.hint.match(/今の背番号(?:は)?(\d+)/)?.[1];
+  if (no && norm(profiles.find(p => String(p.no) === no)?.name || '') !== norm(right)) return true;
+  // where：この条件に合うのが、4択の中で正解の1人だけか（誕生日は「-月-日」で終わるかを見る）
+  if (f.where) {
+    const hit = q.choices.filter(c => { const p = get(c); return p && Object.entries(f.where).every(([k, v]) => (k === 'birth' ? String(p[k]).endsWith(v) : String(p[k]) === v)); });
+    if (hit.length !== 1 || hit[0] !== right || q.choices.some(c => !get(c))) return true;
+  }
+  const p = get(f.player);
+  return !!(f.player && !p) || !!(f.no && right !== `${p?.no}番`) || !!(f.birthplace && (p?.birthplace !== f.birthplace || !right.startsWith(f.birthplace))) || !!(f.height && (String(p?.height) !== String(f.height) || right !== `${f.height}cm`));
+}
+/** 名鑑と合わない問題を rest にした一覧 */
+export const restOutdated = (list, facts) => list.map(q => (q.status === 'ok' && outdated(q, facts) ? { ...q, status: 'rest' } : q));
 
 /**
  * 出題表を作る。from より前の日は変えない（もう出した問題はそのまま）
