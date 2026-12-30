@@ -93,9 +93,8 @@ export function cardEl(m) {
     [deco('cdc-ray'), deco('cdc-holo')],
     h('div', { class: 'cdc-c' },
       h('p', { class: 'cdc-k' }, 'テゲサポカード'),
-      h('div', { class: 'cdc-hero cdc-me' }, glints(m.glow), name, sign),
-      info.length > 0 && h('div', { class: 'cdc-info' }, info),
-      m.acc?.length > 0 && h('div', { class: 'cdc-row' }, m.acc.map(snsEl)))), [deco('cdc-sheen'), deco('cdc-glare')]);
+      h('div', { class: 'cdc-hero cdc-me' }, glints(m.glow), name, sign, m.acc?.length > 0 && h('div', { class: 'cdc-row' }, m.acc.map(snsEl))),
+      info.length > 0 && h('div', { class: 'cdc-info' }, info))), [deco('cdc-sheen'), deco('cdc-glare')]);
   return fitCard(putGlow(el, m.glow));
 }
 

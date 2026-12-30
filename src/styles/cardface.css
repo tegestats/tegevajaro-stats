@@ -14,7 +14,7 @@
 .cdc-k { font-size: .74em; font-weight: 800; letter-spacing: .12em; color: var(--ink); }
 /* 上の大きなところ：名前とサイン。余った高さは、ここに回す */
 .cdc-c > .cdc-hero { position: relative; flex: 1 0 auto; align-self: stretch; display: grid; place-items: center; align-content: center; perspective: 700px; }
-.cdc-me > :is(p, .cdc-sign) { position: relative; }
+.cdc-me > :is(p, .cdc-sign, .cdc-row) { position: relative; }
 .cdc-name { font-size: 2.3em; font-weight: 800; line-height: 1.2; letter-spacing: .02em; overflow-wrap: anywhere; text-shadow: 0 0 10px #fff, 0 0 4px #fff; }
 .cdc-n2 { font-size: 1.85em; } .cdc-n3 { font-size: 1.45em; }
 .cdc-me .cdc-name { font-size: 3.2em; }
@@ -36,6 +36,7 @@
 .cdc-val > span { min-width: 0; }
 .cdc-val .cd-mini { width: 1.7em; margin-block: -.15em; }
 .cdc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6em; }
+.cdc-me > .cdc-row { margin-top: .7em; }   /* サインのすぐ下（サインがなければ名前の下） */
 /* X・Instagram のアイコン：白い丸に黒1色のロゴ。押せるところは、見た目より広くする */
 .cdc-sns { position: relative; flex: none; display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; background: #fff; color: #000; box-shadow: 0 1px 6px rgba(58, 50, 54, .16); }
 .cdc-sns svg { width: 50%; }
