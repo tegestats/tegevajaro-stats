@@ -566,3 +566,17 @@ test('更新履歴：クイズの項目は、本番に出すまで載せない',
   assert.deepEqual(shownUpdates(list, false).map(u => [u.date, u.items.length]), [['2027-01-02', 1], ['2026-12-30', 1]]);
   assert.deepEqual(shownUpdates(list, true).map(u => u.items.length), [2, 1, 1]);
 });
+
+test('GK のクリーンシート数：フル出場で失点0の試合だけを数え、GK 以外は数えない', async () => {
+  const { cleanSheets } = await import('../src/lib/cleansheets.js');
+  const a = (round, name, minutes) => ({ round, name, minutes });
+  const got = cleanSheets(
+    [a('1', 'K', '90'), a('2', 'K', '90'), a('3', 'K', '45'), a('4', 'K', '90'), a('1', 'F', '90')],
+    [
+      { round: '1', team: '宮崎' },
+      { round: '2', team: '相手' },
+    ],
+    n => n === 'K',
+  );
+  assert.deepEqual([...got], [['K', 2]]);
+});

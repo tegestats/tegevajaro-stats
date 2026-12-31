@@ -1,4 +1,5 @@
 // 個人のランキング（ランキングのページの全部の表）。題名・説明・出典は ../meta.js の RECORDS にある
+import { cleanSheets } from '../cleansheets.js';
 import { LAB_UPTO } from './season.js';
 import { miyazakiPath, teamCount } from './profiles.js';
 
@@ -334,6 +335,7 @@ export function defineRecords(define) {
           d = list.filter(r => r === '分').length;
         return { w, d, l: list.length - w - d, ppg: list.length ? (w * 3 + d) / list.length : 0 };
       };
+      const csOf = cleanSheets(appearances, goals_all, isGK);
       const byPlayer = {};
       appearances.forEach(a => {
         (byPlayer[a.name] = byPlayer[a.name] || []).push(a);
@@ -342,22 +344,20 @@ export function defineRecords(define) {
         if (isGK(nm)) {
           // 守護神：GKだけで、ピッチにいた時間の90分あたり失点を比べる
           let ga = 0,
-            mins = 0,
-            cs = 0;
+            mins = 0;
           list.forEach(a => {
             mins += n(a.minutes);
             const c = (allByRound[String(a.round)] || []).filter(
               g => g.team !== '宮崎' && n(g.minute) >= n(a.on) && n(g.minute) <= n(a.off),
             ).length;
             ga += c;
-            if (c === 0 && n(a.minutes) >= 90) cs++;
           });
           if (mins >= 180)
             add(
               'keeper',
               nm,
               (ga / mins) * 90,
-              `90分あたり失点${((ga / mins) * 90).toFixed(2)}（出場${list.length}試合・無失点${cs}試合）`,
+              `90分あたり失点${((ga / mins) * 90).toFixed(2)}（出場${list.length}試合・クリーンシート${csOf.get(nm) || 0}試合）`,
             );
           return;
         }

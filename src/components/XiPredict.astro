@@ -3,13 +3,17 @@
 // 予想のページ（/yosou/）のいちばん上に置く
 import { SITE } from '../config/site.js';
 import { readCsv } from '../lib/data.js';
+import { cleanSheets } from '../lib/cleansheets.js';
 import { FORMATIONS, BENCH_MAX, fromLineup } from '../lib/myxi.js';
 import { href, X_MARK } from '../lib/util.js';
 import { CLUB_LIST } from '../config/clubs.js';
 
-const players = readCsv('players')
+const squad = readCsv('players');
+const gks = new Set(squad.filter(p => p.pos === 'GK').map(p => p.name));
+const csOf = cleanSheets(readCsv('appearances'), readCsv('goals_all'), nm => gks.has(nm));
+const players = squad
   .filter(p => !SITE.notInSquad.includes(p.name))
-  .map(p => ({ no: p.no, name: p.name, pos: p.pos, apps: Number(p.apps) || 0, goals: Number(p.goals) || 0 }))
+  .map(p => ({ no: p.no, name: p.name, pos: p.pos, apps: Number(p.apps) || 0, goals: Number(p.goals) || 0, cs: csOf.get(p.name) || 0 }))
   .sort(
     (a, b) =>
       ['GK', 'DF', 'MF', 'FW'].indexOf(a.pos) - ['GK', 'DF', 'MF', 'FW'].indexOf(b.pos) || Number(a.no) - Number(b.no),

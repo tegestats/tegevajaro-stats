@@ -296,7 +296,7 @@ export function initMyXi() {
           return (
             `<li><button type="button" class="xi-p${kind ? ` is-${kind}` : ''}" data-name="${esc(p.name)}"${multi ? ` aria-pressed="${on}"` : ''}${off || here ? ' disabled' : ''}>` +
             `<span class="xi-pno g-${p.pos}">${esc(p.no)}</span><span class="xi-pn">${esc(p.name)}</span>` +
-            `<span class="xi-ps">${where ? `<b class="xi-where">${esc(where)}</b>` : ''}${stat}</span></button></li>`
+            `<span class="xi-ps">${where ? `<b class="xi-where">${esc(where)}</b>` : ''}${p.cs ? `<span>${stat}</span><span>クリーンシート${p.cs}</span>` : stat}</span></button></li>`
           );
         })
         .join('') || '<li class="xi-none">この条件の選手はいません</li>';

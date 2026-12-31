@@ -4,7 +4,11 @@
 // 前の #ages・#prefs へのリンクで来たら、年齢順・出身地順にして見せる
 import Acc from './Acc.astro';
 import { icon, playerUrl, href } from '../lib/util.js';
+import { cleanSheets } from '../lib/cleansheets.js';
 const { d, players, ageOf, urlOf, interviewOf } = Astro.props;
+// GK のクリーンシート数（1試合以上ある GK だけに出す）
+const gks = new Set(players.filter(p => p.pos === 'GK').map(p => p.name));
+const csOf = cleanSheets(d.appearances, d.goals_all, nm => gks.has(nm));
 const KYUSHU = ['福岡', '佐賀', '長崎', '熊本', '大分', '宮崎', '鹿児島'];
 // 北から南の順（出身地順の並べかえ）
 const NORTH =
@@ -87,7 +91,7 @@ const ORDERS = [
         return (
           <li
             id={`no-${p.no}`}
-            class={`pcard ${posCls(p.pos)}`}
+            class={`pcard ${posCls(p.pos)}${csOf.has(p.name) ? ' has-cs' : ''}`}
             data-name={p.name}
             data-kana={p.kana || undefined}
             data-roma={p.romaji || undefined}
@@ -150,6 +154,12 @@ const ORDERS = [
                 <span>{s}</span>
               ))}
             </span>
+            {csOf.has(p.name) && (
+              <span class="mk-cs">
+                <Fragment set:html={icon('shield')} />
+                <span>クリーンシート{csOf.get(p.name)}試合</span>
+              </span>
+            )}
             <span class="mk-iv">
               {iv && (
                 <a class="chip plink" href={iv.url} target="_blank" rel="noopener noreferrer" title={iv.title}>
@@ -344,6 +354,17 @@ const ORDERS = [
     grid-area: iv;
     justify-self: end;
   }
+  /* GK のクリーンシート数：スマホは出身校の下の行、パソコンは出身校の右 */
+  .mk-list .pcard.has-cs {
+    grid-template-areas: 'no name age' 'no bd from' 'no sch iv' 'no cs cs';
+  }
+  .mk-cs {
+    grid-area: cs;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .mk-cs :global(.ic),
   .mk-from :global(.ic),
   .mk-sch :global(.ic) {
     color: var(--muted);
@@ -359,6 +380,10 @@ const ORDERS = [
       column-gap: 16px;
       padding: 6px 8px;
       grid-template-areas: 'no name pos age bd soon from sch iv';
+    }
+    .mk-list .pcard.has-cs {
+      grid-template-columns: 40px 10rem 2.6rem 3.4rem 10.8rem 5.2rem 6.2rem minmax(0, 1fr) auto auto;
+      grid-template-areas: 'no name pos age bd soon from sch cs iv';
     }
     .mk-list .pcard:hover {
       box-shadow: inset 0 0 0 1px var(--pc);
@@ -393,6 +418,7 @@ const ORDERS = [
     }
     .mk-bd,
     .mk-from,
+    .mk-cs,
     .mk-sch {
       font-size: 0.86rem;
     }
