@@ -35,15 +35,15 @@
     "card:start": "node tools/card_admin.mjs start"
   },
   "dependencies": {
-    "astro": "7.4.2",
+    "astro": "7.5.2",
     "canvas-confetti": "1.9.4",
     "jsqr": "1.4.0",
     "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "budoux": "0.10.5",
-    "satori": "0.63.2"
+    "budoux": "0.11.0",
+    "satori": "0.67.1"
   },
   "overrides": {
     "fflate": "0.8.3",
